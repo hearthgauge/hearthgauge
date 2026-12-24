@@ -1,0 +1,637 @@
+{
+  "_meta": {
+    "doc": "Local, sourced corrections of upstream DDO Builder data, applied in memory by ddoengine/corrections.py (hook: cache.load(), gear._apply_local_corrections as fallback). The upstream XML and data/cache are never edited. Each replacing entry states the upstream value it expects (old); if upstream differs the entry is skipped and listed in corrections.status(data). Remove an entry once upstream carries the same value.",
+    "evidence_grades": {
+      "frame-confirmed": "read on an in-game tooltip frame of a video",
+      "family-inferred": "same Builder buff / item family as a frame-confirmed item, not seen on a frame",
+      "release-notes": "an official ddo.com update note states the rule; the Builder data still holds the previous value"
+    },
+    "round": "Video round, 2026-11-20",
+    "notes": "Heroic Raven's Eye is left unchanged: no frame shows a crit line on it. Truthful Blow 3pc Fortification Bypass stays 30 (wiki Fortification page, Builder note: the 15 tooltip is display-only). Legendary Dread Isle's Curse 5pc stays +5 (the +4 tooltip has no dated source). I22 (Dolorous Quality Damage (Legendary) 4 -> 3) is entry I01-dolorous-quality-legendary below."
+  },
+  "corrections": [
+    {
+      "id": "I14-family-3pc",
+      "op": "fill_set_tiers",
+      "set": "Part of the Family",
+      "evidence": "frame-confirmed",
+      "source": "frames FZj2GvMty-o c/f_01189, 9DIf2bB9cQ8 c/f_00976; SetBonuses.xml Description lines l.3862-3880 (no Effect blocks); Legendary version l.3926 is quantified; src#wiki-Helpless l.189",
+      "tiers": [
+        {
+          "count": 3,
+          "description": "+10% Artifact bonus to Doublestrike",
+          "effects": [
+            {
+              "types": [
+                "Doublestrike"
+              ],
+              "bonus": "Artifact",
+              "amount": [
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "description": "+10 Artifact bonus to Melee Power",
+          "effects": [
+            {
+              "types": [
+                "MeleePower"
+              ],
+              "bonus": "Artifact",
+              "amount": [
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "description": "+5% Artifact bonus to damage vs the Helpless",
+          "effects": [
+            {
+              "types": [
+                "HelplessDamage"
+              ],
+              "bonus": "Artifact",
+              "amount": [
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "description": "+5% Artifact bonus to Fortification Bypass",
+          "effects": [
+            {
+              "types": [
+                "FortificationBypass"
+              ],
+              "bonus": "Artifact",
+              "amount": [
+                5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I14-epic-ravens-eye-crit",
+      "op": "add_set_tier",
+      "set": "Epic Raven's Eye",
+      "evidence": "frame-confirmed",
+      "source": "frame 9DIf2bB9cQ8 c/f_00964 ('+3 Artifact bonus to Critical Confirmation and Critical Damage'); effect type as SetBonuses.xml l.972 / l.1342 (Weapon_AttackAndDamageCritical)",
+      "tier": {
+        "count": 2,
+        "description": "+3 Artifact bonus to Critical Confirmation and Critical Damage",
+        "effects": [
+          {
+            "types": [
+              "Weapon_AttackAndDamageCritical"
+            ],
+            "bonus": "Artifact",
+            "items": [
+              "All"
+            ],
+            "amount": [
+              3
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "I14-legendary-ravens-eye-crit",
+      "op": "add_set_tier",
+      "set": "Legendary Raven's Eye",
+      "evidence": "frame-confirmed",
+      "source": "frames uNFFC_JsgRI inv/f_01186 and inv/f_01198; effect type as SetBonuses.xml l.972 / l.1342",
+      "tier": {
+        "count": 2,
+        "description": "+3 Artifact bonus to Critical Confirmation and Critical Damage",
+        "effects": [
+          {
+            "types": [
+              "Weapon_AttackAndDamageCritical"
+            ],
+            "bonus": "Artifact",
+            "items": [
+              "All"
+            ],
+            "amount": [
+              3
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "I14-beacon-heroic-mrr",
+      "op": "set_set_amount",
+      "set": "Beacon of Magic Set (Heroic)",
+      "count": 3,
+      "type": "MRR",
+      "old": 5,
+      "new": 20,
+      "description": "+20 Artifact Bonus to Magical Resistance Rating.",
+      "evidence": "frame-confirmed",
+      "source": "frame mpx_MRij9Iw d/f_01202 ('+20 Artifact bonus to Magical Resistance Rating'); the cache's own MRRCap tier is 20 and Legendary Beacon MRR is 30. Era caveat: single frame dated 2025-10; no release note U65-U82.1 touches the set"
+    },
+    {
+      "id": "I21-downcast-no-sonic",
+      "op": "item_buff_exclude_items",
+      "buff": "Elemental Resistance",
+      "exclude": [
+        "Sonic"
+      ],
+      "items": [
+        "Legendary Downcast Armor",
+        "Legendary Downcast Brawler's Garb"
+      ],
+      "evidence": "frame-confirmed",
+      "source": "frames z2qXRo6R7B0 sheet/f_00787 (tooltip: Acid, Cold, Fire, Electrical) and VkfjwdBy2-Q b/f_00798 (tooltip; sheet Sonic 19 vs 34 for the other four, Sonic comes from other sources); ItemBuffs.xml l.7298 generic template lists Sonic"
+    },
+    {
+      "id": "I21-downcast-no-sonic-inferred",
+      "op": "item_buff_exclude_items",
+      "buff": "Elemental Resistance",
+      "exclude": [
+        "Sonic"
+      ],
+      "items": [
+        "Legendary Downcast Docent",
+        "Legendary Downcast Gambeson",
+        "Legendary Downcast Vest",
+        "Downcast Armor",
+        "Downcast Brawler's Garb",
+        "Downcast Docent",
+        "Downcast Gambeson",
+        "Downcast Vest"
+      ],
+      "evidence": "family-inferred",
+      "source": "same Builder buff, item family and text pattern as the two frame-confirmed Legendary items; the non-Legendary value 5 is also inferred. Not read on a frame or wiki page: recheck when the wiki is reachable. The ~50 other items using the generic Elemental Resistance buff (Crownblade, Jeweled Cloaks...) are unchecked and untouched"
+    },
+    {
+      "id": "I31-shadow-striker-ranged-alacrity",
+      "op": "set_itembuff_amount",
+      "template": "Shadow Striker",
+      "type": "WeaponAlacrityClass",
+      "item": "Ranged",
+      "old": 15,
+      "new": 20,
+      "evidence": "frame-confirmed",
+      "source": "frame P8YMLFHPMQY gear/g898.jpg (tooltip of Light Armor of the Warblade's Reflection) and the template's own DisplayText ('+20% Enhancement Bonus to Ranged Attack Speed'); XML Amount is 15. Only template Shadow Striker, only the Ranged WeaponAlacrityClass effect"
+    },
+    {
+      "id": "I141-dr-15-epic-template",
+      "op": "set_itembuff_amount",
+      "template": "DR 15/Epic",
+      "type": "DR",
+      "item": "Evil",
+      "old": 5,
+      "new": 15,
+      "new_items": [
+        "Epic"
+      ],
+      "evidence": "family-inferred",
+      "source": "ItemBuffs.xml template 'DR 15/Epic': name and DisplayText ('Reduces physical damage by 15, except from Epic attacks') say DR 15 bypassed by Epic, the Effect holds Amount 5 and Item Evil; no other 'DR N/X' template is mis-keyed; only Epic Blademark's Docent uses it. Guarded on amount 5 and Item Evil. Engine loop 141."
+    },
+    {
+      "id": "I32-demon-engine-firestorm-lore",
+      "op": "item_buff_field",
+      "items": [
+        "The Demon Engine"
+      ],
+      "buff": "Firestorm Lore",
+      "field": "bonus_type",
+      "old": "Insightful",
+      "new": "Equipment",
+      "evidence": "frame-confirmed",
+      "source": "frame ATDPC0X-kGU all/f_00592 (Firestorm Lore +23% reads 'Equipment Bonus to their chance to Critical Hit'; Insightful Combustion +79 and Power of the Firestorm stay as in the data); ItemBuffs.xml ~l.8791 template Bonus Equipment. One tooltip; wiki not reachable. Not extended to the Spell Lore Weapon / Silver Flame Lore items"
+    },
+    {
+      "id": "I28-ring-of-brutal-force-green",
+      "op": "item_augment_slot",
+      "item": "Ring of Brutal Force",
+      "old": "Blue",
+      "new": "Green",
+      "evidence": "frame-confirmed",
+      "source": "frame FZj2GvMty-o c/f_01204.jpg; frame only, wiki not rechecked (medium confidence). Belt of Brutal Force untouched (no frame)"
+    },
+    {
+      "id": "I28-dino-bracers-fang",
+      "op": "item_augment_slot",
+      "item": "Dinosaur Bone Bracers",
+      "old": "IoD: Accessory: Artifact Fang Slot",
+      "new": "IoD: Accessory: Fang Slot",
+      "evidence": "frame-confirmed",
+      "source": "frame nD86wbEZf3U e/f_00844.jpg (Fang/Claw/Horn plain, Scale Artifact +15). Only the Bracers: the other five Dinosaur Bone accessories keep the Artifact pattern (no frame). Open: the frame shows Minimum Level 32 vs 31 in the data, left as is"
+    },
+    {
+      "id": "I28-dino-bracers-claw",
+      "op": "item_augment_slot",
+      "item": "Dinosaur Bone Bracers",
+      "old": "IoD: Accessory: Artifact Claw Slot",
+      "new": "IoD: Accessory: Claw Slot",
+      "evidence": "frame-confirmed",
+      "source": "frame nD86wbEZf3U e/f_00844.jpg"
+    },
+    {
+      "id": "I28-dino-bracers-horn",
+      "op": "item_augment_slot",
+      "item": "Dinosaur Bone Bracers",
+      "old": "IoD: Accessory: Artifact Horn Slot",
+      "new": "IoD: Accessory: Horn Slot",
+      "evidence": "frame-confirmed",
+      "source": "frame nD86wbEZf3U e/f_00844.jpg"
+    },
+    {
+      "id": "I01-dolorous-quality-legendary",
+      "op": "set_augment_amount",
+      "augment": "Dolorous Quality Damage (Legendary)",
+      "type": "Weapon_Damage",
+      "old": 4,
+      "new": 3,
+      "description": "+3 Quality bonus to Damage.",
+      "evidence": "tooltip",
+      "source": "tooltip frames 7EYI947Hgnk gear/f_00673, OLGPl2iyWPM s/f_00664, 4tX5FC3hjxA, z2qXRo6R7B0 read '+3 Quality bonus to Damage'; Builder XML says +4; every other Legendary Dolorous Quality augment is 3x the Heroic +1"
+    },
+    {
+      "id": "I33-spell-focus-i-value",
+      "op": "item_buff_field",
+      "items": [
+        "Magewright's Cloak",
+        "Magewright's Spectacles",
+        "Stormreaver's Napkin",
+        "Wizard's Ward (Level 16)",
+        "Wizard's Ward (Level 17)"
+      ],
+      "buff": "SpellFocus",
+      "field": "value1",
+      "old": 25,
+      "new": 1,
+      "evidence": "family-inferred",
+      "source": "ItemBuffs.xml template SpellFocus (DisplayText '%b1 Spell Focus %i1: %v1 %b1 bonus to the DC of all spells': the numeral %i1 is the rank and Value1 is the DC); the other 8 items carrying the buff hold Value1 = 1 with numeral I (Iron / Mithral Cloak of the Dragon, War Wizard's Amulet ...) and 2 with numeral II (Adamantine Cloak of the Dragon); the Builder's own Magewright's Cloak augment reads 'Magewright's Expertise: Spell Focus I: +1 to DCs for all spells'; the largest Spell Focus Mastery of the data is 9 (buff name and numeral 'I': Spell Focus I = +1 DC, not +25)"
+    },
+    {
+      "id": "I33-spell-focus-ii-value",
+      "op": "item_buff_field",
+      "items": [
+        "Wizard's Ward (Level 18)",
+        "Wizard's Ward (Level 23)",
+        "Wizard's Ward (Level 24)",
+        "Wizard's Ward (Level 25)"
+      ],
+      "buff": "SpellFocus",
+      "field": "value1",
+      "old": 50,
+      "new": 2,
+      "evidence": "family-inferred",
+      "source": "ItemBuffs.xml template SpellFocus (DisplayText '%b1 Spell Focus %i1: %v1 %b1 bonus to the DC of all spells': the numeral %i1 is the rank and Value1 is the DC); the other 8 items carrying the buff hold Value1 = 1 with numeral I (Iron / Mithral Cloak of the Dragon, War Wizard's Amulet ...) and 2 with numeral II (Adamantine Cloak of the Dragon); the Builder's own Magewright's Cloak augment reads 'Magewright's Expertise: Spell Focus I: +1 to DCs for all spells'; the largest Spell Focus Mastery of the data is 9 (buff name and numeral 'II': Spell Focus II = +2 DC, not +50)"
+    },
+    {
+      "id": "U81-draconic-knowledge-max-cl-cold",
+      "op": "tree_item_effect_amount",
+      "tree": "Dragonborn",
+      "item": "Dragonborn: Draconic Knowledge",
+      "type": "MaxCasterLevel",
+      "items": [
+        "Cold"
+      ],
+      "old": 2,
+      "new": 1,
+      "evidence": "release-notes",
+      "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Enhancement Tree Changes, Misc): \"Dragonborn's Draconic Knowledge bonus to Max Caster Level has been reduced to 1 (prev: 2)\". The Builder item text already says +1 Max Caster Level; its Acid effect holds 1, the Cold, Electric and Fire effects still 2."
+    },
+    {
+      "id": "U81-draconic-knowledge-max-cl-electric",
+      "op": "tree_item_effect_amount",
+      "tree": "Dragonborn",
+      "item": "Dragonborn: Draconic Knowledge",
+      "type": "MaxCasterLevel",
+      "items": [
+        "Electric"
+      ],
+      "old": 2,
+      "new": 1,
+      "evidence": "release-notes",
+      "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (same sentence as U81-draconic-knowledge-max-cl-cold)"
+    },
+    {
+      "id": "U81-draconic-knowledge-max-cl-fire",
+      "op": "tree_item_effect_amount",
+      "tree": "Dragonborn",
+      "item": "Dragonborn: Draconic Knowledge",
+      "type": "MaxCasterLevel",
+      "items": [
+        "Fire"
+      ],
+      "old": 2,
+      "new": 1,
+      "evidence": "release-notes",
+      "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (same sentence as U81-draconic-knowledge-max-cl-cold)"
+    },
+    {
+      "id": "U81-war-soul-war-caster-power",
+      "op": "tree_item_add_effect",
+      "tree": "War Soul",
+      "item": "War Soul: War caster: Haste",
+      "effect": {
+        "types": [
+          "MeleePower",
+          "RangedPower"
+        ],
+        "bonus": "Enhancement",
+        "amount": [
+          5
+        ]
+      },
+      "evidence": "release-notes",
+      "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Enhancement Tree Changes, Warpriest/War Soul): \"War Caster (Core 5) now grants +5 Melee and Ranged Power in addition to their other effects.\" War Soul names its Core 5 'War Caster' (Warpriest's is 'War Domain: Haste', which the Builder already updated: MeleePower+RangedPower 5)."
+    },
+    {
+      "id": "U81-war-soul-implacable-foe-power",
+      "op": "tree_item_add_effect",
+      "tree": "War Soul",
+      "item": "War Soul: Implacable Foe",
+      "effect": {
+        "types": [
+          "MeleePower",
+          "RangedPower"
+        ],
+        "bonus": "Enhancement",
+        "amount": [
+          10
+        ]
+      },
+      "evidence": "release-notes",
+      "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Enhancement Tree Changes, Warpriest/War Soul): \"Implacable Foe (Core 6) now grants +10 Melee and Ranged Power in addition to their other effects.\" The Builder already has it on Warpriest: Implacable Foe, not on War Soul."
+    },
+    {
+      "id": "PM-per-core-duplicate-negative-poison",
+      "op": "tree_display_effect_amount",
+      "tree": "Pale Master",
+      "display": "Pale Master: +5 Negative/Poison Spell Power per Core",
+      "old": 5,
+      "new": 0,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Pale_Master_Tree (read 2026-12-15): Core 1 Dark Reaping, Core 2 Pale Shroud, Core 3-5 Undead Augmentation I-III and Core 6 Embraced the Void each list ONE 'Passive Core Benefits' block of +5 Universal Spell Power, +5 Negative Energy Spell Power, +3 Negative Healing Amplification (5 per core, the arithmetic of the Dark Reaping text 'for each Core Ability in this tree, including this one'); https://ddocompendium.com/w/Undead_Augmentation_I shows the same single block. The Builder tree file carries that block twice on Cores 2 to 6: once as plain effects and once as the effects displayed 'per Core' (Negative/Poison), so a character with four cores was priced 35 Negative / Universal Spell Power and 21 Negative Healing Amplification instead of 20 / 12. The duplicate displayed 'per Core' effects are zeroed; the plain effects stay."
+    },
+    {
+      "id": "PM-per-core-duplicate-universal",
+      "op": "tree_display_effect_amount",
+      "tree": "Pale Master",
+      "display": "Pale Master: +5 Universal Spell Power per Core",
+      "old": 5,
+      "new": 0,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Pale_Master_Tree (read 2026-12-15): Core 1 Dark Reaping, Core 2 Pale Shroud, Core 3-5 Undead Augmentation I-III and Core 6 Embraced the Void each list ONE 'Passive Core Benefits' block of +5 Universal Spell Power, +5 Negative Energy Spell Power, +3 Negative Healing Amplification (5 per core, the arithmetic of the Dark Reaping text 'for each Core Ability in this tree, including this one'); https://ddocompendium.com/w/Undead_Augmentation_I shows the same single block. The Builder tree file carries that block twice on Cores 2 to 6: once as plain effects and once as the effects displayed 'per Core' (Negative/Poison), so a character with four cores was priced 35 Negative / Universal Spell Power and 21 Negative Healing Amplification instead of 20 / 12. The duplicate displayed 'per Core' effects are zeroed; the plain effects stay."
+    },
+    {
+      "id": "PM-per-core-duplicate-negative",
+      "op": "tree_display_effect_amount",
+      "tree": "Pale Master",
+      "display": "Pale Master: +3 Negative Healing Amplification per Core",
+      "old": 3,
+      "new": 0,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Pale_Master_Tree (read 2026-12-15): Core 1 Dark Reaping, Core 2 Pale Shroud, Core 3-5 Undead Augmentation I-III and Core 6 Embraced the Void each list ONE 'Passive Core Benefits' block of +5 Universal Spell Power, +5 Negative Energy Spell Power, +3 Negative Healing Amplification (5 per core, the arithmetic of the Dark Reaping text 'for each Core Ability in this tree, including this one'); https://ddocompendium.com/w/Undead_Augmentation_I shows the same single block. The Builder tree file carries that block twice on Cores 2 to 6: once as plain effects and once as the effects displayed 'per Core' (Negative/Poison), so a character with four cores was priced 35 Negative / Universal Spell Power and 21 Negative Healing Amplification instead of 20 / 12. The duplicate displayed 'per Core' effects are zeroed; the plain effects stay."
+    },
+    {
+      "id": "PM-scion-of-the-shadowfell-negative-power",
+      "op": "feat_effect_amount",
+      "feat": "Scion of the Shadowfell",
+      "type": "SpellPower",
+      "items": [
+        "Negative"
+      ],
+      "old": 40,
+      "new": 10,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Scion_of_the_Shadowfell (read 2026-12-15): '+10 Negative Spell Power', '+30 Universal Spell Power', '+20 Negative Healing Amplification', '+4 DCs of your Necromancy Spells', '+15% Negative Spell Critical Damage'. The Builder feat text (Epic.class.xml, Scion of the Shadowfell) says '+10 Negative Spell Power' too, but its SpellPower effect holds 40 (every other number of the feat matches the text and the page)."
+    },
+    {
+      "id": "VC-hidden-blades-iii-crit-multiplier-twice",
+      "op": "tree_item_drop_duplicate_effect",
+      "tree": "Vile Chemist",
+      "item": "Vile Chemist: Hidden Blades III",
+      "type": "WeaponCriticalMultiplierClass",
+      "items": ["Simple"],
+      "bonus": "Competence",
+      "old": 1,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Vile_Chemist_Tree (read 2026-12-15): Hidden Blades III (core 5) gives one '+1 Competence bonus to Critical Damage Multiplier' with a Simple Weapon in the main hand; the Builder item text says the same. The Builder tree file lists the effect twice on that item (identical type, items, bonus, amount and requirements), and the pool fuses identical entries of one source into stacks, so a Simple effect counted +2."
+    },
+    {
+      "id": "SAV-fire-greater-fire-affinity-no-max-cl",
+      "op": "tree_item_drop_effect_type",
+      "tree": "Fire Savant",
+      "item": "Fire Savant: Greater Fire Affinity",
+      "type": "MaxCasterLevelSpell",
+      "old": 1,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Greater_Fire_Affinity (MediaWiki API, read 2026-12-15, current revision 2026-11-01): '+1 Caster Level' when casting the tree's spells and no Maximum Caster Level line. The page history shows 'Maximum Caster Level' removed by the revision of 2020-06-04 (edit comment 'U46 Patch 2') and not restored by the 2022 and 2026 rewrites, while cores 5 and 6 of the same tree list '+1 Maximum Caster Level' (re-added in the 2026-11-01 rewrite of core 5). The Builder item carries one effect with CasterLevelSpell and MaxCasterLevelSpell at +1: only MaxCasterLevelSpell is dropped (confirmed by the official notes, read 2026-12-15: https://www.ddo.com/update-notes/ddo-update-46-2-release-notes, Update 46 Patch 2, Wednesday June 3rd 2020, Enhancements: \"The level 6 and level 12 core abilities from all four Sorcerer Elemental Savant trees no longer grant +1 Maximum Caster Level with the chosen element.\" Cores 3 and 4 are the level 6 and 12 cores in the Builder data; level C for the per-item mapping, the rule itself is official)."
+    },
+    {
+      "id": "SAV-fire-immolation-no-max-cl",
+      "op": "tree_item_drop_effect_type",
+      "tree": "Fire Savant",
+      "item": "Fire Savant: Immolation",
+      "type": "MaxCasterLevelSpell",
+      "old": 1,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Immolation (MediaWiki API, read 2026-12-15, current revision 2026-11-01): '+1 Caster Level' when casting the tree's spells and no Maximum Caster Level line. The page history shows 'Maximum Caster Level' removed by the revision of 2020-06-04 (edit comment 'U46 Patch 2') and not restored by the 2022 and 2026 rewrites, while cores 5 and 6 of the same tree list '+1 Maximum Caster Level' (re-added in the 2026-11-01 rewrite of core 5). The Builder item carries one effect with CasterLevelSpell and MaxCasterLevelSpell at +1: only MaxCasterLevelSpell is dropped (confirmed by the official notes, read 2026-12-15: https://www.ddo.com/update-notes/ddo-update-46-2-release-notes, Update 46 Patch 2, Wednesday June 3rd 2020, Enhancements: \"The level 6 and level 12 core abilities from all four Sorcerer Elemental Savant trees no longer grant +1 Maximum Caster Level with the chosen element.\" Cores 3 and 4 are the level 6 and 12 cores in the Builder data; level C for the per-item mapping, the rule itself is official)."
+    },
+    {
+      "id": "SAV-air-greater-air-affinity-no-max-cl",
+      "op": "tree_item_drop_effect_type",
+      "tree": "Air Savant",
+      "item": "Air Savant: Greater Air Affinity",
+      "type": "MaxCasterLevelSpell",
+      "old": 1,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Greater_Air_Affinity (MediaWiki API, read 2026-12-15, current revision 2026-11-01): '+1 Caster Level' when casting the tree's spells and no Maximum Caster Level line. The page history shows 'Maximum Caster Level' removed by the revision of 2020-06-04 (edit comment 'U46 Patch 2') and not restored by the 2022 and 2026 rewrites, while cores 5 and 6 of the same tree list '+1 Maximum Caster Level' (re-added in the 2026-11-01 rewrite of core 5). The Builder item carries one effect with CasterLevelSpell and MaxCasterLevelSpell at +1: only MaxCasterLevelSpell is dropped (confirmed by the official notes, read 2026-12-15: https://www.ddo.com/update-notes/ddo-update-46-2-release-notes, Update 46 Patch 2, Wednesday June 3rd 2020, Enhancements: \"The level 6 and level 12 core abilities from all four Sorcerer Elemental Savant trees no longer grant +1 Maximum Caster Level with the chosen element.\" Cores 3 and 4 are the level 6 and 12 cores in the Builder data; level C for the per-item mapping, the rule itself is official)."
+    },
+    {
+      "id": "SAV-air-conduction-no-max-cl",
+      "op": "tree_item_drop_effect_type",
+      "tree": "Air Savant",
+      "item": "Air Savant: Conduction",
+      "type": "MaxCasterLevelSpell",
+      "old": 1,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Conduction (MediaWiki API, read 2026-12-15, current revision 2026-11-01): '+1 Caster Level' when casting the tree's spells and no Maximum Caster Level line. The page history shows 'Maximum Caster Level' removed by the revision of 2020-06-04 (edit comment 'U46 Patch 2') and not restored by the 2022 and 2026 rewrites, while cores 5 and 6 of the same tree list '+1 Maximum Caster Level' (re-added in the 2026-11-01 rewrite of core 5). The Builder item carries one effect with CasterLevelSpell and MaxCasterLevelSpell at +1: only MaxCasterLevelSpell is dropped (confirmed by the official notes, read 2026-12-15: https://www.ddo.com/update-notes/ddo-update-46-2-release-notes, Update 46 Patch 2, Wednesday June 3rd 2020, Enhancements: \"The level 6 and level 12 core abilities from all four Sorcerer Elemental Savant trees no longer grant +1 Maximum Caster Level with the chosen element.\" Cores 3 and 4 are the level 6 and 12 cores in the Builder data; level C for the per-item mapping, the rule itself is official)."
+    },
+    {
+      "id": "SAV-earth-greater-earth-affinity-no-max-cl",
+      "op": "tree_item_drop_effect_type",
+      "tree": "Earth Savant",
+      "item": "Earth Savant: Greater Earth Affinity",
+      "type": "MaxCasterLevelSpell",
+      "old": 1,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Greater_Earth_Affinity (MediaWiki API, read 2026-12-15, current revision 2026-11-01): '+1 Caster Level' when casting the tree's spells and no Maximum Caster Level line. The page history shows 'Maximum Caster Level' removed by the revision of 2020-06-04 (edit comment 'U46 Patch 2') and not restored by the 2022 and 2026 rewrites, while cores 5 and 6 of the same tree list '+1 Maximum Caster Level' (re-added in the 2026-11-01 rewrite of core 5). The Builder item carries one effect with CasterLevelSpell and MaxCasterLevelSpell at +1: only MaxCasterLevelSpell is dropped (confirmed by the official notes, read 2026-12-15: https://www.ddo.com/update-notes/ddo-update-46-2-release-notes, Update 46 Patch 2, Wednesday June 3rd 2020, Enhancements: \"The level 6 and level 12 core abilities from all four Sorcerer Elemental Savant trees no longer grant +1 Maximum Caster Level with the chosen element.\" Cores 3 and 4 are the level 6 and 12 cores in the Builder data; level C for the per-item mapping, the rule itself is official)."
+    },
+    {
+      "id": "SAV-earth-crumbling-no-max-cl",
+      "op": "tree_item_drop_effect_type",
+      "tree": "Earth Savant",
+      "item": "Earth Savant: Crumbling",
+      "type": "MaxCasterLevelSpell",
+      "old": 1,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Crumbling (MediaWiki API, read 2026-12-15, current revision 2026-11-01): '+1 Caster Level' when casting the tree's spells and no Maximum Caster Level line. The page history shows 'Maximum Caster Level' removed by the revision of 2020-06-04 (edit comment 'U46 Patch 2') and not restored by the 2022 and 2026 rewrites, while cores 5 and 6 of the same tree list '+1 Maximum Caster Level' (re-added in the 2026-11-01 rewrite of core 5). The Builder item carries one effect with CasterLevelSpell and MaxCasterLevelSpell at +1: only MaxCasterLevelSpell is dropped (confirmed by the official notes, read 2026-12-15: https://www.ddo.com/update-notes/ddo-update-46-2-release-notes, Update 46 Patch 2, Wednesday June 3rd 2020, Enhancements: \"The level 6 and level 12 core abilities from all four Sorcerer Elemental Savant trees no longer grant +1 Maximum Caster Level with the chosen element.\" Cores 3 and 4 are the level 6 and 12 cores in the Builder data; level C for the per-item mapping, the rule itself is official)."
+    },
+    {
+      "id": "SAV-water-greater-water-affinity-no-max-cl",
+      "op": "tree_item_drop_effect_type",
+      "tree": "Water Savant",
+      "item": "Water Savant: Greater Water Affinity",
+      "type": "MaxCasterLevelSpell",
+      "old": 1,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Greater_Water_Affinity (MediaWiki API, read 2026-12-15, current revision 2026-11-01): '+1 Caster Level' when casting the tree's spells and no Maximum Caster Level line. The page history shows 'Maximum Caster Level' removed by the revision of 2020-06-04 (edit comment 'U46 Patch 2') and not restored by the 2022 and 2026 rewrites, while cores 5 and 6 of the same tree list '+1 Maximum Caster Level' (re-added in the 2026-11-01 rewrite of core 5). The Builder item carries one effect with CasterLevelSpell and MaxCasterLevelSpell at +1: only MaxCasterLevelSpell is dropped (confirmed by the official notes, read 2026-12-15: https://www.ddo.com/update-notes/ddo-update-46-2-release-notes, Update 46 Patch 2, Wednesday June 3rd 2020, Enhancements: \"The level 6 and level 12 core abilities from all four Sorcerer Elemental Savant trees no longer grant +1 Maximum Caster Level with the chosen element.\" Cores 3 and 4 are the level 6 and 12 cores in the Builder data; level C for the per-item mapping, the rule itself is official)."
+    },
+    {
+      "id": "SAV-water-hypothermia-no-max-cl",
+      "op": "tree_item_drop_effect_type",
+      "tree": "Water Savant",
+      "item": "Water Savant: Hypothermia",
+      "type": "MaxCasterLevelSpell",
+      "old": 1,
+      "evidence": "tooltip",
+      "source": "https://ddocompendium.com/w/Hypothermia (MediaWiki API, read 2026-12-15, current revision 2026-11-01): '+1 Caster Level' when casting the tree's spells and no Maximum Caster Level line. The page history shows 'Maximum Caster Level' removed by the revision of 2020-06-04 (edit comment 'U46 Patch 2') and not restored by the 2022 and 2026 rewrites, while cores 5 and 6 of the same tree list '+1 Maximum Caster Level' (re-added in the 2026-11-01 rewrite of core 5). The Builder item carries one effect with CasterLevelSpell and MaxCasterLevelSpell at +1: only MaxCasterLevelSpell is dropped (confirmed by the official notes, read 2026-12-15: https://www.ddo.com/update-notes/ddo-update-46-2-release-notes, Update 46 Patch 2, Wednesday June 3rd 2020, Enhancements: \"The level 6 and level 12 core abilities from all four Sorcerer Elemental Savant trees no longer grant +1 Maximum Caster Level with the chosen element.\" Cores 3 and 4 are the level 6 and 12 cores in the Builder data; level C for the per-item mapping, the rule itself is official)."
+    },
+    {
+      "id": "SAV-earth-apotheosis-no-alt-element-penalty",
+      "op": "tree_item_effect_amount",
+      "tree": "Earth Savant",
+      "item": "Earth Savant: Elemental Apotheosis: Earth",
+      "type": "CasterLevelSpell",
+      "old": -3,
+      "new": 0,
+      "evidence": "tooltip",
+      "source": "https://ddo.com/update-notes/ddo-update-81-4-release-notes (Sorc Savant Trees): \"Removed the caster level debuffs from the cores for alt-elements\". https://ddocompendium.com/w/Elemental_Apotheosis:_Earth (MediaWiki API, read 2026-12-15): the revision of 2026-11-01 (after U81.4) lists +1 Caster Level and +1 Maximum Caster Level for Acid and Earth spells in the form and in the passive, and no -3 / -3 for Air, Fire and Water spells nor -1 for Electric, Sonic and Air spells; the revisions of 2018 to 2022 list them (-3 / -3 in the form, -1 in the passive). The Builder item (game update 82.0.1 data) still carries one effect, CasterLevelSpell and MaxCasterLevelSpell -3 on 103 spells while in the Earth Elemental stance: both types go to 0 (one shared amount). Level C. The Fire, Air and Water Apotheosis pages of the same date still list the -3 / -3 in form (their passive -1 is gone): the release note and those three pages disagree, so they are NOT changed."
+    },
+    {
+      "id": "SAV-fire-apotheosis-no-alt-element-penalty",
+      "op": "tree_item_effect_amount",
+      "tree": "Fire Savant",
+      "item": "Fire Savant: Elemental Apotheosis: Fire",
+      "type": "CasterLevelSpell",
+      "old": -3,
+      "new": 0,
+      "evidence": "tooltip",
+      "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Update 81.4, released Wednesday, October 7th 2026, section 'Sorc Savant Trees', read 2026-12-15): \"Removed the caster level debuffs from the cores for alt-elements\". The sentence sits under the Savant trees as a whole (all four elements, no element named), so it covers the Fire, Air and Water Elemental forms as it covers Earth (entry SAV-earth-apotheosis-no-alt-element-penalty). The Builder item (game update 82.0.1 data) still carries the one effect CasterLevelSpell and MaxCasterLevelSpell -3 on 103 spells (one shared amount) on the other elements while in the Fire Elemental stance. The compendium page of the form (2026-11-01) still lists '-3 Caster Level / -3 Maximum Caster Level': the page lags the official note, which wins (the Earth page, edited the same day, was already updated). Level C."
+    },
+    {
+      "id": "SAV-air-apotheosis-no-alt-element-penalty",
+      "op": "tree_item_effect_amount",
+      "tree": "Air Savant",
+      "item": "Air Savant: Elemental Apotheosis: Air",
+      "type": "CasterLevelSpell",
+      "old": -3,
+      "new": 0,
+      "evidence": "tooltip",
+      "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Update 81.4, released Wednesday, October 7th 2026, section 'Sorc Savant Trees', read 2026-12-15): \"Removed the caster level debuffs from the cores for alt-elements\". The sentence sits under the Savant trees as a whole (all four elements, no element named), so it covers the Fire, Air and Water Elemental forms as it covers Earth (entry SAV-earth-apotheosis-no-alt-element-penalty). The Builder item (game update 82.0.1 data) still carries the one effect CasterLevelSpell and MaxCasterLevelSpell -3 on 103 spells (one shared amount) on the other elements while in the Air Elemental stance. The compendium page of the form (2026-11-01) still lists '-3 Caster Level / -3 Maximum Caster Level': the page lags the official note, which wins (the Earth page, edited the same day, was already updated). Level C."
+    },
+    {
+      "id": "SAV-water-apotheosis-no-alt-element-penalty",
+      "op": "tree_item_effect_amount",
+      "tree": "Water Savant",
+      "item": "Water Savant: Elemental Apotheosis: Water",
+      "type": "CasterLevelSpell",
+      "old": -3,
+      "new": 0,
+      "evidence": "tooltip",
+      "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Update 81.4, released Wednesday, October 7th 2026, section 'Sorc Savant Trees', read 2026-12-15): \"Removed the caster level debuffs from the cores for alt-elements\". The sentence sits under the Savant trees as a whole (all four elements, no element named), so it covers the Fire, Air and Water Elemental forms as it covers Earth (entry SAV-earth-apotheosis-no-alt-element-penalty). The Builder item (game update 82.0.1 data) still carries two effects: CasterLevelSpell and MaxCasterLevelSpell -3 on 103 spells, and CasterLevel and MaxCasterLevel -3 on Fire (this entry takes the first, entry SAV-water-apotheosis-no-alt-element-penalty-fire the second) on the other elements while in the Water Elemental stance. The compendium page of the form (2026-11-01) still lists '-3 Caster Level / -3 Maximum Caster Level': the page lags the official note, which wins (the Earth page, edited the same day, was already updated). Level C."
+    },
+    {
+      "id": "SAV-water-apotheosis-no-alt-element-penalty-fire",
+      "op": "tree_item_effect_amount",
+      "tree": "Water Savant",
+      "item": "Water Savant: Elemental Apotheosis: Water",
+      "type": "CasterLevel",
+      "old": -3,
+      "new": 0,
+      "evidence": "tooltip",
+      "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Update 81.4, released Wednesday, October 7th 2026, section 'Sorc Savant Trees', read 2026-12-15): \"Removed the caster level debuffs from the cores for alt-elements\". The sentence sits under the Savant trees as a whole (all four elements, no element named), so it covers the Fire, Air and Water Elemental forms as it covers Earth (entry SAV-earth-apotheosis-no-alt-element-penalty). The Builder item (game update 82.0.1 data) still carries two effects: CasterLevelSpell and MaxCasterLevelSpell -3 on 103 spells, and CasterLevel and MaxCasterLevel -3 on Fire (this entry takes the second, entry SAV-water-apotheosis-no-alt-element-penalty the first) on the other elements while in the Water Elemental stance. The compendium page of the form (2026-11-01) still lists '-3 Caster Level / -3 Maximum Caster Level': the page lags the official note, which wins (the Earth page, edited the same day, was already updated). Level C."
+    },
+    {
+      "id": "FIL-angelic-wings-usp-rare-effect",
+      "op": "filigree_effect_to_rare",
+      "filigree": "Angelic Wings: +6 Universal Spell Power",
+      "type": "UniversalSpellPower",
+      "old": 4,
+      "evidence": "tooltip",
+      "source": "Builder FiligreeSets/AngelicWings.Filigree.xml lines 164-184: the description reads '+6 Universal Spell Power / Rare: +4 Universal Spell Power', but the second Effect (amount 4) has no <Rare/> tag, unlike the sibling filigrees (Angelic Wings: +1 Charisma has <Rare/> on its MRR effect). The cache therefore credited the rare +4 on a non-rare copy. Level E from the description. Engine loop 137."
+    },
+    {
+      "id": "FATE-primal-resonance-mantle-hitpoints",
+      "op": "selection_effect_add_requirement",
+      "tree": "Fatesinger",
+      "item": "Fatesinger: Resonance of Fate",
+      "selection": "Primal Resonance",
+      "type": "Hitpoints",
+      "old": 25,
+      "requirement": {
+        "type": "Stance",
+        "item": [
+          "Mantle of Sound and Fury"
+        ]
+      },
+      "evidence": "tooltip",
+      "source": "Builder EnhancementTrees/Fatesinger.tree.xml lines 1198-1262: the Primal Resonance description says 'When using your Fatesinger Destiny Mantle, you gain +25 Maximum Hit Points, +10 Spell Resistance, +10 Healing Amplification', but those three Effect elements carry no Requirements block, while the sibling Martial, Arcane and Divine Resonance gate every mantle effect on the Mantle of Sound and Fury stance. Level E from the text. Engine loop 137."
+    },
+    {
+      "id": "FATE-primal-resonance-mantle-spellresistance",
+      "op": "selection_effect_add_requirement",
+      "tree": "Fatesinger",
+      "item": "Fatesinger: Resonance of Fate",
+      "selection": "Primal Resonance",
+      "type": "SpellResistance",
+      "old": 10,
+      "requirement": {
+        "type": "Stance",
+        "item": [
+          "Mantle of Sound and Fury"
+        ]
+      },
+      "evidence": "tooltip",
+      "source": "Builder EnhancementTrees/Fatesinger.tree.xml lines 1198-1262: the Primal Resonance description says 'When using your Fatesinger Destiny Mantle, you gain +25 Maximum Hit Points, +10 Spell Resistance, +10 Healing Amplification', but those three Effect elements carry no Requirements block, while the sibling Martial, Arcane and Divine Resonance gate every mantle effect on the Mantle of Sound and Fury stance. Level E from the text. Engine loop 137."
+    },
+    {
+      "id": "FATE-primal-resonance-mantle-healingamplification",
+      "op": "selection_effect_add_requirement",
+      "tree": "Fatesinger",
+      "item": "Fatesinger: Resonance of Fate",
+      "selection": "Primal Resonance",
+      "type": "HealingAmplification",
+      "old": 10,
+      "requirement": {
+        "type": "Stance",
+        "item": [
+          "Mantle of Sound and Fury"
+        ]
+      },
+      "evidence": "tooltip",
+      "source": "Builder EnhancementTrees/Fatesinger.tree.xml lines 1198-1262: the Primal Resonance description says 'When using your Fatesinger Destiny Mantle, you gain +25 Maximum Hit Points, +10 Spell Resistance, +10 Healing Amplification', but those three Effect elements carry no Requirements block, while the sibling Martial, Arcane and Divine Resonance gate every mantle effect on the Mantle of Sound and Fury stance. Level E from the text. Engine loop 137."
+    },
+    {
+      "id": "WPN-hand-and-a-half-not-two-handed",
+      "op": "weapon_group_drop",
+      "group": "Two Handed",
+      "while_in": "Hand and a Half",
+      "weapons": [
+        "Morningstar",
+        "Warhammer"
+      ],
+      "evidence": "release-notes",
+      "source": "DDO Builder ChangeHistory.txt, build 2.0.0.88 (2026-12-10): 'Morningstar and Warhammer are now classed as two handed weapons so that strikethrough will correctly apply to them'. They stay in the group 'Hand and a Half' and their item files keep both weapon slots: a shield or a second weapon is legal. The engine reads 'Two Handed' as 'no off hand' (legal.gear_check, gearsets.is_two_handed, moves.gate), as the Two Handed Fighting stance and as the doubled Power Attack bonus on top of the one-handed one, so the group is dropped and the rule stays the one of builds up to 2.0.0.86. Known limit: the Two Handed Fighting strikethrough of a warhammer or morningstar held with a shield, an orb or nothing is not counted."
+    }
+  ]
+}

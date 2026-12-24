@@ -1,0 +1,1761 @@
+{
+ "_doc": "Per-spell cooldown, SP cost and DoT stacks after U81.4, read from ddocompendium.com spell pages (MediaWiki API wikitext, page revisions 2026-10-19 .. 2026-11-21, all after U81.4 of 2026-10-07). Evidence E (official-data mirror kept by players; no in-game check). cooldown_by_class: per-class values when the page lists them (Wizard / Blight Caster usually slower than Sorcerer / Wild Mage); \"*\" = the page default. Fetched 2026-12-06 by spells.py audit wave \"engine-dps-fidelity\". ddowiki.com refused automated fetches (HTTP 403), so there is no second source.",
+ "spells": {
+  "Acid Blast": {
+   "cooldown_s": 3.0,
+   "cooldown_by_class": {
+    "Blight Caster": 3.0,
+    "Wizard": 3.0,
+    "Sorcerer": 2.0,
+    "Wild Mage": 2.0
+   },
+   "sp_cost": 15.0,
+   "src": "https://ddocompendium.com/w/Acid_Blast",
+   "rev": "last edited 20 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Acid Concentration": {
+   "cooldown_s": 4.0,
+   "dot_stacks": 3,
+   "dot_interval_s": 2,
+   "dot_duration_s": 16,
+   "sp_cost": 9.0,
+   "src": "https://ddocompendium.com/w/Acid_Concentration",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Acid Fog": {
+   "cooldown_s": 10.0,
+   "cooldown_by_class": {
+    "Blight Caster": 10.0,
+    "Wizard": 10.0,
+    "Sorcerer": 6.0,
+    "Wild Mage": 6.0
+   },
+   "dot_interval_s": 2,
+   "sp_cost": 35.0,
+   "src": "https://ddocompendium.com/w/Acid_Fog",
+   "rev": "last edited 24 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class. Cloud: damage every 2 s to targets in cloud; cloud duration not captured"
+  },
+  "Acid Rain": {
+   "cooldown_s": 5.0,
+   "cooldown_by_class": {
+    "Blight Caster": 5.0,
+    "Wizard": 5.0,
+    "Sorcerer": 4.0,
+    "Wild Mage": 4.0
+   },
+   "dot_interval_s": 2,
+   "dot_duration_s": 8,
+   "sp_cost": 15.0,
+   "src": "https://ddocompendium.com/w/Acid_Rain",
+   "rev": "last edited 20 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Acid Spray": {
+   "cooldown_s": 2.0,
+   "cooldown_by_class": {
+    "Wizard": 2.0,
+    "Blight Caster": 2.0,
+    "Sorcerer": 1.5,
+    "Wild Mage": 1.5
+   },
+   "sp_cost": 4.0,
+   "src": "https://ddocompendium.com/w/Acid_Spray",
+   "rev": "last edited 19 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Acid Well": {
+   "cooldown_s": 9.0,
+   "cooldown_by_class": {
+    "Blight Caster": 9.0,
+    "Wizard": 9.0,
+    "Sorcerer": 6.0,
+    "Wild Mage": 6.0
+   },
+   "sp_cost": 40.0,
+   "src": "https://ddocompendium.com/w/Acid_Well",
+   "rev": "last edited 20 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Acolyte's Breath: Black": {
+   "cooldown_s": 12.0,
+   "sp_cost": 10.0,
+   "src": "https://ddocompendium.com/w/Acolyte's_Breath:_Black",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Acolyte's Breath: Blue": {
+   "cooldown_s": 12.0,
+   "sp_cost": 10.0,
+   "src": "https://ddocompendium.com/w/Acolyte's_Breath:_Blue",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Acolyte's Breath: Green": {
+   "cooldown_s": 12.0,
+   "sp_cost": 10.0,
+   "src": "https://ddocompendium.com/w/Acolyte's_Breath:_Green",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Acolyte's Breath: Red": {
+   "cooldown_s": 12.0,
+   "sp_cost": 10.0,
+   "src": "https://ddocompendium.com/w/Acolyte's_Breath:_Red",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Acolyte's Breath: White": {
+   "cooldown_s": 12.0,
+   "sp_cost": 10.0,
+   "src": "https://ddocompendium.com/w/Acolyte's_Breath:_White",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Ball Lightning": {
+   "cooldown_s": 4.0,
+   "cooldown_by_class": {
+    "Stormsinger": 4.0,
+    "Wizard": 4.0,
+    "Sorcerer": 3.0,
+    "Wild Mage": 3.0
+   },
+   "sp_cost": 20.0,
+   "src": "https://ddocompendium.com/w/Ball_Lightning",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Bitter Frost Burst": {
+   "cooldown_s": 3.0,
+   "sp_cost": 15.0,
+   "src": "https://ddocompendium.com/w/Bitter_Frost_Burst",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Black Dragon Bolt": {
+   "cooldown_s": 6.0,
+   "cooldown_by_class": {
+    "Blight Caster": 6.0,
+    "Wizard": 6.0,
+    "Dragon Disciple": 6.0,
+    "Sorcerer": 3.25,
+    "Wild Mage": 3.25
+   },
+   "dot_duration_s": 8,
+   "sp_cost": 10.0,
+   "src": "https://ddocompendium.com/w/Black_Dragon_Bolt",
+   "rev": "last edited 20 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class. Damage reapplies 3 additional times over 8 s (exact interval not stated)"
+  },
+  "Blade Barrier": {
+   "cooldown_s": 5.0,
+   "sp_cost": 35.0,
+   "src": "https://ddocompendium.com/w/Blade_Barrier",
+   "rev": "last edited 23 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Blast Rod": {
+   "cooldown_s": 3.0,
+   "sp_cost": 15.0,
+   "src": "https://ddocompendium.com/w/Blast_Rod",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Blighted Breath": {
+   "cooldown_s": 2.0,
+   "sp_cost": 20.0,
+   "src": "https://ddocompendium.com/w/Blighted_Breath",
+   "rev": "last edited 24 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Body of the Sun": {
+   "cooldown_s": 15.0,
+   "dot_interval_s": 3,
+   "sp_cost": 30.0,
+   "src": "https://ddocompendium.com/w/Body_of_the_Sun",
+   "rev": "last edited 24 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. Aura: damage every 3 s to nearby enemies; duration not stated"
+  },
+  "Burning Blood": {
+   "cooldown_s": 5.0,
+   "dot_stacks": 5,
+   "dot_interval_s": 2,
+   "dot_duration_s": 10,
+   "sp_cost": 6.0,
+   "src": "https://ddocompendium.com/w/Burning_Blood",
+   "rev": "last edited 20 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. dot_stacks 5: U81.4 notes \"Burning Blood now does 1d6 acid+(1 per caster level)/1d6 fire +1(per caster level) up from every other caster level and now stacks 5 times\" (engine loop 33; the page text, 1 to 8 dice and no stack line, predates the notes). Inert while the 5 s cooldown exceeds duration / stacks (10 / 5 = 2 s)"
+  },
+  "Celestial Bombardment": {
+   "cooldown_s": 12.0,
+   "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes",
+   "rev": "official release notes, 2026-10-07",
+   "note": "U81.4 notes: \"Celestial Bombardment goes from 1d6+9x3 to 1d6+3x3 and its cooldown has been reduced to 12 seconds.\" Spells.xml text still says 60 s. Release notes only: no compendium page read (engine loop 33 U81.x audit)."
+  },
+  "Burning Hands": {
+   "cooldown_s": 2.0,
+   "cooldown_by_class": {
+    "Wizard": 2.0,
+    "Sorcerer": 1.5,
+    "Wild Mage": 1.5
+   },
+   "sp_cost": 4.0,
+   "src": "https://ddocompendium.com/w/Burning_Hands",
+   "rev": "last edited 19 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Call Lightning": {
+   "cooldown_s": 2.0,
+   "sp_cost": 4.0,
+   "src": "https://ddocompendium.com/w/Call_Lightning",
+   "rev": "last edited 24 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Call Lightning Storm": {
+   "cooldown_s": 5.0,
+   "sp_cost": 30.0,
+   "src": "https://ddocompendium.com/w/Call_Lightning_Storm",
+   "rev": "last edited 24 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Caustic Overload": {
+   "cooldown_s": 4.0,
+   "sp_cost": 20.0,
+   "src": "https://ddocompendium.com/w/Caustic_Overload",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Caustic Solvent": {
+   "cooldown_s": 3.0,
+   "dot_stacks": 3,
+   "dot_interval_s": 3,
+   "dot_duration_s": 9,
+   "sp_cost": 15.0,
+   "src": "https://ddocompendium.com/w/Caustic_Solvent",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Chain Lightning": {
+   "cooldown_s": 4.5,
+   "cooldown_by_class": {
+    "Stormsinger": 4.5,
+    "Wizard": 4.5,
+    "Artificer": 4.5,
+    "Sorcerer": 2.75,
+    "Wild Mage": 2.75,
+    "Dragon Disciple": 5.0
+   },
+   "sp_cost": 25.0,
+   "src": "https://ddocompendium.com/w/Chain_Lightning",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Chain Missiles": {
+   "cooldown_s": 3.0,
+   "cooldown_by_class": {
+    "Wizard": 3.0,
+    "Arcane Trickster": 3.0,
+    "Sorcerer": 2.0,
+    "Wild Mage": 2.0
+   },
+   "sp_cost": 15.0,
+   "src": "https://ddocompendium.com/w/Chain_Missiles",
+   "rev": "last edited 20 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Chaos Bolt": {
+   "cooldown_s": 3.0,
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Chaos_Bolt",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Chaos Hammer": {
+   "cooldown_s": 4.0,
+   "sp_cost": 15.0,
+   "src": "https://ddocompendium.com/w/Chaos_Hammer",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Chaos Sphere": {
+   "cooldown_s": 3.0,
+   "sp_cost": 10.0,
+   "src": "https://ddocompendium.com/w/Chaos_Sphere",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Chill Touch": {
+   "cooldown_s": 2.0,
+   "cooldown_by_class": {
+    "Wizard": 2.0,
+    "Blight Caster": 2.0,
+    "Sorcerer": 1.0,
+    "Wild Mage": 1.0
+   },
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Chill_Touch",
+   "rev": "last edited 19 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Cindersmoke": {
+   "cooldown_s": 4.0,
+   "sp_cost": 20.0,
+   "src": "https://ddocompendium.com/w/Cindersmoke",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Cloudkill": {
+   "cooldown_s": 9.0,
+   "cooldown_by_class": {
+    "Wizard": 9.0,
+    "Blight Caster": 9.0,
+    "Sorcerer": 4.5,
+    "Wild Mage": 4.5
+   },
+   "sp_cost": 30.0,
+   "src": "https://ddocompendium.com/w/Cloudkill",
+   "rev": "last edited 19 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class. Cloud damage; no tick interval stated"
+  },
+  "Cold Breath": {
+   "cooldown_s": 2.0,
+   "sp_cost": 20.0,
+   "src": "https://ddocompendium.com/w/Cold_Breath",
+   "rev": "last edited 24 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Cold Spike": {
+   "cooldown_s": 6.0,
+   "sp_cost": 8.0,
+   "src": "https://ddocompendium.com/w/Cold_Spike",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Cometfall": {
+   "cooldown_s": 5.0,
+   "sp_cost": 35.0,
+   "src": "https://ddocompendium.com/w/Cometfall",
+   "rev": "last edited 23 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Cone of Cold": {
+   "cooldown_s": 4.0,
+   "cooldown_by_class": {
+    "Wizard": 4.0,
+    "Dragon Disciple": 4.0,
+    "Sorcerer": 2.5,
+    "Wild Mage": 2.5
+   },
+   "sp_cost": 20.0,
+   "src": "https://ddocompendium.com/w/Cone_of_Cold",
+   "rev": "last edited 19 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Corrode Weapons": {
+   "cooldown_s": 6.0,
+   "sp_cost": 8.0,
+   "src": "https://ddocompendium.com/w/Corrode_Weapons",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Creeping Cold": {
+   "cooldown_s": 8.0,
+   "dot_stacks": 10,
+   "dot_interval_s": 2,
+   "dot_duration_s": 16,
+   "sp_cost": 6.0,
+   "src": "https://ddocompendium.com/w/Creeping_Cold",
+   "rev": "last edited 24 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Creeping Doom": {
+   "cooldown_s": 2.0,
+   "dot_interval_s": 2,
+   "dot_duration_s": 16,
+   "sp_cost": 30.0,
+   "src": "https://ddocompendium.com/w/Creeping_Doom",
+   "rev": "last edited 24 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Death Aura": {
+   "cooldown_s": 5.0,
+   "dot_interval_s": 3,
+   "sp_cost": 25.0,
+   "src": "https://ddocompendium.com/w/Death_Aura",
+   "rev": "last edited 21 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. Aura: damage every 3 s while inside; description says caster level but notes say it is actually 1/2 CL"
+  },
+  "Deific Vengeance": {
+   "cooldown_s": 3.0,
+   "sp_cost": 6.0,
+   "src": "https://ddocompendium.com/w/Deific_Vengeance",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Delayed Blast Fireball": {
+   "cooldown_s": 5.0,
+   "cooldown_by_class": {
+    "Warlock": 5.0,
+    "Wizard": 5.0,
+    "Sorcerer": 3.0,
+    "Wild Mage": 3.0,
+    "Dragon Disciple": 6.0
+   },
+   "sp_cost": 25.0,
+   "src": "https://ddocompendium.com/w/Delayed_Blast_Fireball",
+   "rev": "last edited 20 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class. Parent page says cooldown \"See specific sub spell\"; values from sub-spell (Instant) page, SP 25. Trap sub-spell: 15 (Warlock, Wizard), 10 (Sorcerer, Wild Mage), SP 12. coo"
+  },
+  "Destruction": {
+   "cooldown_s": 8.0,
+   "sp_cost": 40.0,
+   "src": "https://ddocompendium.com/w/Destruction_(Spell)",
+   "rev": "last edited 23 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. The \"Destruction\" page is a disambiguation (2019); spell page used"
+  },
+  "Disintegrate": {
+   "cooldown_s": 5.0,
+   "sp_cost": 15.0,
+   "src": "https://ddocompendium.com/w/Disintegrate",
+   "rev": "last edited 25 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Disrupt Undead": {
+   "cooldown_s": 2.0,
+   "cooldown_by_class": {
+    "Wizard": 2.0,
+    "Sorcerer": 1.5,
+    "Wild Mage": 1.5
+   },
+   "sp_cost": 5.0,
+   "src": "https://ddocompendium.com/w/Disrupt_Undead",
+   "rev": "last edited 19 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Divine Punishment": {
+   "cooldown_s": 8.0,
+   "dot_stacks": 3,
+   "dot_interval_s": 2,
+   "dot_duration_s": 16,
+   "sp_cost": 25.0,
+   "src": "https://ddocompendium.com/w/Divine_Punishment",
+   "rev": "last edited 22 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Draconic Burst: Acid": {
+   "cooldown_s": 5.0,
+   "sp_cost": 20.0,
+   "src": "https://ddocompendium.com/w/Draconic_Burst:_Acid",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Draconic Burst: Cold": {
+   "cooldown_s": 5.0,
+   "sp_cost": 20.0,
+   "src": "https://ddocompendium.com/w/Draconic_Burst:_Cold",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Draconic Burst: Electric": {
+   "cooldown_s": 5.0,
+   "sp_cost": 20.0,
+   "src": "https://ddocompendium.com/w/Draconic_Burst:_Electric",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Draconic Burst: Fire": {
+   "cooldown_s": 5.0,
+   "sp_cost": 20.0,
+   "src": "https://ddocompendium.com/w/Draconic_Burst:_Fire",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Draconic Burst: Poison": {
+   "cooldown_s": 5.0,
+   "sp_cost": 20.0,
+   "src": "https://ddocompendium.com/w/Draconic_Burst:_Poison",
+   "rev": "last edited 6 November 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Earthquake": {
+   "cooldown_s": 4.0,
+   "dot_interval_s": 3,
+   "dot_duration_s": 30,
+   "sp_cost": 45.0,
+   "src": "https://ddocompendium.com/w/Earthquake",
+   "rev": "last edited 24 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. Every 3 s knockdown+damage, lasts 30 s"
+  },
+  "Eladar's Electric Surge": {
+   "cooldown_s": 5.0,
+   "dot_stacks": 5,
+   "dot_interval_s": 2,
+   "dot_duration_s": 20,
+   "sp_cost": 6.0,
+   "src": "https://ddocompendium.com/w/Eladar's_Electric_Surge",
+   "rev": "last edited 25 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check"
+  },
+  "Electric Loop": {
+   "cooldown_s": 2.25,
+   "cooldown_by_class": {
+    "Stormsinger": 2.25,
+    "Wizard": 2.25,
+    "Sorcerer": 1.75,
+    "Wild Mage": 1.75
+   },
+   "sp_cost": 10.0,
+   "src": "https://ddocompendium.com/w/Electric_Loop",
+   "rev": "last edited 19 October 2026",
+   "note": "Compendium only; ddowiki returned HTTP 403 so no wiki cross-check. cooldown_s = first-listed class value; see cooldown_by_class"
+  },
+  "Elemental Prod": {
+   "cooldown_s": 6,
+   "sp_cost": 4,
+   "src": "https://ddocompendium.com/w/Elemental_Prod",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Empty Bottle": {
+   "cooldown_s": 0.75,
+   "src": "https://ddocompendium.com/w/Cantrip:_Empty_Bottle",
+   "rev": "2026-10-08",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Cantrip (Alchemist); page 'Cantrip: Empty Bottle', no SP cost (cantrip); scales with 75% spell power. Plain 'Empty Bottle' page is empty"
+  },
+  "Enervation": {
+   "cooldown_s": 4.0,
+   "cooldown_by_class": {
+    "*": 4.0,
+    "Wizard": 4.0,
+    "Warlock": 4.0,
+    "Acolyte of the Skin": 4.0,
+    "Sorcerer": 2.25,
+    "Wild Mage": 2.25
+   },
+   "dot_stacks": 5,
+   "sp_cost": 10,
+   "src": "https://ddocompendium.com/w/Enervation",
+   "rev": "2026-10-21T20:21:35Z",
+   "note": "Compendium page after U81.4 (raw template: SpellCooldown Second 4 for Wlk / aots / Wiz, 2.25 for Sor / Wm; 'Stacks up to 5 times'). The U81.4 notes say 'Cooldown reduced to 5 seconds' for the group: the later page is followed. No tick interval or duration on the page (rules.json extra_spells Enervation takes 2 s / 16 s from the sibling DoTs, level M). Engine loop 34."
+  },
+  "Enveloping Swarm": {
+   "cooldown_s": 5,
+   "dot_stacks": 5,
+   "dot_interval_s": 2,
+   "dot_duration_s": 16,
+   "sp_cost": 10,
+   "src": "https://ddocompendium.com/w/Enveloping_Swarm",
+   "rev": "2026-10-24",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). 1d6 acid +2/CL every 2s for 16s, stacks up to 5"
+  },
+  "Evard's Black Tentacles": {
+   "cooldown_s": 20,
+   "dot_interval_s": 2,
+   "dot_duration_s": 10,
+   "sp_cost": 30,
+   "src": "https://ddocompendium.com/w/Evard's_Black_Tentacles",
+   "rev": "2026-10-21",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Zone 10s, damage 1d4/CL every 2s (+1d4/CL if entangled); no stacking stated"
+  },
+  "Finger of Death": {
+   "cooldown_by_class": {
+    "Druid": 8.0,
+    "Blight Caster": 8.0,
+    "Wizard": 8.0,
+    "Warlock": 8.0,
+    "Acolyte of the Skin": 8.0,
+    "Sorcerer": 6.0,
+    "Wild Mage": 6.0
+   },
+   "sp_cost": 40,
+   "src": "https://ddocompendium.com/w/Finger_of_Death",
+   "rev": "2026-10-20",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Fire Seeds": {
+   "cooldown_s": 5,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Fire_Seeds",
+   "rev": "2026-10-24",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). 30s duration is for the trap variant; thrown/trap SP cost differs (trap reduced, value not stated)"
+  },
+  "Fire Storm": {
+   "cooldown_s": 6,
+   "sp_cost": 25,
+   "src": "https://ddocompendium.com/w/Fire_Storm",
+   "rev": "2026-10-23",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Duration 8s listed; damage described as single hit, no tick stated"
+  },
+  "Fire Trap": {
+   "cooldown_by_class": {
+    "Artificer": 30.0,
+    "Druid": 30.0,
+    "Wizard": 30.0,
+    "Sorcerer": 25.0,
+    "Wild Mage": 25.0
+   },
+   "sp_cost": 8,
+   "src": "https://ddocompendium.com/w/Fire_Trap",
+   "rev": "2026-10-20",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Fireball": {
+   "cooldown_by_class": {
+    "Wizard": 3.0,
+    "Sorcerer": 2.0,
+    "Wild Mage": 2.0
+   },
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Fireball",
+   "rev": "2026-10-20",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Flame Concentration": {
+   "cooldown_s": 4,
+   "dot_stacks": 3,
+   "dot_interval_s": 2,
+   "dot_duration_s": 16,
+   "sp_cost": 9,
+   "src": "https://ddocompendium.com/w/Flame_Concentration",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Alchemist; burn every 2s for 16s, may stack 3 times"
+  },
+  "Flame Strike": {
+   "cooldown_s": 4,
+   "sp_cost": 20,
+   "src": "https://ddocompendium.com/w/Flame_Strike",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Flaming Sphere": {
+   "cooldown_by_class": {
+    "Druid": 60.0,
+    "Wizard": 60.0,
+    "Sorcerer": 30.0,
+    "Wild Mage": 30.0
+   },
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Flaming_Sphere",
+   "rev": "2026-10-24",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Duration 1 minute; no tick interval stated"
+  },
+  "Force Missiles": {
+   "cooldown_by_class": {
+    "Wizard": 4.0,
+    "Arcane Trickster": 4.0,
+    "Sorcerer": 2.25,
+    "Wild Mage": 2.25
+   },
+   "sp_cost": 8,
+   "src": "https://ddocompendium.com/w/Force_Missiles",
+   "rev": "2026-10-25",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Frost Concentration": {
+   "cooldown_s": 4,
+   "dot_stacks": 3,
+   "dot_interval_s": 2,
+   "dot_duration_s": 16,
+   "sp_cost": 9,
+   "src": "https://ddocompendium.com/w/Frost_Concentration",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Alchemist; cold DoT every 2s for 16s, stacks 3 times"
+  },
+  "Frost Lance": {
+   "cooldown_by_class": {
+    "Wizard": 3.0,
+    "Sorcerer": 2.0,
+    "Wild Mage": 2.0,
+    "Arcane Trickster": 2.0
+   },
+   "sp_cost": 4,
+   "src": "https://ddocompendium.com/w/Frost_Lance",
+   "rev": "2026-10-25",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Glyph of Warding": {
+   "cooldown_s": 15,
+   "sp_cost": 6,
+   "src": "https://ddocompendium.com/w/Glyph_of_Warding",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Trap, 30s duration"
+  },
+  "Gold Breath": {
+   "cooldown_s": 6,
+   "sp_cost": 30,
+   "src": "https://ddocompendium.com/w/Gold_Breath",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Grasping Thorns": {
+   "cooldown_s": 20,
+   "dot_interval_s": 2,
+   "dot_duration_s": 10,
+   "sp_cost": 30,
+   "src": "https://ddocompendium.com/w/Grasping_Thorns",
+   "rev": "2026-10-24",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). 1d7 piercing every 2s while entangled in 10s zone; no stacking stated"
+  },
+  "Grease": {
+   "cooldown_by_class": {
+    "Artificer": 2.0,
+    "Bard": 2.0,
+    "Stormsinger": 2.0,
+    "Warlock": 2.0,
+    "Acolyte of the Skin": 2.0,
+    "Wizard": 2.0,
+    "Sorcerer": 1.5,
+    "Wild Mage": 1.5
+   },
+   "sp_cost": 6,
+   "src": "https://ddocompendium.com/w/Grease",
+   "rev": "2026-10-19",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Burning-grease damage 'every few seconds', interval not stated"
+  },
+  "Greater Creeping Cold": {
+   "cooldown_s": 8,
+   "dot_stacks": 10,
+   "dot_interval_s": 2,
+   "dot_duration_s": 16,
+   "sp_cost": 10,
+   "src": "https://ddocompendium.com/w/Greater_Creeping_Cold",
+   "rev": "2026-10-24",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). 1d6+1/CL cold every 2s for 16s; stacks 10 times, each cast applies two stacks"
+  },
+  "Greater Glyph of Warding": {
+   "cooldown_s": 15,
+   "sp_cost": 12,
+   "src": "https://ddocompendium.com/w/Greater_Glyph_of_Warding",
+   "rev": "2026-10-23",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Greater Shout": {
+   "cooldown_by_class": {
+    "Bard": 6.0,
+    "Stormsinger": 6.0,
+    "Wizard": 6.0,
+    "Sorcerer": 3.0,
+    "Wild Mage": 3.0
+   },
+   "sp_cost": 30,
+   "src": "https://ddocompendium.com/w/Greater_Shout",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Greater Venom Vial": {
+   "cooldown_s": 6,
+   "sp_cost": 6,
+   "src": "https://ddocompendium.com/w/Greater_Venom_Vial",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Alchemist; 20s duration is the Contaminated debuff, not a DoT"
+  },
+  "Harm": {
+   "cooldown_s": 5,
+   "sp_cost": 35,
+   "src": "https://ddocompendium.com/w/Harm",
+   "rev": "2026-10-23",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Heartstopper Poison": {
+   "cooldown_s": 3,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Heartstopper_Poison",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Holy Smite": {
+   "cooldown_s": 4,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Holy_Smite",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Duration 6s is the blind"
+  },
+  "Horrid Wilting": {
+   "cooldown_s": 6,
+   "sp_cost": 20,
+   "src": "https://ddocompendium.com/w/Horrid_Wilting",
+   "rev": "2026-10-20",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Ice Flowers": {
+   "cooldown_s": 2,
+   "sp_cost": 20,
+   "src": "https://ddocompendium.com/w/Ice_Flowers",
+   "rev": "2026-10-24",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Duration 8s listed; damage described as single burst"
+  },
+  "Ice Storm": {
+   "cooldown_by_class": {
+    "Druid": 3.5,
+    "Blight Caster": 3.5,
+    "Wizard": 3.5,
+    "Sorcerer": 2.25,
+    "Wild Mage": 2.25
+   },
+   "sp_cost": 25,
+   "src": "https://ddocompendium.com/w/Ice_Storm",
+   "rev": "2026-10-21",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Zone 30s; tick interval not stated"
+  },
+  "Iceberg": {
+   "cooldown_by_class": {
+    "Wizard": 9.0,
+    "Sorcerer": 6.0
+   },
+   "sp_cost": 20,
+   "src": "https://ddocompendium.com/w/Iceberg",
+   "rev": "2026-10-26",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Wild Mage has the spell at level 9 but the page lists cooldown only for Wizard and Sorcerer"
+  },
+  "Incendiary Cloud": {
+   "cooldown_s": 12,
+   "dot_interval_s": 2,
+   "dot_duration_s": 30,
+   "sp_cost": 45,
+   "src": "https://ddocompendium.com/w/Incendiary_Cloud",
+   "rev": "2026-10-20",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). 2d4+1/CL fire every 2s, 30s cloud; no stacking stated"
+  },
+  "Incinerating Wave": {
+   "cooldown_s": 4,
+   "src": "https://ddocompendium.com/w/Incinerating_Wave_(Spell)",
+   "rev": "2026-12-06",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Sacred Fist spell (costs 18 Ki, no SP). Disambiguation page; spell page 'Incinerating_Wave_(Spell)' dateModified 2022-09-07 (predates U81.4, may be stale)"
+  },
+  "Inflict Critical Wounds": {
+   "cooldown_s": 4.0,
+   "sp_cost": 20,
+   "src": "https://ddocompendium.com/w/Inflict_Critical_Wounds",
+   "rev": "2026-10-22T23:39:58Z",
+   "note": "(page revision 2026-10-22T23:39:58Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}"
+  },
+  "Insidious Spores": {
+   "cooldown_s": 5,
+   "dot_interval_s": 2,
+   "dot_duration_s": 12,
+   "sp_cost": 50,
+   "src": "https://ddocompendium.com/w/Insidious_Spores",
+   "rev": "2026-10-24",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Poison/rust + Wis/Int damage every 2s for 12s; additional castings increase the duration (no stack count)"
+  },
+  "Ki Bolt": {
+   "cooldown_s": 2,
+   "src": "https://ddocompendium.com/w/Ki_Bolt_(Spell)",
+   "rev": "2026-10-24",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Sacred Fist spell (costs 10 Ki, no SP). Page 'Ki_Bolt_(Spell)'"
+  },
+  "Lesser Death Aura": {
+   "cooldown_by_class": {
+    "Wizard": 2.5,
+    "Sorcerer": 1.75,
+    "Wild Mage": 1.75
+   },
+   "dot_interval_s": 2,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Lesser_Death_Aura",
+   "rev": "2026-10-21",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Aura 24s + 3s per CL (max 20); page is inconsistent: dice line says every 2s, description says every 3s. Tick interval 2 kept from the dice line (level D, conflict recorded, engine loop 16 review 2026-12-11): the sibling Death Aura page (edited 2026-10-21) says 3 s in both lines, which suggests 3 s here, but that is an inference from another page; engine loop 19 prices the aura from this interval (ticks = active time / interval, level D), so a 3 s reading instead of 2 s would lower the Lesser Death Aura price by a third"
+  },
+  "Lesser Draconic Burst: Acid": {
+   "cooldown_s": 5,
+   "sp_cost": 2,
+   "src": "https://ddocompendium.com/w/Lesser_Draconic_Burst:_Acid",
+   "rev": "2026-11-06",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Dragon Disciple"
+  },
+  "Lesser Draconic Burst: Cold": {
+   "cooldown_s": 5,
+   "sp_cost": 2,
+   "src": "https://ddocompendium.com/w/Lesser_Draconic_Burst:_Cold",
+   "rev": "2026-11-06",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Dragon Disciple"
+  },
+  "Lesser Draconic Burst: Electric": {
+   "cooldown_s": 5,
+   "sp_cost": 2,
+   "src": "https://ddocompendium.com/w/Lesser_Draconic_Burst:_Electric",
+   "rev": "2026-11-06",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Dragon Disciple"
+  },
+  "Lesser Draconic Burst: Fire": {
+   "cooldown_s": 5,
+   "sp_cost": 2,
+   "src": "https://ddocompendium.com/w/Lesser_Draconic_Burst:_Fire",
+   "rev": "2026-11-06",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Dragon Disciple"
+  },
+  "Lesser Draconic Burst: Poison": {
+   "cooldown_s": 5,
+   "sp_cost": 2,
+   "src": "https://ddocompendium.com/w/Lesser_Draconic_Burst:_Poison",
+   "rev": "2026-11-06",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Dragon Disciple"
+  },
+  "Lightning Bolt": {
+   "cooldown_by_class": {
+    "Stormsinger": 3.0,
+    "Wizard": 3.0,
+    "Artificer": 4.0,
+    "Sorcerer": 2.0,
+    "Wild Mage": 2.0
+   },
+   "sp_cost": 12,
+   "src": "https://ddocompendium.com/w/Lightning_Bolt",
+   "rev": "2026-10-20",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Lightning Motes": {
+   "cooldown_s": 4,
+   "sp_cost": 25,
+   "src": "https://ddocompendium.com/w/Lightning_Motes",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Artificer cloud, duration 2d7+8s; no tick interval stated"
+  },
+  "Lightning Sphere": {
+   "cooldown_s": 3,
+   "sp_cost": 10,
+   "src": "https://ddocompendium.com/w/Lightning_Sphere",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Magic Missile": {
+   "cooldown_by_class": {
+    "Wizard": 2.0,
+    "Sorcerer": 1.5,
+    "Wild Mage": 1.5,
+    "Arcane Trickster": 1.5
+   },
+   "sp_cost": 2,
+   "src": "https://ddocompendium.com/w/Magic_Missile",
+   "rev": "2026-10-19",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Melf's Acid Arrow": {
+   "cooldown_by_class": {
+    "Blight Caster": 2.5,
+    "Wizard": 2.5,
+    "Sorcerer": 1.75,
+    "Wild Mage": 1.75
+   },
+   "dot_interval_s": 2,
+   "dot_duration_s": 6,
+   "sp_cost": 6,
+   "src": "https://ddocompendium.com/w/Melf's_Acid_Arrow",
+   "rev": "2026-10-25",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Damage 3 times over 6 seconds (interval 2s inferred); no stacking stated"
+  },
+  "Melt Armor": {
+   "cooldown_s": 6,
+   "sp_cost": 8,
+   "src": "https://ddocompendium.com/w/Melt_Armor",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Alchemist; duration 15s + 2s/CL is the AC/PRR debuff, not a DoT"
+  },
+  "Meteor Swarm": {
+   "cooldown_by_class": {
+    "Wizard": 9.0,
+    "Sorcerer": 6.0,
+    "Wild Mage": 6.0
+   },
+   "sp_cost": 40,
+   "src": "https://ddocompendium.com/w/Meteor_Swarm",
+   "rev": "2026-10-20",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Molotov Cocktail": {
+   "cooldown_s": 3,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Molotov_Cocktail",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Instantaneous; description says enemies ignited, no DoT interval stated"
+  },
+  "Multivial of Acid": {
+   "cooldown_s": 9,
+   "sp_cost": 40,
+   "src": "https://ddocompendium.com/w/Multivial_of_Acid",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Shared cooldown with all Multivial spells"
+  },
+  "Multivial of Flame": {
+   "cooldown_s": 9,
+   "sp_cost": 40,
+   "src": "https://ddocompendium.com/w/Multivial_of_Flame",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Shared cooldown with all Multivial spells"
+  },
+  "Multivial of Frost": {
+   "cooldown_s": 9,
+   "sp_cost": 40,
+   "src": "https://ddocompendium.com/w/Multivial_of_Frost",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Shared cooldown with all Multivial spells"
+  },
+  "Multivial of Poison": {
+   "cooldown_s": 9,
+   "sp_cost": 40,
+   "src": "https://ddocompendium.com/w/Multivial_of_Poison",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Shared cooldown with all Multivial spells"
+  },
+  "Multivial of Sparks": {
+   "cooldown_s": 9,
+   "sp_cost": 40,
+   "src": "https://ddocompendium.com/w/Multivial_of_Sparks",
+   "rev": "2026-10-22",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared). Shared cooldown with all Multivial spells"
+  },
+  "Necrotic Ray": {
+   "cooldown_by_class": {
+    "Blight Caster": 4.0,
+    "Wizard": 4.0,
+    "Sorcerer": 2.0,
+    "Wild Mage": 2.0
+   },
+   "sp_cost": 10,
+   "src": "https://ddocompendium.com/w/Necrotic_Ray",
+   "rev": "2026-10-20",
+   "note": "DDO Compendium only (ddowiki.com returned 403 to automated fetch, not compared)"
+  },
+  "Negative Energy Burst": {
+   "cooldown_s": 3.5,
+   "cooldown_by_class": {
+    "Blight Caster": 3.5,
+    "Wizard": 3.5,
+    "Sorcerer": 2.25,
+    "Wild Mage": 2.25
+   },
+   "sp_cost": 25,
+   "src": "https://ddocompendium.com/w/Negative_Energy_Burst",
+   "rev": "2026-10-21T17:11:04Z",
+   "note": "(page revision 2026-10-21T17:11:04Z, post-U81.4). Raw template: {{SpellCooldown|Second|3.5|{{SpellCooldownClassGroup|3.5|bc|Wiz}}|2.25|{{SpellCooldownClassGroup|2.25|Sor|Wm}}}}. Class-specific; 'cooldown_s' is the first/default value in template, class codes as written in template (Wiz/Sor/Wm=Wild"
+  },
+  "Niac's Biting Cold": {
+   "cooldown_s": 5.0,
+   "dot_stacks": 5,
+   "dot_interval_s": 2,
+   "dot_duration_s": 16,
+   "sp_cost": 6,
+   "src": "https://ddocompendium.com/w/Niac's_Biting_Cold",
+   "rev": "2026-10-21T17:20:11Z",
+   "note": "(page revision 2026-10-21T17:20:11Z, post-U81.4). Raw template: {{SpellCooldown|Second|5}}"
+  },
+  "Niac's Cold Ray": {
+   "cooldown_s": 2.0,
+   "cooldown_by_class": {
+    "*": 2.0,
+    "Wizard": 1.5,
+    "Sorcerer": 1.5,
+    "Wild Mage": 1.5
+   },
+   "sp_cost": 2,
+   "src": "https://ddocompendium.com/w/Niac's_Cold_Ray",
+   "rev": "2026-10-19T23:39:56Z",
+   "note": "(page revision 2026-10-19T23:39:56Z, post-U81.4). Raw template: {{SpellCooldown|Second|2|Wiz|1.5|{{SpellCooldownClassGroup|1.5|Sor|Wm}}}}. Class-specific; 'cooldown_s' is the first/default value in template, class codes as written in template (Wiz/Sor/Wm=Wild Mage, Brd, Wlk, at, ss, bc not expanded"
+  },
+  "Nimbus of Light": {
+   "cooldown_s": 2.0,
+   "sp_cost": 2,
+   "src": "https://ddocompendium.com/w/Nimbus_of_Light",
+   "rev": "2026-10-22T21:16:56Z",
+   "note": "(page revision 2026-10-22T21:16:56Z, post-U81.4). Raw template: {{SpellCooldown|Second|2}}"
+  },
+  "Order's Wrath": {
+   "cooldown_s": 4.0,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Order's_Wrath",
+   "rev": "2026-10-22T23:41:25Z",
+   "note": "(page revision 2026-10-22T23:41:25Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}"
+  },
+  "Otiluke's Freezing Sphere": {
+   "cooldown_s": 4.5,
+   "cooldown_by_class": {
+    "*": 4.5,
+    "Wizard": 2.75,
+    "Sorcerer": 2.75,
+    "Wild Mage": 2.75
+   },
+   "sp_cost": 25,
+   "src": "https://ddocompendium.com/w/Otiluke's_Freezing_Sphere",
+   "rev": "2026-10-20T01:46:50Z",
+   "note": "(page revision 2026-10-20T01:46:50Z, post-U81.4). Raw template: {{SpellCooldown|Second|4.5|Wiz|2.75|{{SpellCooldownClassGroup|2.75|Sor|Wm}}}}. Class-specific; 'cooldown_s' is the first/default value in template, class codes as written in template (Wiz/Sor/Wm=Wild Mage, Brd, Wlk, at, ss, bc not expa"
+  },
+  "Phantasmal Killer": {
+   "cooldown_s": 8.0,
+   "cooldown_by_class": {
+    "Warlock": 8.0,
+    "Wizard": 8.0,
+    "Arcane Trickster": 8.0,
+    "Sorcerer": 6.0,
+    "Wild Mage": 6.0
+   },
+   "sp_cost": 25,
+   "src": "https://ddocompendium.com/w/Phantasmal_Killer",
+   "rev": "2026-10-21T17:08:59Z",
+   "note": "(page revision 2026-10-21T17:08:59Z, post-U81.4). Raw template: {{SpellCooldown|Second|8|{{SpellCooldownClassGroup|8|Wlk|Wiz|at}}|6|{{SpellCooldownClassGroup|6|Sor|Wm}}}}. Class-specific; 'cooldown_s' is the first/default value in template, class codes as written in template (Wiz/Sor/Wm=Wild Mage,"
+  },
+  "Poison Breath": {
+   "cooldown_s": 4.0,
+   "sp_cost": 20,
+   "src": "https://ddocompendium.com/w/Poison_Breath",
+   "rev": "2026-10-22T02:35:00Z",
+   "note": "(page revision 2026-10-22T02:35:00Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}"
+  },
+  "Polar Ray": {
+   "cooldown_s": 5.5,
+   "cooldown_by_class": {
+    "*": 5.5,
+    "Wizard": 3.25,
+    "Sorcerer": 3.25,
+    "Wild Mage": 3.25
+   },
+   "sp_cost": 9,
+   "src": "https://ddocompendium.com/w/Polar_Ray",
+   "rev": "2026-10-20T02:56:20Z",
+   "note": "(page revision 2026-10-20T02:56:20Z, post-U81.4). Raw template: {{SpellCooldown|Second|5.5|Wiz|3.25|{{SpellCooldownClassGroup|3.25|Sor|Wm}}}}. Class-specific; 'cooldown_s' is the first/default value in template, class codes as written in template (Wiz/Sor/Wm=Wild Mage, Brd, Wlk, at, ss, bc not expa"
+  },
+  "Power Word: Kill": {
+   "cooldown_s": 60.0,
+   "cooldown_by_class": {
+    "*": 60.0,
+    "Wizard": 60.0,
+    "Warlock": 60.0,
+    "Sorcerer": 45.0
+   },
+   "sp_cost": 50,
+   "src": "https://ddocompendium.com/w/Power_Word:_Kill",
+   "rev": "last edited 21 October 2026",
+   "note": "Engine loop 16, 2026-12-11. Raw template: {{SpellCooldown|Second|60|{{SpellCooldownClassGroup|60|Wlk|Wiz}}|45|Sor}}, cost {{SpellCost|S|50}}, sr = Yes, no save, no HP line. Official: ddo.com Update 81.4 notes 'Word of Power Kill now has a 60 second cooldown, 45 for sorcerers' (Spells.xml still says 210 s)"
+  },
+  "Prismatic Strike": {
+   "cooldown_s": 4.0,
+   "sp_cost": 35,
+   "src": "https://ddocompendium.com/w/Prismatic_Strike",
+   "rev": "2026-10-22T14:45:44Z",
+   "note": "(page revision 2026-10-22T14:45:44Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}"
+  },
+  "Produce Flame": {
+   "cooldown_s": 1.0,
+   "sp_cost": 2,
+   "src": "https://ddocompendium.com/w/Produce_Flame",
+   "rev": "2026-10-23T23:18:16Z",
+   "note": "(page revision 2026-10-23T23:18:16Z, post-U81.4). Raw template: {{SpellCooldown|Second|1}}"
+  },
+  "Rend the Soul": {
+   "cooldown_s": 12.0,
+   "dot_interval_s": 2,
+   "dot_duration_s": 10,
+   "sp_cost": 20,
+   "src": "https://ddocompendium.com/w/Rend_the_Soul",
+   "rev": "2026-10-24T18:09:20Z",
+   "note": "(page revision 2026-10-24T18:09:20Z, post-U81.4). Raw template: {{SpellCooldown|Second|12}}. Single DoT, no stacking stated; 5 ticks over 10s"
+  },
+  "Salt Ray": {
+   "cooldown_s": 2.0,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Salt_Ray",
+   "rev": "2026-10-24T00:58:12Z",
+   "note": "(page revision 2026-10-24T00:58:12Z, post-U81.4). Raw template: {{SpellCooldown|Second|2}}"
+  },
+  "Scorch": {
+   "cooldown_s": 2.5,
+   "cooldown_by_class": {
+    "*": 2.5,
+    "Wizard": 1.75,
+    "Sorcerer": 1.75,
+    "Wild Mage": 1.75
+   },
+   "sp_cost": 8,
+   "src": "https://ddocompendium.com/w/Scorch",
+   "rev": "2026-10-20T00:14:14Z",
+   "note": "(page revision 2026-10-20T00:14:14Z, post-U81.4). Raw template: {{SpellCooldown|Second|2.5|Wiz|1.75|{{SpellCooldownClassGroup|1.75|Sor|Wm}}}}. Class-specific; 'cooldown_s' is the first/default value in template, class codes as written in template (Wiz/Sor/Wm=Wild Mage, Brd, Wlk, at, ss, bc not expa"
+  },
+  "Scorching Ray": {
+   "cooldown_s": 2.5,
+   "cooldown_by_class": {
+    "*": 2.5,
+    "Wizard": 1.75,
+    "Sorcerer": 1.75,
+    "Wild Mage": 1.75,
+    "Arcane Trickster": 2.0
+   },
+   "sp_cost": 3,
+   "src": "https://ddocompendium.com/w/Scorching_Ray",
+   "rev": "2026-10-25T02:27:24Z",
+   "note": "(page revision 2026-10-25T02:27:24Z, post-U81.4). Raw template: {{SpellCooldown|Second|2.5|Wiz|1.75|{{SpellCooldownClassGroup|1.75|Sor|Wm}}|2|at}}. Class-specific; 'cooldown_s' is the first/default value in template, class codes as written in template (Wiz/Sor/Wm=Wild Mage, Brd, Wlk, at, ss, bc not"
+  },
+  "Searing Light": {
+   "cooldown_s": 3.0,
+   "sp_cost": 8,
+   "src": "https://ddocompendium.com/w/Searing_Light",
+   "rev": "2026-10-22T23:33:45Z",
+   "note": "(page revision 2026-10-22T23:33:45Z, post-U81.4). Raw template: {{SpellCooldown|Second|3}}"
+  },
+  "Shocking Grasp": {
+   "cooldown_s": 2.0,
+   "sp_cost": 2,
+   "src": "https://ddocompendium.com/w/Shocking_Grasp",
+   "rev": "2026-10-19T23:41:59Z",
+   "note": "(page revision 2026-10-19T23:41:59Z, post-U81.4). Raw template: {{SpellCooldown|Second|2}}"
+  },
+  "Shout": {
+   "cooldown_s": 4.0,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Shout",
+   "rev": "2026-10-19T23:10:45Z",
+   "note": "(page revision 2026-10-19T23:10:45Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}"
+  },
+  "Slay Living": {
+   "cooldown_s": 8.0,
+   "sp_cost": 30,
+   "src": "https://ddocompendium.com/w/Slay_Living",
+   "rev": "2026-10-22T23:49:13Z",
+   "note": "(page revision 2026-10-22T23:49:13Z, post-U81.4). Raw template: {{SpellCooldown|Second|8}}"
+  },
+  "Snowball Swarm": {
+   "cooldown_s": 2.5,
+   "cooldown_by_class": {
+    "*": 2.5,
+    "Wizard": 1.75,
+    "Sorcerer": 1.75,
+    "Wild Mage": 1.75
+   },
+   "sp_cost": 8,
+   "src": "https://ddocompendium.com/w/Snowball_Swarm",
+   "rev": "2026-10-20T00:15:21Z",
+   "note": "(page revision 2026-10-20T00:15:21Z, post-U81.4). Raw template: {{SpellCooldown|Second|2.5|Wiz|1.75|{{SpellCooldownClassGroup|1.75|Sor|Wm}}}}. Class-specific; 'cooldown_s' is the first/default value in template, class codes as written in template (Wiz/Sor/Wm=Wild Mage, Brd, Wlk, at, ss, bc not expa"
+  },
+  "Sonic Blast": {
+   "cooldown_s": 2.0,
+   "cooldown_by_class": {
+    "Bard": 2.0,
+    "Stormsinger": 2.0,
+    "Wizard": 2.0,
+    "Sorcerer": 1.5,
+    "Wild Mage": 1.5
+   },
+   "sp_cost": 4,
+   "src": "https://ddocompendium.com/w/Sonic_Blast",
+   "rev": "2026-10-19T23:42:40Z",
+   "note": "(page revision 2026-10-19T23:42:40Z, post-U81.4). Raw template: {{SpellCooldown|Second|2|{{SpellCooldownClassGroup|2|Brd|ss|Wiz}}|1.5|{{SpellCooldownClassGroup|1.5|Sor|Wm}}}}. Class-specific; 'cooldown_s' is the first/default value in template, class codes as written in template (Wiz/Sor/Wm=Wild Ma"
+  },
+  "Soundburst": {
+   "cooldown_s": 3.0,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Soundburst",
+   "rev": "2026-10-22T17:18:04Z",
+   "note": "(page revision 2026-10-22T17:18:04Z, post-U81.4). Raw template: {{SpellCooldown|Second|3}}"
+  },
+  "Sparks Concentration": {
+   "cooldown_s": 4.0,
+   "dot_stacks": 5,
+   "dot_interval_s": 2,
+   "dot_duration_s": 16,
+   "sp_cost": 9,
+   "src": "https://ddocompendium.com/w/Sparks_Concentration",
+   "rev": "2026-10-22T02:05:39Z",
+   "note": "(page revision 2026-10-22T02:05:39Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}. Description: 16s tick duration (Venom's duration field says 20); stack 5"
+  },
+  "Spike Growth": {
+   "cooldown_s": 11.0,
+   "dot_interval_s": 2,
+   "dot_duration_s": 15,
+   "sp_cost": 12,
+   "src": "https://ddocompendium.com/w/Spike_Growth",
+   "rev": "2026-11-21T23:28:09Z",
+   "note": "(page revision 2026-11-21T23:28:09Z, post-U81.4). Raw template: {{SpellCooldown|Second|11}}. Ground zone; stacking not applicable"
+  },
+  "Splinterbolt": {
+   "cooldown_s": 3.0,
+   "sp_cost": 8,
+   "src": "https://ddocompendium.com/w/Splinterbolt",
+   "rev": "2026-10-24T00:26:03Z",
+   "note": "(page revision 2026-10-24T00:26:03Z, post-U81.4). Raw template: {{SpellCooldown|Second|3}}"
+  },
+  "Static Shock": {
+   "cooldown_s": 4.0,
+   "sp_cost": 4,
+   "src": "https://ddocompendium.com/w/Static_Shock",
+   "rev": "2026-10-22T03:49:24Z",
+   "note": "(page revision 2026-10-22T03:49:24Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}"
+  },
+  "Storm of Vengeance": {
+   "cooldown_s": 60.0,
+   "dot_interval_s": 2,
+   "dot_duration_s": 30,
+   "sp_cost": 50,
+   "src": "https://ddocompendium.com/w/Storm_of_Vengeance",
+   "rev": "2026-10-24T04:36:18Z",
+   "note": "(page revision 2026-10-24T04:36:18Z, post-U81.4). Raw template: {{SpellCooldown|Minute|1}}. Cooldown 1 minute. Damage ticks: acid every 2s, lightning every 4s, 30s duration"
+  },
+  "Sunbeam": {
+   "cooldown_s": 5.0,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Sunbeam",
+   "rev": "2026-10-24T04:04:03Z",
+   "note": "(page revision 2026-10-24T04:04:03Z, post-U81.4). Raw template: {{SpellCooldown|Second|5}}"
+  },
+  "Sunburst": {
+   "cooldown_s": 6.0,
+   "sp_cost": 25,
+   "src": "https://ddocompendium.com/w/Sunburst",
+   "rev": "2026-10-20T03:00:33Z",
+   "note": "(page revision 2026-10-20T03:00:33Z, post-U81.4). Raw template: {{SpellCooldown|Second|6}}"
+  },
+  "Symbol of Flame": {
+   "cooldown_s": 60.0,
+   "sp_cost": 10,
+   "src": "https://ddocompendium.com/w/Symbol_of_Flame",
+   "rev": "2026-10-19T23:16:12Z",
+   "note": "(page revision 2026-10-19T23:16:12Z, post-U81.4). Raw template: {{SpellCooldown|Second|60}}"
+  },
+  "Tactical Detonation": {
+   "sp_cost": 40,
+   "src": "https://ddocompendium.com/w/Tactical_Detonation",
+   "rev": "2026-10-22T14:55:44Z",
+   "note": "(page revision 2026-10-22T14:55:44Z, post-U81.4). Raw template: {{SpellCooldown|Second}}. Template gives empty cooldown value: not found"
+  },
+  "Thorn Bloom": {
+   "cooldown_s": 5.0,
+   "sp_cost": 12,
+   "src": "https://ddocompendium.com/w/Thorn_Bloom",
+   "rev": "2026-10-24T01:13:09Z",
+   "note": "(page revision 2026-10-24T01:13:09Z, post-U81.4). Raw template: {{SpellCooldown|Second|5}}"
+  },
+  "Thorn Lance": {
+   "cooldown_s": 5.0,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Thorn_Lance",
+   "rev": "2026-11-04T01:53:15Z",
+   "note": "(page revision 2026-11-04T01:53:15Z, post-U81.4). Raw template: {{SpellCooldown|Second|5}}"
+  },
+  "Thorn Strike": {
+   "cooldown_s": 1.0,
+   "sp_cost": 3,
+   "src": "https://ddocompendium.com/w/Thorn_Strike",
+   "rev": "2026-10-23T23:27:30Z",
+   "note": "(page revision 2026-10-23T23:27:30Z, post-U81.4). Raw template: {{SpellCooldown|Second|1}}"
+  },
+  "Thorn Wave": {
+   "cooldown_s": 4.0,
+   "sp_cost": 20,
+   "src": "https://ddocompendium.com/w/Thorn_Wave",
+   "rev": "2026-10-24T03:02:42Z",
+   "note": "(page revision 2026-10-24T03:02:42Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}"
+  },
+  "Thunderstroke": {
+   "cooldown_s": 9.0,
+   "cooldown_by_class": {
+    "Stormsinger": 9.0,
+    "Wizard": 9.0,
+    "Sorcerer": 6.0,
+    "Wild Mage": 6.0
+   },
+   "sp_cost": 20,
+   "src": "https://ddocompendium.com/w/Thunderstroke",
+   "rev": "2026-10-22T20:51:34Z",
+   "note": "(page revision 2026-10-22T20:51:34Z, post-U81.4). Raw template: {{SpellCooldown|Second|9|{{SpellCooldownClassGroup|9|ss|Wiz}}|6|{{SpellCooldownClassGroup|6|Sor|Wm}}}}. Class-specific; 'cooldown_s' is the first/default value in template, class codes as written in template (Wiz/Sor/Wm=Wild Mage, Brd,"
+  },
+  "Tsunami": {
+   "cooldown_s": 12.0,
+   "sp_cost": 40,
+   "src": "https://ddocompendium.com/w/Tsunami",
+   "rev": "2026-10-24T04:47:37Z",
+   "note": "(page revision 2026-10-24T04:47:37Z, post-U81.4). Raw template: {{SpellCooldown|Second|12}}"
+  },
+  "Unholy Blight": {
+   "cooldown_s": 4.0,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Unholy_Blight",
+   "rev": "2026-10-22T23:44:42Z",
+   "note": "(page revision 2026-10-22T23:44:42Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}"
+  },
+  "Vein Freeze": {
+   "cooldown_s": 4.0,
+   "sp_cost": 20,
+   "src": "https://ddocompendium.com/w/Vein_Freeze",
+   "rev": "2026-10-22T02:23:33Z",
+   "note": "(page revision 2026-10-22T02:23:33Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}"
+  },
+  "Venom Concentration": {
+   "cooldown_s": 4.0,
+   "dot_stacks": 5,
+   "dot_interval_s": 2,
+   "dot_duration_s": 16,
+   "sp_cost": 7,
+   "src": "https://ddocompendium.com/w/Venom_Concentration",
+   "rev": "2026-10-22T01:41:45Z",
+   "note": "(page revision 2026-10-22T01:41:45Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}. Description: 16s tick duration (Venom's duration field says 20); stack 5"
+  },
+  "Vial Smash: Acid": {
+   "cooldown_s": 6.0,
+   "sp_cost": 4,
+   "src": "https://ddocompendium.com/w/Vial_Smash:_Acid",
+   "rev": "2026-10-22T01:01:30Z",
+   "note": "(page revision 2026-10-22T01:01:30Z, post-U81.4). Raw template: {{SpellCooldown|Second|6}}"
+  },
+  "Vial Smash: Cold": {
+   "cooldown_s": 6.0,
+   "sp_cost": 4,
+   "src": "https://ddocompendium.com/w/Vial_Smash:_Cold",
+   "rev": "2026-10-22T01:01:40Z",
+   "note": "(page revision 2026-10-22T01:01:40Z, post-U81.4). Raw template: {{SpellCooldown|Second|6}}"
+  },
+  "Vial Smash: Electric": {
+   "cooldown_s": 6.0,
+   "sp_cost": 4,
+   "src": "https://ddocompendium.com/w/Vial_Smash:_Electric",
+   "rev": "2026-10-22T01:02:02Z",
+   "note": "(page revision 2026-10-22T01:02:02Z, post-U81.4). Raw template: {{SpellCooldown|Second|6}}"
+  },
+  "Vial Smash: Fire": {
+   "cooldown_s": 6.0,
+   "sp_cost": 4,
+   "src": "https://ddocompendium.com/w/Vial_Smash:_Fire",
+   "rev": "2026-10-22T01:02:15Z",
+   "note": "(page revision 2026-10-22T01:02:15Z, post-U81.4). Raw template: {{SpellCooldown|Second|6}}"
+  },
+  "Vial Smash: Poison": {
+   "cooldown_s": 6.0,
+   "sp_cost": 4,
+   "src": "https://ddocompendium.com/w/Vial_Smash:_Poison",
+   "rev": "2026-10-22T01:02:33Z",
+   "note": "(page revision 2026-10-22T01:02:33Z, post-U81.4). Raw template: {{SpellCooldown|Second|6}}"
+  },
+  "Voltaic Backlash": {
+   "cooldown_s": 6.0,
+   "sp_cost": 8,
+   "src": "https://ddocompendium.com/w/Voltaic_Backlash",
+   "rev": "2026-10-22T01:42:11Z",
+   "note": "(page revision 2026-10-22T01:42:11Z, post-U81.4). Raw template: {{SpellCooldown|Second|6}}"
+  },
+  "Voltaic Burst": {
+   "cooldown_s": 4.0,
+   "sp_cost": 20,
+   "src": "https://ddocompendium.com/w/Voltaic_Burst",
+   "rev": "2026-10-22T02:24:33Z",
+   "note": "(page revision 2026-10-22T02:24:33Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}"
+  },
+  "Voltaic Induction": {
+   "cooldown_s": 3.0,
+   "sp_cost": 15,
+   "src": "https://ddocompendium.com/w/Voltaic_Induction",
+   "rev": "2026-10-22T02:06:34Z",
+   "note": "(page revision 2026-10-22T02:06:34Z, post-U81.4). Raw template: {{SpellCooldown|Second|3}}"
+  },
+  "Wall of Fire": {
+   "cooldown_s": 4.0,
+   "sp_cost": 25,
+   "src": "https://ddocompendium.com/w/Wall_of_Fire",
+   "rev": "2026-10-19T23:17:59Z",
+   "note": "(page revision 2026-10-19T23:17:59Z, post-U81.4). Raw template: {{SpellCooldown|Second|4}}. Duration 30s; tick rate not stated"
+  },
+  "Word of Balance": {
+   "cooldown_s": 5.0,
+   "sp_cost": 10,
+   "src": "https://ddocompendium.com/w/Word_of_Balance",
+   "rev": "2026-10-24T03:39:40Z",
+   "note": "(page revision 2026-10-24T03:39:40Z, post-U81.4). Raw template: {{SpellCooldown|Second|5}}"
+  },
+  "Inflict Light Wounds": {
+   "cooldown_s": 2.0,
+   "sp_cost": 6.0,
+   "src": "https://ddocompendium.com/w/Inflict_Light_Wounds",
+   "rev": "2026-10-22T21:15:00Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|2}}. Re-fetched 2026-12-08: page revision 260289 (22 Oct 2026 21:15), cooldown 2 s, 6 SP, level 1, Touch; Moderate (rev 260295, 3 s, 12 SP), Light Mass (rev 260317, 4 s, 25 SP) and Moderate Mass (rev 260334, 5 s, 35 SP) re-checked the same day, values unchanged"
+  },
+  "Inflict Moderate Wounds": {
+   "cooldown_s": 3.0,
+   "sp_cost": 12.0,
+   "src": "https://ddocompendium.com/w/Inflict_Moderate_Wounds",
+   "rev": "2026-10-22T21:26:06Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|3}}"
+  },
+  "Inflict Serious Wounds": {
+   "cooldown_s": 3.0,
+   "sp_cost": 16.0,
+   "src": "https://ddocompendium.com/w/Inflict_Serious_Wounds",
+   "rev": "2026-10-23T19:03:34Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|3}}"
+  },
+  "Inflict Light Wounds, Mass": {
+   "cooldown_s": 4.0,
+   "sp_cost": 25.0,
+   "src": "https://ddocompendium.com/w/Inflict_Light_Wounds,_Mass",
+   "rev": "2026-10-22T23:48:19Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|4}}"
+  },
+  "Inflict Moderate Wounds, Mass": {
+   "cooldown_s": 5.0,
+   "sp_cost": 35.0,
+   "src": "https://ddocompendium.com/w/Inflict_Moderate_Wounds,_Mass",
+   "rev": "2026-10-23T02:16:04Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|5}}"
+  },
+  "Inflict Serious Wounds, Mass": {
+   "cooldown_s": 5.0,
+   "sp_cost": 40.0,
+   "src": "https://ddocompendium.com/w/Inflict_Serious_Wounds,_Mass",
+   "rev": "2026-10-23T02:21:29Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|5}}"
+  },
+  "Inflict Critical Wounds, Mass": {
+   "cooldown_s": 6.0,
+   "sp_cost": 45.0,
+   "src": "https://ddocompendium.com/w/Inflict_Critical_Wounds,_Mass",
+   "rev": "2026-10-23T02:32:32Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|6}}"
+  },
+  "Inflict Light Damage": {
+   "cooldown_s": 3.0,
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Inflict_Light_Damage",
+   "rev": "2026-10",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|3}}"
+  },
+  "Inflict Moderate Damage": {
+   "cooldown_s": 3.0,
+   "sp_cost": 4.0,
+   "src": "https://ddocompendium.com/w/Inflict_Moderate_Damage",
+   "rev": "2026-10-22T04:15:02Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|3}}"
+  },
+  "Inflict Serious Damage": {
+   "cooldown_s": 3.0,
+   "sp_cost": 6.0,
+   "src": "https://ddocompendium.com/w/Inflict_Serious_Damage",
+   "rev": "2026-10-22T04:33:59Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|3}}"
+  },
+  "Inflict Critical Damage": {
+   "cooldown_s": 4.0,
+   "sp_cost": 8.0,
+   "src": "https://ddocompendium.com/w/Inflict_Critical_Damage",
+   "rev": "2026-10-22T04:51:50Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|4}}"
+  },
+  "Inflict Light Damage, Mass": {
+   "cooldown_s": 4.0,
+   "sp_cost": 10.0,
+   "src": "https://ddocompendium.com/w/Inflict_Light_Damage,_Mass",
+   "rev": "2026-10-22T04:32:56Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|4}}"
+  },
+  "Inflict Moderate Damage, Mass": {
+   "cooldown_s": 4.0,
+   "sp_cost": 14.0,
+   "src": "https://ddocompendium.com/w/Inflict_Moderate_Damage,_Mass",
+   "rev": "2026-10-22T04:52:39Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|4}}"
+  },
+  "Inflict Serious Damage, Mass": {
+   "cooldown_s": 5.0,
+   "sp_cost": 18.0,
+   "src": "https://ddocompendium.com/w/Inflict_Serious_Damage,_Mass",
+   "rev": "2026-10-22T14:38:37Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|5}}"
+  },
+  "Inflict Critical Damage, Mass": {
+   "cooldown_s": 3.0,
+   "sp_cost": 22.0,
+   "src": "https://ddocompendium.com/w/Inflict_Critical_Damage,_Mass",
+   "rev": "2026-10",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|3}}"
+  },
+  "Curative Admixture: Inflict Light Wounds": {
+   "cooldown_s": 6.0,
+   "sp_cost": 6.0,
+   "src": "https://ddocompendium.com/w/Curative_Admixture:_Inflict_Light_Wounds",
+   "rev": "2026-10-22T00:49:52Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|6}}"
+  },
+  "Curative Admixture: Inflict Moderate Wounds": {
+   "cooldown_s": 6.0,
+   "sp_cost": 8.0,
+   "src": "https://ddocompendium.com/w/Curative_Admixture:_Inflict_Moderate_Wounds",
+   "rev": "2026-10-22T01:10:53Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|6}}"
+  },
+  "Curative Admixture: Inflict Serious Wounds": {
+   "cooldown_s": 6.0,
+   "sp_cost": 12.0,
+   "src": "https://ddocompendium.com/w/Curative_Admixture:_Inflict_Serious_Wounds",
+   "rev": "2026-10-22T01:51:26Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|6}}"
+  },
+  "Curative Admixture: Inflict Critical Wounds": {
+   "cooldown_s": 6.0,
+   "sp_cost": 25.0,
+   "src": "https://ddocompendium.com/w/Curative_Admixture:_Inflict_Critical_Wounds",
+   "rev": "2026-10-22T02:17:27Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|6}}"
+  },
+  "Curative Admixture: Harm": {
+   "cooldown_s": 6.0,
+   "sp_cost": 50.0,
+   "src": "https://ddocompendium.com/w/Curative_Admixture:_Harm",
+   "rev": "2026-10-22T02:37:38Z",
+   "note": "Added 2026-12-06 (phase 2, P2): the spell had no cooldown in the engine and over-fired. Raw template {{SpellCooldown|Second|6}}"
+  },
+  "Caustic Bolt": {
+   "cooldown_by_class": {
+    "Wizard": 4.0,
+    "Sorcerer": 3.0,
+    "Wild Mage": 3.0
+   },
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Caustic_Bolt",
+   "rev": "last edited 19 October 2026 (oldid=259723)",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 4 (Wizard), 3 (Sorcerer, Wild Mage). Clickie level 1; shares a cooldown with the other three bolts. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine. A declared bolt has no class, so compendium_cooldown takes the slowest listed value (4 s, the Wizard edge)"
+  },
+  "Caustic Obliteration": {
+   "cooldown_s": 12.0,
+   "sp_cost": 12.0,
+   "src": "https://ddocompendium.com/w/Caustic_Obliteration",
+   "rev": "last edited 19 January 2020 (oldid=55881)",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 12. Spell Like Ability; sp_cost is the Rank 1 value (12 / 8 / 6). Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine. INERT for the engine's SLA path: a tree SLA uses its slas.json cooldown (6 s), not this row (the compendium branch of _cooldown reads class / declared spells only). The disagreement (12.0 s here) is an open check"
+  },
+  "Fiery Obliteration": {
+   "cooldown_s": 12.0,
+   "sp_cost": 12.0,
+   "src": "https://ddocompendium.com/w/Fiery_Obliteration",
+   "rev": "last edited 19 January 2020 (oldid=55882)",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 12. Spell Like Ability; sp_cost is the Rank 1 value (12 / 8 / 6). Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine. INERT for the engine's SLA path: a tree SLA uses its slas.json cooldown (6 s), not this row (the compendium branch of _cooldown reads class / declared spells only). The disagreement (12.0 s here) is an open check"
+  },
+  "Flaming Bolt": {
+   "cooldown_by_class": {
+    "Artificer": 4.0,
+    "Wizard": 4.0,
+    "Sorcerer": 3.0,
+    "Wild Mage": 3.0
+   },
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Flaming_Bolt",
+   "rev": "last edited 22 October 2026 (oldid=260153)",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 4 (Artificer, Wizard), 3 (Sorcerer, Wild Mage). Clickie level 1. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine. A declared bolt has no class, so compendium_cooldown takes the slowest listed value (4 s, the Wizard edge)"
+  },
+  "Freezing Bolt": {
+   "cooldown_by_class": {
+    "Wizard": 4.0,
+    "Sorcerer": 3.0,
+    "Wild Mage": 3.0
+   },
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Freezing_Bolt",
+   "rev": "last edited 19 October 2026 (oldid=259729)",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 4 (Wizard), 3 (Sorcerer, Wild Mage). Clickie level 1. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine. A declared bolt has no class, so compendium_cooldown takes the slowest listed value (4 s, the Wizard edge)"
+  },
+  "Frost Obliteration": {
+   "cooldown_s": 12.0,
+   "sp_cost": 12.0,
+   "src": "https://ddocompendium.com/w/Frost_Obliteration",
+   "rev": "last edited 19 January 2020 (oldid=55883)",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 12. Spell Like Ability; sp_cost is the Rank 1 value (12 / 8 / 6). Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine. INERT for the engine's SLA path: a tree SLA uses its slas.json cooldown (6 s), not this row (the compendium branch of _cooldown reads class / declared spells only). The disagreement (12.0 s here) is an open check"
+  },
+  "Greater Death Aura": {
+   "cooldown_s": 30.0,
+   "sp_cost": 100.0,
+   "src": "https://ddocompendium.com/w/Greater_Death_Aura",
+   "rev": "last edited 21 October 2026 (oldid=259992)",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 30. Spell Like Ability (Warlock pact bonus, Pale Master tree); single cooldown, no per-class values. Still inert for a tree SLA (the compendium branch of _cooldown reads class / declared spells only), but consistent since 2026-12-08: the Pale Master SLA is priced from data/spells/tree_mechanics.json (30 s, 100 SP, tick 2 s, base 3d4 + 1 per 2 caster levels per the page note), which this row confirms"
+  },
+  "Greater Wave of Poison": {
+   "cooldown_s": 10.0,
+   "sp_cost": 8.0,
+   "src": "https://ddocompendium.com/w/Greater_Wave_of_Poison",
+   "rev": "last edited 4 February 2020 (oldid=59622)",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 10. Spell Like Ability (Vile Chemist tree); page dated 2020, may be stale. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine. INERT for the engine's SLA path: a tree SLA uses its slas.json cooldown (10 s), not this row (the compendium branch of _cooldown reads class / declared spells only). The disagreement (10.0 s here) is an open check"
+  },
+  "Hellball": {
+   "cooldown_s": 6.0,
+   "sp_cost": 45.0,
+   "src": "https://ddocompendium.com/w/Hellball",
+   "rev": "last edited 28 November 2021 (oldid=133729)",
+   "note": "verified 2026-12-07: confirmed; Cooldown: 6 Seconds. The page is the Hellball destiny feat SLA (Activation Cost: 45 Spell Points), not the spell page; dated 2021. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine"
+  },
+  "Improved Harm": {
+   "cooldown_s": 5.0,
+   "src": "https://ddocompendium.com/w/Improved_Harm",
+   "rev": "last edited 1 September 2019 (oldid=44235)",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 5. Clickie level 11 (Circle of Malevolence items); the page has no Cost (Spell Points) line, so no sp_cost; dated 2019. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine"
+  },
+  "Reverberate": {
+   "cooldown_s": 5.0,
+   "dot_stacks": 4,
+   "src": "https://ddocompendium.com/w/Reverberate",
+   "rev": "last edited 11 October 2026 (oldid=258823)",
+   "note": "verified 2026-12-14 (engine loop 33): ddocompendium Reverberate (11 Oct 2026): Cooldown 5 s, \"up to caster level 25\", \"This spell can stack on the target up to four times\", 16 s, every 2 s; U81.4 notes \"only goes to 4 stacks ... 5 second cooldown\". Spell Like Ability; sp_cost varies by rank (20 / 15 / 10) so it is not stored. The Spellsinger SLA row (slas.json) takes the 5 s and the max CL 25 through rules.json sla_overrides (Reverberate (Spellsinger) page, 11 Oct 2026: 5 Seconds); the Stormsinger SLA keeps 9 s (its page, 8 Nov 2026: 9 Seconds). dot_stacks is inert while the cooldown exceeds duration / stacks (16 / 4 = 4 s)"
+  },
+  "Shocking Bolt": {
+   "cooldown_by_class": {
+    "Wizard": 4.0,
+    "Artificer": 4.0,
+    "Sorcerer": 3.0,
+    "Wild Mage": 3.0
+   },
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Shocking_Bolt",
+   "rev": "last edited 19 October 2026 (oldid=259735)",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 4 (Wizard, Artificer), 3 (Sorcerer, Wild Mage). Clickie level 1; link markup removed from the quote. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine. A declared bolt has no class, so compendium_cooldown takes the slowest listed value (4 s, the Wizard edge)"
+  },
+  "Throat Dagger": {
+   "cooldown_s": 60.0,
+   "src": "https://ddocompendium.com/w/Throat_Dagger",
+   "rev": "last edited 27 June 2019",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 60 (Rank 1), 30 (Rank 2), 15 (Rank 3). Spell Like Ability; the cooldown is per SLA rank, not per class, so cooldown_s is the Rank 1 value; sp_cost per rank (3 / 2 / 1); dated 2019. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine. INERT for the engine's SLA path: a tree SLA uses its slas.json cooldown (12 s), not this row (the compendium branch of _cooldown reads class / declared spells only). The disagreement (60.0 s here) is an open check"
+  },
+  "Vial of Acid": {
+   "cooldown_s": 4.0,
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Vial_of_Acid",
+   "rev": "last edited 24 November 2026",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 4. Alchemist 1 only; Historic banner: removed from the game in Update 81.4. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine",
+   "removed_u814": true
+  },
+  "Vial of Flame": {
+   "cooldown_s": 4.0,
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Vial_of_Flame",
+   "rev": "last edited 24 November 2026",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 4. Alchemist 1 only; Historic banner: removed from the game in Update 81.4. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine",
+   "removed_u814": true
+  },
+  "Vial of Frost": {
+   "cooldown_s": 4.0,
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Vial_of_Frost",
+   "rev": "last edited 24 November 2026",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 4. Alchemist 1 only; Historic banner: removed from the game in Update 81.4. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine",
+   "removed_u814": true
+  },
+  "Vial of Sparks": {
+   "cooldown_s": 4.0,
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Vial_of_Sparks",
+   "rev": "last edited 24 November 2026",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 4. Alchemist 1 only; Historic banner: removed from the game in Update 81.4. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine",
+   "removed_u814": true
+  },
+  "Vial of Venom": {
+   "cooldown_s": 4.0,
+   "sp_cost": 2.0,
+   "src": "https://ddocompendium.com/w/Vial_of_Venom",
+   "rev": "last edited 24 November 2026",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 4. Alchemist 1 only; Historic banner: removed in Update 81.4; the 20 Seconds on the page is the Duration, not the cooldown. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine",
+   "removed_u814": true
+  },
+  "Voltaic Obliteration": {
+   "cooldown_s": 12.0,
+   "src": "https://ddocompendium.com/w/Voltaic_Obliteration",
+   "rev": "last edited 19 January 2020",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 12. Spell Like Ability; sp_cost per rank (12 / 8 / 6) so it is not stored; dated 2020. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine. INERT for the engine's SLA path: a tree SLA uses its slas.json cooldown (6 s), not this row (the compendium branch of _cooldown reads class / declared spells only). The disagreement (12.0 s here) is an open check"
+  },
+  "Wave of Poison": {
+   "cooldown_s": 12.0,
+   "src": "https://ddocompendium.com/w/Wave_of_Poison",
+   "rev": "last edited 13 February 2020",
+   "note": "verified 2026-12-07: confirmed; Cooldown (Seconds): 12 (Rank 1), 10 (Rank 2), 6 (Rank 3). Spell Like Ability (Vile Chemist tree); the cooldown is per SLA rank, not per class, so cooldown_s is the Rank 1 value; sp_cost per rank (8 / 6 / 4); dated 2020. Added 2026-12-07 (engine loop 2): the spell had no cooldown in the engine. INERT for the engine's SLA path: a tree SLA uses its slas.json cooldown (6 s), not this row (the compendium branch of _cooldown reads class / declared spells only). The disagreement (12.0 s here) is an open check"
+  }
+ }
+}

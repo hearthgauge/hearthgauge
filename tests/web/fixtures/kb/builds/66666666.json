@@ -1,0 +1,53 @@
+{
+ "schema": 1,
+ "kind": "build",
+ "build": {
+  "id": "66666666",
+  "name": "Synthetic Old Barbarian",
+  "author": "TestAuthorSix",
+  "author_url": "https://www.ddobuildhub.com/user/66666666-aaaa-4aaa-8aaa-000000000000",
+  "source_url": "https://www.ddobuildhub.com/build/66666666-0000-4000-8000-000000000000",
+  "source_kind": "ddobuildhub",
+  "race": "Human",
+  "classes": [
+   {
+    "name": "Barbarian",
+    "levels": 20
+   }
+  ],
+  "split": "20 Barbarian",
+  "written_for_update": "81",
+  "update_unknown": false,
+  "created": "2026-08-01",
+  "edited": null,
+  "last_touched": "2026-08-01",
+  "copied_on": "2026-11-20",
+  "level": "E",
+  "level_word": "Simulated",
+  "group": 3,
+  "group_basis": "interval_overlap",
+  "categories": [
+   {
+    "key": "dps:melee-twf",
+    "group": 3
+   }
+  ],
+  "fresh": false,
+  "updates_since": 5,
+  "match_key": "human|barbarian:20"
+ },
+ "detail": {
+  "model": {
+   "value": 3000,
+   "unit_label": "model units",
+   "engine": "melee-twf",
+   "confidence": "low",
+   "text": "fixture detail: sustained 3,000"
+  },
+  "sheet": null,
+  "claim": null,
+  "gear_lines": 60,
+  "gear_source": "own",
+  "input_quality": "good"
+ }
+}

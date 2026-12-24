@@ -1,0 +1,15 @@
+{
+ "_doc": "Role templates of the final score (round 7, design 3.3 and 3.5). weights: criterion weights w_k per role, summing to 1 (checked by tests); KT is non-zero only for tank, KH only for healer. w_end: weight of the endgame score S_end in Final = (1 - w_end) * G_r + w_end * S_end. soft_cap: cap on Final until labelled tank / healer builds exist (design WP14). Every number is evidence D (published constants, not regressed); the ranges are swept by scoring.PARAM_RANGES / calibration_report. The weights MUST equal leveling_score.ROLE_WEIGHTS (design 3.3): a cross-test in test_scoring compares them once WP10 is merged.",
+ "version": "wp14-v1",
+ "evidence": "D",
+ "source": "src#maint-round7-design section 3.3 (weights), 3.5 (w_end), WP14 (soft cap)",
+ "k10_weight": 0.05,
+ "roles": {
+  "melee":     {"w_end": 0.5, "soft_cap": null, "weights": {"K1": 0.28, "K2": 0.15, "K3": 0.22, "K4": 0.08, "K5": 0.07, "K6": 0.05, "K7": 0.05, "K8": 0.05, "K9": 0.05, "KT": 0.0, "KH": 0.0}},
+  "ranged":    {"w_end": 0.5, "soft_cap": null, "weights": {"K1": 0.30, "K2": 0.13, "K3": 0.17, "K4": 0.08, "K5": 0.07, "K6": 0.07, "K7": 0.06, "K8": 0.07, "K9": 0.05, "KT": 0.0, "KH": 0.0}},
+  "caster":    {"w_end": 0.5, "soft_cap": null, "weights": {"K1": 0.23, "K2": 0.26, "K3": 0.13, "K4": 0.08, "K5": 0.03, "K6": 0.12, "K7": 0.05, "K8": 0.05, "K9": 0.05, "KT": 0.0, "KH": 0.0}},
+  "tank":      {"w_end": 0.6, "soft_cap": 75,   "weights": {"K1": 0.08, "K2": 0.12, "K3": 0.27, "K4": 0.12, "K5": 0.10, "K6": 0.03, "K7": 0.05, "K8": 0.03, "K9": 0.05, "KT": 0.15, "KH": 0.0}},
+  "healer":    {"w_end": 0.6, "soft_cap": 75,   "weights": {"K1": 0.06, "K2": 0.08, "K3": 0.18, "K4": 0.10, "K5": 0.12, "K6": 0.10, "K7": 0.04, "K8": 0.04, "K9": 0.05, "KT": 0.0, "KH": 0.23}},
+  "trapsmith": {"w_end": 0.5, "soft_cap": null, "weights": {"K1": 0.15, "K2": 0.10, "K3": 0.12, "K4": 0.08, "K5": 0.05, "K6": 0.05, "K7": 0.10, "K8": 0.30, "K9": 0.05, "KT": 0.0, "KH": 0.0}}
+ }
+}

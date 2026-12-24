@@ -1,0 +1,11 @@
+[Unit]
+Description=Run hearthgauge-purge daily at 02:45 UTC
+
+[Timer]
+OnCalendar=*-*-* 02:45:00 UTC
+RandomizedDelaySec=120
+Persistent=true
+Unit=hearthgauge-purge.service
+
+[Install]
+WantedBy=timers.target

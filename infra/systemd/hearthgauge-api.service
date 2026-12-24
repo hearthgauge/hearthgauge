@@ -1,0 +1,73 @@
+# Gateway (HTTP API on 127.0.0.1:8080, the only client is cloudflared). Network is allowed (Turnstile siteverify needs DNS).
+# Holds the four credentials (answers_key is the HMAC key of the visitor tag of player answers), never imports the engine, never reads the data tree. Config: /etc/hearthgauge/gateway.env (no secrets).
+# Credentials are loaded by systemd as root from the 0700 secrets directory and shown to the service under $CREDENTIALS_DIRECTORY.
+[Unit]
+Description=Gateway (HTTP API)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ddoapi
+Group=ddoapi
+SupplementaryGroups=ddospool
+WorkingDirectory=/srv/hearthgauge/current
+Environment=PYTHON_BIN=/usr/bin/python3.11
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=/etc/hearthgauge/gateway.env
+EnvironmentFile=-/etc/hearthgauge/python.env
+ExecStart=/usr/bin/env ${PYTHON_BIN} -I /srv/hearthgauge/current/gateway/main.py
+# SIGHUP re-reads RELEASE.json only; changed gateway code needs a restart.
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=2
+
+# The spool lives in /run/hearthgauge/spool and survives a gateway restart (deploys restart this unit first).
+# Both directories are created at boot by infra/tmpfiles/hearthgauge.conf (installed to /etc/tmpfiles.d/ by provision.sh) as
+# ddoapi:ddospool 2770, so the workers (members of ddospool) reach the spool and the setgid bit gives every entry the group ddospool.
+# RuntimeDirectory= is NOT used: systemd re-applies User:Group of the unit to it on every Exec, which put the group back to ddoapi.
+# The unit Group stays ddoapi so that the state directory is never group-readable by the workers.
+StateDirectory=hearthgauge
+StateDirectoryMode=0750
+
+LoadCredential=pass_key:/etc/hearthgauge/secrets/pass_key
+LoadCredential=turnstile_secret:/etc/hearthgauge/secrets/turnstile_secret
+LoadCredential=staging_token:/etc/hearthgauge/secrets/staging_token
+LoadCredential=answers_key:/etc/hearthgauge/secrets/answers_key
+
+MemoryMax=512M
+CPUQuota=50%
+TasksMax=64
+LimitNOFILE=4096
+
+# sandbox
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0007
+ReadOnlyPaths=/srv/hearthgauge /etc/hearthgauge/gateway.env /etc/hearthgauge/flags
+ReadWritePaths=/var/lib/hearthgauge /run/hearthgauge/spool
+
+[Install]
+WantedBy=multi-user.target

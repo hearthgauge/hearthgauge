@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "kind": "index",
+ "builds": [
+  {
+   "id": "77777777",
+   "name": "Synthetic Anonymous",
+   "author": null,
+   "author_url": "https://www.ddobuildhub.com/user/11111111-aaaa-4aaa-8aaa-000000000000",
+   "source_url": "https://www.ddobuildhub.com/build/11111111-0000-4000-8000-000000000000",
+   "source_kind": "ddobuildhub",
+   "race": "Human",
+   "classes": [
+    {
+     "name": "Barbarian",
+     "levels": 20
+    }
+   ],
+   "split": "20 Barbarian",
+   "written_for_update": "81.4",
+   "update_unknown": false,
+   "created": "2026-10-20",
+   "edited": null,
+   "last_touched": "2026-10-20",
+   "copied_on": "2026-11-20",
+   "level": "E",
+   "level_word": "Simulated",
+   "group": 1,
+   "group_basis": "interval_overlap",
+   "categories": [
+    {
+     "key": "dps:melee-twf",
+     "group": 1
+    }
+   ],
+   "fresh": true,
+   "updates_since": 1,
+   "match_key": "human|barbarian:20"
+  }
+ ]
+}

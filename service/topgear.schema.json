@@ -1,0 +1,505 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "DDO Top Gear on candidates",
+ "description": "Ranks and directions only: no percentage, no absolute DPS, no model-unit objective value.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "service_version",
+  "kind",
+  "absolute_reliable",
+  "validated",
+  "evidence",
+  "message",
+  "engine_version",
+  "data_version",
+  "build",
+  "engine",
+  "role",
+  "scored",
+  "not_scored",
+  "legend"
+ ],
+ "properties": {
+  "schema_version": {
+   "type": "string",
+   "minLength": 1
+  },
+  "service_version": {
+   "type": "string",
+   "minLength": 1
+  },
+  "kind": {
+   "const": "topgear"
+  },
+  "absolute_reliable": {
+   "const": false
+  },
+  "validated": {
+   "const": false
+  },
+  "evidence": {
+   "const": "D"
+  },
+  "message": {
+   "type": "string",
+   "minLength": 1
+  },
+  "engine_version": {
+   "type": "string",
+   "minLength": 1
+  },
+  "data_version": {
+   "type": "object"
+  },
+  "build": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "race",
+    "level"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "race": {
+     "type": "string"
+    },
+    "level": {
+     "type": "integer"
+    }
+   }
+  },
+  "engine": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "status",
+    "label"
+   ],
+   "properties": {
+    "value": {
+     "type": "string",
+     "minLength": 1
+    },
+    "status": {
+     "enum": [
+      "chosen",
+      "proposed"
+     ]
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "role": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value"
+   ],
+   "properties": {
+    "value": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "scored": {
+   "type": "boolean"
+  },
+  "not_scored": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "reason"
+   ],
+   "properties": {
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "legend": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "level": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "start_set": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "locked": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "budget": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "requested",
+    "evals_budget",
+    "evals_used",
+    "exhausted"
+   ],
+   "properties": {
+    "requested": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "evals_budget": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "evals_used": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "exhausted": {
+     "type": "boolean"
+    }
+   }
+  },
+  "augments": {
+   "enum": [
+    "fixed",
+    "search"
+   ]
+  },
+  "start": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "item",
+     "augments"
+    ],
+    "properties": {
+     "item": {
+      "type": "string",
+      "minLength": 1
+     },
+     "augments": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "proposal": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "item",
+     "augments"
+    ],
+    "properties": {
+     "item": {
+      "type": "string",
+      "minLength": 1
+     },
+     "augments": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "changes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "slot",
+     "from",
+     "from_augments",
+     "to",
+     "to_augments"
+    ],
+    "properties": {
+     "slot": {
+      "type": "string",
+      "minLength": 1
+     },
+     "from": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "from_augments": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "to": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "to_augments": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "proposal_differs": {
+   "type": "boolean"
+  },
+  "improves": {
+   "type": "boolean"
+  },
+  "terms": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "direction",
+     "evidence"
+    ],
+    "properties": {
+     "direction": {
+      "enum": [
+       "up",
+       "down",
+       "same"
+      ]
+     },
+     "evidence": {
+      "const": "D"
+     }
+    }
+   }
+  },
+  "slots": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "slot",
+     "of",
+     "rows",
+     "not_combinable"
+    ],
+    "properties": {
+     "slot": {
+      "type": "string",
+      "minLength": 1
+     },
+     "of": {
+      "type": "integer",
+      "minimum": 2
+     },
+     "not_combinable": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "item",
+        "augments",
+        "rank",
+        "of",
+        "label",
+        "worn",
+        "proposed",
+        "flags"
+       ],
+       "properties": {
+        "item": {
+         "type": "string",
+         "minLength": 1
+        },
+        "augments": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "rank": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "of": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "label": {
+         "type": "string",
+         "pattern": "^objet [0-9]+ sur [0-9]+$"
+        },
+        "worn": {
+         "type": "boolean"
+        },
+        "proposed": {
+         "type": "boolean"
+        },
+        "flags": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "sets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "kind",
+     "rank",
+     "of"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "kind": {
+      "enum": [
+       "own",
+       "proposal"
+      ]
+     },
+     "rank": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "of": {
+      "type": "integer",
+      "minimum": 1
+     }
+    }
+   }
+  },
+  "sets_order": {
+   "type": "string"
+  },
+  "candidates": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "integer",
+    "minimum": 1
+   }
+  },
+  "rejected": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "item",
+     "reason"
+    ],
+    "properties": {
+     "item": {
+      "type": "string",
+      "minLength": 1
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "unresolved": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "item",
+     "reason"
+    ],
+    "properties": {
+     "item": {
+      "type": "string",
+      "minLength": 1
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
+  "flags": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   }
+  },
+  "policy": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "timing": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number",
+    "minimum": 0
+   }
+  }
+ }
+}

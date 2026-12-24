@@ -1,0 +1,29 @@
+# Opened by the game-update reminder job; also usable by hand.
+name: Check for a new game update
+description: No game update was recorded for a while. Check the official release notes and the ledger.
+title: "[game update check] "
+labels:
+  - game-update-check
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Compare the official release notes with data/game-updates.json. Add an entry only with a verified notes link; never guess a number, a date or a URL.
+  - type: input
+    id: latest_known
+    attributes:
+      label: Latest update in the ledger
+    validations:
+      required: true
+  - type: input
+    id: latest_official
+    attributes:
+      label: Latest update in the official notes
+    validations:
+      required: false
+  - type: input
+    id: notes_link
+    attributes:
+      label: Link to the official release notes
+    validations:
+      required: false

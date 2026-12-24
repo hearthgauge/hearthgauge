@@ -1,0 +1,13 @@
+{
+  "_doc": "Generic leveling plan for arcane/bardic casters and warlocks (ddoengine/leveling_plan.py): the same self-buffs, temporary HP, Stoneskin and cures for every candidate; each spell counts only from the level the class list unlocks it. Owner request 2026-11-27 (fair comparison of Bard and Warlock candidates).",
+  "name": "arcane-generic",
+  "source": "the Pale Master plan without the undead-only heals, plus the Bard cures",
+  "evidence": "D",
+  "requires_shroud": false,
+  "default": {
+    "buffs": ["Shield", "Mage Armor", "Nightshield", "Blur", "Displacement", "Haste", "Heroism", "Greater Heroism"],
+    "temp_hp": ["False Life"],
+    "absorb": ["Stoneskin"],
+    "panic_heal": ["Cure Light Wounds", "Cure Moderate Wounds", "Cure Serious Wounds", "Cure Critical Wounds"]
+  }
+}

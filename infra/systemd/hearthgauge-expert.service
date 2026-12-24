@@ -1,0 +1,62 @@
+# Read-only MCP server (Release 0): POST /mcp and GET /healthz on 127.0.0.1:18085, the only client is cloudflared (contracts/mcp-profile.md).
+# A reduced copy of hearthgauge-api.service: no credential, no secret, no network except loopback, no write anywhere. It reads the expert release
+# (/srv/hearthgauge-expert/current: the release tree plus ddoagent/ and web/kb/, built by `infra/build_artifact.py --profile expert`).
+# Not installed by provision.sh unless it is given --with-expert, and never enabled there: the owner enables it after agreeing (infra/RUNBOOK.md).
+# `-E -s -m` and not `-I -m`: -I drops the working directory from sys.path, so `python -I -m ddoagent.mcp_http` finds no ddoagent.
+# The working directory is read-only and owned by root, so having it on sys.path adds no attack surface; the environment and the user site stay ignored.
+[Unit]
+Description=Read-only MCP server (expert profile)
+After=network.target
+
+[Service]
+Type=simple
+User=ddoexpert
+Group=ddoexpert
+WorkingDirectory=/srv/hearthgauge-expert/current
+Environment=APP_ENV=prod
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HEARTHGAUGE_KB_DIR=/srv/hearthgauge-expert/current/web/kb
+ExecStart=/usr/bin/python3 -E -s -m ddoagent.mcp_http --listen 127.0.0.1:18085 --kb-dir /srv/hearthgauge-expert/current/web/kb
+Restart=on-failure
+RestartSec=2
+
+MemoryMax=512M
+CPUQuota=50%
+TasksMax=32
+LimitNOFILE=1024
+
+# network: loopback only (cloudflared on the same host is the only client; the module never opens an outgoing connection)
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1
+RestrictAddressFamilies=AF_INET AF_UNIX
+
+# sandbox
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+InaccessiblePaths=/etc/hearthgauge /var/lib/hearthgauge /run/hearthgauge /srv/hearthgauge
+ReadOnlyPaths=/srv/hearthgauge-expert
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,73 @@
+# Field ids are fixed: the "Report a wrong number" link of the front end prefills this form with query parameters named after them.
+name: Wrong number
+description: A number or a band on a result does not match the game or your own record.
+title: "[wrong number] "
+labels:
+  - wrong-number
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Numbers from this tool are model estimates. If it is wrong we want to know.
+        Issues are public: a build file contains your character name and gear. If you prefer, describe the difference without the file.
+  - type: input
+    id: result_link
+    attributes:
+      label: Result link or request id
+      description: The link from Share, or the id under the error panel.
+      placeholder: "the link from Share, or the id under the error panel"
+    validations:
+      required: true
+  - type: textarea
+    id: tool_numbers
+    attributes:
+      label: What the tool shows
+      description: Paste the headline, the band and the letter.
+    validations:
+      required: true
+  - type: textarea
+    id: ingame_value
+    attributes:
+      label: What you see in the game or in your own record
+    validations:
+      required: true
+  - type: dropdown
+    id: where_seen
+    attributes:
+      label: Where did you read the in-game value?
+      options:
+        - Character sheet
+        - Tooltip
+        - DDO Builder
+        - A parse
+        - A forum post
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: game_update
+    attributes:
+      label: Game update you play on
+      placeholder: "for example 82.1"
+    validations:
+      required: true
+  - type: textarea
+    id: build_file
+    attributes:
+      label: Build file
+      description: Drag your .DDOBuild here only if you are fine with it being public.
+    validations:
+      required: false
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+    validations:
+      required: false
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I understand this issue is public. I removed or accept sharing my character name.
+          required: true

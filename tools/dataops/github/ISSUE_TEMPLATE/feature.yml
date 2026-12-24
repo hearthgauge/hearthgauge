@@ -1,0 +1,21 @@
+name: Idea
+description: Suggest something. The scope of version 1 is fixed; ideas for later go on the backlog page.
+title: "[idea] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Version 1 scope is fixed. Items outside it live on the backlog page. A change that moves numbers needs evidence: an in-game sheet, a parse, or a source with a link.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it helps you
+    validations:
+      required: false

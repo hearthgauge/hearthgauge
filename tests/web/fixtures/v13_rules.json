@@ -1,0 +1,730 @@
+{
+ "schema_version": "1.3",
+ "service_version": "1",
+ "kind": "report",
+ "absolute_reliable": false,
+ "engine_version": "061b683446d3e7a9",
+ "data_version": {
+  "ddobuilder_sha": "27b87a15f12ab0a5071ad908afb22536e31e049b",
+  "game_update": "82.0.1",
+  "game_update_date": "16/10/2026",
+  "refreshed_on": "2026-11-18"
+ },
+ "freshness": {
+  "data_update": "82.0.1",
+  "refreshed_on": "2026-11-18",
+  "latest_known_update": {
+   "number": "82.1",
+   "date": "2026-11-04"
+  },
+  "state": null,
+  "days": null,
+  "ledger_ok": true,
+  "message": null,
+  "message_key": null
+ },
+ "request": {
+  "scenario": "P_reaper",
+  "engine": null,
+  "role": null,
+  "leveling_reaper": false,
+  "reaper_points": null,
+  "reaper_skull_scores": false
+ },
+ "build": {
+  "name": "Test Build Delta",
+  "race": "Human",
+  "level": 30,
+  "classes": [
+   {
+    "name": "Barbarian",
+    "levels": 20
+   }
+  ]
+ },
+ "engine": {
+  "value": "melee-thf",
+  "status": "proposed",
+  "proposed": "melee-thf",
+  "proposal_ambiguous": false,
+  "label": "engine proposed, to be confirmed",
+  "label_key": "engine.label.proposed",
+  "name": "melee, two-handed fighting",
+  "name_key": "engine.melee-thf"
+ },
+ "role": {
+  "value": "melee",
+  "status": "derived_from_engine",
+  "label": "role derived from the engine, to be confirmed",
+  "label_key": "role.label.derived",
+  "name": "melee",
+  "name_key": "role.melee"
+ },
+ "scored": true,
+ "skull_held": {
+  "solo_current": {
+   "value": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "evidence": "C",
+   "absolute_reliable": false,
+   "unit": "Reaper skull",
+   "unit_key": "unit.skull",
+   "note": "± 3 skulls",
+   "note_key": "note.skull_tolerance",
+   "note_params": {
+    "tolerance": 3
+   }
+  },
+  "group": {
+   "value": 2.0,
+   "lo": 0.0,
+   "hi": 3.0,
+   "evidence": "D",
+   "absolute_reliable": false,
+   "unit": "Reaper skull",
+   "unit_key": "unit.skull",
+   "note": "group context: computed, not validated, hidden by default",
+   "note_key": "note.group.hidden",
+   "hidden_by_default": true,
+   "validated": false
+  }
+ },
+ "leveling": {
+  "status": "not_requested",
+  "difficulty": null,
+  "G": null,
+  "levels": [],
+  "masked_levels": [
+   10,
+   11
+  ],
+  "dead_zones": [],
+  "reason": "not computed: leveling takes about 10 s; the leveling option computes it",
+  "notes": [],
+  "notes_key": [],
+  "reason_key": "leveling.reason.not_requested"
+ },
+ "leveling_reaper": {
+  "status": "not_requested",
+  "context": "solo",
+  "group": "not_rated",
+  "points_profile": "none",
+  "hirelings": "none",
+  "uncalibrated": true,
+  "validated": false,
+  "evidence": null,
+  "reason": "not computed: Reaper reach takes about 30 s (about 90 s with per-skull scores); the leveling-reaper option computes it",
+  "reach_rule": null,
+  "bands": [],
+  "skull_scores": null,
+  "flags": [],
+  "notes": [],
+  "notes_key": [],
+  "reason_key": "reaper.reason.not_requested"
+ },
+ "not_rated": [
+  {
+   "key": "heal_rating",
+   "label": "Healer rating",
+   "label_key": "not_rated.heal.label",
+   "reason": "heal_output is 0 for the healers of the database; there is no adjustment unit for the KH criterion; a healer is not described by a DPS model",
+   "reason_key": "not_rated.heal.reason",
+   "status": "not_rated",
+   "value": null,
+   "evidence": null
+  },
+  {
+   "key": "tank_rating",
+   "label": "Tank rating",
+   "label_key": "not_rated.tank.label",
+   "reason": "no tank is judged viable by the model (0 of 884 generated, 0 of 107 published); the tank threshold is not calibrated",
+   "reason_key": "not_rated.tank.reason",
+   "status": "not_rated",
+   "value": null,
+   "evidence": null
+  },
+  {
+   "key": "solo_group_leveling",
+   "label": "Solo versus group leveling",
+   "label_key": "not_rated.solo_group_leveling.label",
+   "reason": "leveling has no group-size parameter and no solo mode; the implicit assumption (one player, no hireling) is not a mode",
+   "reason_key": "not_rated.solo_group_leveling.reason",
+   "status": "not_rated",
+   "value": null,
+   "evidence": null
+  }
+ ],
+ "rating_matrix": {
+  "columns": [
+   "endgame_reaper_solo",
+   "endgame_reaper_group",
+   "leveling_difficulty",
+   "leveling_reaper",
+   "leveling_group"
+  ],
+  "rows": {
+   "melee": {
+    "endgame_reaper_solo": {
+     "status": "exists",
+     "evidence": "C",
+     "reason": "held skull solo_current, ± 3 skulls: the only calibrated anchor (melee)",
+     "reason_key": "cell.anchor",
+     "reason_params": {
+      "tolerance": 3
+     }
+    },
+    "endgame_reaper_group": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "group context computed, not validated, hidden by default",
+     "reason_key": "cell.d_group"
+    },
+    "leveling_difficulty": {
+     "status": "exists",
+     "evidence": "D",
+     "reason": "leveling v2 (leveling option), difficulty casual..elite, implicit solo; K3 of levels 10-11 masked",
+     "reason_key": "cell.leveling"
+    },
+    "leveling_reaper": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "partial: solo reach_reaper per level band (leveling-reaper option), highest skull held, uncalibrated, not validated; group not rated",
+     "reason_key": "cell.reaper_lev_partial"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no group mode in the leveling",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "caster": {
+    "endgame_reaper_solo": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "held skull computed, assumption not validated outside melee, no tolerance announced",
+     "reason_key": "cell.d_solo"
+    },
+    "endgame_reaper_group": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "group context computed, not validated, hidden by default",
+     "reason_key": "cell.d_group"
+    },
+    "leveling_difficulty": {
+     "status": "exists",
+     "evidence": "D",
+     "reason": "leveling v2 (leveling option), difficulty casual..elite, implicit solo; K3 of levels 10-11 masked",
+     "reason_key": "cell.leveling"
+    },
+    "leveling_reaper": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "partial: solo reach_reaper per level band (leveling-reaper option), highest skull held, uncalibrated, not validated; group not rated",
+     "reason_key": "cell.reaper_lev_partial"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no group mode in the leveling",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "ranged": {
+    "endgame_reaper_solo": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "held skull computed, assumption not validated outside melee, no tolerance announced",
+     "reason_key": "cell.d_solo"
+    },
+    "endgame_reaper_group": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "group context computed, not validated, hidden by default",
+     "reason_key": "cell.d_group"
+    },
+    "leveling_difficulty": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the G value is shown only for melee and caster builds",
+     "reason_key": "cell.level_role_nr"
+    },
+    "leveling_reaper": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "partial: solo reach_reaper per level band (leveling-reaper option), highest skull held, uncalibrated, not validated; group not rated",
+     "reason_key": "cell.reaper_lev_partial"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no group mode in the leveling",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "tank": {
+    "endgame_reaper_solo": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no viable tank according to the model (0 of 884), threshold not calibrated",
+     "reason_key": "cell.tank_nr"
+    },
+    "endgame_reaper_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no viable tank according to the model (0 of 884), threshold not calibrated",
+     "reason_key": "cell.tank_nr"
+    },
+    "leveling_difficulty": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no viable tank according to the model (0 of 884), threshold not calibrated",
+     "reason_key": "cell.tank_nr"
+    },
+    "leveling_reaper": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no leveling rating for a tank or a healer",
+     "reason_key": "cell.reaper_lev_nr"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no group mode in the leveling",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "heal": {
+    "endgame_reaper_solo": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: heal_output is 0, a healer is not described by a DPS model",
+     "reason_key": "cell.heal_nr"
+    },
+    "endgame_reaper_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: heal_output is 0, a healer is not described by a DPS model",
+     "reason_key": "cell.heal_nr"
+    },
+    "leveling_difficulty": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: heal_output is 0, a healer is not described by a DPS model",
+     "reason_key": "cell.heal_nr"
+    },
+    "leveling_reaper": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no leveling rating for a tank or a healer",
+     "reason_key": "cell.reaper_lev_nr"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no group mode in the leveling",
+     "reason_key": "cell.group_lev_nr"
+    }
+   }
+  },
+  "role": "melee",
+  "legend": {
+   "exists": "exists and is shown with its evidence letter",
+   "partial": "shown but weaker (D, or hidden by default)",
+   "not_rated": "not rated: nothing is shown, the reason is given"
+  },
+  "legend_key": {
+   "exists": "matrix.legend.exists",
+   "partial": "matrix.legend.partial",
+   "not_rated": "matrix.legend.not_rated"
+  }
+ },
+ "rules": {
+  "status": "issues",
+  "rules_version": "2026-11-06",
+  "mode": "lenient",
+  "counts": {
+   "error": 1,
+   "warn": 1,
+   "info": 1
+  },
+  "checks": [
+   {
+    "key": "rule.info_one",
+    "code": "info_one",
+    "severity": "info",
+    "evidence": "E",
+    "scope": "stats",
+    "params": {},
+    "text": "Test note one."
+   },
+   {
+    "key": "rule.warn_one",
+    "code": "warn_one",
+    "severity": "warn",
+    "evidence": "E",
+    "scope": "feat",
+    "params": {
+     "n": 3
+    },
+    "text": "Test warning with 3 items."
+   },
+   {
+    "key": "rule.error_one",
+    "code": "error_one",
+    "severity": "error",
+    "evidence": "E",
+    "scope": "feat",
+    "params": {
+     "feat": "Test Feat"
+    },
+    "text": "Test error about Test Feat."
+   }
+  ]
+ },
+ "not_scored": null,
+ "scenarios": {
+  "P0": {
+   "dps_rel": {
+    "value": 0.149355,
+    "lo": 0.145461,
+    "hi": 0.153249,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's reference profile",
+    "unit_key": "unit.relative_index"
+   },
+   "skull_solo_current": {
+    "value": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "Reaper skull",
+    "unit_key": "unit.skull",
+    "note": "± 3 skulls",
+    "note_key": "note.skull_tolerance",
+    "note_params": {
+     "tolerance": 3
+    }
+   }
+  },
+  "P_reaper": {
+   "dps_rel": {
+    "value": 0.149355,
+    "lo": 0.145461,
+    "hi": 0.153249,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's reference profile",
+    "unit_key": "unit.relative_index"
+   },
+   "skull_solo_current": {
+    "value": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "Reaper skull",
+    "unit_key": "unit.skull",
+    "note": "± 3 skulls",
+    "note_key": "note.skull_tolerance",
+    "note_params": {
+     "tolerance": 3
+    }
+   }
+  },
+  "P_boss": {
+   "dps_rel": {
+    "value": 0.157967,
+    "lo": 0.157434,
+    "hi": 0.157967,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's reference profile",
+    "unit_key": "unit.relative_index"
+   },
+   "skull_solo_current": {
+    "value": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "Reaper skull",
+    "unit_key": "unit.skull",
+    "note": "± 3 skulls",
+    "note_key": "note.skull_tolerance",
+    "note_params": {
+     "tolerance": 3
+    }
+   }
+  }
+ },
+ "detail": {
+  "scenario": "P_reaper",
+  "sources": [
+   {
+    "rank": 1,
+    "name": "Weapon (main hand)",
+    "element": "Physical",
+    "note": "",
+    "value": {
+     "value": 212.149,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 2,
+    "name": "Active: Frenzied Berserker: Supreme Cleave",
+    "element": "Physical",
+    "note": "20.0/min, cooldown 3 s, 1 target(s), priced as weapon hit(s)",
+    "value": {
+     "value": 54.6,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 3,
+    "name": "Active: Great Cleave",
+    "element": "Physical",
+    "note": "12.0/min, cooldown 5 s, 1 target(s), priced as weapon hit(s)",
+    "value": {
+     "value": 48.2,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 4,
+    "name": "Imbues",
+    "element": "Elemental (imbue element not described)",
+    "note": "no crit unless damage param imbue_crits",
+    "value": {
+     "value": 17.0498,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 5,
+    "name": "Active: Human: Versatility I (Melee and Ranged Power)",
+    "element": "Mixed",
+    "note": "2.0/min, cooldown 30 s*, 1 target(s), priced as timed buff",
+    "value": {
+     "value": 15.7,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 6,
+    "name": "Active: Legendary Dreadnought: Dire Attack (Dire Charge)",
+    "element": "Physical",
+    "note": "5.0/min, cooldown 12 s, 1 target(s), priced as weapon hit(s)",
+    "value": {
+     "value": 13.9,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 7,
+    "name": "Active: Frenzied Berserker: Cracking Attack",
+    "element": "Physical",
+    "note": "5.0/min, cooldown 12 s, 1 target(s), priced as weapon hit(s)",
+    "value": {
+     "value": 12.9,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 8,
+    "name": "Doublestrike",
+    "element": "Physical",
+    "note": "effective 6 % after the U81.4 soft cap",
+    "value": {
+     "value": 12.729,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 9,
+    "name": "Proc: Force Blast 6",
+    "element": "Force",
+    "note": "on_hit, 1.108/s x 21; mitigation MRR; Item: Legendary Antique Greataxe [Force Blast 6]",
+    "value": {
+     "value": 7.049,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 10,
+    "name": "Sneak attack",
+    "element": "Physical (precision)",
+    "note": "no crit; PRR and fortification apply",
+    "value": {
+     "value": 6.37487,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 11,
+    "name": "Proc: Beyond the Soul of Storm",
+    "element": "Electric",
+    "note": "on_hit, 1.108/s x 10; mitigation MRR; Item: Legendary Perfect Pinnacle [Beyond the Soul of Storm]",
+    "value": {
+     "value": 3.5245,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 12,
+    "name": "Proc: Scorching Sun",
+    "element": "Light",
+    "note": "on_hit, 1.108/s x 7; mitigation MRR; Item: Sanctified Gages [Scorching Sun]",
+    "value": {
+     "value": 2.34967,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 13,
+    "name": "Proc: Force Blast 6",
+    "element": "Force",
+    "note": "on_crit, 0.058/s x 42; mitigation MRR; Item: Legendary Antique Greataxe [Force Blast 6]",
+    "value": {
+     "value": 0.742,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 14,
+    "name": "Proc: Scorching Sun",
+    "element": "Light",
+    "note": "on_crit, 0.058/s x 7; mitigation MRR; Item: Sanctified Gages [Scorching Sun] | 1 proc(s) with no damage amount in the data are counted 0",
+    "value": {
+     "value": 0.123667,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 15,
+    "name": "Auto-attack time displaced",
+    "element": "Physical",
+    "note": "40% of the swings are replaced by abilities of 0.55 s (animation length is level D)",
+    "value": {
+     "value": -99.4,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   }
+  ],
+  "unmodelled": [],
+  "ehp": {
+   "mix": {
+    "value": 602.499,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)",
+    "unit_key": "unit.ehp",
+    "unit_params": {
+     "skull": 6
+    }
+   },
+   "phys": {
+    "value": 687.489,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)",
+    "unit_key": "unit.ehp",
+    "unit_params": {
+     "skull": 6
+    }
+   },
+   "mag": {
+    "value": 508.251,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)",
+    "unit_key": "unit.ehp",
+    "unit_params": {
+     "skull": 6
+    }
+   }
+  }
+ },
+ "confidence": {
+  "level": "medium",
+  "reasons": [
+   {
+    "key": "conf.uncalibrated",
+    "text": "Test confidence reason.",
+    "params": {}
+   }
+  ]
+ },
+ "warnings": [],
+ "notices": [
+  "Labelled-confidence comparator: no absolute DPS, no percentage, no percentile.",
+  "Per-source values are in model units, useful to compare two versions of the same build under the same engine.",
+  "Engine intervals are not a statistical uncertainty."
+ ],
+ "notices_key": [
+  "notice.comparator",
+  "notice.units",
+  "notice.intervals"
+ ],
+ "evidence_legend": {
+  "E": "Established: read from the game data or the player's file.",
+  "M": "Measured or sourced: a value from a cited source, outside a full calibration.",
+  "C": "Calibrated on a single anchor (solo melee): read with the stated tolerance.",
+  "D": "Derived: a model assumption, not validated against parses."
+ },
+ "evidence_legend_key": {
+  "E": "legend.e",
+  "M": "legend.m",
+  "C": "legend.c",
+  "D": "legend.d"
+ }
+}

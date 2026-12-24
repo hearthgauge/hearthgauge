@@ -1,0 +1,1989 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "DDO build report",
+ "description": "Versioned report of service.report(); every figure is a Number with an evidence letter and absolute_reliable=false. Schema 1.4 (W2 as-played): detail.ledger (private with the rest of detail), unpriced_share_low/high, play_source, gear_source, spell_model_used, excluded_share, stale, stale_reasons, detail.build_warnings, detection, comparison and the dps_played / dps_best_* placeholders; the emitted version constant stays 1.3 until the integration batch bumps service.SCHEMA_VERSION.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "service_version",
+  "kind",
+  "absolute_reliable",
+  "engine_version",
+  "data_version",
+  "request",
+  "build",
+  "engine",
+  "role",
+  "scored",
+  "not_scored",
+  "scenarios",
+  "detail",
+  "confidence",
+  "warnings",
+  "notices",
+  "evidence_legend",
+  "skull_held",
+  "leveling",
+  "leveling_reaper",
+  "not_rated",
+  "rating_matrix",
+  "rules",
+  "freshness"
+ ],
+ "properties": {
+  "schema_version": {
+   "enum": [
+    "1.3",
+    "1.4"
+   ]
+  },
+  "service_version": {
+   "type": "string",
+   "minLength": 1
+  },
+  "kind": {
+   "const": "report"
+  },
+  "absolute_reliable": {
+   "const": false
+  },
+  "engine_version": {
+   "type": "string",
+   "minLength": 1
+  },
+  "data_version": {
+   "$ref": "#/$defs/DataVersion"
+  },
+  "request": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "scenario",
+    "engine",
+    "role",
+    "leveling_reaper",
+    "reaper_points",
+    "reaper_skull_scores"
+   ],
+   "properties": {
+    "scenario": {
+     "type": "string",
+     "minLength": 1
+    },
+    "engine": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "role": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "leveling_reaper": {
+     "type": "boolean"
+    },
+    "reaper_points": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "reaper_skull_scores": {
+     "type": "boolean"
+    }
+   }
+  },
+  "build": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "race",
+    "level",
+    "classes"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "race": {
+     "type": "string"
+    },
+    "level": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "classes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "levels"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "levels": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  "engine": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "status",
+    "label",
+    "proposed",
+    "proposal_ambiguous"
+   ],
+   "properties": {
+    "value": {
+     "type": "string",
+     "minLength": 1
+    },
+    "status": {
+     "enum": [
+      "chosen",
+      "proposed"
+     ]
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1
+    },
+    "proposed": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "proposal_ambiguous": {
+     "type": "boolean"
+    },
+    "label_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "label_params": {
+     "type": "object"
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "name_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "name_params": {
+     "type": "object"
+    }
+   }
+  },
+  "role": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "status",
+    "label"
+   ],
+   "properties": {
+    "value": {
+     "enum": [
+      "melee",
+      "ranged",
+      "caster",
+      "tank",
+      "heal"
+     ]
+    },
+    "status": {
+     "enum": [
+      "chosen",
+      "derived_from_engine"
+     ]
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1
+    },
+    "label_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "label_params": {
+     "type": "object"
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "name_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "name_params": {
+     "type": "object"
+    }
+   }
+  },
+  "scored": {
+   "type": "boolean"
+  },
+  "not_scored": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "reason"
+   ],
+   "properties": {
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reason_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "reason_params": {
+     "type": "object"
+    }
+   }
+  },
+  "scenarios": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "dps_rel",
+     "skull_solo_current"
+    ],
+    "properties": {
+     "dps_rel": {
+      "$ref": "#/$defs/Number"
+     },
+     "skull_solo_current": {
+      "$ref": "#/$defs/Number"
+     },
+     "headline": {
+      "const": true
+     },
+     "dps_rel_sheet_only": {
+      "$ref": "#/$defs/Number"
+     },
+     "basis": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "detail": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "scenario",
+    "sources",
+    "unmodelled",
+    "ehp"
+   ],
+   "properties": {
+    "scenario": {
+     "type": "string",
+     "minLength": 1
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "rank",
+       "name",
+       "element",
+       "note",
+       "value"
+      ],
+      "properties": {
+       "rank": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "name": {
+        "type": "string"
+       },
+       "element": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       },
+       "value": {
+        "$ref": "#/$defs/Number"
+       },
+       "note_key": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+       },
+       "note_params": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "unmodelled": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "ehp": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "mix",
+      "phys",
+      "mag"
+     ],
+     "properties": {
+      "mix": {
+       "$ref": "#/$defs/Number"
+      },
+      "phys": {
+       "$ref": "#/$defs/Number"
+      },
+      "mag": {
+       "$ref": "#/$defs/Number"
+      }
+     }
+    },
+    "ledger": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Ledger"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "build_warnings": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "headline_confidence": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "level",
+      "reasons",
+      "upper_unsourced_share",
+      "upper_source",
+      "interval",
+      "ledger_share"
+     ],
+     "properties": {
+      "level": {
+       "enum": [
+        "low",
+        "medium",
+        "high"
+       ]
+      },
+      "reasons": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "upper_unsourced_share": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/Number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "upper_source": {
+       "enum": [
+        "damage_interval",
+        "ledger"
+       ]
+      },
+      "interval": {
+       "anyOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "low",
+          "high",
+          "flag",
+          "basis"
+         ],
+         "properties": {
+          "low": {
+           "$ref": "#/$defs/Number"
+          },
+          "high": {
+           "$ref": "#/$defs/Number"
+          },
+          "flag": {
+           "enum": [
+            "narrow",
+            "wide",
+            null
+           ]
+          },
+          "basis": {
+           "type": "string"
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "ledger_share": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/Number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "unpriced_share_high of the ledger of the P_played run (the ranking's ledger input)"
+      }
+     }
+    }
+   }
+  },
+  "confidence": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "level",
+    "reasons"
+   ],
+   "properties": {
+    "level": {
+     "enum": [
+      "low",
+      "medium"
+     ]
+    },
+    "reasons": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "reasons_key": {
+     "type": "array",
+     "items": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "reasons_params": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    },
+    "ledger_level": {
+     "enum": [
+      "low",
+      "medium",
+      "high"
+     ]
+    },
+    "headline_level": {
+     "enum": [
+      "low",
+      "medium",
+      "high"
+     ]
+    },
+    "upper_unsourced_share": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "interval_flag": {
+     "enum": [
+      "narrow",
+      "wide",
+      null
+     ]
+    },
+    "rank_point_unsafe": {
+     "type": "boolean"
+    }
+   }
+  },
+  "warnings": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "notices": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "evidence_legend": {
+   "type": "object",
+   "required": [
+    "E",
+    "M",
+    "C",
+    "D"
+   ],
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "skull_held": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "solo_current",
+    "group"
+   ],
+   "properties": {
+    "solo_current": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Number"
+      },
+      {
+       "$ref": "#/$defs/NotRated"
+      }
+     ]
+    },
+    "group": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/GroupNumber"
+      },
+      {
+       "$ref": "#/$defs/NotRated"
+      }
+     ]
+    }
+   }
+  },
+  "not_rated": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/NotRated"
+   }
+  },
+  "leveling": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "status",
+    "difficulty",
+    "G",
+    "levels",
+    "masked_levels",
+    "dead_zones",
+    "reason",
+    "notes"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "computed",
+      "not_requested",
+      "not_rated"
+     ]
+    },
+    "difficulty": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "G": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "levels": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "level",
+       "S_final",
+       "driver",
+       "masked",
+       "reason"
+      ],
+      "properties": {
+       "level": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "S_final": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/Number"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "driver": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "masked": {
+        "type": "boolean"
+       },
+       "reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "reason_key": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+       },
+       "reason_params": {
+        "type": "object"
+       },
+       "interpolated": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "masked_levels": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     }
+    },
+    "dead_zones": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "levels",
+       "driver",
+       "masked",
+       "reason"
+      ],
+      "properties": {
+       "levels": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        }
+       },
+       "driver": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "masked": {
+        "type": "boolean"
+       },
+       "reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "reason_key": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+       },
+       "reason_params": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "reason_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "reason_params": {
+     "type": "object"
+    },
+    "notes_key": {
+     "type": "array",
+     "items": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "rating_matrix": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "columns",
+    "rows",
+    "role",
+    "legend"
+   ],
+   "properties": {
+    "columns": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "role": {
+     "type": "string"
+    },
+    "rows": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": {
+       "$ref": "#/$defs/Cell"
+      }
+     }
+    },
+    "legend": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "legend_key": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "leveling_reaper": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "status",
+    "context",
+    "group",
+    "points_profile",
+    "hirelings",
+    "uncalibrated",
+    "validated",
+    "evidence",
+    "reason",
+    "reach_rule",
+    "bands",
+    "skull_scores",
+    "flags",
+    "notes"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "computed",
+      "not_requested",
+      "not_rated"
+     ]
+    },
+    "context": {
+     "const": "solo"
+    },
+    "group": {
+     "const": "not_rated"
+    },
+    "points_profile": {
+     "enum": [
+      "none",
+      "some",
+      "max",
+      null
+     ]
+    },
+    "hirelings": {
+     "const": "none"
+    },
+    "uncalibrated": {
+     "const": true
+    },
+    "validated": {
+     "const": false
+    },
+    "evidence": {
+     "enum": [
+      "D",
+      null
+     ]
+    },
+    "reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "reach_rule": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "bands": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "levels",
+       "label",
+       "validated",
+       "reach",
+       "limiting_level",
+       "by_level",
+       "reach_lo",
+       "reach_hi"
+      ],
+      "properties": {
+       "levels": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        }
+       },
+       "label": {
+        "type": "string"
+       },
+       "validated": {
+        "const": false
+       },
+       "reach": {
+        "$ref": "#/$defs/Number"
+       },
+       "limiting_level": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "by_level": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "level",
+          "reach",
+          "reach_lo",
+          "reach_hi"
+         ],
+         "properties": {
+          "level": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "reach": {
+           "$ref": "#/$defs/Number"
+          },
+          "reach_lo": {
+           "$ref": "#/$defs/Number"
+          },
+          "reach_hi": {
+           "$ref": "#/$defs/Number"
+          }
+         }
+        }
+       },
+       "reach_lo": {
+        "$ref": "#/$defs/Number"
+       },
+       "reach_hi": {
+        "$ref": "#/$defs/Number"
+       },
+       "label_key": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+       },
+       "label_params": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "skull_scores": {
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "skull",
+         "validated",
+         "levels"
+        ],
+        "properties": {
+         "skull": {
+          "type": "string",
+          "pattern": "^R(10|[1-9])$"
+         },
+         "validated": {
+          "const": false
+         },
+         "levels": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "level",
+            "S_final"
+           ],
+           "properties": {
+            "level": {
+             "type": "integer",
+             "minimum": 1
+            },
+            "S_final": {
+             "$ref": "#/$defs/Number"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "flags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "reason_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "reason_params": {
+     "type": "object"
+    },
+    "notes_key": {
+     "type": "array",
+     "items": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "warnings_key": {
+   "type": "array",
+   "items": {
+    "type": [
+     "string",
+     "null"
+    ]
+   }
+  },
+  "notices_key": {
+   "type": "array",
+   "items": {
+    "type": [
+     "string",
+     "null"
+    ]
+   }
+  },
+  "evidence_legend_key": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "freshness": {
+   "$ref": "#/$defs/Freshness"
+  },
+  "rules": {
+   "$ref": "#/$defs/Rules"
+  },
+  "detection": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Detection"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "comparison": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Comparison"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "unpriced_share_low": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Number"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "unpriced_share_high": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Number"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "excluded_share": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Number"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "play_source": {
+   "enum": [
+    "declared",
+    "documented",
+    "inferred",
+    "default",
+    null
+   ]
+  },
+  "gear_source": {
+   "enum": [
+    "own",
+    "kit",
+    "auto",
+    null
+   ]
+  },
+  "spell_model_used": {
+   "enum": [
+    "spells",
+    "legacy_single_filler",
+    "none",
+    null
+   ]
+  },
+  "stale": {
+   "type": "boolean"
+  },
+  "stale_reasons": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "dps_played": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Number"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "dps_best_sourced": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Number"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "dps_best_incl_fallback": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Number"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  }
+ },
+ "$defs": {
+  "Number": {
+   "type": "object",
+   "required": [
+    "value",
+    "evidence",
+    "absolute_reliable",
+    "unit"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "value": {
+     "type": "number"
+    },
+    "lo": {
+     "type": "number"
+    },
+    "hi": {
+     "type": "number"
+    },
+    "evidence": {
+     "enum": [
+      "E",
+      "M",
+      "C",
+      "D"
+     ]
+    },
+    "absolute_reliable": {
+     "const": false
+    },
+    "unit": {
+     "type": "string",
+     "minLength": 1
+    },
+    "note": {
+     "type": "string"
+    },
+    "unit_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "unit_params": {
+     "type": "object"
+    },
+    "note_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "note_params": {
+     "type": "object"
+    }
+   }
+  },
+  "DataVersion": {
+   "type": "object",
+   "required": [
+    "ddobuilder_sha",
+    "game_update",
+    "game_update_date",
+    "refreshed_on"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "ddobuilder_sha": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{40}$"
+    },
+    "game_update": {
+     "type": "string",
+     "minLength": 1
+    },
+    "game_update_date": {
+     "type": "string"
+    },
+    "refreshed_on": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+   }
+  },
+  "GroupNumber": {
+   "type": "object",
+   "required": [
+    "value",
+    "evidence",
+    "absolute_reliable",
+    "unit",
+    "hidden_by_default",
+    "validated"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "value": {
+     "type": "number"
+    },
+    "lo": {
+     "type": "number"
+    },
+    "hi": {
+     "type": "number"
+    },
+    "evidence": {
+     "const": "D"
+    },
+    "absolute_reliable": {
+     "const": false
+    },
+    "unit": {
+     "type": "string",
+     "minLength": 1
+    },
+    "note": {
+     "type": "string"
+    },
+    "hidden_by_default": {
+     "type": "boolean"
+    },
+    "validated": {
+     "const": false
+    },
+    "unit_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "unit_params": {
+     "type": "object"
+    },
+    "note_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "note_params": {
+     "type": "object"
+    }
+   }
+  },
+  "NotRated": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "status",
+    "value",
+    "evidence",
+    "reason"
+   ],
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "status": {
+     "const": "not_rated"
+    },
+    "value": {
+     "type": "null"
+    },
+    "evidence": {
+     "type": "null"
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "label_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "label_params": {
+     "type": "object"
+    },
+    "reason_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "reason_params": {
+     "type": "object"
+    }
+   }
+  },
+  "Cell": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "status",
+    "evidence",
+    "reason"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "exists",
+      "partial",
+      "not_rated"
+     ]
+    },
+    "evidence": {
+     "enum": [
+      "E",
+      "M",
+      "C",
+      "D",
+      null
+     ]
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reason_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "reason_params": {
+     "type": "object"
+    }
+   }
+  },
+  "Freshness": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "What the report was computed with (API-16). state and days are null unless the caller passed a date: the report itself never reads a clock.",
+   "required": [
+    "data_update",
+    "refreshed_on",
+    "latest_known_update",
+    "state",
+    "days",
+    "ledger_ok"
+   ],
+   "properties": {
+    "data_update": {
+     "type": "string",
+     "minLength": 1
+    },
+    "refreshed_on": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "latest_known_update": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "additionalProperties": false,
+     "required": [
+      "number",
+      "date"
+     ],
+     "properties": {
+      "number": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     }
+    },
+    "state": {
+     "enum": [
+      "fresh",
+      "behind",
+      "old",
+      null
+     ]
+    },
+    "days": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "ledger_ok": {
+     "type": "boolean"
+    },
+    "known_updates": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "number",
+       "date"
+      ],
+      "properties": {
+       "number": {
+        "type": "string"
+       },
+       "date": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       }
+      }
+     }
+    },
+    "message": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "message_key": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "message_params": {
+     "type": "object"
+    }
+   }
+  },
+  "Rules": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Result of the legality checker of ddoengine/legal.py (API-15). 'ok' means no error and no warning in the rules we check, never 'the build is legal'.",
+   "required": [
+    "status",
+    "rules_version",
+    "mode",
+    "counts",
+    "checks"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "ok",
+      "issues",
+      "not_checked"
+     ]
+    },
+    "rules_version": {
+     "type": "string"
+    },
+    "mode": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string"
+    },
+    "reason_key": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+    },
+    "counts": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "error",
+      "warn",
+      "info"
+     ],
+     "properties": {
+      "error": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "warn": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "info": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "checks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "code",
+       "severity",
+       "evidence",
+       "scope",
+       "params",
+       "text"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+       },
+       "code": {
+        "type": "string",
+        "minLength": 1
+       },
+       "severity": {
+        "enum": [
+         "error",
+         "warn",
+         "info"
+        ]
+       },
+       "evidence": {
+        "enum": [
+         "E",
+         "M",
+         "D"
+        ]
+       },
+       "scope": {
+        "type": "string"
+       },
+       "params": {
+        "type": "object"
+       },
+       "text": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "LedgerShare": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "lo",
+    "hi",
+    "evidence",
+    "absolute_reliable",
+    "unit",
+    "basis"
+   ],
+   "properties": {
+    "value": {
+     "type": "number"
+    },
+    "lo": {
+     "type": "number"
+    },
+    "hi": {
+     "type": "number"
+    },
+    "evidence": {
+     "enum": [
+      "E",
+      "M",
+      "C",
+      "D"
+     ]
+    },
+    "basis": {
+     "enum": [
+      "engine_term",
+      "d_default_interval",
+      "counterfactual_run",
+      "hand_estimate"
+     ]
+    },
+    "absolute_reliable": {
+     "const": false
+    },
+    "unit": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "description": "A ledger share: a Number (evidence letter, absolute_reliable false, unit) with its interval and how it was obtained (basis)."
+  },
+  "LedgerEntry": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "category",
+    "status",
+    "share",
+    "evidence",
+    "unsourced",
+    "reason",
+    "origin"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "category": {
+     "enum": [
+      "spell",
+      "proc",
+      "imbue",
+      "sneak",
+      "weapon",
+      "active",
+      "displacement",
+      "ki",
+      "stance",
+      "tree",
+      "feat",
+      "item",
+      "mantle",
+      "pet",
+      "other"
+     ]
+    },
+    "status": {
+     "enum": [
+      "priced",
+      "neutral",
+      "unpriced"
+     ]
+    },
+    "share": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LedgerShare"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "evidence": {
+     "enum": [
+      "E",
+      "M",
+      "C",
+      "D",
+      null
+     ]
+    },
+    "unsourced": {
+     "type": "boolean"
+    },
+    "reason": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "origin": {
+     "type": "string"
+    }
+   }
+  },
+  "RoleAxis": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "axis",
+    "applies",
+    "status",
+    "evidence",
+    "share",
+    "reason"
+   ],
+   "properties": {
+    "axis": {
+     "enum": [
+      "control",
+      "dc",
+      "healing"
+     ]
+    },
+    "applies": {
+     "type": "boolean"
+    },
+    "status": {
+     "enum": [
+      "unpriced"
+     ]
+    },
+    "evidence": {
+     "enum": [
+      "D"
+     ]
+    },
+    "share": {
+     "type": "null"
+    },
+    "reason": {
+     "type": "string"
+    }
+   }
+  },
+  "Ledger": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "entries",
+    "totals",
+    "role_axes_unpriced",
+    "flags",
+    "confidence",
+    "notes"
+   ],
+   "properties": {
+    "entries": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/LedgerEntry"
+     }
+    },
+    "totals": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "figure",
+      "priced_share",
+      "unpriced_share_low",
+      "unpriced_share_high",
+      "unsourced_count",
+      "excluded_share"
+     ],
+     "properties": {
+      "figure": {
+       "$ref": "#/$defs/Number"
+      },
+      "priced_share": {
+       "$ref": "#/$defs/Number"
+      },
+      "unpriced_share_low": {
+       "$ref": "#/$defs/Number"
+      },
+      "unpriced_share_high": {
+       "$ref": "#/$defs/Number"
+      },
+      "unsourced_count": {
+       "type": "integer"
+      },
+      "excluded_share": {
+       "$ref": "#/$defs/Number"
+      }
+     }
+    },
+    "role_axes_unpriced": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/RoleAxis"
+     }
+    },
+    "flags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "confidence": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "level",
+      "upper_unpriced_share",
+      "unsourced_count",
+      "reasons"
+     ],
+     "properties": {
+      "level": {
+       "enum": [
+        "low",
+        "medium",
+        "high"
+       ]
+      },
+      "upper_unpriced_share": {
+       "$ref": "#/$defs/Number"
+      },
+      "unsourced_count": {
+       "type": "integer"
+      },
+      "reasons": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "Detection": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "inferred_engine",
+    "status",
+    "used_engine",
+    "excluded",
+    "exclusion_reason",
+    "reasons",
+    "flags"
+   ],
+   "properties": {
+    "inferred_engine": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "status": {
+     "enum": [
+      "inferred",
+      "ambiguous",
+      "none"
+     ]
+    },
+    "used_engine": {
+     "type": "string"
+    },
+    "excluded": {
+     "type": "boolean"
+    },
+    "exclusion_reason": {
+     "enum": [
+      "unparsed_structure",
+      null
+     ]
+    },
+    "reasons": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "flags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "Comparison": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "dps_rel_scope",
+    "gear_band",
+    "kit_engine",
+    "dps_model_units",
+    "play_note"
+   ],
+   "properties": {
+    "dps_rel_scope": {
+     "enum": [
+      "intra_engine_only"
+     ]
+    },
+    "gear_band": {
+     "enum": [
+      "own",
+      "kit"
+     ]
+    },
+    "kit_engine": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "dps_model_units": {
+     "$ref": "#/$defs/Number"
+    },
+    "play_note": {
+     "type": "string"
+    },
+    "headline_scenario": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,274 @@
+{
+ "version": 1,
+ "values": {
+  "anim_mode": "swing_slot",
+  "anim_s": null,
+  "global_cd_s": 0.0,
+  "window_s": 60.0,
+  "warmup_s": 60.0,
+  "ability_offhand": true,
+  "riders_on_actives": true,
+  "n_targets_default": 3,
+  "ki_per_s": 5.0,
+  "ki_pool": 100.0,
+  "sp_regen_per_s": 0.0,
+  "default_cooldown_s": 6.0,
+  "action_boost_cooldown_s": 30.0,
+  "epic_moment_cooldown_s": 300.0,
+  "epic_moment_duration_s": 30.0,
+  "default_buff_duration_s": 20.0,
+  "dot_stacks_used": 1,
+  "flat_unscaled_element_default_spell_power": true,
+  "ability_doublestrike": "cleave",
+  "dot_stacks_unsourced": 1,
+  "ki_strike_doublestrike": false,
+  "cooldown_override": {},
+  "debuffs_enabled": true,
+  "debuff_save_fail_rate": 0.5,
+  "unstated_debuff_duration_s": 6.0,
+  "passive_debuff_uptime": 1.0,
+  "fort_stack_mode": "max",
+  "typed_target_applies": false,
+  "magical_ambush_scale_pct": 50.0,
+  "festering_duration_s": 6.0
+ },
+ "sources": {
+  "anim_mode": "[M] swing_slot: a special attack replaces one auto-attack swing slot (60/APM s, which already contains alacrity). Source: src#wiki-Attack_speed L59 ('interrupt the attack animation ... by a special attack (for example, Cleave)') and L96 ('special attacks with a unique animation interrupt your normal attack routine ... speed of a cleave animation now depends on attack speed (U45)'). The one-slot length itself is a [D] assumption: no measured animation length is in the repository.",
+  "anim_s": "[D] explicit override in seconds (null = use swing_slot)",
+  "global_cd_s": "[D] 0: no global cooldown between special attacks is documented in the repository; DDO has none for activations other than the animation (not verified in game).",
+  "window_s": "60 s as in simparse.DEFAULT_DURATION; warmup_s: the greedy run starts warmup_s earlier so steady state is counted (sustained policy).",
+  "ability_offhand": "[D] jg meleeCalc.ts:505-523 swings the off hand on every melee ability",
+  "riders_on_actives": "[D] sneak and imbue dice also ride on the ability's hits (auto riders ratio is applied)",
+  "n_targets_default": "[D] 3 for the multi-target view",
+  "ki_per_s": "[D] same as damage.PARAMS['ki']['ki_per_s']; ki_pool: 100 [D]",
+  "default_cooldown_s": "[D] only when a damaging active has no readable cooldown",
+  "action_boost_cooldown_s": "[E] 30 s: 'Choose an action boost, cooldown 30 seconds' (Kensei: Action Boost), Vanguard Action Boost Power 'Cooldown: 30 seconds'; all Action Boosts share it (wiki, not retrievable) [M]",
+  "epic_moment_cooldown_s": "[E] 300 s: Fury of the Wild: Unbridled Fury 'Cooldown: 5 minutes'; Epic Moments share a cooldown [M, mecaniques.md L319]",
+  "epic_moment_duration_s": "[D] 30 s when the text has none",
+  "default_buff_duration_s": "[D] 20 s when the text has none (the usual Action Boost length)",
+  "dot_stacks_used": "[D] a DoT applied once per use contributes one stack",
+  "flat_unscaled_element_default_spell_power": "[D] dice damage with no stated scaling uses the element's spell power (non-physical) or nothing (physical)",
+  "warmup_s": "[D] 60 s of warm-up before the counted window so cooldown cycles are in steady state (sustained policy only)",
+  "ki_pool": "[D] same as damage.PARAMS['ki']['ki_per_s']; ki_pool: 100 [D]",
+  "sp_regen_per_s": "[D] same as damage.PARAMS['sp_regen_per_s'] (0)",
+  "ability_doublestrike": "[D] 'none' | 'cleave' | 'all'. Only source: src#wiki-Doublestrike ('many Cleave attacks can now doublestrike'). Default 'cleave' = abilities of kind cleave; 'all' (previous behaviour, up to +ds on every special attack) and 'none' bound the effect.",
+  "dot_stacks_unsourced": "[D] 2026-12-06: simultaneous stacks of a DoT whose text has no stacking rule (Shot Wound of Shoot First). Default 1 (lower bound); the interval 1..2 is in actives.INTERVALS['shot_wound_stacks'] and rotation_intervals().",
+  "ki_strike_doublestrike": "[D] 2026-12-06: False keeps ability_doublestrike for ki strikes (no source says they doublestrike); True is the upper reading of actives.INTERVALS['ki_strike_doublestrike'].",
+  "cooldown_override": "[D] 2026-12-06: {active id: seconds}, replaces one cooldown; used by rotation_intervals() for the Whirlwind Attack (10 s .. 5 s) and Multitude of Missiles (60 s .. 8 s) intervals; the Multitude point value is not an override: it is Manyshot's cooldown via the curated key shares_cooldown_with [E, 2026-12-08].",
+  "debuffs_enabled": "[D] 2026-12-06: price the build's own target debuffs (fortification shred, vulnerability) from the owned rows' 'debuff' blocks, at uptime min(1, duration / cooldown) of the ability as the schedule fires it; off = previous behaviour.",
+  "debuff_save_fail_rate": "[D] 2026-12-06: expected share of uses of a save-negated debuff that land. The target's saves are not in the repository: point 0.5, interval 0..1 (actives.INTERVALS['debuff_save']).",
+  "unstated_debuff_duration_s": "[D] 2026-12-06: duration of a debuff whose text gives none (Jade Strike, Shatter Defenses). Point 6 s = the Sunder feat's stated length (Feats.xml 'six seconds'); interval 0..60 clamped to the cooldown.",
+  "passive_debuff_uptime": "[D] 2026-12-06: share of the fight a no-cooldown debuff stays on the target (Horizon Walker Marking, no duration in HorizonWalker.tree.xml). Point 1.0, interval 0..1.",
+  "fort_stack_mode": "[D] 2026-12-06: 'max' keeps the strongest fortification shred (and the strongest per source group); 'sum' lets one shred per source group stack (upper reading, capped at the target's fortification).",
+  "typed_target_applies": "[D] 2026-12-06: Jade Strike works only on aberrations, extraplanar creatures and undead (Shintao tree text). With a target that declares its types the rule is applied exactly; with none declared this flag chooses (False point, True upper reading).",
+  "magical_ambush_scale_pct": "[E] 2026-12-06: 50 % of Force Spell Power without Master of Trickery, 100 % with it (spells/rotation._ambush_spec, ArcaneTrickster.class.xml); interval 50..100 for the Mage Hand hit.",
+  "festering_duration_s": "[D] 2026-12-06: seconds one Cruel Cut use's Festering Wound stacks tick (no duration in the Ravager text); point = the 6 s Cruel Cut cooldown, interval 0..12 (INTERVALS['festering_duration'])."
+ },
+ "parsed_row_fixes": {
+  "_doc": "[E] game text, 2026-12-16 (engine loop 135): keys of stored parsed rows of parsed_actives.json replaced at load time by load_tables. The stored table is published data that only the owner regenerates; these are the rows whose dice or scaling the 2026-12-16 parser fixes change (a die before 'and' in '1d6 Fire and 1d4 Force damage per Caster Level', a flat '+N Element damage per Monk level' rider, 'scales with Melee Power' / 'the higher of Melee or Ranged power' = 100 %, '3x Melee Power' = 300 %). Equal to what `actives.build_tables(write=False)` gives; delete this block when the owner regenerates the table.",
+  "rows": {
+   "Spellsinger/Spellsinger: Horn of Thunder": {
+    "dice": [
+     {
+      "element": "Electric",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "caster",
+      "plus": 0,
+      "s": 4
+     },
+     {
+      "element": "Sonic",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "caster",
+      "plus": 0,
+      "s": 4
+     }
+    ]
+   },
+   "Stormsinger/Stormsinger: Horn of Thunder": {
+    "dice": [
+     {
+      "element": "Electric",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "caster",
+      "plus": 0,
+      "s": 4
+     },
+     {
+      "element": "Sonic",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "caster",
+      "plus": 0,
+      "s": 4
+     }
+    ]
+   },
+   "Exalted Angel/Exalted Angel: Destiny Mantle/Wrathful Form": {
+    "dice": [
+     {
+      "element": "Light",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "caster",
+      "plus": 0,
+      "s": 6
+     },
+     {
+      "element": "Fire",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "caster",
+      "plus": 0,
+      "s": 6
+     }
+    ]
+   },
+   "Grandmaster of Flowers/Grandmaster of Flowers: Grandmaster Strikes/Drifting Lotus": {
+    "scaling": {
+     "pct": 100.0,
+     "stat": "max"
+    }
+   },
+   "Grandmaster of Flowers/Grandmaster of Flowers: Grandmaster Strikes/Orchid Blossom": {
+    "scaling": {
+     "pct": 100.0,
+     "stat": "max"
+    }
+   },
+   "Horizon Walker/Horizon Walker: Opening Shot": {
+    "scaling": {
+     "pct": 100.0,
+     "stat": "ranged"
+    }
+   },
+   "Henshin Mystic V1/Henshin Mystic: Ki Bolt": {
+    "dice": [
+     {
+      "element": "Force",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "caster",
+      "plus": 0,
+      "s": 4
+     },
+     {
+      "element": "Fire",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "caster",
+      "plus": 0,
+      "s": 6
+     }
+    ],
+    "scaling": {
+     "pct": 300.0,
+     "stat": "melee"
+    }
+   },
+   "Henshin Mystic V1/Henshin Mystic: Incinerating Wave": {
+    "scaling": {
+     "pct": 300.0,
+     "stat": "melee"
+    }
+   },
+   "Henshin Mystic V1/Henshin Mystic: Cauldron Of Flame": {
+    "scaling": {
+     "pct": 200.0,
+     "stat": "melee"
+    }
+   },
+   "Henshin Mystic V1/Henshin Mystic: Void Strike": {
+    "scaling": {
+     "pct": 100.0,
+     "stat": "melee"
+    }
+   },
+   "Henshin Mystic/Henshin Mystic: Ki Bolt": {
+    "dice": [
+     {
+      "element": "Force",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "caster",
+      "plus": 0,
+      "s": 4
+     },
+     {
+      "element": "Fire",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "caster",
+      "plus": 0,
+      "s": 6
+     }
+    ],
+    "scaling": {
+     "pct": 300.0,
+     "stat": "melee"
+    }
+   },
+   "Henshin Mystic/Henshin Mystic: Incinerating Wave": {
+    "scaling": {
+     "pct": 300.0,
+     "stat": "melee"
+    }
+   },
+   "Henshin Mystic/Henshin Mystic: Porous Soul": {
+    "dice": [
+     {
+      "element": "Acid",
+      "level_cap": null,
+      "n": 0,
+      "per_level": "monk",
+      "plus": 1,
+      "s": 0
+     },
+     {
+      "element": "Acid",
+      "level_cap": null,
+      "n": 1,
+      "per_level": null,
+      "plus": 0,
+      "s": 6
+     }
+    ]
+   },
+   "Henshin Mystic/Henshin Mystic: Void Strike": {
+    "scaling": {
+     "pct": 100.0,
+     "stat": "melee"
+    }
+   },
+   "Shintao/Shintao: Fists of Light/Fists of Light": {
+    "scaling": {
+     "pct": 100.0,
+     "stat": "melee"
+    }
+   },
+   "Primal Avatar/Primal Avatar: Primal Spell/Shard Storm": {
+    "dice": [
+     {
+      "element": "Acid",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "character",
+      "plus": 2,
+      "s": 4
+     },
+     {
+      "element": "Poison",
+      "level_cap": null,
+      "n": 1,
+      "per_level": "character",
+      "plus": 2,
+      "s": 4
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,50 @@
+# Release self-check. Instance = release id: `systemctl start hearthgauge-selfcheck@<release-id>.service` (deploy.sh does this before
+# flipping the `current` symlink). Same sandbox as the worker, so it catches import and read-only problems the real worker would hit.
+[Unit]
+Description=Self-check of release %i
+
+[Service]
+Type=oneshot
+User=ddoworker
+Group=ddoworker
+SupplementaryGroups=ddospool
+WorkingDirectory=/srv/hearthgauge/releases/%i
+Environment=PYTHON_BIN=/usr/bin/python3.11
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=-/etc/hearthgauge/python.env
+ExecStart=/usr/bin/env ${PYTHON_BIN} -I /srv/hearthgauge/releases/%i/worker/worker_main.py --selfcheck-only
+
+CPUQuota=100%
+MemoryMax=1G
+TasksMax=32
+TimeoutStartSec=300
+LimitNOFILE=1024
+
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+ReadOnlyPaths=/srv/hearthgauge/releases/%i
+InaccessiblePaths=/etc/hearthgauge/secrets /var/lib/hearthgauge

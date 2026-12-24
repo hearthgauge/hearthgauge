@@ -1,0 +1,10 @@
+# Cloudflare Pages rewrites (status 200 = serve the shell, keep the URL). Permalinks are one shell; the page reads its id from the path.
+/r/*  /r.html  200
+/s/*  /r.html  200
+# Release 0: one build page shell (the page reads the id from the path), one Browse shell. /kb/* is NOT rewritten: it is the static export (index.json, meta.json, builds/<id>.json) written by tools/kb_public.py.
+/build/*  /build.html  200
+/kb  /kb.html  200
+/kb/  /kb.html  200
+# Player answers. The Corrections page moved into it (2026-12).
+/corrections  /improve  301
+/improve  /improve.html  200

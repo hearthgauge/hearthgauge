@@ -1,0 +1,116 @@
+{
+ "id": "training_dummy",
+ "name": "Training Dummy (guild airship / Hall of Heroes)",
+ "description": "Idealised 60 s single target modelled on the airship dummy. The real object dies in under a second at 9k DPS, so no posted parse uses it for sustained DPS (src#maint-dps-ground-truth 5); treat HP as infinite for the model.",
+ "enemy_types": [
+  "construct"
+ ],
+ "boss": false,
+ "fields": {
+  "dr_frac": {
+   "value": 0.0,
+   "range": [
+    0.0,
+    0.25
+   ],
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder. U81.4 monster DR (-25 % / -50 % of weapon damage when unbroken) is summarised in src#maint-formules-degats 8.1 [official-notes summary] but no source gives it for this target."
+  },
+  "prr": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "mrr": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "ac": {
+   "value": null,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "cr": {
+   "value": 1,
+   "range": null,
+   "level": "E",
+   "source": "ddowiki Training_Dummy, Wayback 2026 copy fetched 2026-11-06 (https://web.archive.org/web/2026/https://ddowiki.com/page/Training_Dummy)"
+  },
+  "vuln": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no standing vulnerability; use the 'vulnerability' debuff flag of scenario.get (wiki Vulnerability: +1 % per stack, 20 stacks)"
+  },
+  "helpless_frac": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "ddowiki Training_Dummy, Wayback 2026 copy fetched 2026-11-06 (https://web.archive.org/web/2026/https://ddowiki.com/page/Training_Dummy): helpless (+50 %) only after its first destruction on a non-fresh instance; fresh-instance state assumed. Use target={'helpless_frac': 1.0} for a non-fresh ship dummy."
+  },
+  "fortification": {
+   "value": 100.0,
+   "range": [
+    100.0,
+    100.0
+   ],
+   "level": "M",
+   "source": "ddowiki Training_Dummy, Wayback 2026 copy fetched 2026-11-06 (https://web.archive.org/web/2026/https://ddowiki.com/page/Training_Dummy) (type Construct) + src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07) (constructs get a natural 100 %)",
+   "note": "Rule-derived, not read from the dummy itself."
+  },
+  "hp": {
+   "value": 5000,
+   "range": null,
+   "level": "E",
+   "source": "ddowiki Training_Dummy, Wayback 2026 copy fetched 2026-11-06 (https://web.archive.org/web/2026/https://ddowiki.com/page/Training_Dummy): 5000 HP, regenerates 30 s after the last damage, 5 s after destruction"
+  }
+ },
+ "sources": [
+  "ddowiki Training_Dummy, Wayback 2026 copy fetched 2026-11-06 (https://web.archive.org/web/2026/https://ddowiki.com/page/Training_Dummy)",
+  "src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07)"
+ ],
+ "schema_version": 2,
+ "level": 1,
+ "hp": 5000,
+ "ac": null,
+ "attack_bonus": null,
+ "saves": {
+  "fort": 0,
+  "ref": 0,
+  "will": 0
+ },
+ "prr": 0,
+ "mrr": 0,
+ "dr": {
+  "amount": 0,
+  "kind": "physical",
+  "bypass": []
+ },
+ "fortification": 100.0,
+ "fortification_range": [
+  100.0,
+  100.0
+ ],
+ "concealment": 0.0,
+ "n_targets": 1,
+ "helpless_frac": 0.0,
+ "vulnerability": 0.0,
+ "immunities": [],
+ "evidence": {
+  "dr": "D",
+  "prr": "D",
+  "mrr": "D",
+  "ac": "D",
+  "level": "E",
+  "vuln": "D",
+  "helpless_frac": "D",
+  "fortification": "M",
+  "hp": "E"
+ },
+ "source": "ddowiki Training_Dummy, Wayback 2026 copy fetched 2026-11-06 (https://web.archive.org/web/2026/https://ddowiki.com/page/Training_Dummy); src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07)",
+ "v2_note": "schema v2 (design 2.5): derived from the fields below; saves 0 and attack_bonus null mean not sourced for this target (level D), ddoengine.monsters models them by level"
+}

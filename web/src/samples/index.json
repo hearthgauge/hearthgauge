@@ -1,0 +1,69 @@
+[
+ {
+  "id": "sample-1",
+  "label": "Melee: two-handed barbarian",
+  "report": "sample-1.json",
+  "source": "sample-1.DDOBuild",
+  "author": "synthetic",
+  "licence": "generated for this project",
+  "synthetic": true
+ },
+ {
+  "id": "sample-2",
+  "label": "Melee: handwraps monk",
+  "report": "sample-2.json",
+  "source": "sample-2.DDOBuild",
+  "author": "synthetic",
+  "licence": "generated for this project",
+  "synthetic": true
+ },
+ {
+  "id": "sample-3",
+  "label": "Caster: sorcerer",
+  "report": "sample-3.json",
+  "source": "sample-3.DDOBuild",
+  "author": "synthetic",
+  "licence": "generated for this project",
+  "synthetic": true
+ },
+ {
+  "id": "sample-4",
+  "label": "Ranged: bow ranger",
+  "report": "sample-4.json",
+  "source": "sample-4.DDOBuild",
+  "author": "synthetic",
+  "licence": "generated for this project",
+  "synthetic": true
+ },
+ {
+  "id": "whatif-before",
+  "label": "What if: before",
+  "report": "whatif-before.json",
+  "source": "whatif-before.DDOBuild",
+  "author": "synthetic",
+  "licence": "generated for this project",
+  "synthetic": true
+ },
+ {
+  "id": "whatif-after",
+  "label": "What if: after one rank less of Harper Agent: Versatile Adept I",
+  "report": "whatif-after.json",
+  "source": "whatif-after.DDOBuild",
+  "author": "synthetic",
+  "licence": "generated for this project",
+  "synthetic": true
+ },
+ {
+  "id": "whatif",
+  "label": "What if: one change, before and after",
+  "report": "whatif-before.json",
+  "compare": "compare_whatif.json",
+  "pair": {
+   "a": "whatif-before",
+   "b": "whatif-after"
+  },
+  "author": "synthetic",
+  "licence": "generated for this project",
+  "synthetic": true
+ }
+]

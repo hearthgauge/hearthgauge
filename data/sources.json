@@ -1,0 +1,809 @@
+{
+ "_doc": "Closed registry of provenance ids. A file written as `src#<id>` points here. Rendered to text in DATA.md only. Forum and ddobuildhub authors carry no handle and no url until their consent is recorded as yes (credit stays null).",
+ "sources": [
+  {
+   "id": "ddobuildhub-48dfa698",
+   "kind": "ddobuildhub",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "ddobuildhub-96f13b28",
+   "kind": "ddobuildhub",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "ddobuildhub-c44e9a0f",
+   "kind": "ddobuildhub",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "ddobuildhub-eaa2c167",
+   "kind": "ddobuildhub",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-post-175575",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-post-204204",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-post-204299",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-post-268143",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-post-383328",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-post-383773",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-post-390788",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-post-396007",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-post-428075",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-synth-casters",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-synth-dc-cc",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-synth-dps",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-synth-gear",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-synth-melee-swf",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-synth-melee-thf",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-synth-melee-twf",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-synth-ranged",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-synth-support",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-synth-survival",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-synth-tank",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-thread-13375",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-thread-16448",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-thread-22521",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "forum-thread-31216",
+   "kind": "forum",
+   "url": null,
+   "credit": null
+  },
+  {
+   "id": "gdoc-1D6Uti7R",
+   "kind": "gdoc",
+   "url": "https://docs.google.com/document/d/1D6Uti7RHXcjKmj9OhkJ9u_bY4DuvCZKBxpaWRwFhgxE",
+   "credit": null
+  },
+  {
+   "id": "gdoc-1f0i8awR",
+   "kind": "gdoc",
+   "url": "https://docs.google.com/document/d/1f0i8awRD9uRXTE13_N5ep4nvoxLIfhkALDm1z77BLAM",
+   "credit": null
+  },
+  {
+   "id": "maint-agent-eval",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-app-ancre-degats-monstres",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-app-calage-k3",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-app-decisions",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-app-mesures",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-app-reaper-leveling",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-app-reaper-leveling-spec",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-audit-app-00-DECISION",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-complements-acces-vip-f2p",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-complements-court-of-strahd-reaper",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-complements-dark-gifts",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-complements-sorts-et-ki",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-complements-survie-soins",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-criteres-roles",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-ddobuilder-moteur",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-dps-calibration",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-dps-gap",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-dps-ground-truth",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-dps-vs-parses",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-engine-dps-fidelity-audit",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-engine-dps-fidelity-step2-sources",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-equipement",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-equipement-parsing",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-etat-du-jeu",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-formules-defense",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-formules-degats",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-gearopt-design",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-generator-eval",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-hit-evidence",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-leveling-qol",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-leveling-qol-engine_proto",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-leveling-qol-forum",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-leveling-qol-validation",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-leveling-qol-web",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-mecaniques",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-meta-archetypes",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-actives",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-buildmodel",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-buildopt",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-cache",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-catalog",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-damage",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-effects",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-export",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-gear",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-gearopt",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-import",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-ki",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-legal",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-leveling",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-leveling-dims",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-leveling-early",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-leveling-snapshot",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-leveling-v2",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-leveling-v2-score",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-moves",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-objectives",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-procs",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-scoring",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-spells",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-stats",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-survival",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-validate",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-viability",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-notes-wear",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-parity-ddo-builds",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-parses-collectes",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-parses-verification",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-perf-cpu-audit-2026-11-30",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-plateforme-import-builds",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-release-v1-plan-02-repo",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-release-v1-plan-03-api",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-round7-audit-ehp",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-round7-audit-ground-truth",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-round7-audit-leveling",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-round7-baseline",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-round7-collection",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-round7-design",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-round7-integration",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-round7-leveling-v2-eval",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-round7-pins",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-round8-research-claims",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-synthese",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-validite",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "maint-viability-labels",
+   "kind": "maintainer",
+   "url": null,
+   "credit": "maintainer's own working notes, not published"
+  },
+  {
+   "id": "wiki-Attack_speed",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Attack_speed",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Cannith_Crafting",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Cannith_Crafting",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Difficulty",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Difficulty",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Doublestrike",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Doublestrike",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Fortification",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Fortification",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Healing_amplification",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Healing_amplification",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Helpless",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Helpless",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Hireling",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Hireling",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Inquisitive",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Inquisitive",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Item-pages",
+   "kind": "wiki",
+   "url": null,
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Lay_on_Hands",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Lay_on_Hands",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Legendary_Dust",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Legendary_Dust",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Reaper_difficulty",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Reaper_difficulty",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Reaper_enhancements",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Reaper_enhancements",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Sneak_attack",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Sneak_attack",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Spell_Points",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Spell_Points",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Spell_power",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Spell_power",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Strikethrough",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Strikethrough",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  },
+  {
+   "id": "wiki-Vulnerability",
+   "kind": "wiki",
+   "url": "https://ddowiki.com/page/Vulnerability",
+   "credit": "DDO wiki (ddowiki.com) contributors"
+  }
+ ]
+}

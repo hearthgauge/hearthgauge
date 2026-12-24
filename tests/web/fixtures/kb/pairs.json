@@ -1,0 +1,37 @@
+{
+ "_doc": "Which existing report fixture (tests/web/fixtures/<report>.json) matches which KB row. caster_d.json and melee_c.json are reports of the service; their build.name/race/classes give the match key. 'similar' is what lot C's similar.js must return for the row: same race, same main class (the class with most levels) with its levels within 2, the row itself excluded; fresh rows first, then last_touched descending, then id ascending; at most 3; no score is read. tank_unscored.json is the same build as melee_c.json (a tank, not scored): it matches the same row.",
+ "pairs": [
+  {
+   "report": "melee_c",
+   "kb_id": "11111111",
+   "match_key": "human|barbarian:20",
+   "similar": [
+    "22222222",
+    "55555555",
+    "66666666"
+   ]
+  },
+  {
+   "report": "caster_d",
+   "kb_id": "33333333",
+   "match_key": "half-elf|sorcerer:20",
+   "similar": []
+  },
+  {
+   "report": "tank_unscored",
+   "kb_id": "11111111",
+   "match_key": "human|barbarian:20",
+   "similar": [
+    "22222222",
+    "55555555",
+    "66666666"
+   ]
+  }
+ ],
+ "unmatched_reports": [
+  "synth_handwraps",
+  "synth_fullgear",
+  "v13_rules",
+  "v10_old"
+ ]
+}

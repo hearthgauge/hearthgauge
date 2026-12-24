@@ -1,0 +1,1998 @@
+{
+ "schema_version": "1.4",
+ "service_version": "1",
+ "kind": "report",
+ "absolute_reliable": false,
+ "engine_version": "0e344db9e0424edd",
+ "data_version": {
+  "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
+  "game_update": "82.2",
+  "game_update_date": "09/12/2026",
+  "refreshed_on": "2026-12-23"
+ },
+ "freshness": {
+  "data_update": "82.2",
+  "refreshed_on": "2026-12-23",
+  "latest_known_update": {
+   "number": "82.2",
+   "date": "2026-12-09"
+  },
+  "state": null,
+  "days": null,
+  "ledger_ok": true,
+  "message": null,
+  "message_key": null,
+  "known_updates": [
+   {
+    "number": "81.3",
+    "date": "2026-09-16"
+   },
+   {
+    "number": "81.4",
+    "date": "2026-10-07"
+   },
+   {
+    "number": "82",
+    "date": "2026-10-14"
+   },
+   {
+    "number": "82.0.1",
+    "date": "2026-10-16"
+   },
+   {
+    "number": "82.1",
+    "date": "2026-11-04"
+   },
+   {
+    "number": "82.2",
+    "date": "2026-12-09"
+   }
+  ]
+ },
+ "request": {
+  "scenario": "P_reaper",
+  "engine": null,
+  "role": null,
+  "leveling_reaper": false,
+  "reaper_points": null,
+  "reaper_skull_scores": false
+ },
+ "build": {
+  "name": "Sample Two-Hander",
+  "race": "Human",
+  "level": 30,
+  "classes": [
+   {
+    "name": "Barbarian",
+    "levels": 20
+   }
+  ]
+ },
+ "engine": {
+  "value": "melee-thf",
+  "status": "proposed",
+  "proposed": "melee-thf",
+  "proposal_ambiguous": false,
+  "label": "engine suggested, to be confirmed",
+  "label_key": "engine.label.proposed",
+  "name": "melee, two-handed fighting",
+  "name_key": "engine.melee-thf"
+ },
+ "role": {
+  "value": "melee",
+  "status": "derived_from_engine",
+  "label": "role worked out from the engine, to be confirmed",
+  "label_key": "role.label.derived",
+  "name": "melee",
+  "name_key": "role.melee"
+ },
+ "scored": true,
+ "skull_held": {
+  "solo_current": {
+   "value": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "evidence": "C",
+   "absolute_reliable": false,
+   "unit": "Reaper skull",
+   "unit_key": "unit.skull",
+   "note": "\u00b1 3 skulls",
+   "note_key": "note.skull_tolerance",
+   "note_params": {
+    "tolerance": 3
+   }
+  },
+  "group": {
+   "value": 3.0,
+   "lo": 1.0,
+   "hi": 4.0,
+   "evidence": "D",
+   "absolute_reliable": false,
+   "unit": "Reaper skull",
+   "unit_key": "unit.skull",
+   "note": "group result: computed, not checked against in-game sheets, hidden by default",
+   "note_key": "note.group.hidden",
+   "hidden_by_default": true,
+   "validated": false
+  }
+ },
+ "leveling": {
+  "status": "computed",
+  "difficulty": "R1",
+  "G": {
+   "value": 50.2589,
+   "lo": 40.6738,
+   "hi": 67.3918,
+   "evidence": "D",
+   "absolute_reliable": false,
+   "unit": "model leveling index, 0 to 100 (assumption)",
+   "unit_key": "unit.leveling_index"
+  },
+  "levels": [
+   {
+    "level": 1,
+    "S_final": {
+     "value": 48.9671,
+     "lo": 45.58,
+     "hi": 56.4548,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 2,
+    "S_final": {
+     "value": 77.3243,
+     "lo": 72.472,
+     "hi": 85.0902,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 3,
+    "S_final": {
+     "value": 77.2037,
+     "lo": 71.1197,
+     "hi": 86.3766,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 4,
+    "S_final": {
+     "value": 71.9864,
+     "lo": 65.9466,
+     "hi": 82.8927,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 5,
+    "S_final": {
+     "value": 63.5998,
+     "lo": 57.1104,
+     "hi": 79.3882,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 6,
+    "S_final": {
+     "value": 64.6329,
+     "lo": 58.2425,
+     "hi": 79.1163,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "",
+    "masked": false,
+    "reason": null,
+    "interpolated": true
+   },
+   {
+    "level": 7,
+    "S_final": {
+     "value": 65.666,
+     "lo": 59.3746,
+     "hi": 78.8445,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 8,
+    "S_final": {
+     "value": 60.0812,
+     "lo": 53.6938,
+     "hi": 74.4699,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 9,
+    "S_final": {
+     "value": 48.3193,
+     "lo": 40.6908,
+     "hi": 68.0258,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 10,
+    "S_final": null,
+    "driver": null,
+    "masked": true,
+    "reason": "hidden: the model shows an unexplained dip at levels 10-11; the value stays hidden until the cause is known",
+    "reason_key": "leveling.k3_mask"
+   },
+   {
+    "level": 11,
+    "S_final": null,
+    "driver": null,
+    "masked": true,
+    "reason": "hidden: the model shows an unexplained dip at levels 10-11; the value stays hidden until the cause is known",
+    "reason_key": "leveling.k3_mask"
+   },
+   {
+    "level": 12,
+    "S_final": {
+     "value": 63.9989,
+     "lo": 55.8014,
+     "hi": 75.1209,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 13,
+    "S_final": {
+     "value": 62.2127,
+     "lo": 53.5957,
+     "hi": 73.0234,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 14,
+    "S_final": {
+     "value": 56.2149,
+     "lo": 47.6324,
+     "hi": 69.2429,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 15,
+    "S_final": {
+     "value": 54.9715,
+     "lo": 46.189,
+     "hi": 68.5715,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 16,
+    "S_final": {
+     "value": 53.4596,
+     "lo": 44.1381,
+     "hi": 68.8308,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 17,
+    "S_final": {
+     "value": 54.2107,
+     "lo": 44.8889,
+     "hi": 69.8396,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 18,
+    "S_final": {
+     "value": 56.5348,
+     "lo": 45.681,
+     "hi": 70.0636,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 19,
+    "S_final": {
+     "value": 50.0429,
+     "lo": 38.3224,
+     "hi": 66.7197,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 20,
+    "S_final": {
+     "value": 51.9522,
+     "lo": 39.7514,
+     "hi": 66.7956,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 21,
+    "S_final": {
+     "value": 43.9249,
+     "lo": 30.0137,
+     "hi": 62.6825,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 22,
+    "S_final": {
+     "value": 50.0357,
+     "lo": 37.7005,
+     "hi": 65.2438,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 23,
+    "S_final": {
+     "value": 52.6267,
+     "lo": 40.6262,
+     "hi": 65.0715,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 24,
+    "S_final": {
+     "value": 44.6665,
+     "lo": 31.3258,
+     "hi": 62.0963,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 25,
+    "S_final": {
+     "value": 38.82,
+     "lo": 23.4681,
+     "hi": 59.2832,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 26,
+    "S_final": {
+     "value": 44.7159,
+     "lo": 30.384,
+     "hi": 59.3219,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 27,
+    "S_final": {
+     "value": 40.3532,
+     "lo": 24.1556,
+     "hi": 57.4173,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 28,
+    "S_final": {
+     "value": 32.1445,
+     "lo": 14.3064,
+     "hi": 54.9176,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 29,
+    "S_final": {
+     "value": 27.7663,
+     "lo": 13.0504,
+     "hi": 54.3595,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 30,
+    "S_final": {
+     "value": 34.8533,
+     "lo": 13.8744,
+     "hi": 57.9649,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 31,
+    "S_final": {
+     "value": 27.148,
+     "lo": 11.8379,
+     "hi": 57.9232,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 32,
+    "S_final": {
+     "value": 17.4232,
+     "lo": 9.04278,
+     "hi": 55.0975,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 33,
+    "S_final": {
+     "value": 14.3495,
+     "lo": 9.13319,
+     "hi": 52.6738,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 34,
+    "S_final": {
+     "value": 14.5407,
+     "lo": 9.42463,
+     "hi": 53.2311,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 35,
+    "S_final": {
+     "value": 14.6308,
+     "lo": 9.52611,
+     "hi": 50.6344,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 36,
+    "S_final": {
+     "value": 14.7253,
+     "lo": 9.60643,
+     "hi": 47.6843,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   }
+  ],
+  "masked_levels": [
+   10,
+   11
+  ],
+  "dead_zones": [
+   {
+    "levels": [
+     21,
+     21
+    ],
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "levels": [
+     24,
+     36
+    ],
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   }
+  ],
+  "reason": null,
+  "notes": [
+   "evidence D: the monster model is a stand-in, so these are assumptions, not measurements",
+   "the leveling value includes levels 10 and 11, which are hidden",
+   "one player alone on Reaper 1, without Reaper points: no group, no hireling"
+  ],
+  "notes_key": [
+   "leveling.note.d_evidence",
+   "leveling.note.g_includes_masked",
+   "leveling.note.difficulty"
+  ]
+ },
+ "leveling_reaper": {
+  "status": "not_requested",
+  "context": "solo",
+  "group": "not_rated",
+  "points_profile": "none",
+  "hirelings": "none",
+  "uncalibrated": true,
+  "validated": false,
+  "evidence": null,
+  "reason": "not computed: Reaper skulls take about 30 s (about 90 s with per-skull scores); turn on the leveling-reaper option to compute them",
+  "reach_rule": null,
+  "bands": [],
+  "skull_scores": null,
+  "flags": [],
+  "notes": [],
+  "notes_key": [],
+  "reason_key": "reaper.reason.not_requested"
+ },
+ "not_rated": [
+  {
+   "key": "heal_rating",
+   "label": "Healer rating",
+   "label_key": "not_rated.heal.label",
+   "reason": "The model counts no healing for the healers in its database, so healing cannot be adjusted, and a healer is not described by a damage model",
+   "reason_key": "not_rated.heal.reason",
+   "status": "not_rated",
+   "value": null,
+   "evidence": null
+  },
+  {
+   "key": "tank_rating",
+   "label": "Tank rating",
+   "label_key": "not_rated.tank.label",
+   "reason": "The model judges no tank viable (0 of 884 generated, 0 of 107 published), so no tank threshold is set",
+   "reason_key": "not_rated.tank.reason",
+   "status": "not_rated",
+   "value": null,
+   "evidence": null
+  },
+  {
+   "key": "solo_group_leveling",
+   "label": "Solo versus group leveling",
+   "label_key": "not_rated.solo_group_leveling.label",
+   "reason": "Leveling has no group-size setting and no solo mode; its built-in assumption (one player, no hireling) is not a mode",
+   "reason_key": "not_rated.solo_group_leveling.reason",
+   "status": "not_rated",
+   "value": null,
+   "evidence": null
+  }
+ ],
+ "rating_matrix": {
+  "columns": [
+   "endgame_reaper_solo",
+   "endgame_reaper_group",
+   "leveling_difficulty",
+   "leveling_reaper",
+   "leveling_group"
+  ],
+  "rows": {
+   "melee": {
+    "endgame_reaper_solo": {
+     "status": "exists",
+     "evidence": "C",
+     "reason": "highest Reaper skull held solo, \u00b1 3 skulls: the only value fitted to player reports (melee builds)",
+     "reason_key": "cell.anchor",
+     "reason_params": {
+      "tolerance": 3
+     }
+    },
+    "endgame_reaper_group": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "group result computed, not checked against in-game sheets, hidden by default",
+     "reason_key": "cell.d_group"
+    },
+    "leveling_difficulty": {
+     "status": "exists",
+     "evidence": "D",
+     "reason": "leveling model v2 (leveling option), one player alone on Reaper 1; levels 10-11 hidden",
+     "reason_key": "cell.leveling"
+    },
+    "leveling_reaper": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "partial: solo Reaper skull reached per level band (leveling-reaper option), highest skull held, not fitted to any player report, not checked against in-game sheets; group not rated",
+     "reason_key": "cell.reaper_lev_partial"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: leveling has no group mode",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "caster": {
+    "endgame_reaper_solo": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "highest skull held, computed: the assumption is not checked outside melee builds, no tolerance given",
+     "reason_key": "cell.d_solo"
+    },
+    "endgame_reaper_group": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "group result computed, not checked against in-game sheets, hidden by default",
+     "reason_key": "cell.d_group"
+    },
+    "leveling_difficulty": {
+     "status": "exists",
+     "evidence": "D",
+     "reason": "leveling model v2 (leveling option), one player alone on Reaper 1; levels 10-11 hidden",
+     "reason_key": "cell.leveling"
+    },
+    "leveling_reaper": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "partial: solo Reaper skull reached per level band (leveling-reaper option), highest skull held, not fitted to any player report, not checked against in-game sheets; group not rated",
+     "reason_key": "cell.reaper_lev_partial"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: leveling has no group mode",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "ranged": {
+    "endgame_reaper_solo": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "highest skull held, computed: the assumption is not checked outside melee builds, no tolerance given",
+     "reason_key": "cell.d_solo"
+    },
+    "endgame_reaper_group": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "group result computed, not checked against in-game sheets, hidden by default",
+     "reason_key": "cell.d_group"
+    },
+    "leveling_difficulty": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the leveling value is shown only for melee and caster builds",
+     "reason_key": "cell.level_role_nr"
+    },
+    "leveling_reaper": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "partial: solo Reaper skull reached per level band (leveling-reaper option), highest skull held, not fitted to any player report, not checked against in-game sheets; group not rated",
+     "reason_key": "cell.reaper_lev_partial"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: leveling has no group mode",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "tank": {
+    "endgame_reaper_solo": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model finds no viable tank (0 of 884), so no tank threshold is set",
+     "reason_key": "cell.tank_nr"
+    },
+    "endgame_reaper_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model finds no viable tank (0 of 884), so no tank threshold is set",
+     "reason_key": "cell.tank_nr"
+    },
+    "leveling_difficulty": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model finds no viable tank (0 of 884), so no tank threshold is set",
+     "reason_key": "cell.tank_nr"
+    },
+    "leveling_reaper": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no Reaper leveling rating for a tank or a healer",
+     "reason_key": "cell.reaper_lev_nr"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: leveling has no group mode",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "heal": {
+    "endgame_reaper_solo": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model counts no healing for this build, and a healer is not described by a damage model",
+     "reason_key": "cell.heal_nr"
+    },
+    "endgame_reaper_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model counts no healing for this build, and a healer is not described by a damage model",
+     "reason_key": "cell.heal_nr"
+    },
+    "leveling_difficulty": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model counts no healing for this build, and a healer is not described by a damage model",
+     "reason_key": "cell.heal_nr"
+    },
+    "leveling_reaper": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no Reaper leveling rating for a tank or a healer",
+     "reason_key": "cell.reaper_lev_nr"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: leveling has no group mode",
+     "reason_key": "cell.group_lev_nr"
+    }
+   }
+  },
+  "role": "melee",
+  "legend": {
+   "exists": "exists and is shown with its evidence letter",
+   "partial": "shown but weaker (D, or hidden by default)",
+   "not_rated": "not rated: nothing is shown, the reason is given"
+  },
+  "legend_key": {
+   "exists": "matrix.legend.exists",
+   "partial": "matrix.legend.partial",
+   "not_rated": "matrix.legend.not_rated"
+  }
+ },
+ "rules": {
+  "status": "ok",
+  "rules_version": "2026-11-06",
+  "mode": "lenient",
+  "counts": {
+   "error": 0,
+   "warn": 0,
+   "info": 3
+  },
+  "checks": [
+   {
+    "key": "rule.meta.undeclared",
+    "code": "meta.undeclared",
+    "severity": "info",
+    "evidence": "D",
+    "scope": "stats",
+    "params": {
+     "subject": "destiny_points",
+     "input": "destiny_points"
+    },
+    "text": "destiny_points not declared: assumed none (lenient)"
+   },
+   {
+    "key": "rule.meta.undeclared",
+    "code": "meta.undeclared",
+    "severity": "info",
+    "evidence": "D",
+    "scope": "stats",
+    "params": {
+     "subject": "racial_ap",
+     "input": "racial_ap"
+    },
+    "text": "racial_ap not declared: assumed none (lenient)"
+   },
+   {
+    "key": "rule.meta.undeclared",
+    "code": "meta.undeclared",
+    "severity": "info",
+    "evidence": "D",
+    "scope": "stats",
+    "params": {
+     "subject": "universal_ap",
+     "input": "universal_ap"
+    },
+    "text": "universal_ap not declared: assumed none (lenient)"
+   }
+  ]
+ },
+ "not_scored": null,
+ "scenarios": {
+  "P_played": {
+   "dps_rel": {
+    "value": 0.500102,
+    "lo": 0.463426,
+    "hi": 0.51878,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's baseline",
+    "unit_key": "unit.relative_index",
+    "note": "as played: procs, actives, owned imbues and toggles priced; read inside one engine only"
+   },
+   "skull_solo_current": {
+    "value": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "Reaper skull",
+    "unit_key": "unit.skull",
+    "note": "\u00b1 3 skulls",
+    "note_key": "note.skull_tolerance",
+    "note_params": {
+     "tolerance": 3
+    }
+   },
+   "headline": true,
+   "dps_rel_sheet_only": {
+    "value": 0.294728,
+    "lo": 0.286816,
+    "hi": 0.30264,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's baseline",
+    "unit_key": "unit.relative_index"
+   },
+   "basis": "build"
+  },
+  "P0": {
+   "dps_rel": {
+    "value": 0.238713,
+    "lo": 0.233424,
+    "hi": 0.244002,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's baseline",
+    "unit_key": "unit.relative_index"
+   },
+   "skull_solo_current": {
+    "value": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "Reaper skull",
+    "unit_key": "unit.skull",
+    "note": "\u00b1 3 skulls",
+    "note_key": "note.skull_tolerance",
+    "note_params": {
+     "tolerance": 3
+    }
+   }
+  },
+  "P_reaper": {
+   "dps_rel": {
+    "value": 0.238713,
+    "lo": 0.233424,
+    "hi": 0.244002,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's baseline",
+    "unit_key": "unit.relative_index"
+   },
+   "skull_solo_current": {
+    "value": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "Reaper skull",
+    "unit_key": "unit.skull",
+    "note": "\u00b1 3 skulls",
+    "note_key": "note.skull_tolerance",
+    "note_params": {
+     "tolerance": 3
+    }
+   }
+  },
+  "P_boss": {
+   "dps_rel": {
+    "value": 0.229521,
+    "lo": 0.229521,
+    "hi": 0.229521,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's baseline",
+    "unit_key": "unit.relative_index"
+   },
+   "skull_solo_current": {
+    "value": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "Reaper skull",
+    "unit_key": "unit.skull",
+    "note": "\u00b1 3 skulls",
+    "note_key": "note.skull_tolerance",
+    "note_params": {
+     "tolerance": 3
+    }
+   }
+  }
+ },
+ "detail": {
+  "scenario": "P_reaper",
+  "sources": [
+   {
+    "rank": 1,
+    "name": "Weapon (main hand)",
+    "element": "Physical",
+    "note": "",
+    "value": {
+     "value": 343.937,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 2,
+    "name": "Active: Frenzied Berserker: Supreme Cleave",
+    "element": "Physical",
+    "note": "19.0/min, cooldown 3 s, 1 target(s), priced as weapon hit(s)",
+    "value": {
+     "value": 71.9,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 3,
+    "name": "Active: Ravager: Cruel Cut",
+    "element": "Physical",
+    "note": "10.0/min, cooldown 6 s, 1 target(s), priced as weapon hit(s) + granted on-crit dice",
+    "value": {
+     "value": 70.2,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 4,
+    "name": "Active: Great Cleave",
+    "element": "Physical",
+    "note": "12.0/min, cooldown 5 s, 1 target(s), priced as weapon hit(s)",
+    "value": {
+     "value": 65.8,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 5,
+    "name": "Active: Ravager: Hate",
+    "element": "Physical",
+    "note": "10.0/min, cooldown 6 s, 1 target(s), priced as weapon hit(s)",
+    "value": {
+     "value": 35.7,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 6,
+    "name": "Imbues",
+    "element": "Elemental (imbue element not described)",
+    "note": "no crit unless damage param imbue_crits",
+    "value": {
+     "value": 22.595,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 7,
+    "name": "Active: Human: Versatility I (Melee and Ranged Power)",
+    "element": "Mixed",
+    "note": "2.0/min, cooldown 30 s*, 1 target(s), priced as timed buff",
+    "value": {
+     "value": 21.2,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 8,
+    "name": "Doublestrike",
+    "element": "Physical",
+    "note": "effective 6 % after the U81.4 soft cap",
+    "value": {
+     "value": 20.6362,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 9,
+    "name": "Active: Legendary Dreadnought: Dire Attack (Dire Charge)",
+    "element": "Physical",
+    "note": "5.0/min, cooldown 12 s, 1 target(s), priced as weapon hit(s)",
+    "value": {
+     "value": 19.2,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 10,
+    "name": "Active: Frenzied Berserker: Cracking Attack",
+    "element": "Physical",
+    "note": "5.0/min, cooldown 12 s, 1 target(s), priced as weapon hit(s)",
+    "value": {
+     "value": 17.8,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 11,
+    "name": "Sneak attack",
+    "element": "Physical (precision)",
+    "note": "no crit; PRR and fortification apply",
+    "value": {
+     "value": 8.659,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 12,
+    "name": "Proc: Force Blast 6",
+    "element": "Force",
+    "note": "on_hit, 1.066/s x 21; mitigation MRR; Item: Legendary Antique Greataxe [Force Blast 6]",
+    "value": {
+     "value": 6.78204,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 13,
+    "name": "Proc: Beyond the Soul of Storm",
+    "element": "Electric",
+    "note": "on_hit, 1.066/s x 10; mitigation MRR; Item: Legendary Perfect Pinnacle [Beyond the Soul of Storm]",
+    "value": {
+     "value": 3.39102,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 14,
+    "name": "Proc: Scorching Sun",
+    "element": "Light",
+    "note": "on_hit, 1.066/s x 7; mitigation MRR; Item: Sanctified Gages [Scorching Sun]",
+    "value": {
+     "value": 2.26068,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 15,
+    "name": "Proc: Force Blast 6",
+    "element": "Force",
+    "note": "on_crit, 0.112/s x 42; mitigation MRR; Item: Legendary Antique Greataxe [Force Blast 6]",
+    "value": {
+     "value": 1.4278,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 16,
+    "name": "Proc: Scorching Sun",
+    "element": "Light",
+    "note": "on_crit, 0.112/s x 7; mitigation MRR; Item: Sanctified Gages [Scorching Sun] | 1 proc(s) with no damage amount in the data are counted 0",
+    "value": {
+     "value": 0.237966,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 17,
+    "name": "Auto-attack time displaced",
+    "element": "Physical",
+    "note": "50% of the swings are replaced by abilities of 0.47 s (animation length is level D)",
+    "value": {
+     "value": -197.0,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   }
+  ],
+  "unmodelled": [],
+  "ehp": {
+   "mix": {
+    "value": 627.74,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)",
+    "unit_key": "unit.ehp",
+    "unit_params": {
+     "skull": 6
+    }
+   },
+   "phys": {
+    "value": 725.226,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)",
+    "unit_key": "unit.ehp",
+    "unit_params": {
+     "skull": 6
+    }
+   },
+   "mag": {
+    "value": 522.406,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)",
+    "unit_key": "unit.ehp",
+    "unit_params": {
+     "skull": 6
+    }
+   }
+  },
+  "ledger": {
+   "entries": [
+    {
+     "name": "Weapon (main hand)",
+     "category": "weapon",
+     "status": "priced",
+     "share": {
+      "value": 0.668194,
+      "lo": 0.668194,
+      "hi": 0.668194,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Weapon (main hand)'"
+    },
+    {
+     "name": "Doublestrike",
+     "category": "weapon",
+     "status": "priced",
+     "share": {
+      "value": 0.040092,
+      "lo": 0.040092,
+      "hi": 0.040092,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Doublestrike'"
+    },
+    {
+     "name": "Imbues",
+     "category": "imbue",
+     "status": "priced",
+     "share": {
+      "value": 0.043897,
+      "lo": 0.043897,
+      "hi": 0.043897,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Imbues'"
+    },
+    {
+     "name": "Sneak attack",
+     "category": "sneak",
+     "status": "priced",
+     "share": {
+      "value": 0.016823,
+      "lo": 0.016823,
+      "hi": 0.016823,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Sneak attack'"
+    },
+    {
+     "name": "Proc: Force Blast 6",
+     "category": "proc",
+     "status": "priced",
+     "share": {
+      "value": 0.013176,
+      "lo": 0.013176,
+      "hi": 0.013176,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Proc: Force Blast 6'"
+    },
+    {
+     "name": "Proc: Beyond the Soul of Storm",
+     "category": "proc",
+     "status": "priced",
+     "share": {
+      "value": 0.006588,
+      "lo": 0.006588,
+      "hi": 0.006588,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Proc: Beyond the Soul of Storm'"
+    },
+    {
+     "name": "Proc: Scorching Sun",
+     "category": "proc",
+     "status": "priced",
+     "share": {
+      "value": 0.004392,
+      "lo": 0.004392,
+      "hi": 0.004392,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Proc: Scorching Sun'"
+    },
+    {
+     "name": "Proc: Force Blast 6",
+     "category": "proc",
+     "status": "priced",
+     "share": {
+      "value": 0.002774,
+      "lo": 0.002774,
+      "hi": 0.002774,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Proc: Force Blast 6'"
+    },
+    {
+     "name": "Proc: Scorching Sun",
+     "category": "proc",
+     "status": "priced",
+     "share": {
+      "value": 0.000462,
+      "lo": 0.000462,
+      "hi": 0.000462,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Proc: Scorching Sun'"
+    },
+    {
+     "name": "Active: Frenzied Berserker: Supreme Cleave",
+     "category": "active",
+     "status": "priced",
+     "share": {
+      "value": 0.139686,
+      "lo": 0.139686,
+      "hi": 0.139686,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Active: Frenzied Berserker: Supreme Cleave'"
+    },
+    {
+     "name": "Active: Ravager: Cruel Cut",
+     "category": "active",
+     "status": "priced",
+     "share": {
+      "value": 0.136383,
+      "lo": 0.136383,
+      "hi": 0.136383,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Active: Ravager: Cruel Cut'"
+    },
+    {
+     "name": "Active: Great Cleave",
+     "category": "active",
+     "status": "priced",
+     "share": {
+      "value": 0.127835,
+      "lo": 0.127835,
+      "hi": 0.127835,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Active: Great Cleave'"
+    },
+    {
+     "name": "Active: Ravager: Hate",
+     "category": "active",
+     "status": "priced",
+     "share": {
+      "value": 0.069357,
+      "lo": 0.069357,
+      "hi": 0.069357,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Active: Ravager: Hate'"
+    },
+    {
+     "name": "Active: Human: Versatility I (Melee and Ranged Power)",
+     "category": "active",
+     "status": "priced",
+     "share": {
+      "value": 0.041187,
+      "lo": 0.041187,
+      "hi": 0.041187,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Active: Human: Versatility I (Melee and Ranged Power)'"
+    },
+    {
+     "name": "Active: Legendary Dreadnought: Dire Attack (Dire Charge)",
+     "category": "active",
+     "status": "priced",
+     "share": {
+      "value": 0.037301,
+      "lo": 0.037301,
+      "hi": 0.037301,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Active: Legendary Dreadnought: Dire Attack (Dire Charge)'"
+    },
+    {
+     "name": "Active: Frenzied Berserker: Cracking Attack",
+     "category": "active",
+     "status": "priced",
+     "share": {
+      "value": 0.034581,
+      "lo": 0.034581,
+      "hi": 0.034581,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Active: Frenzied Berserker: Cracking Attack'"
+    },
+    {
+     "name": "Auto-attack time displaced",
+     "category": "displacement",
+     "status": "priced",
+     "share": {
+      "value": -0.382727,
+      "lo": -0.382727,
+      "hi": -0.382727,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Auto-attack time displaced'"
+    },
+    {
+     "name": "Stance: Two Handed Fighting",
+     "category": "stance",
+     "status": "priced",
+     "share": null,
+     "evidence": null,
+     "unsourced": false,
+     "reason": "on in the sheet: its effect is inside the sheet terms, with no separate share",
+     "origin": "build.stances"
+    },
+    {
+     "name": "Stance: Power Attack",
+     "category": "stance",
+     "status": "priced",
+     "share": null,
+     "evidence": null,
+     "unsourced": false,
+     "reason": "on in the sheet: its effect is inside the sheet terms, with no separate share",
+     "origin": "build.stances"
+    },
+    {
+     "name": "Proc: Swim Like a Fish",
+     "category": "proc",
+     "status": "unpriced",
+     "share": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.03,
+      "evidence": "D",
+      "basis": "d_default_interval",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": true,
+     "reason": "no damage amount in the data; triggers 1.0657495548333331/s (on_hit)",
+     "origin": "Item: Epic Snakeskin Belt [Swim Like a Fish]"
+    },
+    {
+     "name": "Active: Frenzied Berserker/Frenzied Berserker: Athletics",
+     "category": "active",
+     "status": "unpriced",
+     "share": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.02,
+      "evidence": "D",
+      "basis": "d_default_interval",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": true,
+     "reason": "no weapon, dice or buff shape that can be priced",
+     "origin": "actives_unpriced"
+    },
+    {
+     "name": "Active: Frenzied Berserker/Frenzied Berserker: Blood Tribute",
+     "category": "active",
+     "status": "unpriced",
+     "share": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.02,
+      "evidence": "D",
+      "basis": "d_default_interval",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": true,
+     "reason": "no weapon, dice or buff shape that can be priced",
+     "origin": "actives_unpriced"
+    },
+    {
+     "name": "Active: Legendary Dreadnought/Legendary Dreadnought: Dread Mantle",
+     "category": "active",
+     "status": "unpriced",
+     "share": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.02,
+      "evidence": "D",
+      "basis": "d_default_interval",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": true,
+     "reason": "no weapon, dice or buff shape that can be priced",
+     "origin": "actives_unpriced"
+    },
+    {
+     "name": "Active: Legendary Dreadnought/Legendary Dreadnought: Carry On",
+     "category": "active",
+     "status": "unpriced",
+     "share": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.02,
+      "evidence": "D",
+      "basis": "d_default_interval",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": true,
+     "reason": "no weapon, dice or buff shape that can be priced",
+     "origin": "actives_unpriced"
+    }
+   ],
+   "totals": {
+    "figure": {
+     "value": 514.727,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    },
+    "priced_share": {
+     "value": 1.0,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "fraction of the figure"
+    },
+    "unpriced_share_low": {
+     "value": 0.0,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "fraction of the figure"
+    },
+    "unpriced_share_high": {
+     "value": 0.11,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "fraction of the figure"
+    },
+    "unsourced_count": 5,
+    "excluded_share": {
+     "value": 0.274892,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "fraction of the figure",
+     "note": "rows at evidence D (D-parameter part of the figure)"
+    }
+   },
+   "role_axes_unpriced": [
+    {
+     "axis": "control",
+     "applies": false,
+     "status": "unpriced",
+     "evidence": "D",
+     "share": null,
+     "reason": "Crowd control and instakill power (Hold, Weird, Power Word Kill, Finger of Death...)"
+    },
+    {
+     "axis": "dc",
+     "applies": false,
+     "status": "unpriced",
+     "evidence": "D",
+     "share": null,
+     "reason": "Spell DC: the chance that a save-or-suffer spell lands against the scenario target"
+    },
+    {
+     "axis": "healing",
+     "applies": false,
+     "status": "unpriced",
+     "evidence": "D",
+     "share": null,
+     "reason": "Healing and support output (cures, heals, party buffs)"
+    }
+   ],
+   "flags": [],
+   "confidence": {
+    "level": "low",
+    "upper_unpriced_share": {
+     "value": 0.11,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "fraction of the figure"
+    },
+    "unsourced_count": 5,
+    "reasons": [
+     "unpriced mechanics may add up to 11% of the figure (upper bound, D)",
+     "5 unpriced mechanic(s) have no source: their share is a D-level default interval"
+    ]
+   },
+   "notes": [
+    "Shares of priced entries are the engine's own term shares and add up to 1; shares of unpriced entries are D-level upper bounds on the damage they could add, as a fraction of the figure.",
+    "The confidence flag, computed on the upper bounds, replaces any gate on the comparison (owner decision Q2)."
+   ]
+  },
+  "build_warnings": [],
+  "headline_confidence": {
+   "level": "low",
+   "reasons": [
+    "unsourced mechanics may add up to 11% of the figure (upper bound, D)",
+    "the upper share comes from unsourced mechanics (D interval): one step down",
+    "the upper bound is far above the headline (interval flag wide)"
+   ],
+   "upper_unsourced_share": {
+    "value": 0.11,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "fraction of the figure (upper bound)"
+   },
+   "ledger_share": {
+    "value": 0.11,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "fraction of the figure"
+   },
+   "upper_source": "ledger",
+   "interval": {
+    "low": {
+     "value": 1964.39,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    },
+    "high": {
+     "value": 2347.31,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    },
+    "flag": "wide",
+    "basis": "high end = helpless what-if at 25% of the fight; low end = the damage model's lower reading (rate, fortification, Doubleshot drivers: actives_unsourced, ds_model, fortification_range)"
+   }
+  }
+ },
+ "confidence": {
+  "level": "low",
+  "reasons": [
+   "The model was not fitted to player reports from after update 81.4, so read the numbers as a comparison between builds."
+  ],
+  "reasons_key": [
+   "confidence.not_calibrated"
+  ],
+  "reasons_params": [
+   {}
+  ],
+  "ledger_level": "low",
+  "headline_level": "low",
+  "upper_unsourced_share": {
+   "value": 0.11,
+   "evidence": "D",
+   "absolute_reliable": false,
+   "unit": "fraction of the figure (upper bound)"
+  },
+  "interval_flag": "wide",
+  "rank_point_unsafe": false
+ },
+ "warnings": [],
+ "unpriced_share_low": {
+  "value": 0.0,
+  "evidence": "D",
+  "absolute_reliable": false,
+  "unit": "fraction of the figure"
+ },
+ "unpriced_share_high": {
+  "value": 0.11,
+  "evidence": "D",
+  "absolute_reliable": false,
+  "unit": "fraction of the figure"
+ },
+ "excluded_share": {
+  "value": 0.274892,
+  "evidence": "D",
+  "absolute_reliable": false,
+  "unit": "fraction of the figure",
+  "note": "rows at evidence D (D-parameter part of the figure)"
+ },
+ "play_source": "inferred",
+ "gear_source": "own",
+ "spell_model_used": "none",
+ "stale": false,
+ "stale_reasons": [],
+ "detection": {
+  "inferred_engine": "melee-thf",
+  "status": "inferred",
+  "used_engine": "melee-thf",
+  "excluded": false,
+  "exclusion_reason": null,
+  "reasons": [],
+  "flags": []
+ },
+ "comparison": {
+  "headline_scenario": "P_played",
+  "dps_rel_scope": "intra_engine_only",
+  "gear_band": "own",
+  "kit_engine": null,
+  "dps_model_units": {
+   "value": 2053.39,
+   "evidence": "D",
+   "absolute_reliable": false,
+   "unit": "model unit (not absolute)",
+   "unit_key": "unit.model",
+   "note": "one column across engines: model units, same scenario and target; dps_rel has one reference per engine and cannot be read across engines"
+  },
+  "play_note": "dps_rel is the ratio to the engine's own reference; compare builds of different engines on dps_model_units only when both have the same gear_band and a comparable ledger"
+ },
+ "dps_played": {
+  "value": 2053.39,
+  "lo": 1964.39,
+  "hi": 2347.31,
+  "evidence": "D",
+  "absolute_reliable": false,
+  "unit": "model unit (not absolute)",
+  "unit_key": "unit.model",
+  "note": "as played (P_played): the point is the conservative reading, the upper end holds the readings no source settles"
+ },
+ "dps_best_sourced": null,
+ "dps_best_incl_fallback": null,
+ "notices": [
+  "Comparison with a confidence label on each result: no absolute DPS, no percentage, no percentile.",
+  "Values per source are in model units: useful to compare two versions of the same build under the same engine.",
+  "The ranges the engines give are not a statistical margin of error."
+ ],
+ "notices_key": [
+  "notice.comparator",
+  "notice.units",
+  "notice.intervals"
+ ],
+ "evidence_legend": {
+  "E": "Rule read from the game's data or from your build file.",
+  "M": "Measured or sourced from a cited source.",
+  "C": "Fitted to a few player reports. Read it with the stated tolerance.",
+  "D": "Default guess of the model, not checked against in-game sheets."
+ },
+ "evidence_legend_key": {
+  "E": "legend.e",
+  "M": "legend.m",
+  "C": "legend.c",
+  "D": "legend.d"
+ }
+}

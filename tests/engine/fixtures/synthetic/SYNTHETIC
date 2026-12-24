@@ -1,0 +1,2 @@
+These builds are generated from scratch by generate.py. No file in this folder comes from a player.
+web/scripts/make_samples.py publishes samples only from a folder that holds this file.

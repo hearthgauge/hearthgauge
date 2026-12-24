@@ -1,0 +1,4 @@
+# Optional third-party dependencies. The engine itself stays standard library only;
+# ddoengine.gearopt (exact gear optimiser, CP-SAT) needs OR-Tools:
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+ortools==9.15.6755

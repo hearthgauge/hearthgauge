@@ -1,0 +1,117 @@
+{
+ "id": "ettin_test",
+ "name": "Ettin (single-target test of thread 23069)",
+ "description": "Target of the 'Melee vs Caster Single-target DPS Test'. enemy_types ['giant'] is an inference from D&D (an ettin is a giant), level D; the thread itself was read only through summaries (src#maint-dps-ground-truth 5).",
+ "enemy_types": [
+  "giant"
+ ],
+ "boss": true,
+ "fields": {
+  "dr_frac": {
+   "value": 0.0,
+   "range": [
+    0.0,
+    0.25
+   ],
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder. U81.4 monster DR (-25 % / -50 % of weapon damage when unbroken) is summarised in src#maint-formules-degats 8.1 [official-notes summary] but no source gives it for this target."
+  },
+  "prr": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "mrr": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "ac": {
+   "value": null,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "cr": {
+   "value": null,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "vuln": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no standing vulnerability; use the 'vulnerability' debuff flag of scenario.get (wiki Vulnerability: +1 % per stack, 20 stacks)"
+  },
+  "helpless_frac": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no crowd control assumed"
+  },
+  "fortification": {
+   "value": 175.0,
+   "range": [
+    100.0,
+    185.0
+   ],
+   "level": "D",
+   "source": "forum thread 31059 posts 452480 (2026-10-19) and a community player 2026-10-07, community-author-14: 175 % needed on the Cold Snap end boss (Queen of the Isle), 185 % in new level-37 quests. AMBIGUOUS TERM, level D: in post 126 the author (community-author-14, 2026-10-06) writes 'armor piercing', 'AP' and 'Grazing Hits' (the to-hit side), and only community-author-30's later reply (post 452480) says 'Fort Bypass'; the thread uses the two interchangeably, so 175 may not be a fortification value at all; src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07). The Ettin is not measured."
+  },
+  "hp": {
+   "value": 1700000,
+   "range": [
+    1600000,
+    1780000
+   ],
+   "level": "C",
+   "source": "src#maint-dps-ground-truth section 2 (forum threads 23069, 23591, 30652, 31124; HP and time posted by the authors): Deathdefy 1.73M / 1.60M / 1.78M (threads 23069, 23591)"
+  }
+ },
+ "sources": [
+  "src#maint-dps-ground-truth section 2 (forum threads 23069, 23591, 30652, 31124; HP and time posted by the authors)"
+ ],
+ "schema_version": 2,
+ "level": null,
+ "hp": 1700000,
+ "ac": null,
+ "attack_bonus": null,
+ "saves": {
+  "fort": 0,
+  "ref": 0,
+  "will": 0
+ },
+ "prr": 0,
+ "mrr": 0,
+ "dr": {
+  "amount": 0,
+  "kind": "physical",
+  "bypass": []
+ },
+ "fortification": 175.0,
+ "fortification_range": [
+  100.0,
+  185.0
+ ],
+ "concealment": 0.0,
+ "n_targets": 1,
+ "helpless_frac": 0.0,
+ "vulnerability": 0.0,
+ "immunities": [],
+ "evidence": {
+  "dr": "D",
+  "prr": "D",
+  "mrr": "D",
+  "ac": "D",
+  "level": "D",
+  "vuln": "D",
+  "helpless_frac": "D",
+  "fortification": "D",
+  "hp": "C"
+ },
+ "source": "src#maint-dps-ground-truth section 2 (forum threads 23069, 23591, 30652, 31124; HP and time posted by the authors)",
+ "v2_note": "schema v2 (design 2.5): derived from the fields below; saves 0 and attack_bonus null mean not sourced for this target (level D), ddoengine.monsters models them by level"
+}

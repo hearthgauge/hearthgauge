@@ -1,0 +1,49 @@
+{
+ "absolute_reliable": true,
+ "build": true,
+ "comparison": true,
+ "confidence": true,
+ "data_version": true,
+ "detail": {
+  "ehp": true,
+  "scenario": true
+ },
+ "detection": {
+  "excluded": true,
+  "flags": true,
+  "inferred_engine": true,
+  "status": true,
+  "used_engine": true
+ },
+ "dps_best_incl_fallback": true,
+ "dps_best_sourced": true,
+ "dps_played": true,
+ "engine": true,
+ "engine_version": true,
+ "evidence_legend": true,
+ "evidence_legend_key": true,
+ "excluded_share": true,
+ "freshness": true,
+ "gear_source": true,
+ "kind": true,
+ "leveling": true,
+ "leveling_reaper": true,
+ "not_scored": true,
+ "notices": true,
+ "notices_key": true,
+ "play_source": true,
+ "request": true,
+ "role": true,
+ "rules": true,
+ "scenarios": true,
+ "schema_version": true,
+ "scored": true,
+ "service_version": true,
+ "skull_held": {
+  "solo_current": true
+ },
+ "spell_model_used": true,
+ "stale": true,
+ "unpriced_share_high": true,
+ "unpriced_share_low": true
+}

@@ -1,0 +1,1657 @@
+{
+ "version": 1,
+ "note": "Hand-written rows. A row with the same id as a parsed row replaces it. Evidence: level = the numbers (E when copied from the game text), interp_level = how the shape is priced.",
+ "rows": [
+  {
+   "id": "Feat/Manyshot",
+   "item": "Manyshot",
+   "owned_when": {
+    "feat": "Manyshot"
+   },
+   "parsed": {
+    "kind": "strike",
+    "style": "ranged",
+    "hits": 3,
+    "crit_range": 2,
+    "crit_mult": 2,
+    "cooldown_s": 8.0,
+    "is_active": true
+   },
+   "group": "manyshot",
+   "level": "E",
+   "interp_level": "M",
+   "source": "data/cache/feats.json :: Manyshot ('Fire three arrows ... +2 Critical Threat Range and Multiplier on each ... 8 second cooldown'); ref https://ddowiki.com/page/Manyshot (wiki not retrievable: HTTP 403)",
+   "note": "3 arrows each priced as one full ranged hit, without doubleshot (ability_doublestrike='cleave' [D]: only Cleave attacks doublestrike, and no source gives Manyshot arrows doubleshot); the shots are one animation."
+  },
+  {
+   "id": "Feat/Whirlwind Attack",
+   "item": "Whirlwind Attack",
+   "owned_when": {
+    "feat": "Whirlwind Attack"
+   },
+   "parsed": {
+    "kind": "cleave",
+    "style": "melee",
+    "hits": 2,
+    "w_bonus": 2.0,
+    "aoe": true,
+    "cooldown_s": 5.0,
+    "is_active": true
+   },
+   "group": "cleave",
+   "level": "E",
+   "interp_level": "D",
+   "source": "data/cache/feats.json :: Whirlwind Attack ('hits all enemies in an area twice ... +2[W]', no cooldown in the Builder text); ddocompendium.com/w/Whirlwind_Attack 'Cooldown Timer: 5 seconds' (page last edited 2024-02-08, fetched 2026-12-06; that page still says +4[W] and Manyshot 2 s, so it predates the current numbers); ddowiki Whirlwind_Attack not retrievable (HTTP 429, 2026-12-06)",
+   "note": "Cooldown 5 s read from a 2024 snapshot of ddocompendium [M: stale source, the same page gives the old +4[W] and a 2 s Manyshot]; the current Builder text has none. Reported as an interval, 10 s (low) to 5 s (high) [D]: see actives.INTERVALS['whirlwind_cooldown']. Group 'cleave' shared with Great Cleave [D].",
+   "intervals": [
+    "whirlwind_cooldown"
+   ]
+  },
+  {
+   "id": "Feat/Cleave",
+   "item": "Cleave",
+   "owned_when": {
+    "feat": "Cleave"
+   },
+   "parsed": {
+    "kind": "cleave",
+    "style": "melee",
+    "hits": 1,
+    "pct_damage": 20.0,
+    "crit_range": 1,
+    "crit_mult": 1,
+    "aoe": true,
+    "cooldown_s": 5.0,
+    "is_active": true
+   },
+   "group": "cleave",
+   "level": "E",
+   "interp_level": "M",
+   "source": "data/cache/feats.json :: Cleave ('Deals +20% damage, +1 Critical Threat Range, +1 Critical Multiplier ... arc in front of you. Cooldown: 5 seconds'); ref https://ddowiki.com/page/Cleave (not retrievable); src#maint-formules-degats 3.5 (many Cleaves can doublestrike since U45, wiki Doublestrike)",
+   "note": "Group 'cleave' shared with Great Cleave and Whirlwind [D: sharing not documented; a build owning both uses the better one anyway]."
+  },
+  {
+   "id": "Feat/Great Cleave",
+   "item": "Great Cleave",
+   "owned_when": {
+    "feat": "Great Cleave"
+   },
+   "parsed": {
+    "kind": "cleave",
+    "style": "melee",
+    "hits": 1,
+    "pct_damage": 40.0,
+    "crit_range": 1,
+    "crit_mult": 2,
+    "aoe": true,
+    "cooldown_s": 5.0,
+    "is_active": true
+   },
+   "group": "cleave",
+   "level": "E",
+   "interp_level": "M",
+   "source": "data/cache/feats.json :: Great Cleave ('Deals +40% damage, +1 Critical Threat Range, +2 Critical Multiplier ... wide arc. Cooldown: 5 seconds'); ref https://ddowiki.com/page/Great_Cleave (not retrievable)",
+   "note": "Cleave arcs have no target cap in the text; targets = min(n_targets, max_targets) with max_targets unset."
+  },
+  {
+   "id": "Feat/Multitude of Missiles",
+   "item": "Multitude of Missiles",
+   "owned_when": {
+    "feat": "Multitude of Missiles"
+   },
+   "parsed": {
+    "kind": "buff",
+    "style": "ranged",
+    "duration_s": 20.0,
+    "is_active": true,
+    "buffs": {
+     "doubleshot": 100.0,
+     "power_per_bab": 2.0,
+     "power_kind": "ranged",
+     "weapon_groups": [
+      "Throwing Dagger",
+      "Dart"
+     ]
+    }
+   },
+   "group": "manyshot",
+   "shares_cooldown_with": "Feat/Manyshot",
+   "intervals": [
+    "multitude_cooldown"
+   ],
+   "level": "E",
+   "interp_level": "E",
+   "source": "data/ddobuilder/Output/DataFiles/Feats.xml :: Multitude of Missiles ('For the next 20 seconds, while wielding a Simple Thrown Weapon add 100 to your Doubleshot and 2x your Base Attack Bonus to Ranged Power. Shares a cooldown with Manyshot.'); Simple thrown weapons = Throwing Dagger, Dart (WeaponGroupings.xml, group Simple)",
+   "note": "The text gives no cooldown of its own, only 'Shares a cooldown with Manyshot' [E, Feats.xml]: the cooldown is read from the Feat/Manyshot row (8 s, `shares_cooldown_with`, resolved by actives._shared_cooldown), 2026-12-08; it was a copy of the Whirling Blades 60 s [D]. The 20 s buff outlasts the 8 s timer, so it is recast when it lapses (every 20 s, uptime 100 %) and each cast holds the shared Manyshot timer for 8 s (`group_cooldown_s`): the scheduler's cooldown group lets Multitude and Manyshot take turns, the one with the larger net value per use going first. Known limit [M]: when Manyshot is owned too, Multitude's recast can be delayed by up to 8 s (events at 0, 24, 48 s...), so the 20 s buff lapses about 4 s per cycle and the 100 % uptime above is an upper reading. Interval 60 s (low) to 8 s (high) [D, kept]: the Builder text does not say the Manyshot timer is still 8 s in game (ddocompendium's 2 s snapshot is stale), and 60 s is the other thrown boost's timer. The sheet breakdown lists it as a stance that is never applied in a scenario without the stance, so it is not double counted; the pricing is skipped when the sheet does apply it.",
+   "skip_if_in_sheet": true
+  },
+  {
+   "id": "Kensei/Kensei: Shattering Strike/Shattering Strike",
+   "tree": "Kensei",
+   "tree_kind": "class",
+   "item": "Kensei: Shattering Strike",
+   "selection": "Shattering Strike",
+   "ranks": 1,
+   "tier": 3,
+   "parsed": {
+    "pct_damage": 100.0,
+    "hits": 1,
+    "style": "melee",
+    "duration_s": 10.0,
+    "kind": "strike",
+    "is_active": true,
+    "cooldown_s": 10.0
+   },
+   "source": "Fighter_Kensei.tree.xml Shattering Strike: '+100% damage ... loses 15% fortification for 10 seconds (no save)', Cooldown 10 (trees.json attacks, absent from the description text)",
+   "level": "E",
+   "interp_level": "M",
+   "debuff": {
+    "fort": 15.0,
+    "duration_s": 10.0,
+    "save": false,
+    "group": "shattering_strike",
+    "level": "E",
+    "source": "Fighter_Kensei.tree.xml: 'Target loses 15% fortification for 10 seconds. (no save)'; data/cache/trees.json attacks[].Cooldown=[10], FollowOn.FortificationLoss=[15]"
+   },
+   "note": "Cooldown 10 s read from trees.json (the parser reads text only, so it assumed 6 s before). Debuff priced by actives.price_debuff at uptime min(1, 10/10)."
+  },
+  {
+   "id": "Kensei/Kensei: Shattering Strike/Shattering Shot",
+   "tree": "Kensei",
+   "tree_kind": "class",
+   "item": "Kensei: Shattering Strike",
+   "selection": "Shattering Shot",
+   "ranks": 1,
+   "tier": 3,
+   "parsed": {
+    "pct_damage": 100.0,
+    "hits": 1,
+    "style": "ranged",
+    "duration_s": 10.0,
+    "kind": "strike",
+    "is_active": true,
+    "cooldown_s": 10.0
+   },
+   "source": "Fighter_Kensei.tree.xml Shattering Strike: '+100% damage ... loses 15% fortification for 10 seconds (no save)', Cooldown 10 (trees.json attacks, absent from the description text)",
+   "level": "E",
+   "interp_level": "M",
+   "debuff": {
+    "fort": 15.0,
+    "duration_s": 10.0,
+    "save": false,
+    "group": "shattering_strike",
+    "level": "E",
+    "source": "Fighter_Kensei.tree.xml: 'Target loses 15% fortification for 10 seconds. (no save)'; data/cache/trees.json attacks[].Cooldown=[10], FollowOn.FortificationLoss=[15]"
+   },
+   "note": "Cooldown 10 s read from trees.json (the parser reads text only, so it assumed 6 s before). Debuff priced by actives.price_debuff at uptime min(1, 10/10)."
+  },
+  {
+   "id": "Frenzied Berserker/Frenzied Berserker: Cracking Attack",
+   "tree": "Frenzied Berserker",
+   "tree_kind": "class",
+   "item": "Frenzied Berserker: Cracking Attack",
+   "selection": null,
+   "ranks": 1,
+   "tier": 1,
+   "parsed": {
+    "cooldown_s": 12.0,
+    "pct_damage": 30.0,
+    "hits": 1,
+    "style": "melee",
+    "duration_s": 20.0,
+    "kind": "strike",
+    "is_active": true
+   },
+   "source": "data/cache/trees.json :: Frenzied Berserker: Cracking Attack",
+   "level": "E",
+   "interp_level": "M",
+   "debuff": {
+    "fort": 20.0,
+    "duration_s": 20.0,
+    "save": false,
+    "group": "cracking_attack",
+    "level": "E",
+    "source": "Frenzied Berserker text: 'On Hit: -3 AC and -20% Fortification for 20 seconds. Cooldown: 12 seconds' (no save in the text)"
+   },
+   "note": "Fortification shred added 2026-12-06; the strike itself was already priced."
+  },
+  {
+   "id": "Feat/Improved Sunder",
+   "tree": null,
+   "tree_kind": "feat",
+   "item": "Improved Sunder",
+   "selection": null,
+   "ranks": 1,
+   "tier": null,
+   "parsed": {
+    "cooldown_s": 10.0,
+    "pct_damage": 60.0,
+    "hits": 1,
+    "style": "melee",
+    "duration_s": 12.0,
+    "kind": "strike",
+    "is_active": true
+   },
+   "owned_when": {
+    "feat": "Improved Sunder"
+   },
+   "source": "Feats.xml :: Improved Sunder",
+   "level": "E",
+   "interp_level": "M",
+   "group": "sunder",
+   "debuff": {
+    "fort": 25.0,
+    "duration_s": 12.0,
+    "save": true,
+    "group": "sunder",
+    "level": "E",
+    "source": "Feats.xml Improved Sunder: 'reduce the target's Armor Class by 10% and Fortification by 25% for 12 seconds ... Cooldown: 10 seconds'; a saving throw (DC 14 + STR) applies, rate D"
+   },
+   "note": "Save-negated: lands debuff_save_fail_rate of the uses (D interval 0..1)."
+  },
+  {
+   "id": "Divine Crusader/Divine Crusader: Rend Armor",
+   "tree": "Divine Crusader",
+   "tree_kind": "destiny",
+   "item": "Divine Crusader: Rend Armor",
+   "selection": null,
+   "ranks": 1,
+   "tier": 4,
+   "parsed": {
+    "cooldown_s": 10.0,
+    "pct_damage": 60.0,
+    "hits": 1,
+    "style": "melee",
+    "duration_s": 12.0,
+    "kind": "strike",
+    "is_active": true
+   },
+   "group": "sunder",
+   "debuff": {
+    "fort": 25.0,
+    "duration_s": 12.0,
+    "save": true,
+    "group": "sunder",
+    "level": "E",
+    "source": "Feats.xml Improved Sunder: 'reduce the target's Armor Class by 10% and Fortification by 25% for 12 seconds ... Cooldown: 10 seconds'; a saving throw (DC 14 + STR) applies, rate D"
+   },
+   "level": "E",
+   "interp_level": "M",
+   "source": "DivineCrusader.tree.xml: Rend Armor 'You gain the Improved Sunder feat' (GrantFeat)",
+   "note": "Granted feat is not in build.feats, so the destiny item stands for Improved Sunder; shares the 'sunder' cooldown group with the feat row."
+  },
+  {
+   "id": "Feat/Sunder",
+   "tree": null,
+   "tree_kind": "feat",
+   "item": "Sunder",
+   "selection": null,
+   "ranks": 1,
+   "tier": null,
+   "parsed": {
+    "cooldown_s": 10.0,
+    "hits": 1,
+    "style": "melee",
+    "kind": "utility",
+    "is_active": true
+   },
+   "owned_when": {
+    "feat": "Sunder"
+   },
+   "source": "Feats.xml :: Sunder",
+   "level": "E",
+   "interp_level": "M",
+   "group": "sunder",
+   "debuff": {
+    "fort": 25.0,
+    "duration_s": 6.0,
+    "save": true,
+    "group": "sunder",
+    "level": "E",
+    "source": "Feats.xml Sunder: 'reduce ... Fortification by 25% for six seconds ... A successful Fortitude saving throw negates ... Cooldown: 10 seconds'"
+   }
+  },
+  {
+   "id": "Divine Crusader/Divine Crusader: Sunder Evil",
+   "tree": "Divine Crusader",
+   "tree_kind": "destiny",
+   "item": "Divine Crusader: Sunder Evil",
+   "selection": null,
+   "ranks": 1,
+   "tier": 0,
+   "parsed": {
+    "cooldown_s": 10.0,
+    "hits": 1,
+    "style": "melee",
+    "kind": "spell_like",
+    "dice": [
+     {
+      "n": 1,
+      "s": 6,
+      "plus": 0,
+      "element": "Light",
+      "per_level": true,
+      "level_cap": null
+     }
+    ],
+    "scaling": {
+     "pct": 200.0,
+     "stat": "max"
+    },
+    "duration_s": 12.0,
+    "is_active": true
+   },
+   "group": "sunder",
+   "debuff": {
+    "fort": 25.0,
+    "duration_s": 12.0,
+    "save": true,
+    "group": "sunder",
+    "level": "E",
+    "source": "DivineCrusader.tree.xml Sunder Evil: 'Divine Sundering: -10% AC, -25% Fortification, -3 Saving Throws. Lasts 12 seconds'"
+   },
+   "grants": {
+    "to": [
+     "Feat/Improved Sunder",
+     "Feat/Sunder",
+     "Divine Crusader/Divine Crusader: Rend Armor"
+    ],
+    "dice": [
+     {
+      "n": 1,
+      "s": 6,
+      "plus": 0,
+      "element": "Light",
+      "per_level": true,
+      "level_cap": null
+     }
+    ],
+    "scaling": {
+     "pct": 200.0,
+     "stat": "max"
+    },
+    "standalone": true,
+    "debuff": {
+     "fort": 25.0,
+     "duration_s": 12.0,
+     "save": true,
+     "group": "sunder",
+     "level": "E",
+     "source": "DivineCrusader.tree.xml Sunder Evil (Divine Sundering)"
+    }
+   },
+   "level": "E",
+   "interp_level": "M",
+   "source": "DivineCrusader.tree.xml Sunder Evil: 'Using Sunder or Improved Sunder deals 1d6 Light damage per Character Level ... scales with 200% of the higher of your Melee and Ranged Power'",
+   "note": "A rider on each Sunder / Improved Sunder use (granted to the owned Sunder-family row). Sunder itself is automatic for everyone, so with no Sunder-family row owned the row stands alone as one Sunder use (10 s cooldown, dice only, no weapon hit) [M]."
+  },
+  {
+   "id": "Legendary Dreadnought/Legendary Dreadnought: Sundering Swings",
+   "tree": "Legendary Dreadnought",
+   "tree_kind": "destiny",
+   "item": "Legendary Dreadnought: Sundering Swings",
+   "selection": null,
+   "ranks": 1,
+   "tier": 0,
+   "parsed": {
+    "kind": "modifier",
+    "is_active": false
+   },
+   "grants": {
+    "to": [
+     "Feat/Improved Sunder",
+     "Divine Crusader/Divine Crusader: Rend Armor"
+    ],
+    "debuff": {
+     "fort": 75.0,
+     "duration_s": 12.0,
+     "save": true,
+     "group": "sunder",
+     "level": "E",
+     "source": "Legendary Dreadnought text: 'Creatures affected by your Improved Sunder take -75% Fortification instead of the usual -25%'"
+    }
+   },
+   "level": "E",
+   "interp_level": "M",
+   "source": "data/cache/trees.json :: Legendary Dreadnought: Sundering Swings",
+   "note": "Replaces the 25 % of Improved Sunder (the strongest of one group counts). Does nothing without Improved Sunder."
+  },
+  {
+   "id": "Horizon Walker/Horizon Walker: Improved Marking",
+   "tree": "Horizon Walker",
+   "tree_kind": "universal",
+   "item": "Horizon Walker: Improved Marking",
+   "selection": null,
+   "ranks": 1,
+   "tier": 0,
+   "parsed": {
+    "kind": "debuff",
+    "style": "any",
+    "hits": 1,
+    "is_active": true
+   },
+   "debuff": {
+    "fort": 10.0,
+    "passive": true,
+    "save": false,
+    "group": "marking",
+    "level": "E",
+    "source": "HorizonWalker.tree.xml: 'Your Marked Targets get -10% Fortification' (Marked target, no duration, Mark Target cooldown 4 s)"
+   },
+   "level": "E",
+   "interp_level": "D",
+   "source": "HorizonWalker.tree.xml Improved Marking",
+   "note": "Passive debuff on the Marked target; uptime is unsourced (INTERVALS['debuff_passive_uptime'], point 1.0). The strongest owned rank counts. Greater Marking's Haste SLA (utility) is not priced.",
+   "intervals": [
+    "debuff_passive_uptime"
+   ]
+  },
+  {
+   "id": "Horizon Walker/Horizon Walker: Greater Marking",
+   "tree": "Horizon Walker",
+   "tree_kind": "universal",
+   "item": "Horizon Walker: Greater Marking",
+   "selection": null,
+   "ranks": 1,
+   "tier": 0,
+   "parsed": {
+    "kind": "debuff",
+    "style": "any",
+    "hits": 1,
+    "is_active": true
+   },
+   "debuff": {
+    "fort": 20.0,
+    "passive": true,
+    "save": false,
+    "group": "marking",
+    "level": "E",
+    "source": "HorizonWalker.tree.xml: 'Their Fortification penalty increases to -20%' (Marked target, no duration, Mark Target cooldown 4 s)"
+   },
+   "level": "E",
+   "interp_level": "D",
+   "source": "HorizonWalker.tree.xml Greater Marking",
+   "note": "Passive debuff on the Marked target; uptime is unsourced (INTERVALS['debuff_passive_uptime'], point 1.0). The strongest owned rank counts. Greater Marking's Haste SLA (utility) is not priced.",
+   "intervals": [
+    "debuff_passive_uptime"
+   ]
+  },
+  {
+   "id": "Horizon Walker/Horizon Walker: Dauntless Marking",
+   "tree": "Horizon Walker",
+   "tree_kind": "universal",
+   "item": "Horizon Walker: Dauntless Marking",
+   "selection": null,
+   "ranks": 1,
+   "tier": 0,
+   "parsed": {
+    "kind": "debuff",
+    "style": "any",
+    "hits": 1,
+    "is_active": true
+   },
+   "debuff": {
+    "fort": 25.0,
+    "passive": true,
+    "save": false,
+    "group": "marking",
+    "level": "E",
+    "source": "HorizonWalker.tree.xml: 'Fortification penalty increases to -25%' (Marked target, no duration, Mark Target cooldown 4 s)"
+   },
+   "level": "E",
+   "interp_level": "D",
+   "source": "HorizonWalker.tree.xml Dauntless Marking",
+   "note": "Passive debuff on the Marked target; uptime is unsourced (INTERVALS['debuff_passive_uptime'], point 1.0). The strongest owned rank counts. Greater Marking's Haste SLA (utility) is not priced.",
+   "intervals": [
+    "debuff_passive_uptime"
+   ]
+  },
+  {
+   "id": "Battle Engineer/Battle Engineer: Shatter Defenses/Shatter Defenses (Crossbow)",
+   "tree": "Battle Engineer",
+   "tree_kind": "class",
+   "item": "Battle Engineer: Shatter Defenses",
+   "selection": "Shatter Defenses (Crossbow)",
+   "ranks": 1,
+   "tier": 3,
+   "parsed": {
+    "cooldown_s": 10.0,
+    "pct_damage": 50.0,
+    "aoe": true,
+    "hits": 1,
+    "style": "ranged",
+    "shares": "sunder",
+    "kind": "strike",
+    "is_active": true
+   },
+   "source": "data/cache/trees.json :: Battle Engineer: Shatter Defenses",
+   "level": "E",
+   "interp_level": "M",
+   "group": "sunder",
+   "debuff": {
+    "fort": 10.0,
+    "duration_s": null,
+    "save": true,
+    "group": "sunder",
+    "level": "D",
+    "source": "Battle Engineer text: 'lowers fortification by 10%. A successful Fortitude save negates this effect'; duration not stated (the 24 s is the Trauma effect)"
+   },
+   "note": "Duration unstated: INTERVALS['debuff_duration']; shares a cooldown with Sunder [E text 'shares a cooldown']."
+  },
+  {
+   "id": "Battle Engineer/Battle Engineer: Shatter Defenses/Shatter Defenses (Melee)",
+   "tree": "Battle Engineer",
+   "tree_kind": "class",
+   "item": "Battle Engineer: Shatter Defenses",
+   "selection": "Shatter Defenses (Melee)",
+   "ranks": 1,
+   "tier": 3,
+   "parsed": {
+    "cooldown_s": 10.0,
+    "pct_damage": 50.0,
+    "hits": 1,
+    "style": "melee",
+    "shares": "sunder",
+    "kind": "strike",
+    "is_active": true
+   },
+   "source": "data/cache/trees.json :: Battle Engineer: Shatter Defenses",
+   "level": "E",
+   "interp_level": "M",
+   "group": "sunder",
+   "debuff": {
+    "fort": 10.0,
+    "duration_s": null,
+    "save": true,
+    "group": "sunder",
+    "level": "D",
+    "source": "Battle Engineer text: 'lowers fortification by 10%. A successful Fortitude save negates this effect'; duration not stated (the 24 s is the Trauma effect)"
+   },
+   "note": "Duration unstated: INTERVALS['debuff_duration']; shares a cooldown with Sunder [E text 'shares a cooldown']."
+  },
+  {
+   "id": "Shintao/Shintao: Jade Strike",
+   "tree": "Shintao",
+   "tree_kind": "class",
+   "item": "Shintao: Jade Strike",
+   "selection": null,
+   "ranks": 1,
+   "tier": 3,
+   "parsed": {
+    "cooldown_s": 15.0,
+    "hits": 1,
+    "style": "melee",
+    "ki_cost": 10.0,
+    "kind": "utility",
+    "is_active": true
+   },
+   "source": "data/cache/trees.json :: Shintao: Jade Strike",
+   "level": "E",
+   "interp_level": "M",
+   "debuff": {
+    "fort": 25.0,
+    "vuln": 0.1,
+    "duration_s": null,
+    "save": true,
+    "group": "jade",
+    "level": "D",
+    "target_types": [
+     "aberration",
+     "extraplanar",
+     "undead"
+    ],
+    "source": "Shintao text: 'increases their physical damage vulnerability by 10% and reduces their fortification by 25%. A successful Will save negates'; only aberrations, extraplanar non-Lawful-Outsider creatures and undead; no duration"
+   },
+   "note": "Duration, save rate and target type are unsourced D intervals (debuff_duration, debuff_save, debuff_target_type). The attack's own damage is not in the text (not priced)."
+  },
+  {
+   "id": "Shintao V1/Shintao: Jade Strike",
+   "tree": "Shintao V1",
+   "tree_kind": "class",
+   "item": "Shintao: Jade Strike",
+   "selection": null,
+   "ranks": 1,
+   "tier": 3,
+   "parsed": {
+    "cooldown_s": 15.0,
+    "hits": 1,
+    "style": "melee",
+    "ki_cost": 10.0,
+    "kind": "utility",
+    "is_active": true
+   },
+   "source": "data/cache/trees.json :: Shintao: Jade Strike",
+   "level": "E",
+   "interp_level": "M",
+   "debuff": {
+    "fort": 25.0,
+    "vuln": 0.1,
+    "duration_s": null,
+    "save": true,
+    "group": "jade",
+    "level": "D",
+    "target_types": [
+     "aberration",
+     "extraplanar",
+     "undead"
+    ],
+    "source": "Shintao text: 'increases their physical damage vulnerability by 10% and reduces their fortification by 25%. A successful Will save negates'; only aberrations, extraplanar non-Lawful-Outsider creatures and undead; no duration"
+   },
+   "note": "Duration, save rate and target type are unsourced D intervals (debuff_duration, debuff_save, debuff_target_type). The attack's own damage is not in the text (not priced)."
+  },
+  {
+   "id": "Henshin Mystic/Henshin Mystic: Elemental Ki Strikes/Eagle Claw Attack",
+   "tree": "Henshin Mystic",
+   "tree_kind": "class",
+   "item": "Henshin Mystic: Elemental Ki Strikes",
+   "selection": "Eagle Claw Attack",
+   "ranks": 1,
+   "tier": 2,
+   "parsed": {
+    "cooldown_s": 3.0,
+    "pct_damage": 20.0,
+    "hits": 1,
+    "style": "melee",
+    "ki_cost": 5.0,
+    "duration_s": 20.0,
+    "kind": "strike",
+    "is_active": true
+   },
+   "source": "data/cache/trees.json :: Elemental Ki Strikes / Eagle Claw Attack",
+   "level": "E",
+   "interp_level": "M",
+   "debuff": {
+    "fort": 0.0,
+    "stacks_per_use": 4,
+    "max_stacks": 15,
+    "per_stack_fort": 1.0,
+    "duration_s": 20.0,
+    "save": false,
+    "group": "armor_destruction",
+    "level": "E",
+    "source": "Eagle Claw text: 'four stacks of Armor Destruction (Each stack reduces Armor Class by 1 and Fortification by 1% for 20 seconds ... up to 15 times)'"
+   },
+   "note": "Steady-state stacks = min(15, 4 x 20/3) if fired on cooldown (the schedule decides how often)."
+  },
+  {
+   "id": "Henshin Mystic V1/Henshin Mystic: Elemental Ki Strikes/Eagle Claw Attack",
+   "tree": "Henshin Mystic V1",
+   "tree_kind": "class",
+   "item": "Henshin Mystic: Elemental Ki Strikes",
+   "selection": "Eagle Claw Attack",
+   "ranks": 1,
+   "tier": 2,
+   "parsed": {
+    "cooldown_s": 3.0,
+    "pct_damage": 20.0,
+    "hits": 1,
+    "style": "melee",
+    "ki_cost": 5.0,
+    "duration_s": 20.0,
+    "kind": "strike",
+    "is_active": true
+   },
+   "source": "data/cache/trees.json :: Elemental Ki Strikes / Eagle Claw Attack",
+   "level": "E",
+   "interp_level": "M",
+   "debuff": {
+    "fort": 0.0,
+    "stacks_per_use": 4,
+    "max_stacks": 15,
+    "per_stack_fort": 1.0,
+    "duration_s": 20.0,
+    "save": false,
+    "group": "armor_destruction",
+    "level": "E",
+    "source": "Eagle Claw text: 'four stacks of Armor Destruction (Each stack reduces Armor Class by 1 and Fortification by 1% for 20 seconds ... up to 15 times)'"
+   },
+   "note": "Steady-state stacks = min(15, 4 x 20/3) if fired on cooldown (the schedule decides how often)."
+  },
+  {
+   "id": "Ninja Spy V1/Ninja Spy: Elemental Ki Strikes/Eagle Claw Attack",
+   "tree": "Ninja Spy V1",
+   "tree_kind": "class",
+   "item": "Ninja Spy: Elemental Ki Strikes",
+   "selection": "Eagle Claw Attack",
+   "ranks": 1,
+   "tier": 2,
+   "parsed": {
+    "cooldown_s": 3.0,
+    "pct_damage": 20.0,
+    "hits": 1,
+    "style": "melee",
+    "duration_s": 20.0,
+    "kind": "strike",
+    "is_active": true,
+    "ki_cost": 5.0,
+    "inherited_from_parent": [
+     "ki_cost"
+    ]
+   },
+   "source": "data/cache/trees.json :: Elemental Ki Strikes / Eagle Claw Attack",
+   "level": "E",
+   "interp_level": "M",
+   "debuff": {
+    "fort": 0.0,
+    "stacks_per_use": 4,
+    "max_stacks": 15,
+    "per_stack_fort": 1.0,
+    "duration_s": 20.0,
+    "save": false,
+    "group": "armor_destruction",
+    "level": "E",
+    "source": "Eagle Claw text: 'four stacks of Armor Destruction (Each stack reduces Armor Class by 1 and Fortification by 1% for 20 seconds ... up to 15 times)'"
+   },
+   "note": "Steady-state stacks = min(15, 4 x 20/3) if fired on cooldown (the schedule decides how often)."
+  },
+  {
+   "id": "Shintao V1/Shintao: Elemental Ki Strikes/Eagle Claw Attack",
+   "tree": "Shintao V1",
+   "tree_kind": "class",
+   "item": "Shintao: Elemental Ki Strikes",
+   "selection": "Eagle Claw Attack",
+   "ranks": 1,
+   "tier": 2,
+   "parsed": {
+    "cooldown_s": 3.0,
+    "pct_damage": 20.0,
+    "hits": 1,
+    "style": "melee",
+    "duration_s": 20.0,
+    "kind": "strike",
+    "is_active": true,
+    "ki_cost": 5.0,
+    "inherited_from_parent": [
+     "ki_cost"
+    ]
+   },
+   "source": "data/cache/trees.json :: Elemental Ki Strikes / Eagle Claw Attack",
+   "level": "E",
+   "interp_level": "M",
+   "debuff": {
+    "fort": 0.0,
+    "stacks_per_use": 4,
+    "max_stacks": 15,
+    "per_stack_fort": 1.0,
+    "duration_s": 20.0,
+    "save": false,
+    "group": "armor_destruction",
+    "level": "E",
+    "source": "Eagle Claw text: 'four stacks of Armor Destruction (Each stack reduces Armor Class by 1 and Fortification by 1% for 20 seconds ... up to 15 times)'"
+   },
+   "note": "Steady-state stacks = min(15, 4 x 20/3) if fired on cooldown (the schedule decides how often)."
+  },
+  {
+   "id": "Shintao/Shintao: Elemental Ki Strikes/Eagle Claw Attack",
+   "tree": "Shintao",
+   "tree_kind": "class",
+   "item": "Shintao: Elemental Ki Strikes",
+   "selection": "Eagle Claw Attack",
+   "ranks": 1,
+   "tier": 2,
+   "parsed": {
+    "cooldown_s": 3.0,
+    "pct_damage": 20.0,
+    "hits": 1,
+    "style": "melee",
+    "duration_s": 20.0,
+    "kind": "strike",
+    "is_active": true,
+    "ki_cost": 5.0,
+    "inherited_from_parent": [
+     "ki_cost"
+    ]
+   },
+   "source": "data/cache/trees.json :: Elemental Ki Strikes / Eagle Claw Attack",
+   "level": "E",
+   "interp_level": "M",
+   "debuff": {
+    "fort": 0.0,
+    "stacks_per_use": 4,
+    "max_stacks": 15,
+    "per_stack_fort": 1.0,
+    "duration_s": 20.0,
+    "save": false,
+    "group": "armor_destruction",
+    "level": "E",
+    "source": "Eagle Claw text: 'four stacks of Armor Destruction (Each stack reduces Armor Class by 1 and Fortification by 1% for 20 seconds ... up to 15 times)'"
+   },
+   "note": "Steady-state stacks = min(15, 4 x 20/3) if fired on cooldown (the schedule decides how often)."
+  },
+  {
+   "id": "Assassin/Assassin: Assassin's Trick",
+   "tree": "Assassin",
+   "tree_kind": "class",
+   "item": "Assassin: Assassin's Trick",
+   "selection": null,
+   "ranks": 1,
+   "tier": 0,
+   "parsed": {
+    "cooldown_s": 6.0,
+    "hits": 1,
+    "style": "any",
+    "duration_s": 15.0,
+    "kind": "utility",
+    "is_active": true
+   },
+   "source": "data/cache/trees.json :: Assassin: Assassin's Trick",
+   "level": "E",
+   "interp_level": "M",
+   "debuff": {
+    "fort": 25.0,
+    "duration_s": 15.0,
+    "save": false,
+    "group": "assassin_trick",
+    "level": "E",
+    "source": "Assassin text: 'Target opponent loses their immunity to sneak attack and 25% of their fortification for 15 seconds. Cooldown: 6 seconds'"
+   }
+  },
+  {
+   "id": "Horizon Walker/Horizon Walker: Powershot",
+   "tree": "Horizon Walker",
+   "tree_kind": "universal",
+   "item": "Horizon Walker: Powershot",
+   "selection": null,
+   "ranks": 1,
+   "tier": 0,
+   "parsed": {
+    "kind": "modifier",
+    "is_active": false
+   },
+   "grants": {
+    "to": [
+     "Feat/Manyshot",
+     "Horizon Walker/Horizon Walker: Scattershot"
+    ],
+    "on_crit": {
+     "dice": [
+      {
+       "n": 1,
+       "s": 10,
+       "plus": 0,
+       "element": "Force",
+       "per_level": true,
+       "level_cap": null
+      }
+     ],
+     "scaling": {
+      "pct": 200.0,
+      "stat": "ranged"
+     }
+    }
+   },
+   "level": "E",
+   "interp_level": "M",
+   "source": "HorizonWalker.tree.xml:882-886 Powershot: 'Whenever you Critically Hit an enemy with Manyshot or Scattershot ... 1d10 Force Damage per Character Level that scales with 200% Ranged Power'",
+   "note": "Expected per use = hits x crit chance x confirmation x dice (fires even when fortification negates the crit damage, wiki Fortification)."
+  },
+  {
+   "id": "Arcane Trickster/Arcane Trickster: Mage Hand: Eye Poke",
+   "tree": "Arcane Trickster",
+   "tree_kind": "class",
+   "item": "Arcane Trickster: Mage Hand: Eye Poke",
+   "selection": null,
+   "ranks": 1,
+   "tier": 1,
+   "parsed": {
+    "cooldown_s": 10.0,
+    "hits": 1,
+    "style": "any",
+    "sp_cost": 2.0,
+    "duration_s": 12.0,
+    "kind": "spell_like",
+    "is_active": true,
+    "dice": [
+     {
+      "n": 1,
+      "s": 6,
+      "plus": 0,
+      "element": "Force",
+      "per_sneak_die": 1,
+      "per_level": null,
+      "level_cap": null
+     },
+     {
+      "n": 0,
+      "s": 6,
+      "plus": 0,
+      "element": "Force",
+      "per_sneak_die": 1,
+      "pct_param": "magical_ambush_scale_pct",
+      "per_level": null,
+      "level_cap": null
+     }
+    ],
+    "scaling": {
+     "pct": 100.0,
+     "stat": "spell:Force"
+    }
+   },
+   "source": "ArcaneTrickster tree text (Builder XML): 'Target takes 1d6 + 1d6 per sneak attack dice in Force damage that scales with Force spell power ... acts like an extra action ... not considered a spell but does apply magical ambush. Cooldown 10 seconds, 2 spell points' (Eye Poke)",
+   "level": "E",
+   "interp_level": "M",
+   "extra_action": true,
+   "intervals": [
+    "mage_hand_ambush"
+   ],
+   "note": "Dice: (1 + sneak dice) d6 plus sneak dice d6 of Magical Ambush (own scaling 50 % / 100 %, INTERVALS['mage_hand_ambush']); no metamagic; an extra action does not displace an auto swing (anim 0, [E text]). Stun / blind riders and the shared 1 s Mage Hand cooldown are not priced. Physical engines only: caster engines price Mage Hand in spells/ (engine session)."
+  },
+  {
+   "id": "Arcane Trickster/Arcane Trickster: Mage Hand: Slap",
+   "tree": "Arcane Trickster",
+   "tree_kind": "class",
+   "item": "Arcane Trickster: Mage Hand: Slap",
+   "selection": null,
+   "ranks": 1,
+   "tier": 2,
+   "parsed": {
+    "cooldown_s": 10.0,
+    "hits": 1,
+    "style": "any",
+    "sp_cost": 2.0,
+    "duration_s": 6.0,
+    "kind": "spell_like",
+    "is_active": true,
+    "dice": [
+     {
+      "n": 1,
+      "s": 6,
+      "plus": 0,
+      "element": "Force",
+      "per_sneak_die": 1,
+      "per_level": null,
+      "level_cap": null
+     },
+     {
+      "n": 0,
+      "s": 6,
+      "plus": 0,
+      "element": "Force",
+      "per_sneak_die": 1,
+      "pct_param": "magical_ambush_scale_pct",
+      "per_level": null,
+      "level_cap": null
+     }
+    ],
+    "scaling": {
+     "pct": 100.0,
+     "stat": "spell:Force"
+    }
+   },
+   "source": "ArcaneTrickster tree text (Builder XML): 'Target takes 1d6 + 1d6 per sneak attack dice in Force damage that scales with Force spell power ... acts like an extra action ... not considered a spell but does apply magical ambush. Cooldown 10 seconds, 2 spell points' (Slap)",
+   "level": "E",
+   "interp_level": "M",
+   "extra_action": true,
+   "intervals": [
+    "mage_hand_ambush"
+   ],
+   "note": "Dice: (1 + sneak dice) d6 plus sneak dice d6 of Magical Ambush (own scaling 50 % / 100 %, INTERVALS['mage_hand_ambush']); no metamagic; an extra action does not displace an auto swing (anim 0, [E text]). Stun / blind riders and the shared 1 s Mage Hand cooldown are not priced. Physical engines only: caster engines price Mage Hand in spells/ (engine session)."
+  },
+  {
+   "id": "Arcane Trickster/Arcane Trickster: Mage Hand: Meddle with Reality",
+   "tree": "Arcane Trickster",
+   "tree_kind": "class",
+   "item": "Arcane Trickster: Mage Hand: Meddle with Reality",
+   "selection": null,
+   "ranks": 1,
+   "tier": 3,
+   "parsed": {
+    "kind": "modifier",
+    "is_active": false
+   },
+   "grants": {
+    "to": [
+     "Arcane Trickster/Arcane Trickster: Mage Hand: Eye Poke",
+     "Arcane Trickster/Arcane Trickster: Mage Hand: Slap"
+    ],
+    "debuff": {
+     "fort": 25.0,
+     "duration_s": 30.0,
+     "save": false,
+     "group": "meddle",
+     "level": "E",
+     "source": "Arcane Trickster text: 'Target is no longer immune to sneak attacks, -25% penalty to Fortification and -4 to Will saves. This lasts for 30 seconds.'"
+    }
+   },
+   "level": "E",
+   "interp_level": "M",
+   "source": "data/cache/trees.json :: Arcane Trickster: Mage Hand: Meddle with Reality",
+   "note": "Rides on every Slap / Eye Poke use (10 s cooldown, 30 s duration)."
+  },
+  {
+   "id": "Unyielding Sentinel/Unyielding Sentinel: Throw the Boom",
+   "tree": "Unyielding Sentinel",
+   "tree_kind": "destiny",
+   "item": "Unyielding Sentinel: Throw the Boom",
+   "selection": null,
+   "ranks": 1,
+   "tier": 0,
+   "parsed": {
+    "cooldown_s": 30.0,
+    "hits": 1,
+    "style": "melee",
+    "aoe": true,
+    "kind": "spell_like",
+    "is_active": true,
+    "dice": [
+     {
+      "n": 1,
+      "s": 20,
+      "plus": 0,
+      "element": "Law",
+      "per_level": true,
+      "level_cap": null
+     }
+    ],
+    "scaling": {
+     "pct": 200.0,
+     "stat": "melee"
+    }
+   },
+   "level": "E",
+   "interp_level": "D",
+   "intervals": [
+    "throw_boom_cooldown"
+   ],
+   "source": "UnyieldingSentinel.tree.xml:829-846 Throw the Boom: '1d20 Law Damage per Character Level, scaling with 200% Melee Power ... striking all nearby enemies ... stunned for 4 seconds'; Active (no <Clickie/> tag, so the parser skipped it)",
+   "note": "Cooldown is NOT in the text: 30 s point, interval 120 s .. 20 s [D, INTERVALS['throw_boom_cooldown']]. Needs an equipped shield (not checked). Stun and taunt unpriced."
+  },
+  {
+   "id": "Knight of the Chalice/Knight of the Chalice: Divine Might",
+   "tree": "Knight of the Chalice",
+   "tree_kind": "class",
+   "item": "Knight of the Chalice: Divine Might",
+   "selection": null,
+   "ranks": 1,
+   "tier": 2,
+   "parsed": {
+    "cooldown_s": 20.0,
+    "hits": 1,
+    "style": "melee",
+    "duration_s": 120.0,
+    "kind": "buff",
+    "is_active": true,
+    "buffs": {
+     "damage_per_mod": {
+      "ability": "cha",
+      "frac": 0.5
+     }
+    },
+    "sp_cost": 15.0
+   },
+   "source": "Builder tree text: 'You gain an Insight bonus to Attack, damage and the DC of tactical feats equal to 1/2 of your Charisma modifier for 120 seconds. Cooldown: 20 seconds'",
+   "level": "E",
+   "interp_level": "M",
+   "note": "Priced as +floor(mod/2) weapon damage for min(120, cooldown) s per use. Typed stacking with other Insight damage bonuses is not checked [D]; the Attack part has no DPS effect (no hit-chance model)."
+  },
+  {
+   "id": "Warpriest/Warpriest: Divine Might/Divine Might",
+   "tree": "Warpriest",
+   "tree_kind": "class",
+   "item": "Warpriest: Divine Might",
+   "selection": "Divine Might",
+   "ranks": 1,
+   "tier": 1,
+   "parsed": {
+    "cooldown_s": 20.0,
+    "hits": 1,
+    "style": "melee",
+    "sp_cost": 21.0,
+    "duration_s": 120.0,
+    "kind": "buff",
+    "is_active": true,
+    "buffs": {
+     "damage_per_mod": {
+      "ability": "cha",
+      "frac": 0.5
+     }
+    }
+   },
+   "source": "Builder tree text: 'You gain an Insight bonus to Attack, damage and the DC of tactical feats equal to 1/2 of your Charisma modifier for 120 seconds. Cooldown: 20 seconds'",
+   "level": "E",
+   "interp_level": "M",
+   "note": "Priced as +floor(mod/2) weapon damage for min(120, cooldown) s per use. Typed stacking with other Insight damage bonuses is not checked [D]; the Attack part has no DPS effect (no hit-chance model)."
+  },
+  {
+   "id": "War Soul/War Soul: Divine Might/Divine Might",
+   "tree": "War Soul",
+   "tree_kind": "class",
+   "item": "War Soul: Divine Might",
+   "selection": "Divine Might",
+   "ranks": 1,
+   "tier": 1,
+   "parsed": {
+    "cooldown_s": 20.0,
+    "hits": 1,
+    "style": "melee",
+    "sp_cost": 21.0,
+    "duration_s": 120.0,
+    "kind": "buff",
+    "is_active": true,
+    "buffs": {
+     "damage_per_mod": {
+      "ability": "cha",
+      "frac": 0.5
+     }
+    }
+   },
+   "source": "Builder tree text: 'You gain an Insight bonus to Attack, damage and the DC of tactical feats equal to 1/2 of your Charisma modifier for 120 seconds. Cooldown: 20 seconds'",
+   "level": "E",
+   "interp_level": "M",
+   "note": "Priced as +floor(mod/2) weapon damage for min(120, cooldown) s per use. Typed stacking with other Insight damage bonuses is not checked [D]; the Attack part has no DPS effect (no hit-chance model)."
+  },
+  {
+   "id": "Warpriest/Warpriest: Divine Might/Divine Will",
+   "tree": "Warpriest",
+   "tree_kind": "class",
+   "item": "Warpriest: Divine Might",
+   "selection": "Divine Will",
+   "ranks": 1,
+   "tier": 1,
+   "parsed": {
+    "cooldown_s": 20.0,
+    "hits": 1,
+    "style": "melee",
+    "sp_cost": 21.0,
+    "duration_s": 120.0,
+    "kind": "buff",
+    "is_active": true,
+    "buffs": {
+     "damage_per_mod": {
+      "ability": "wis",
+      "frac": 0.5
+     }
+    }
+   },
+   "source": "Builder tree text: 'You gain an Insight bonus to Attack, damage and the DC of tactical feats equal to 1/2 of your Wisdom modifier for 120 seconds. Cooldown: 20 seconds'",
+   "level": "E",
+   "interp_level": "M",
+   "note": "Priced as +floor(mod/2) weapon damage for min(120, cooldown) s per use. Typed stacking with other Insight damage bonuses is not checked [D]; the Attack part has no DPS effect (no hit-chance model)."
+  },
+  {
+   "id": "War Soul/War Soul: Divine Might/Divine Will",
+   "tree": "War Soul",
+   "tree_kind": "class",
+   "item": "War Soul: Divine Might",
+   "selection": "Divine Will",
+   "ranks": 1,
+   "tier": 1,
+   "parsed": {
+    "cooldown_s": 20.0,
+    "hits": 1,
+    "style": "melee",
+    "sp_cost": 21.0,
+    "duration_s": 120.0,
+    "kind": "buff",
+    "is_active": true,
+    "buffs": {
+     "damage_per_mod": {
+      "ability": "wis",
+      "frac": 0.5
+     }
+    }
+   },
+   "source": "Builder tree text: 'You gain an Insight bonus to Attack, damage and the DC of tactical feats equal to 1/2 of your Wisdom modifier for 120 seconds. Cooldown: 20 seconds'",
+   "level": "E",
+   "interp_level": "M",
+   "note": "Priced as +floor(mod/2) weapon damage for min(120, cooldown) s per use. Typed stacking with other Insight damage bonuses is not checked [D]; the Attack part has no DPS effect (no hit-chance model)."
+  },
+  {
+   "id": "Ravager (Barbarian)/Ravager: Cruel Cut",
+   "tree": "Ravager (Barbarian)",
+   "tree_kind": "class",
+   "item": "Ravager: Cruel Cut",
+   "selection": null,
+   "ranks": 1,
+   "tier": 2,
+   "parsed": {
+    "cooldown_s": 6.0,
+    "hits": 1,
+    "style": "melee",
+    "kind": "strike",
+    "is_active": true,
+    "pct_damage": 0.0,
+    "swing_equivalent": true
+   },
+   "source": "Ravager tree text: 'Melee Attack: Deals 3d6 extra constitution damage ... Cooldown: 6 seconds'",
+   "level": "E",
+   "interp_level": "M",
+   "intervals": [
+    "festering_duration"
+   ],
+   "note": "Priced as one weapon attack (net-neutral against the swing it displaces [M]; the text names no multiplier) plus its two sourced riders below; the 3d6+ Constitution damage is ability damage and stays unpriced."
+  },
+  {
+   "id": "Ravager (Barbarian)/Ravager: Dismember",
+   "tree": "Ravager (Barbarian)",
+   "tree_kind": "class",
+   "item": "Ravager: Dismember",
+   "selection": null,
+   "ranks": 3,
+   "tier": 4,
+   "parsed": {
+    "kind": "modifier",
+    "is_active": false
+   },
+   "grants": {
+    "to": [
+     "Ravager (Barbarian)/Ravager: Cruel Cut"
+    ],
+    "scaling": {
+     "pct": 200.0,
+     "stat": "melee"
+    },
+    "by_rank": {
+     "1": {
+      "dice": [
+       {
+        "n": 6,
+        "s": 4,
+        "plus": 0,
+        "element": "Slashing"
+       }
+      ]
+     },
+     "2": {
+      "dice": [
+       {
+        "n": 6,
+        "s": 6,
+        "plus": 0,
+        "element": "Slashing"
+       }
+      ]
+     },
+     "3": {
+      "dice": [
+       {
+        "n": 6,
+        "s": 8,
+        "plus": 0,
+        "element": "Slashing"
+       },
+       {
+        "n": 0,
+        "s": 8,
+        "plus": 0,
+        "element": "Slashing",
+        "n_per_levels": 2
+       }
+      ]
+     }
+    }
+   },
+   "level": "E",
+   "interp_level": "M",
+   "source": "Ravager tree text: 'targets hit by Cruel Cut take 6d[4/6/8] Slashing damage which scales with 200% Melee Power ... Rank 3: +1d8 for every 2 Character Levels'",
+   "note": "Rider on each Cruel Cut use. The +5 Melee Power for 10 s and the slows are not priced."
+  },
+  {
+   "id": "Ravager (Barbarian)/Ravager: Festering Wound",
+   "tree": "Ravager (Barbarian)",
+   "tree_kind": "class",
+   "item": "Ravager: Festering Wound",
+   "selection": null,
+   "ranks": 3,
+   "tier": 4,
+   "parsed": {
+    "kind": "modifier",
+    "is_active": false
+   },
+   "grants": {
+    "to": [
+     "Ravager (Barbarian)/Ravager: Cruel Cut"
+    ],
+    "scaling": {
+     "pct": 200.0,
+     "stat": "melee"
+    },
+    "by_rank": {
+     "1": {
+      "dice": [
+       {
+        "n": 1,
+        "s": 6,
+        "plus": 0,
+        "element": "Poison",
+        "interval_s": 2,
+        "stacks_fixed": 1,
+        "ticks_param": "festering_duration_s"
+       }
+      ]
+     },
+     "2": {
+      "dice": [
+       {
+        "n": 1,
+        "s": 6,
+        "plus": 0,
+        "element": "Poison",
+        "interval_s": 2,
+        "stacks_fixed": 2,
+        "ticks_param": "festering_duration_s"
+       }
+      ]
+     },
+     "3": {
+      "dice": [
+       {
+        "n": 1,
+        "s": 6,
+        "plus": 0,
+        "element": "Poison",
+        "interval_s": 2,
+        "stacks_fixed": 3,
+        "ticks_param": "festering_duration_s"
+       },
+       {
+        "n": 0,
+        "s": 6,
+        "plus": 0,
+        "element": "Poison",
+        "interval_s": 2,
+        "stacks_fixed": 3,
+        "ticks_param": "festering_duration_s",
+        "n_per_levels": 10
+       }
+      ]
+     }
+    }
+   },
+   "level": "E",
+   "interp_level": "D",
+   "intervals": [
+    "festering_duration"
+   ],
+   "source": "Ravager tree text: 'Cruel Cut additionally inflicts [1/2/3] stacks of Festering Wound. Each stack deals 1d6 Poison damage that scales with 200% Melee Power every 2 seconds, to a maximum of 10 stacks ... Rank 3: +1d6 for every 10 Character Levels'",
+   "note": "Stack duration is not stated: ticks per use = festering_duration_s / 2 (point 6 s = the cooldown, interval 0..12) [D]."
+  },
+  {
+   "id": "Ravager (Fighter)/Ravager: Cruel Cut",
+   "tree": "Ravager (Fighter)",
+   "tree_kind": "class",
+   "item": "Ravager: Cruel Cut",
+   "selection": null,
+   "ranks": 1,
+   "tier": 2,
+   "parsed": {
+    "cooldown_s": 6.0,
+    "hits": 1,
+    "style": "melee",
+    "kind": "strike",
+    "is_active": true,
+    "pct_damage": 0.0,
+    "swing_equivalent": true
+   },
+   "source": "Ravager tree text: 'Melee Attack: Deals 3d6 extra constitution damage ... Cooldown: 6 seconds'",
+   "level": "E",
+   "interp_level": "M",
+   "intervals": [
+    "festering_duration"
+   ],
+   "note": "Priced as one weapon attack (net-neutral against the swing it displaces [M]; the text names no multiplier) plus its two sourced riders below; the 3d6+ Constitution damage is ability damage and stays unpriced."
+  },
+  {
+   "id": "Ravager (Fighter)/Ravager: Dismember",
+   "tree": "Ravager (Fighter)",
+   "tree_kind": "class",
+   "item": "Ravager: Dismember",
+   "selection": null,
+   "ranks": 3,
+   "tier": 4,
+   "parsed": {
+    "kind": "modifier",
+    "is_active": false
+   },
+   "grants": {
+    "to": [
+     "Ravager (Fighter)/Ravager: Cruel Cut"
+    ],
+    "scaling": {
+     "pct": 200.0,
+     "stat": "melee"
+    },
+    "by_rank": {
+     "1": {
+      "dice": [
+       {
+        "n": 6,
+        "s": 4,
+        "plus": 0,
+        "element": "Slashing"
+       }
+      ]
+     },
+     "2": {
+      "dice": [
+       {
+        "n": 6,
+        "s": 6,
+        "plus": 0,
+        "element": "Slashing"
+       }
+      ]
+     },
+     "3": {
+      "dice": [
+       {
+        "n": 6,
+        "s": 8,
+        "plus": 0,
+        "element": "Slashing"
+       },
+       {
+        "n": 0,
+        "s": 8,
+        "plus": 0,
+        "element": "Slashing",
+        "n_per_levels": 2
+       }
+      ]
+     }
+    }
+   },
+   "level": "E",
+   "interp_level": "M",
+   "source": "Ravager tree text: 'targets hit by Cruel Cut take 6d[4/6/8] Slashing damage which scales with 200% Melee Power ... Rank 3: +1d8 for every 2 Character Levels'",
+   "note": "Rider on each Cruel Cut use. The +5 Melee Power for 10 s and the slows are not priced."
+  },
+  {
+   "id": "Ravager (Fighter)/Ravager: Festering Wound",
+   "tree": "Ravager (Fighter)",
+   "tree_kind": "class",
+   "item": "Ravager: Festering Wound",
+   "selection": null,
+   "ranks": 3,
+   "tier": 4,
+   "parsed": {
+    "kind": "modifier",
+    "is_active": false
+   },
+   "grants": {
+    "to": [
+     "Ravager (Fighter)/Ravager: Cruel Cut"
+    ],
+    "scaling": {
+     "pct": 200.0,
+     "stat": "melee"
+    },
+    "by_rank": {
+     "1": {
+      "dice": [
+       {
+        "n": 1,
+        "s": 6,
+        "plus": 0,
+        "element": "Poison",
+        "interval_s": 2,
+        "stacks_fixed": 1,
+        "ticks_param": "festering_duration_s"
+       }
+      ]
+     },
+     "2": {
+      "dice": [
+       {
+        "n": 1,
+        "s": 6,
+        "plus": 0,
+        "element": "Poison",
+        "interval_s": 2,
+        "stacks_fixed": 2,
+        "ticks_param": "festering_duration_s"
+       }
+      ]
+     },
+     "3": {
+      "dice": [
+       {
+        "n": 1,
+        "s": 6,
+        "plus": 0,
+        "element": "Poison",
+        "interval_s": 2,
+        "stacks_fixed": 3,
+        "ticks_param": "festering_duration_s"
+       },
+       {
+        "n": 0,
+        "s": 6,
+        "plus": 0,
+        "element": "Poison",
+        "interval_s": 2,
+        "stacks_fixed": 3,
+        "ticks_param": "festering_duration_s",
+        "n_per_levels": 10
+       }
+      ]
+     }
+    }
+   },
+   "level": "E",
+   "interp_level": "D",
+   "intervals": [
+    "festering_duration"
+   ],
+   "source": "Ravager tree text: 'Cruel Cut additionally inflicts [1/2/3] stacks of Festering Wound. Each stack deals 1d6 Poison damage that scales with 200% Melee Power every 2 seconds, to a maximum of 10 stacks ... Rank 3: +1d6 for every 10 Character Levels'",
+   "note": "Stack duration is not stated: ticks per use = festering_duration_s / 2 (point 6 s = the cooldown, interval 0..12) [D]."
+  },
+  {
+   "id": "Vistani Knife Fighter/Vistani: Rapid Attack",
+   "item": "Vistani: Rapid Attack",
+   "tree": "Vistani Knife Fighter",
+   "tree_kind": "universal",
+   "selection": null,
+   "ranks": 1,
+   "tier": 1,
+   "clickie": true,
+   "by_rank": null,
+   "source": "data/cache/trees.json :: Vistani Knife Fighter :: Vistani: Rapid Attack ('Rapid Slash: Requires dagger or kukri. Melee Attack: Deals +30% Damage. You gain a 20% Morale bonus to (main hand) doublestrike for 10 seconds. Cooldown: 10 seconds. Rapid Throw: Requires throwing knife. Missile Attack: Deals +30% Damage. You gain a 20% Morale bonus to doubleshot for 10 seconds. Cooldown: 10 seconds.')",
+   "level": "E",
+   "interp_level": "M",
+   "parsed": {
+    "cooldown_s": 10.0,
+    "pct_damage": 30.0,
+    "hits": 1,
+    "style": "melee",
+    "duration_s": 10.0,
+    "buffs": {
+     "doublestrike": 20.0,
+     "ds_type": "Morale"
+    },
+    "kind": "strike",
+    "is_active": true
+   },
+   "requires_weapon_groups": [
+    "Dagger",
+    "Kukri"
+   ],
+   "note": "Curated 2026-12-06: the text holds two attacks, Rapid Slash (dagger or kukri, melee, Morale doublestrike) and Rapid Throw (throwing knife, ranged, Morale doubleshot); the generic parse read both as one melee row, so a thrower build priced neither. This row is the melee branch, owned only with a Dagger or Kukri in the main hand.",
+   "default_without_weapon": true
+  },
+  {
+   "id": "Vistani Knife Fighter/Vistani: Rapid Attack/Rapid Throw",
+   "item": "Vistani: Rapid Attack",
+   "tree": "Vistani Knife Fighter",
+   "tree_kind": "universal",
+   "selection": null,
+   "ranks": 1,
+   "tier": 1,
+   "clickie": true,
+   "by_rank": null,
+   "source": "data/cache/trees.json :: Vistani Knife Fighter :: Vistani: Rapid Attack ('Rapid Slash: Requires dagger or kukri. Melee Attack: Deals +30% Damage. You gain a 20% Morale bonus to (main hand) doublestrike for 10 seconds. Cooldown: 10 seconds. Rapid Throw: Requires throwing knife. Missile Attack: Deals +30% Damage. You gain a 20% Morale bonus to doubleshot for 10 seconds. Cooldown: 10 seconds.')",
+   "level": "E",
+   "interp_level": "M",
+   "parsed": {
+    "cooldown_s": 10.0,
+    "pct_damage": 30.0,
+    "hits": 1,
+    "style": "ranged",
+    "duration_s": 10.0,
+    "buffs": {
+     "doubleshot": 20.0,
+     "ds_type": "Morale",
+     "weapon_groups": [
+      "Throwing Dagger"
+     ]
+    },
+    "kind": "strike",
+    "is_active": true
+   },
+   "requires_weapon_groups": [
+    "Throwing Dagger"
+   ],
+   "note": "Curated 2026-12-06: the ranged branch of Vistani: Rapid Attack, owned only with a throwing knife (group Throwing Dagger) in the main hand. The Builder XML puts this Morale doubleshot on the sheet only when its requirement holds; where the sheet lacks it (071001ae) the click is priced at uptime min(1, 10 / 10)."
+  },
+  {
+   "id": "War Soul/War Soul: Inflame",
+   "tree": "War Soul",
+   "tree_kind": "class",
+   "item": "War Soul: Inflame",
+   "selection": null,
+   "ranks": 1,
+   "tier": 2,
+   "clickie": true,
+   "parsed": {
+    "cooldown_s": 40.0,
+    "hits": 1,
+    "style": "any",
+    "kind": "utility",
+    "is_active": true
+   },
+   "by_rank": null,
+   "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Warpriest/War Soul): \"Inflame now has a 40 second cooldown (was 90)\"; https://ddocompendium.com/w/Inflame (revision 2026-10-29): cooldown 40 Seconds, 1 rank, +4 Action Boost to AC, attack and damage for 30 s. The Builder text the parsed row was read from still says 90 s; the Warpriest row (rewritten by the Builder) already reads 40 s.",
+   "level": "E",
+   "note": "Overrides the generated row of the same id (parsed_actives.json is rebuilt from the cache and is not edited): only the cooldown differs. Utility row, no damage. Engine loop 34."
+  },
+  {
+   "id": "Feat/Path of Harmonious Balance: Fists of Light",
+   "item": "Path of Harmonious Balance: Fists of Light",
+   "owned_when": {
+    "feat": "Path of Harmonious Balance: Fists of Light"
+   },
+   "parsed": {
+    "hits": 1,
+    "style": "any",
+    "dice": [
+     {
+      "n": 4,
+      "s": 6,
+      "plus": 0,
+      "element": "Additional",
+      "per_level": null,
+      "level_cap": null
+     }
+    ],
+    "target_types": [
+     "undead"
+    ],
+    "kind": "spell_like",
+    "is_active": true
+   },
+   "level": "E",
+   "source": "data/cache/feats.json :: Path of Harmonious Balance: Fists of Light ('dealing 4 to 24 additional damage against undead'; 'D&D Dice: ... deal 4d6 additional damage to undead plus another 1d50 to undead on vorpal')",
+   "note": "Overrides the generated row of the same id: the 4d6 only applies to undead targets, so flat_damage prices it when the scenario target declares undead (enemy_types), or under the typed_target_applies interval. Engine loop 143."
+  }
+ ]
+}

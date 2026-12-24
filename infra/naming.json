@@ -1,0 +1,14 @@
+{
+  "comment": "Single record of the product name, its slug and its public descriptors.",
+  "name": "Hearthgauge",
+  "slug": "hearthgauge",
+  "env_prefix": "HEARTHGAUGE_",
+  "page_title": "Hearthgauge - second opinion on your DDO build",
+  "canonical_domain": "hearthgauge.app",
+  "domains_to_buy": [
+    "hearthgauge.com",
+    "hearthgauge.app"
+  ],
+  "github_org": "hearthgauge",
+  "repo_description": "Free, no-account second opinion for Dungeons & Dragons Online builds (fan project)."
+}

@@ -1,0 +1,15 @@
+/* /build/<id>: a library build on the same sheet as a result. */
+.about{padding:20px;border-bottom:1px solid var(--line)}
+.about:last-child{border-bottom:0}
+.about-text .points+.cap{margin-top:18px}
+.lead-s{margin:0 0 10px;font:400 1.1875rem/1.45 var(--serif);max-width:60ch}
+.points{margin:8px 0 0;padding-left:18px}
+.points li{margin:4px 0;line-height:1.45}
+.build .answers:empty{display:none}
+.build blockquote{margin:10px 0 6px;font:italic 400 1.125rem/1.5 var(--serif);overflow-wrap:anywhere;max-width:60ch}
+.detail-sheet+.detail-claim{margin-top:20px}
+.similar-list{list-style:none;margin:10px 0 0;padding:0}
+.similar-list li{border-top:1px solid var(--hair)}
+.similar-list a{display:block;padding:11px 0;overflow-wrap:anywhere;text-decoration-color:var(--hair)}
+@media (min-width:60rem){.about-text{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 40px}}
+@media (max-width:30rem){.about{padding:16px}}

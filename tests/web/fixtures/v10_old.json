@@ -1,0 +1,165 @@
+{
+ "schema_version": "1.0",
+ "service_version": "1",
+ "kind": "report",
+ "absolute_reliable": false,
+ "engine_version": "0123456789abcdef",
+ "data_version": {
+  "ddobuilder_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "game_update": "82.0.1",
+  "game_update_date": "16/10/2026",
+  "refreshed_on": "2026-11-18"
+ },
+ "request": {
+  "scenario": "P_reaper",
+  "engine": null,
+  "role": null,
+  "leveling_reaper": true,
+  "reaper_points": "none",
+  "reaper_skull_scores": false
+ },
+ "build": {
+  "name": "Test Build Alpha",
+  "race": "Human",
+  "level": 34,
+  "classes": [
+   {
+    "name": "Fighter",
+    "levels": 20
+   },
+   {
+    "name": "Rogue",
+    "levels": 14
+   }
+  ]
+ },
+ "engine": {
+  "value": "handwraps",
+  "status": "proposed",
+  "label": "moteur propos\u00e9, \u00e0 confirmer",
+  "proposed": "handwraps",
+  "proposal_ambiguous": false
+ },
+ "role": {
+  "value": "melee",
+  "status": "derived_from_engine",
+  "label": "r\u00f4le d\u00e9duit du moteur, \u00e0 confirmer"
+ },
+ "scored": true,
+ "not_scored": null,
+ "scenarios": {
+  "P0": {
+   "dps_rel": {
+    "value": 40.25,
+    "lo": 35.0,
+    "hi": 44.0,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "relative index"
+   },
+   "skull_solo_current": {
+    "value": 8.0,
+    "lo": 7.0,
+    "hi": 9.0,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "skull Reaper",
+    "note": "\u00b1 3 skulls"
+   }
+  },
+  "P_reaper": {
+   "dps_rel": {
+    "value": 41.25,
+    "lo": 35.0,
+    "hi": 44.0,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "relative index"
+   },
+   "skull_solo_current": {
+    "value": 8.0,
+    "lo": 7.0,
+    "hi": 9.0,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "skull Reaper",
+    "note": "\u00b1 3 skulls"
+   }
+  },
+  "P_boss": {
+   "dps_rel": {
+    "value": 42.25,
+    "lo": 35.0,
+    "hi": 44.0,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "relative index"
+   },
+   "skull_solo_current": {
+    "value": 8.0,
+    "lo": 7.0,
+    "hi": 9.0,
+    "evidence": "C",
+    "absolute_reliable": false,
+    "unit": "skull Reaper",
+    "note": "\u00b1 3 skulls"
+   }
+  }
+ },
+ "detail": {
+  "scenario": "P_reaper",
+  "sources": [
+   {
+    "rank": 1,
+    "name": "Test source one",
+    "element": "Physical",
+    "note": "n",
+    "value": {
+     "value": 1000.0,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit"
+    }
+   }
+  ],
+  "unmodelled": [
+   "actives"
+  ],
+  "ehp": {
+   "mix": {
+    "value": 2100.5,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)"
+   },
+   "phys": {
+    "value": 2900.5,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)"
+   },
+   "mag": {
+    "value": 1400.5,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)"
+   }
+  }
+ },
+ "confidence": {
+  "level": "medium",
+  "reasons": [
+   "model not calibrated on post-81.4 parses: relative numbers only"
+  ]
+ },
+ "warnings": [],
+ "notices": [
+  "n"
+ ],
+ "evidence_legend": {
+  "E": "e",
+  "M": "m",
+  "C": "c",
+  "D": "d"
+ }
+}

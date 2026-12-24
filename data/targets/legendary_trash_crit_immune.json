@@ -1,0 +1,115 @@
+{
+ "id": "legendary_trash_crit_immune",
+ "name": "Legendary Elite trash, undead / construct / ooze / elemental",
+ "description": "Natural fortification 100 % (crit and sneak negated unless the build bypasses it, src#wiki-Sneak_attack line 29 (fortification >= 100 also blocks sneak attack until bypassed)). enemy_types is ['undead'] by default so Bane-style procs fire; override per case.",
+ "enemy_types": [
+  "undead"
+ ],
+ "boss": false,
+ "fields": {
+  "dr_frac": {
+   "value": 0.0,
+   "range": [
+    0.0,
+    0.25
+   ],
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder. U81.4 monster DR (-25 % / -50 % of weapon damage when unbroken) is summarised in src#maint-formules-degats 8.1 [official-notes summary] but no source gives it for this target."
+  },
+  "prr": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "mrr": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "ac": {
+   "value": null,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "cr": {
+   "value": 36,
+   "range": null,
+   "level": "D",
+   "source": "no source"
+  },
+  "vuln": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no standing vulnerability; use the 'vulnerability' debuff flag of scenario.get (wiki Vulnerability: +1 % per stack, 20 stacks)"
+  },
+  "helpless_frac": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no crowd control assumed"
+  },
+  "fortification": {
+   "value": 100.0,
+   "range": [
+    100.0,
+    100.0
+   ],
+   "level": "E",
+   "source": "src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07): Undead, Oozes, Constructs and Elementals have a natural 100 %; also applies to summons"
+  },
+  "hp": {
+   "value": null,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  }
+ },
+ "sources": [
+  "src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07)",
+  "src#wiki-Sneak_attack line 29 (fortification >= 100 also blocks sneak attack until bypassed)"
+ ],
+ "schema_version": 2,
+ "level": 36,
+ "hp": null,
+ "ac": null,
+ "attack_bonus": null,
+ "saves": {
+  "fort": 0,
+  "ref": 0,
+  "will": 0
+ },
+ "prr": 0,
+ "mrr": 0,
+ "dr": {
+  "amount": 0,
+  "kind": "physical",
+  "bypass": []
+ },
+ "fortification": 100.0,
+ "fortification_range": [
+  100.0,
+  100.0
+ ],
+ "concealment": 0.0,
+ "n_targets": 1,
+ "helpless_frac": 0.0,
+ "vulnerability": 0.0,
+ "immunities": [],
+ "evidence": {
+  "dr": "D",
+  "prr": "D",
+  "mrr": "D",
+  "ac": "D",
+  "level": "D",
+  "vuln": "D",
+  "helpless_frac": "D",
+  "fortification": "E",
+  "hp": "D"
+ },
+ "source": "src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07); src#wiki-Sneak_attack line 29 (fortification >= 100 also blocks sneak attack until bypassed)",
+ "v2_note": "schema v2 (design 2.5): derived from the fields below; saves 0 and attack_bonus null mean not sourced for this target (level D), ddoengine.monsters models them by level"
+}

@@ -1,0 +1,113 @@
+{
+ "id": "legendary_trash",
+ "name": "Typical Legendary Elite trash (living humanoid or beast)",
+ "description": "Fortification 0 unless champion-buffed. Only useful for AoE or clear-speed questions; no parse in the corpus targets trash.",
+ "enemy_types": [],
+ "boss": false,
+ "fields": {
+  "dr_frac": {
+   "value": 0.0,
+   "range": [
+    0.0,
+    0.25
+   ],
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder. U81.4 monster DR (-25 % / -50 % of weapon damage when unbroken) is summarised in src#maint-formules-degats 8.1 [official-notes summary] but no source gives it for this target."
+  },
+  "prr": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "mrr": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "ac": {
+   "value": null,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "cr": {
+   "value": 36,
+   "range": null,
+   "level": "D",
+   "source": "no source"
+  },
+  "vuln": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no standing vulnerability; use the 'vulnerability' debuff flag of scenario.get (wiki Vulnerability: +1 % per stack, 20 stacks)"
+  },
+  "helpless_frac": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no crowd control assumed"
+  },
+  "fortification": {
+   "value": 0.0,
+   "range": [
+    0.0,
+    100.0
+   ],
+   "level": "M",
+   "source": "src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07): 'Most monsters don't have fortification' unless granted by race/type; champions can add some (Acheron / Fortification Bonus variants in the Monster Champion page, amount not given)"
+  },
+  "hp": {
+   "value": null,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  }
+ },
+ "sources": [
+  "src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07)",
+  "ddowiki Monster_Champion, Wayback 2026 copy fetched 2026-11-06"
+ ],
+ "schema_version": 2,
+ "level": 36,
+ "hp": null,
+ "ac": null,
+ "attack_bonus": null,
+ "saves": {
+  "fort": 0,
+  "ref": 0,
+  "will": 0
+ },
+ "prr": 0,
+ "mrr": 0,
+ "dr": {
+  "amount": 0,
+  "kind": "physical",
+  "bypass": []
+ },
+ "fortification": 0.0,
+ "fortification_range": [
+  0.0,
+  100.0
+ ],
+ "concealment": 0.0,
+ "n_targets": 1,
+ "helpless_frac": 0.0,
+ "vulnerability": 0.0,
+ "immunities": [],
+ "evidence": {
+  "dr": "D",
+  "prr": "D",
+  "mrr": "D",
+  "ac": "D",
+  "level": "D",
+  "vuln": "D",
+  "helpless_frac": "D",
+  "fortification": "M",
+  "hp": "D"
+ },
+ "source": "src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07); ddowiki Monster_Champion, Wayback 2026 copy fetched 2026-11-06",
+ "v2_note": "schema v2 (design 2.5): derived from the fields below; saves 0 and attack_bonus null mean not sourced for this target (level D), ddoengine.monsters models them by level"
+}

@@ -1,0 +1,8 @@
+# Content-scan literals that are allowed to appear in one file: '<path>:<literal>' (the literal is the whole match, with the character before it).
+# These five are guard lists: infra/ and tests/infra/ name the folders a release artifact must never contain, so the folder name is the rule.
+# Read by `tools/public_scan.py tree . --allow-in-file .github/scan-allow-in.txt` (CI) and by the exporter of the private repository.
+infra/artifact-manifest.json:"research/
+infra/check-node.sh: research/
+infra/deploy.sh: research/
+tests/infra/test_expert_profile.py:"research/
+tests/infra/test_expert_profile.py:NOTES-t

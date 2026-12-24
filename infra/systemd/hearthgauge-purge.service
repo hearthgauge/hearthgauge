@@ -1,0 +1,51 @@
+# Daily purge of expired cache rows, handles, shares and tombstones. Triggered by hearthgauge-purge.timer; the command is the gateway's own maintenance entry script.
+[Unit]
+Description=Daily purge of expired cache rows, handles, shares and tombstones
+After=hearthgauge-api.service
+
+[Service]
+Type=oneshot
+User=ddoapi
+Group=ddoapi
+WorkingDirectory=/srv/hearthgauge/current
+Environment=PYTHON_BIN=/usr/bin/python3.11
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=/etc/hearthgauge/gateway.env
+EnvironmentFile=-/etc/hearthgauge/python.env
+ExecStart=/usr/bin/env ${PYTHON_BIN} -I /srv/hearthgauge/current/gateway/purge.py
+StateDirectory=hearthgauge
+StateDirectoryMode=0750
+TimeoutStartSec=600
+
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=16
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+ReadOnlyPaths=/srv/hearthgauge
+ReadWritePaths=/var/lib/hearthgauge
+InaccessiblePaths=/etc/hearthgauge/secrets

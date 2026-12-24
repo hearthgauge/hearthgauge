@@ -1,0 +1,83 @@
+{
+ "_doc": "Documented player rotations (membership of the spell pool, optional tiers). Used by spells.spell_rotation(rotation=<key or list>). 'set' = the player casts these spells, the solver picks the best option among them; a list inside 'tiers' is cast before the next tier (priority policy). 'burst' spells are excluded from the sustained rotation. Aliases map player short names to Spells.xml names.",
+ "aliases": {
+  "force missile": "Force Missiles",
+  "force missiles": "Force Missiles",
+  "thundersnow": "Thunder Snow",
+  "thunder snow": "Thunder Snow",
+  "zero-degree": "Zero Degree Comet",
+  "zero degree": "Zero Degree Comet",
+  "zero degree comet": "Zero Degree Comet",
+  "niacs": "Niac's Cold Ray",
+  "niac's": "Niac's Cold Ray",
+  "eladar": "Eladar's Electric Surge",
+  "eladar's": "Eladar's Electric Surge",
+  "gruin": "Greater Ruin",
+  "g ruin": "Greater Ruin",
+  "greater ruin": "Greater Ruin",
+  "ruin": "Ruin",
+  "shout": "Shout",
+  "g shout": "Greater Shout",
+  "magic missile": "Magic Missile",
+  "mm": "Magic Missile"
+ },
+ "rotations": {
+  "community-author-8-wizard": {
+   "set": [
+    "Moon Lance",
+    "Thunder Snow",
+    "Zero Degree Comet",
+    "Iceberg",
+    "Thunderstroke",
+    "Polar Ray",
+    "Frost Lance",
+    "Lightning Bolt",
+    "Niac's Cold Ray",
+    "Eladar's Electric Surge"
+   ],
+   "burst": [],
+   "level": "M",
+   "source": "src#gdoc-1f0i8awR 'Single Target Rotation: Moon Lance, Thundersnow, Zero-Degree, Iceberg, Thunderstroke, Polar Ray, Frost Lance, Lightning Bolt, Niacs, Eladar' (author's own list; order not claimed to be a priority)"
+  },
+  "b7f87373": {
+   "set": [
+    "Magic Missile",
+    "Force Missiles",
+    "Frost Lance"
+   ],
+   "burst": [
+    "Arcane Initiate"
+   ],
+   "level": "M",
+   "source": "YouTube bUQUZbmV_UM [34:05] 'rotation is focused around magic missile, force missile, frost lance, and magic missile'; [33:45] Arcane Initiate 'hardest hitting' for big bosses during Time Stop with Wellspring (= burst). 'Shadow Lance for the debuff' is not in Spells.xml (debuff only)."
+  },
+  "deathdefy-air-savant": {
+   "set": [
+    "Thunderstroke",
+    "Chain Lightning",
+    "Iceberg",
+    "Polar Ray",
+    "Greater Shout",
+    "Shout"
+   ],
+   "burst": [],
+   "level": "M",
+   "source": "forum thread 23591 post 327186 (Deathdefy): Lightning Thunderstroke, Chain Lightning; Cold Iceberg, Polar Ray; Sonic Greater Shout, Shout, rotating elements for mantle procs"
+  },
+  "e8167fa8": {
+   "set": [
+    "Dread Mist",
+    "Arcane Tempest"
+   ],
+   "burst": [],
+   "level": "M",
+   "source": "YouTube hL8S5S6j6PU (community-author-43, Maximum Eldritch Blast Warlock) [22:09-22:41]: Consume and Stricken immediately, then keep blasting, 'sometimes' Dread Mist or Arcane Tempest when off cooldown. Evard's Black Tentacles is crowd control there ([6:54]), not a damage filler; Consume / Stricken / Eldritch Blast are added by the Warlock model, not listed here."
+  },
+  "krishna-eb-only": {
+   "set": [],
+   "burst": [],
+   "level": "M",
+   "source": "forum thread 28338 post 400013 (the Dark Bargainer warlock author of the EB claims, 2026-06-03): 'I almost exclusively use eldritch blast without interruption ... Ive given up on trying to stop/start EB to intersperse with spells, epic strikes, consume, etc'. Empty set = no filler spell; Eldritch Blast is added by the Warlock model."
+  }
+ }
+}

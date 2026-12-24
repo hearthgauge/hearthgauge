@@ -1,0 +1,11 @@
+[Unit]
+Description=Run hearthgauge-backup daily at 03:15 UTC
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 UTC
+RandomizedDelaySec=120
+Persistent=true
+Unit=hearthgauge-backup.service
+
+[Install]
+WantedBy=timers.target

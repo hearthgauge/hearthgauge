@@ -1,0 +1,116 @@
+{
+ "_doc": "Ki spell table (WP15). One ki model, engine loop 50: where another data file already owns a number, it is NOT repeated here and ki.spell_table() reads it from there: ki cost from data/spells/rules.json ki_spells.names, cooldown from data/spells/compendium.json (the cooldown_s kept here for Ki Bolt and Incinerating Wave is only the fallback of a checkout without that file, which the public export does not ship), maximum caster level from data/spells/rules.json max_cl_u814 (rows with an xml_name); a number stays in this file only when no other file has it (Orchid Blossom, the maximum caster level of the area spells, Ki Explosion's cost and cooldown). Dice per caster level are the 'text' variant (what the in-game description says) and the 'xml' variant is read at run time from data/spells/spells.json (Spells.xml tags). Ki Bolt's two variants now agree (1d6 Fire + 1d6 Force, Update 82.2), Incinerating Wave's still disagree (text 1d6+3, tags 1d3+1), see src#maint-notes-ki. All are before power, crit, MRR and target factors. Round 8 (audit F5): each spell has 'hits' ('single' or 'area'); an area spell is multiplied by min(n_targets, PARAMS['ki_aoe_cap']) in ki.term.",
+ "spells": {
+  "ki_bolt": {
+   "label": "Ki Bolt",
+   "xml_name": "Ki Bolt",
+   "ki_gain": 0.0,
+   "cooldown_s": 2.0,
+   "text_dice_per_cl": [
+    {
+     "avg": 3.5,
+     "elements": [
+      "Fire"
+     ],
+     "dice": "1d6"
+    },
+    {
+     "avg": 3.5,
+     "elements": [
+      "Force"
+     ],
+     "dice": "1d6"
+    }
+   ],
+   "evidence": {
+    "dice": "C",
+    "hits": "M"
+   },
+   "source": "Ki cost, cooldown and max caster level are read from data/spells (rules.json ki_spells / max_cl_u814, compendium.json): Ki cost 10 and 2 s ddocompendium Ki_Bolt_(Spell) 07/09/2022 [CMP]; max CL 25 (single target) Update 82.2 notes as quoted by https://ddocompendium.com/w/Update_82.2 (read 2026-12-15, released 2026-12-08) [C, engine loop 49]. Dice: 1d6 Fire + 1d6 Force per caster level: Update 82.2 'Ki bolt's description has also been updated, 1d6 fire, 1d6 force (which it was always doing but the force was incorrectly stated as 1d4)' (same page, level C), and the Spells.xml tags (1d6 + 1d6) agree; before engine loop 50 the text dice 1d6 + 1d4 were priced [C, 2026-12-15]; hits 'single': Spells.xml 'to an opponent' (round 8)",
+   "hits": "single"
+  },
+  "incinerating_wave": {
+   "label": "Incinerating Wave",
+   "xml_name": "Incinerating Wave",
+   "ki_gain": 0.0,
+   "cooldown_s": 4.0,
+   "max_cl": 20,
+   "text_dice_per_cl": [
+    {
+     "avg": 6.5,
+     "elements": [
+      "Fire"
+     ],
+     "dice": "1d6+3"
+    },
+    {
+     "avg": 6.5,
+     "elements": [
+      "Force"
+     ],
+     "dice": "1d6+3"
+    }
+   ],
+   "evidence": {
+    "dice": "E",
+    "hits": "M",
+    "max_cl": "C"
+   },
+   "source": "Ki cost 18 and 4 s read from data/spells (rules.json ki_spells, compendium.json): ddocompendium Incinerating_Wave_(Spell) 20/06/2024 [CMP]; dice: 1d6+3 Fire AND 1d6+3 Force per caster level, two components like Ki Bolt [E, 2026-12-16]: data/spells/rules.json dice_overrides[\"Incinerating Wave\"] (compendium, Spells.xml description, forum thread 32040 post 458626 \"2x (1d6+3)/CL\"); the tags say 1d3+1 per element (conflict, interval); hits 'area': the spell text 'Creates an incinerating wave of Ki Fire' (Spells.xml) and the Henshin Mystic version 'mur de flamme' hit every enemy in the wave, Ki Bolt 'to an opponent' one (round 8, audit F5); the number of enemies reached is min(n_targets, PARAMS ki_aoe_cap) [D]; max_cl 20 (AOE): Update 82.2 notes as quoted by https://ddocompendium.com/w/Update_82.2 (read 2026-12-15) [C, engine loop 49]",
+   "hits": "area"
+  },
+  "orchid_blossom": {
+   "label": "Orchid Blossom (Grandmaster of Flowers)",
+   "xml_name": null,
+   "ki_cost": 0.0,
+   "ki_gain": 25.0,
+   "cooldown_s": 15.0,
+   "max_cl": 20,
+   "text_dice_per_cl": [
+    {
+     "avg": 13.5,
+     "elements": [
+      "Force"
+     ],
+     "dice": "1d6+10"
+    }
+   ],
+   "evidence": {
+    "ki_cost": "C",
+    "ki_gain": "C",
+    "cooldown_s": "C",
+    "dice": "M",
+    "hits": "M"
+   },
+   "source": "25 Ki gained, 15 s: formules-degats section 7 [CMP]; 1d6+10 Force per character level [XML text]; the gain is in the interval only (PARAMS orchid_gain_headline = 0); hits 'area' [M]: the Builder text reads 'exploding when it makes contact, dealing 1d6+10 Force damage per character level to all enemies within', capped by PARAMS aoe_cap",
+   "hits": "area"
+  },
+  "ki_explosion": {
+   "label": "Ki Explosion",
+   "xml_name": "Ki Explosion",
+   "ki_cost": 30.0,
+   "ki_gain": 0.0,
+   "cooldown_s": 4.0,
+   "max_cl": 20,
+   "text_dice_per_cl": [
+    {
+     "avg": 6.5,
+     "elements": [
+      "Fire",
+      "Force"
+     ],
+     "dice": "1d6+3"
+    }
+   ],
+   "evidence": {
+    "ki_cost": "C",
+    "cooldown_s": "C",
+    "dice": "C",
+    "hits": "M",
+    "max_cl": "C"
+   },
+   "source": "https://ddocompendium.com/w/Ki_Explosion (oldid 260562, edited 2026-10-25, read 2026-12-15): Sacred Fist level 4, 30 Ki, cooldown 4 s, 'dealing 4 to 9 fire and force damage per caster level to enemies in your vicinity, scaling with 150% Melee Power' (4 to 9 = 1d6+3 per caster level, the same dice as Incinerating Wave), Max Caster Level 30 on the page. The page predates Update 82.2 (2026-12-08): that update lists Ki Explosion among the ki spells that now have the standard maximum caster level (25 single target, 20 AOE) per https://ddocompendium.com/w/Update_82.2, so the area spell is capped at 20 here and the page's 30 is stale (the two sources contradict each other, listed as open). Spells.xml has the row with no dice (empty description of the damage), so the spells/ path cannot price it; this table is the only place. hits 'area' [M]: 'enemies in your vicinity'. Fire Shield: Hot (20 s, 50% Cold prevention, small Fire retaliation) is not priced. Not in the default rotations: it costs 30 Ki for the dice of Incinerating Wave at 18 Ki, so a ki-limited allocation never prefers it; name it in a rotation to price it",
+   "hits": "area"
+  }
+ }
+}

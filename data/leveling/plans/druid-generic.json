@@ -1,0 +1,43 @@
+{
+  "_doc": "Generic plan for Druid and Blight Caster candidates: the generic caster plan plus Barkskin and the Vigor heals over time (ddoengine/leveling_plan.py). Owner request 2026-11-27.",
+  "name": "druid-generic",
+  "source": "the Pale Master plan without the undead-only heals, plus the Bard cures",
+  "evidence": "D",
+  "requires_shroud": false,
+  "default": {
+    "buffs": [
+      "Shield",
+      "Mage Armor",
+      "Nightshield",
+      "Blur",
+      "Displacement",
+      "Haste",
+      "Heroism",
+      "Greater Heroism",
+      "Protection from Evil",
+      "Bless",
+      "Prayer",
+      "Recitation",
+      "Death Ward",
+      "Spell Resistance",
+      "Freedom of Movement",
+      "Holy Aura",
+      "Barkskin"
+    ],
+    "temp_hp": [
+      "False Life"
+    ],
+    "absorb": [
+      "Stoneskin"
+    ],
+    "panic_heal": [
+      "Cure Light Wounds",
+      "Cure Moderate Wounds",
+      "Cure Serious Wounds",
+      "Cure Critical Wounds",
+      "Lesser Vigor",
+      "Vigor",
+      "Greater Vigor"
+    ]
+  }
+}

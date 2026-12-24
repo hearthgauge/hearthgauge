@@ -1,0 +1,409 @@
+{
+ "_doc": "Public anchors: published builds with the stats and skull claims their authors state (declared values, usual buffs included). Claim keys: solo_current, solo_old, solo, group. Sources are ids of data/sources.json; credit stays null until the consent of the author is recorded. Derived from the private benchmarks file by ddoengine.survival.write_anchors.",
+ "builds": [
+  {
+   "id": "anchor-01",
+   "anchor": true,
+   "calibrate": true,
+   "engine": "melee-snb",
+   "gear_tier": "endgame",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 36,
+    "hp": 4900,
+    "prr": 343,
+    "mrr": 164,
+    "mrr_cap": 0,
+    "dodge": 31,
+    "ac": 313,
+    "fortification": 377,
+    "melee_power": 358,
+    "doublestrike": 97,
+    "fort_bypass": 122
+   },
+   "claims": {
+    "solo_current": 6,
+    "solo_old": 8,
+    "group": 10
+   },
+   "dps_abs": 5132.1,
+   "unit": "u1",
+   "source_id": "ddobuildhub-96f13b28",
+   "credit": null
+  },
+  {
+   "id": "anchor-02",
+   "calibrate": true,
+   "engine": "melee-snb",
+   "gear_tier": "endgame",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 36,
+    "hp": 6200,
+    "prr": 354,
+    "mrr": 170,
+    "mrr_cap": 0,
+    "dodge": 29,
+    "ac": 300,
+    "fortification": 374,
+    "melee_power": 369,
+    "doublestrike": 100,
+    "fort_bypass": 122
+   },
+   "claims": {
+    "solo_current": 6,
+    "solo_old": 8,
+    "group": 10
+   },
+   "dps_abs": 5126.2,
+   "unit": "u1",
+   "source_id": "ddobuildhub-c44e9a0f",
+   "credit": null
+  },
+  {
+   "id": "anchor-03",
+   "engine": "handwraps",
+   "gear_tier": "endgame",
+   "era": "post-81.4",
+   "stats": {
+    "level": 36,
+    "hp": 5121,
+    "prr": 285,
+    "mrr": 142,
+    "mrr_cap": 140,
+    "dodge": 48,
+    "ac": 210,
+    "fortification": 348,
+    "melee_power": 410,
+    "doublestrike": 105,
+    "fort_bypass": 145
+   },
+   "claims": {},
+   "dps_abs": 13888.4,
+   "unit": "u2",
+   "source_id": "forum-thread-31216",
+   "credit": null
+  },
+  {
+   "id": "anchor-04",
+   "calibrate": true,
+   "engine": "tank",
+   "gear_tier": "raid",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 32,
+    "hp": 8943,
+    "prr": 397,
+    "mrr": 264,
+    "mrr_cap": 0,
+    "ac": 302,
+    "fortification": 422
+   },
+   "claims": {
+    "group": 10
+   },
+   "dps_abs": 774.8,
+   "unit": "u2",
+   "source_id": "forum-thread-13375",
+   "credit": null
+  },
+  {
+   "id": "anchor-05",
+   "engine": "melee-snb",
+   "gear_tier": "raid",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 34,
+    "hp": 7201,
+    "prr": 476,
+    "mrr": 292,
+    "mrr_cap": 0,
+    "ac": 434,
+    "melee_power": 358,
+    "doublestrike": 93,
+    "healing_amp": 458
+   },
+   "claims": {},
+   "dps_abs": 4802.2,
+   "unit": "u3",
+   "source_id": "forum-thread-16448",
+   "credit": null
+  },
+  {
+   "id": "anchor-06",
+   "engine": "melee-twf",
+   "gear_tier": "raid",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 36,
+    "prr": 400,
+    "mrr": 140,
+    "mrr_cap": 0,
+    "dodge": 36,
+    "doublestrike": 100
+   },
+   "claims": {
+    "solo_current": 10
+   },
+   "dps_abs": 10571.5,
+   "unit": "u4",
+   "source_id": "ddobuildhub-48dfa698",
+   "credit": null
+  },
+  {
+   "id": "anchor-07",
+   "engine": "melee-twf",
+   "gear_tier": "raid",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 36,
+    "hp": 5100,
+    "prr": 300,
+    "mrr": 130,
+    "mrr_cap": 0,
+    "melee_power": 380,
+    "doublestrike": 97
+   },
+   "claims": {},
+   "dps_abs": 12797.2,
+   "unit": "u5",
+   "source_id": "ddobuildhub-eaa2c167",
+   "credit": null
+  },
+  {
+   "id": "anchor-08",
+   "engine": "caster",
+   "gear_tier": "raid",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 32,
+    "hp": 4000,
+    "mrr": 140,
+    "mrr_cap": 145,
+    "spell_power": 1300,
+    "spell_dc": 131
+   },
+   "claims": {
+    "solo_current": 10
+   },
+   "dps_abs": 6964.9,
+   "unit": "u6",
+   "source_id": "forum-thread-22521",
+   "credit": null
+  },
+  {
+   "id": "anchor-09",
+   "calibrate": true,
+   "engine": "melee-swf",
+   "gear_tier": "raid",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 34,
+    "hp": 3316,
+    "prr": 152,
+    "mrr": 70,
+    "dodge": 34,
+    "fortification": 156,
+    "melee_power": 354,
+    "doublestrike": 103,
+    "ac": 172
+   },
+   "claims": {
+    "solo_current": 8
+   },
+   "dps_abs": 2783.5,
+   "unit": "u7",
+   "source_id": "forum-post-390788",
+   "credit": null
+  },
+  {
+   "id": "anchor-10",
+   "engine": "melee-swf",
+   "gear_tier": "named",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 34,
+    "hp": 4524,
+    "prr": 155,
+    "mrr": 96,
+    "dodge": 24,
+    "fortification": 206,
+    "melee_power": 273,
+    "doublestrike": 90,
+    "ac": 117
+   },
+   "claims": {
+    "solo": 8
+   },
+   "dps_abs": 2783.5,
+   "unit": "u7",
+   "source_id": "forum-post-383773",
+   "credit": null
+  },
+  {
+   "id": "anchor-11",
+   "engine": "melee-twf",
+   "gear_tier": "endgame",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 34,
+    "hp": 3509,
+    "ac": 326,
+    "prr": 290,
+    "mrr": 232,
+    "dodge": 18,
+    "fortification": 275,
+    "healing_amp": -6,
+    "melee_power": 277,
+    "ranged_power": 231,
+    "doublestrike": 109,
+    "doubleshot": 55,
+    "fort_bypass": 119,
+    "spell_power": 363,
+    "spell_crit": 21,
+    "spell_crit_damage": 0
+   },
+   "claims": {
+    "solo": 7
+   },
+   "dps_abs": 3325.5,
+   "unit": "u8",
+   "source_id": "forum-post-268143",
+   "credit": null
+  },
+  {
+   "id": "anchor-12",
+   "engine": "melee-snb",
+   "gear_tier": "endgame",
+   "era": "pre-81.4",
+   "stats": {
+    "hp": 4850,
+    "prr": 374,
+    "mrr": 207,
+    "melee_power": 317,
+    "ac": 300
+   },
+   "claims": {
+    "solo": 6
+   },
+   "dps_abs": 4802.2,
+   "unit": "u3",
+   "source_id": "forum-post-204299",
+   "credit": null
+  },
+  {
+   "id": "anchor-13",
+   "engine": "melee-snb",
+   "gear_tier": "endgame",
+   "era": "pre-81.4",
+   "stats": {
+    "hp": 4800,
+    "prr": 400,
+    "mrr": 240,
+    "melee_power": 320,
+    "ac": 436
+   },
+   "claims": {
+    "solo": 8
+   },
+   "dps_abs": 4802.2,
+   "unit": "u9",
+   "source_id": "forum-post-204204",
+   "credit": null
+  },
+  {
+   "id": "anchor-14",
+   "engine": "handwraps",
+   "gear_tier": "endgame",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 32,
+    "prr": 208,
+    "mrr": 87,
+    "melee_power": 299,
+    "doublestrike": 74,
+    "ac": 146
+   },
+   "claims": {
+    "solo_old": 9
+   },
+   "dps_abs": 13888.4,
+   "unit": "u10",
+   "source_id": "forum-post-396007",
+   "credit": null
+  },
+  {
+   "id": "anchor-15",
+   "calibrate": true,
+   "engine": "melee-swf",
+   "gear_tier": "endgame",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 34,
+    "hp": 3600,
+    "prr": 330,
+    "mrr": 190,
+    "dodge": 25,
+    "melee_power": 300,
+    "doublestrike": 95,
+    "spell_power": 400,
+    "healing_amp": 320,
+    "spell_crit": 26
+   },
+   "claims": {
+    "solo": 6,
+    "group": 10
+   },
+   "dps_abs": 2783.5,
+   "unit": "u11",
+   "source_id": "forum-post-175575",
+   "credit": null
+  },
+  {
+   "id": "anchor-16",
+   "engine": "dc-caster",
+   "gear_tier": "endgame",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 34,
+    "hp": 2492,
+    "prr": 141,
+    "mrr": 80,
+    "dodge": 36,
+    "fortification": 202,
+    "ac": 127,
+    "spell_power": 855,
+    "spell_crit": 47,
+    "spell_crit_damage": 65
+   },
+   "claims": {
+    "group": 10
+   },
+   "dps_abs": 9659.9,
+   "unit": "u12",
+   "source_id": "forum-post-383328",
+   "credit": null
+  },
+  {
+   "id": "anchor-17",
+   "engine": "dc-caster",
+   "gear_tier": "endgame",
+   "era": "pre-81.4",
+   "stats": {
+    "level": 36,
+    "hp": 2605,
+    "prr": 167,
+    "mrr": 94,
+    "ac": 149,
+    "fortification": 205
+   },
+   "claims": {
+    "group": 8
+   },
+   "dps_abs": 9659.9,
+   "unit": "u12",
+   "source_id": "forum-post-428075",
+   "credit": null
+  }
+ ]
+}

@@ -1,0 +1,201 @@
+{
+ "schema": 1,
+ "doc": "Claims registry: the single source of every evidence-bearing sentence, badge and number the app may show. The front end reads this file and never hard-codes these sentences. `state` is derived by tools/validation/rank_agreement.py verify from the published rank-agreement result and is never edited by hand. A claim flips to allowed only in an owner-approved commit (field approved_ref) or by verify; agents never flip it. Sources are ids of data/sources.json.",
+ "state": "S0",
+ "state_derivation": {
+  "S0": "launch default and fallback: no result yet, a result for an older freeze only, or the revert rule fired",
+  "S1": "latest rank-agreement result has status pass, the behaviour fingerprint matches the frozen one, and the regression monitor is at or above its alert level",
+  "S2": "latest rank-agreement result has status underpowered",
+  "S3": "latest rank-agreement result has status fail_weak or fail_bad"
+ },
+ "states": {
+  "S0": {
+   "caveat": "Relative index, not DPS. Estimated from game rules and not yet validated against in-game sheets. Tank and healer builds are not rated.",
+   "adds": null
+  },
+  "S1": {
+   "caveat": "Relative index, not DPS. Estimated from game rules and not yet validated against in-game sheets. Tank and healer builds are not rated.",
+   "adds": "In our check of {n} builds whose authors published their sheets, the skull band put {y} of {p} pairs in the same order as the authors' own solo claims (small sample; claims are self-reported).",
+   "ddobuild_condition": "applies to .DDOBuild reports only when m1b is not fail_bad; the m1b result is printed right after this sentence, otherwise .DDOBuild reports stay at the S0 wording and the rough-guess badge"
+  },
+  "S2": {
+   "caveat": "Relative index, not DPS. Estimated from game rules and not yet validated against in-game sheets. Tank and healer builds are not rated.",
+   "adds": "Not enough independent player reports yet to test the skull band."
+  },
+  "S3": {
+   "caveat": "Relative index, not DPS. Estimated from game rules and not yet validated against in-game sheets. Tank and healer builds are not rated.",
+   "adds": "Our first check of the skull band against player claims did not pass ({y} of {p} pairs ordered the same way). Treat the band as a rough guess.",
+   "fail_bad_effect": "the Reaper band element moves behind the Labs toggle; the page keeps the index, the rule check and compare"
+  }
+ },
+ "stamp": {
+  "claim": "C-STAMP",
+  "note": "builder_version, date and calibrated_on come from RELEASE.json. A provenance statement; it does not mean the numbers match in-game sheets.",
+  "template": "Data from DDO Builder {builder_version}, refreshed {date}. Reaper fit based on a few player reports, game update {calibrated_on}."
+ },
+ "band_lines": {
+  "melee": "Reaper solo reach: R{lo}-R{hi}, give or take 3 bands. {badge}.",
+  "other": "Reaper solo reach: R{lo}-R{hi}. Rough guess; this engine is experimental.",
+  "tank_healer": "Not rated."
+ },
+ "claims": {
+  "C-INDEX": {
+   "allowed": true,
+   "baseline": true,
+   "text": "Relative index, not DPS.",
+   "evidence": [
+    "src#maint-dps-calibration",
+    "src#maint-dps-vs-parses"
+   ],
+   "unlock": null
+  },
+  "C-STAMP": {
+   "allowed": true,
+   "baseline": true,
+   "text_template": "Data from DDO Builder {builder_version}, refreshed {date}. Reaper fit based on a few player reports, game update {calibrated_on}.",
+   "evidence": [
+    "src#maint-app-calage-k3"
+   ],
+   "unlock": null
+  },
+  "C-RULECHECK": {
+   "allowed": true,
+   "baseline": true,
+   "text_template": "Checked {n} rules: {list_link}. Found {k} possible issues.",
+   "evidence": [
+    "src#maint-validite"
+   ],
+   "unlock": null
+  },
+  "C-RULECHECK-TESTED": {
+   "allowed": false,
+   "text_template": "Tested on {m} synthetic mutations: found {d}; flagged {f} of {u} unmodified builds.",
+   "evidence": [
+    "src#maint-validite"
+   ],
+   "unlock": "validation/rule_check/results.json written by the pre-registered mutation run and published"
+  },
+  "C-COMPARE-OVERLAP": {
+   "allowed": true,
+   "baseline": true,
+   "text": "These two builds overlap: the difference is within the model's uncertainty.",
+   "evidence": [
+    "src#maint-notes-scoring"
+   ],
+   "unlock": null
+  },
+  "C-COMPARE-SEPARATED": {
+   "allowed": true,
+   "baseline": true,
+   "text_template": "{b} is higher on the relative index (not DPS); intervals do not overlap.",
+   "evidence": [
+    "src#maint-notes-scoring"
+   ],
+   "unlock": null
+  },
+  "C-COMPARE-INCOMPARABLE": {
+   "allowed": true,
+   "baseline": true,
+   "text": "Not comparable: different damage engines.",
+   "evidence": [
+    "src#maint-notes-scoring"
+   ],
+   "unlock": null
+  },
+  "C-SWAP-DIRECTION": {
+   "allowed": false,
+   "text_template": "Stat changes are computed from game rules; in {n} sampled swaps the direction matched in {a}, tied in {t}, differed in {d}.",
+   "values": {
+    "a": null,
+    "d": null,
+    "n": null,
+    "t": null
+   },
+   "values_source": "validation/public/validation.json swap_record",
+   "evidence": [
+    "src#maint-app-calage-k3"
+   ],
+   "unlock": "swap record regenerated from its capture files and filled into validation.json (the planning pass quoted 23 pairs: 16 same order, 4 ties, 3 reversed, all Dex; the capture file was not found on 2026-11-21, so nothing is filled), the reversed cases listed on the validation page, and an owner-approved commit sets allowed"
+  },
+  "C-SURV": {
+   "allowed": false,
+   "text_template": "Survivability figures matched the in-game sheet on {k} of {m} video-round rows (HP, AC, saves; integer values are scored exact, with no tolerance).",
+   "values": {
+    "k": 8,
+    "m": 455
+   },
+   "values_source": "validation/public/validation.json survivability_match",
+   "bar": {
+    "hp_rows_within_tolerance_min": 0.9,
+    "status": "proposed, owner approves before freeze"
+   },
+   "evidence": [
+    "src#maint-app-calage-k3"
+   ],
+   "unlock": "match rate published and above the pre-registered bar; until then the survivability badge is Estimate. On the video-round rows the rate is far below the proposed bar (see validation.json), so this claim stays not allowed"
+  },
+  "C-BAND-RANK": {
+   "allowed": false,
+   "text_template": "In our check, the skull band ordered {y} of {n} pairs of player-reported builds the same way as their authors ({units} builds, authors' own claims, small sample).",
+   "unlock": "validation/rank/results/<freeze_id>.json status is pass AND the behaviour fingerprint matches the frozen one; verify derives this flag"
+  },
+  "C-PROVENANCE": {
+   "allowed": true,
+   "baseline": true,
+   "text": "Each build shows its author, a link to the original and the date we copied its facts.",
+   "evidence": [],
+   "unlock": null,
+   "note": "Release 0 (Browse and build pages). A statement about where a row comes from; it says nothing about how good the build is."
+  },
+  "C-GROUPS": {
+   "allowed": true,
+   "baseline": true,
+   "text": "Groups, not ranks: builds whose estimated ranges overlap share a group.",
+   "evidence": [],
+   "unlock": null,
+   "note": "Release 0. Groups are computed per category for the Simulated level only; no number orders the builds."
+  }
+ },
+ "forbidden_phrases": [
+  "accurate",
+  "accuracy",
+  "calibrated",
+  "validated",
+  "proven",
+  "reference build",
+  "the best",
+  "tier list",
+  "DPS of",
+  "optimal",
+  "perfect",
+  "top build",
+  "Measured"
+ ],
+ "forbidden_note": "Phrases are matched case-insensitively as whole words. The text of an allowed claim or of a registry state is masked before the scan, so the S0 sentence may say 'not yet validated' while no screen may claim a number is validated. A bare Reaper number ('R10', 'R6 solo') without its band or the band template is a separate rule of claims_lint.",
+ "badge_map": {
+  "C": "estimate",
+  "D": "rough guess",
+  "E": "verified rule",
+  "M": "estimate"
+ },
+ "badge_map_note": "ordinary numbers only; the Reaper band follows band_badge, survivability follows C-SURV",
+ "band_badge": {
+  "S0": "rough guess",
+  "S1": "estimate",
+  "S2": "rough guess",
+  "S3": "rough guess"
+ },
+ "band_display": {
+  "max_headline_width_skulls": 6,
+  "max_width": 6,
+  "wider": "the band is shown as text under the relative index, not as the headline"
+ },
+ "m1b": "not_run",
+ "m1b_values": [
+  "pass",
+  "fail_weak",
+  "fail_bad",
+  "not_assessable",
+  "not_run"
+ ]
+}

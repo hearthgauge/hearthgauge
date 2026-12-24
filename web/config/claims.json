@@ -1,0 +1,19 @@
+{
+ "_comment": "Public copy of the claims registry, written by web/scripts/sync_config.py: only what the page reads. Do not edit here.",
+ "schema": 1,
+ "state": "S0",
+ "band_badge": {
+  "S0": "rough guess",
+  "S1": "estimate",
+  "S2": "rough guess",
+  "S3": "rough guess"
+ },
+ "band_display": {
+  "max_width": 6
+ },
+ "claims": {
+  "C-SURV": {
+   "allowed": false
+  }
+ }
+}

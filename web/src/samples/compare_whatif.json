@@ -1,0 +1,164 @@
+{
+ "schema_version": "1.4",
+ "service_version": "1",
+ "kind": "comparison",
+ "absolute_reliable": false,
+ "engine_version": "0e344db9e0424edd",
+ "data_version": {
+  "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
+  "game_update": "82.2",
+  "game_update_date": "09/12/2026",
+  "refreshed_on": "2026-12-23"
+ },
+ "scenario": "P_reaper",
+ "comparable": true,
+ "reason": null,
+ "engine": "caster",
+ "overall": {
+  "direction": "a_higher",
+  "intervals_overlap": true,
+  "evidence": "D"
+ },
+ "skull_solo_current": {
+  "direction": "equal",
+  "within_tolerance": false,
+  "evidence": "D"
+ },
+ "leveling_reaper": {
+  "status": "not_compared",
+  "evidence": null,
+  "uncalibrated": true,
+  "validated": false,
+  "reason": "not compared: Reaper skulls were not computed for both builds (leveling-reaper option)",
+  "bands": [],
+  "reason_key": "compare.reaper.not_computed"
+ },
+ "sources": [
+  {
+   "name": "Spell: Black Dragon Bolt",
+   "direction": "a_higher",
+   "delta_rank": 1,
+   "rank_a": 2,
+   "rank_b": 2,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Scorching Ray",
+   "direction": "a_higher",
+   "delta_rank": 2,
+   "rank_a": 4,
+   "rank_b": 4,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Enervation",
+   "direction": "a_higher",
+   "delta_rank": 3,
+   "rank_a": 3,
+   "rank_b": 3,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Thunderstroke",
+   "direction": "a_higher",
+   "delta_rank": 4,
+   "rank_a": 1,
+   "rank_b": 1,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Necrotic Ray",
+   "direction": "a_higher",
+   "delta_rank": 5,
+   "rank_a": 5,
+   "rank_b": 5,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Iceberg",
+   "direction": "a_higher",
+   "delta_rank": 6,
+   "rank_a": 8,
+   "rank_b": 8,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Eladar's Electric Surge",
+   "direction": "a_higher",
+   "delta_rank": 7,
+   "rank_a": 7,
+   "rank_b": 7,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Rend the Soul",
+   "direction": "a_higher",
+   "delta_rank": 8,
+   "rank_a": 6,
+   "rank_b": 6,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Gloomspear",
+   "direction": "a_higher",
+   "delta_rank": 9,
+   "rank_a": 9,
+   "rank_b": 9,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Niac's Biting Cold",
+   "direction": "a_higher",
+   "delta_rank": 10,
+   "rank_a": 10,
+   "rank_b": 10,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Arcane Tempest",
+   "direction": "a_higher",
+   "delta_rank": 11,
+   "rank_a": 11,
+   "rank_b": 11,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Death Aura",
+   "direction": "a_higher",
+   "delta_rank": 12,
+   "rank_a": 12,
+   "rank_b": 12,
+   "evidence": "M"
+  },
+  {
+   "name": "Spell: Horrid Wilting",
+   "direction": "a_higher",
+   "delta_rank": 13,
+   "rank_a": 13,
+   "rank_b": 13,
+   "evidence": "M"
+  },
+  {
+   "name": "Actives",
+   "direction": "equal",
+   "delta_rank": 14,
+   "rank_a": 14,
+   "rank_b": 14,
+   "evidence": "D"
+  }
+ ],
+ "only_in_a": [],
+ "only_in_b": [],
+ "notices": [
+  "Comparison with a confidence label on each result: no absolute DPS, no percentage, no percentile.",
+  "Values per source are in model units: useful to compare two versions of the same build under the same engine.",
+  "The ranges the engines give are not a statistical margin of error.",
+  "Direction and rank only: no percentage until the model is checked against real parses."
+ ],
+ "notices_key": [
+  "notice.comparator",
+  "notice.units",
+  "notice.intervals",
+  "notice.compare_direction"
+ ]
+}

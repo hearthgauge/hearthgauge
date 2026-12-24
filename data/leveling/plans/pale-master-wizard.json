@@ -1,0 +1,35 @@
+{
+  "_doc": "Leveling plan of a pure Wizard Pale Master (ddoengine/leveling_plan.py). Every spell counts only from the level the snapshot owns it. Owner request 2026-11-26. Stances: the shroud is kept on (the automatic toggles never switch a defensive form on).",
+  "name": "pale-master-wizard",
+  "source": "community-author-46 R10 wizard guide (forum thread 22521, 2025-09-04, pre-U81.4): three death auras, NEB as the panic button, Displacement and Fire Shield kept; community-author-17 (thread 31893, 2026-10-30): undead form, NEB and Death Aura for healing, Displacement up 24/7, False Life",
+  "evidence": "D",
+  "requires_shroud": true,
+  "default": {
+    "buffs": [
+      "Shield",
+      "Mage Armor",
+      "Nightshield",
+      "Blur",
+      "Displacement",
+      "Haste",
+      "Heroism"
+    ],
+    "temp_hp": [
+      "False Life"
+    ],
+    "absorb": [
+      "Stoneskin"
+    ],
+    "heal": [
+      "Lesser Death Aura",
+      "Death Aura",
+      "Greater Death Aura"
+    ],
+    "panic_heal": [
+      "Negative Energy Burst"
+    ],
+    "stances": [
+      "Shroud of the Lich"
+    ]
+  }
+}

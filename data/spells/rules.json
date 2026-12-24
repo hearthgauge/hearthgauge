@@ -1,0 +1,1468 @@
+{
+ "_doc": "Hand-curated spell rules. Every value carries ev (E exact data, M modelled from a cited source, C calibrated, D default/assumed) and src. Generated tables are in spells.json and slas.json (python -m ddoengine.spells --build-tables).",
+ "metamagic": {
+  "Empower": {
+   "sp": 75,
+   "cost": 15,
+   "ev": "E",
+   "src": "data/ddobuilder Feats.xml (Empower Spell); src#maint-complements-sorts-et-ki 3.1"
+  },
+  "Maximize": {
+   "sp": 100,
+   "cost": 20,
+   "ev": "E",
+   "src": "ddo.com U81.4 notes via sorts-et-ki.md 3.1 (was 150/+25; the wiki Metamagic page of 2025-09 is pre-81.4)"
+  },
+  "Intensify": {
+   "sp": 125,
+   "cost": 15,
+   "ev": "E",
+   "src": "ddo.com U81.4 notes via sorts-et-ki.md 3.1 (was 75); stacks with Empower per Compendium; stacking with Maximize is NOT VERIFIED but players treat the three as additive"
+  },
+  "Quicken": {
+   "sp": 0,
+   "cost": 10,
+   "cast_factor": 0.5,
+   "ev": "M",
+   "src": "wiki Metamagic ('roughly twice as fast'), +10 SP"
+  }
+ },
+ "sla_metamagic_free": {
+  "value": true,
+  "ev": "M",
+  "src": "Spells.xml descriptions (Sun Bolt, Renewal: 'benefits from metamagic feats at no additional cost'); wiki Eldritch_Blast 'Eldritch Blast SLAs'; Compendium Empower_Spell via sorts-et-ki.md 3.3"
+ },
+ "knowledge_cap_bonus": {
+  "ev": "M",
+  "src": "src#maint-complements-sorts-et-ki 2.2: Epic Knowledge +1 CL and +1 max CL at levels 22,24,26,28,30; Legendary Knowledge at 32,34,36. Checked against Deathdefy post 328722: Iceberg base 882 = 31.5 x 28 (cap 20 + 8), Polar Ray 380 ~ 13.5 x 28."
+ },
+ "unlock_spell_level": {
+  "_doc": "class level at which spell level 1..9 opens (sorts-et-ki.md 1.1, from Classes/*.class.xml)",
+  "Wizard": [
+   1,
+   3,
+   5,
+   7,
+   9,
+   11,
+   13,
+   15,
+   17
+  ],
+  "Cleric": [
+   1,
+   3,
+   5,
+   7,
+   9,
+   11,
+   13,
+   15,
+   17
+  ],
+  "Druid": [
+   1,
+   3,
+   5,
+   7,
+   9,
+   11,
+   13,
+   15,
+   17
+  ],
+  "Dark Apostate": [
+   1,
+   3,
+   5,
+   7,
+   9,
+   11,
+   13,
+   15,
+   17
+  ],
+  "Blight Caster": [
+   1,
+   3,
+   5,
+   7,
+   9,
+   11,
+   13,
+   15,
+   17
+  ],
+  "Sorcerer": [
+   1,
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16,
+   18
+  ],
+  "Wild Mage": [
+   1,
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16,
+   18
+  ],
+  "Favored Soul": [
+   1,
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16,
+   18
+  ],
+  "Bard": [
+   1,
+   4,
+   7,
+   10,
+   13,
+   16
+  ],
+  "Stormsinger": [
+   1,
+   4,
+   7,
+   10,
+   13,
+   16
+  ],
+  "Warlock": [
+   1,
+   4,
+   7,
+   10,
+   13,
+   16
+  ],
+  "Acolyte of the Skin": [
+   1,
+   4,
+   7,
+   10,
+   13,
+   16
+  ],
+  "Artificer": [
+   1,
+   3,
+   6,
+   9,
+   12,
+   15
+  ],
+  "Alchemist": [
+   1,
+   3,
+   6,
+   9,
+   12,
+   15
+  ],
+  "Ranger": [
+   4,
+   8,
+   11,
+   14
+  ],
+  "Dark Hunter": [
+   4,
+   8,
+   11,
+   14
+  ],
+  "Paladin": [
+   4,
+   8,
+   11,
+   14
+  ],
+  "Sacred Fist": [
+   4,
+   8,
+   11,
+   14
+  ],
+  "Arcane Trickster": [
+   3,
+   8,
+   11,
+   14
+  ],
+  "Dragon Disciple": [
+   1,
+   6,
+   10,
+   15
+  ]
+ },
+ "cost_81_4": {
+  "rule": "single-target direct damage spells of level 1..8 cost level+1 SP, level 9 costs 20",
+  "ev": "M",
+  "src": "ddo.com U81.4 notes (truncated sentence) read in src#maint-complements-sorts-et-ki 2.1; NOT VERIFIED in game",
+  "explicit": {
+   "Scorching Ray": 3,
+   "Polar Ray": 9,
+   "Iceberg": 20,
+   "Thunderstroke": 20,
+   "Thorn Lance": 15,
+   "Ghoul Touch": 3
+  }
+ },
+ "cooldown_s": {
+  "Thunderstroke": {
+   "v": 6,
+   "ev": "M",
+   "src": "forum thread 23591 (Deathdefy, Air Savant, 2025-10-22): 'Thunderstroke (6s cooldown)'"
+  },
+  "Iceberg": {
+   "v": 6,
+   "ev": "M",
+   "src": "forum thread 23591 (same post): 'Iceberg (6s cooldown)'"
+  },
+  "Dragon Breath": {
+   "v": 12,
+   "ev": "M",
+   "src": "forum thread 1270 (U66 notes): 'Dragon Breath cooldown adjusted to 12 seconds' (pre-81.4)"
+  },
+  "Ruin": {
+   "v": 30,
+   "ev": "D",
+   "src": "no numeric source found; players say 'expensive and long cooldown' (thread 11274). Parameter ruin_cooldown_s"
+  },
+  "Greater Ruin": {
+   "v": 60,
+   "ev": "D",
+   "src": "no numeric source found (same). Parameter greater_ruin_cooldown_s"
+  },
+  "Greater Shout": {
+   "v": 6,
+   "ev": "E",
+   "src": "tree Fatesinger: Shout it out SpellInfo amounts 0 6 20 6"
+  }
+ },
+ "epic_strike": {
+  "names": [
+   "Moon Lance",
+   "Flame Pillar",
+   "Sun Pillar",
+   "Gloomspear"
+  ],
+  "cooldown_s": 6,
+  "cost": 5,
+  "group": "epic_strike",
+  "ev": "E",
+  "src": "Spells.xml descriptions: 'Cooldown 6 seconds, cost 5 Spell Points. Every Epic Strike shares a cooldown with every other Epic Strike.'"
+ },
+ "cast_time_s": {
+  "v": 1.0,
+  "ev": "D",
+  "src": "johngalt316/ddo-builds timing.ts snapshots assume 1 s (src#maint-formules-degats 5.3); no in-game measurement"
+ },
+ "ruin": {
+  "intensified_extra_fraction": {
+   "v": 1.0,
+   "ev": "D",
+   "src": "Draconic Incarnation 'Ruin Intensified' (DraconicIncarnation.tree.xml:1663) adds a secondary burst 'based on your Draconic Bloodline' that scales with Spell Power; size unknown. Back-calc from post 436299 (Greater Ruin 60-80k per hit, cold SP 1092, crit 121 %) and thread 24816 ('~1.8k base ... greater ruin intensified'): total base ~2000 = 1000 + 1000. Two posts, same order, both indirect."
+  },
+  "src": "Spells.xml Ruin 500 / Greater Ruin 1000 Untyped, cost 75 / 150"
+ },
+ "eb": {
+  "epic_pact_dice_blast_d8": {
+   "v": 2,
+   "ev": "E",
+   "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Miscellaneous Balance Changes): \"the Epic Pact Dice Destiny Feat will now grant a flat +2 Blast Dice in addition to its Pact dice bonuses.\" Feats.xml Epic Pact Dice still lists only the d6 tables. Blast dice are the d8 of Eldritch Blast. Engine loop 33 U81.x audit."
+  },
+  "focused_scaling_pct": {
+   "v": 170,
+   "ev": "M",
+   "src": "wiki Eldritch_Blast (modified 2026-03-26): Focused 170 %; Warlock.class.xml text says 150 % (older). Alternative in params."
+  },
+  "shots_per_s": {
+   "v": 1.5,
+   "ev": "D",
+   "src": "forum thread 24816 (community-author-48, 2026-04-04) '1.5 attacks/sec'; not measured. wiki gives no rate.",
+   "range": [
+    1.5,
+    3.1
+   ],
+   "range_src": "low = forum thread 24816; high = the rate the community-author-22 claim (33.3k/s, one independent claim) needs at his declared dice (3.1 shots/s, audit-dps-spell G7). Not a fit: it is the upper end of the interval until a combat log exists."
+  },
+  "pact_element": {
+   "Dark Powers": "Evil",
+   "Fiend": "Fire",
+   "True Fiend": "Fire",
+   "Great Old One": "Acid",
+   "Celestial": "Electric",
+   "Abyss": "Negative",
+   "Carceri Storm": "Cold",
+   "Fey": "Sonic"
+  },
+  "src": "wiki Eldritch_Blast Pacts",
+  "sheet_model_enh_dice": {
+   "d8": 0,
+   "d6": 4,
+   "range_d6": [
+    0,
+    6
+   ],
+   "n_builds": 7,
+   "ev": "M",
+   "src": "median pact d6 contributed by enhancements (trees) over the 7 Warlock-20 builds of data/builds (extra d6 over the class + Epic / Legendary tables: 4, 5, 3, 4, 3, 6, 3; extra d8: 0 for 6 of 7). Measured on the knowledge base, not on any DPS claim; used ONLY by the sheet-only model, which cannot see enhancements (spells.sheet_rotation signature option); a build-aware call counts the real dice."
+  }
+ },
+ "mage_hand": {
+  "rows": [{"name": "Mage Hand: Eye Poke", "enh": "Arcane Trickster: Mage Hand: Eye Poke"}, {"name": "Mage Hand: Slap", "enh": "Arcane Trickster: Mage Hand: Slap"}],
+  "cooldown_s": 10, "sp": 2, "dice": "1d6 + 1d6 per sneak die, Force, scales with Force spell power; not a spell, applies Magical Ambush; extra action (no solver time)",
+  "ev": "E", "src": "trees.json ATEyePoke / ATMageHandSlap descriptions (the stun / blind CC is not priced)"
+ },
+ "magical_ambush": {
+  "per_spell_dice": "1d6 force per sneak die, once per damaging instantaneous spell (per missile); scaling 50 % Force SP, 100 % with Master of Trickery",
+  "ev": "E",
+  "src": "ArcaneTrickster.class.xml:390 (Feat text); Rogue_ArcaneTrickster.tree.xml:615 (Core 6)",
+  "sheet_model_master_of_trickery": {
+   "assume_at_level": 20,
+   "ev": "D",
+   "src": "Rogue_ArcaneTrickster.tree.xml 611: Master of Trickery (core 6, 'Magical Ambush now scales with 100% Spellpower') requires Arcane Trickster 20 and core 5 and is exclusive only with the Capstone Enhancement; the sheet-only model assumes it at AT level >= 20. Scale interval 0.5..1.0."
+  }
+ },
+ "archetypes": {
+  "_doc": "tree or feat name fragment -> label, used to explain which spell family a build owns (reporting only)",
+  "Archmage": "Wizard Archmage",
+  "Pale Master": "Pale Master",
+  "Air Savant": "Air Savant",
+  "Fire Savant": "Fire Savant",
+  "Water Savant": "Water Savant",
+  "Earth Savant": "Earth Savant",
+  "Wild Mage": "Wild Mage",
+  "Tainted Scholar": "Warlock EB",
+  "Soul Eater": "Warlock EB",
+  "Acolyte of the Skin": "Warlock EB",
+  "Enlightened Spirit": "Warlock EB",
+  "Bombardier": "Alchemist",
+  "Vile Chemist": "Alchemist",
+  "Arcanotechnician": "Artificer",
+  "Divine Disciple": "Cleric",
+  "Radiant Servant": "Cleric",
+  "Angel of Vengeance": "Favored Soul",
+  "Warpriest": "Cleric",
+  "Arcane Trickster": "Arcane Trickster",
+  "Stormsinger": "Stormsinger",
+  "Season's Herald": "Druid",
+  "Blight Caster": "Druid",
+  "Dragon Disciple": "Dragon Disciple",
+  "Henshin Mystic": "ki-caster",
+  "Sacred Fist": "ki-caster",
+  "Draconic Incarnation": "Draconic destiny",
+  "Magus of the Eclipse": "Magus destiny",
+  "Primal Avatar": "Primal destiny"
+ },
+ "aoe_regex": "radius|\\barea\\b|\\bcone\\b|all enemies|all creatures|enemies (in|within)|nearby|arcs? to|splash|every foe|to all|multiple targets",
+ "chain_targets": 3,
+ "exclude_dps": {
+  "names": [
+   "Finger of Death",
+   "Slay Living",
+   "Phantasmal Killer",
+   "Destruction",
+   "Disintegrate",
+   "Weird",
+   "Power Word: Kill",
+   "Wail of the Banshee",
+   "Circle of Death",
+   "Trap the Soul"
+  ],
+  "ev": "D",
+  "src": "death/instakill spells: damage only if the target saves (Spells.xml Finger of Death text); bosses resist death effects, so they are not a damage source"
+ },
+ "extra_spells": {
+  "Enervation": {
+   "name": "Enervation",
+   "school": "Necromancy",
+   "parts": [
+    {
+     "damage": "Negative",
+     "power": "Negative",
+     "base": [
+      1,
+      6,
+      0
+     ],
+     "bonus": [
+      0,
+      0,
+      2
+     ],
+     "step": null
+    }
+   ],
+   "max_cl": 25,
+   "cost_xml": 10,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Intensify",
+    "Quicken",
+    "Enlarge"
+   ],
+   "save": null,
+   "cooldown_desc": null,
+   "cost_desc": 10,
+   "dot": {
+    "interval": 2,
+    "duration": 16
+   },
+   "desc": "A black ray of crackling negative energy suppresses the life force of any living creature it strikes, giving an enemy 1 to 4 negative levels and applies a stacking damage over time effect for 1d6 (+2 per caster level) negative damage. Stacks up to 5 times.",
+   "level_by_class": {
+    "Wizard": 4,
+    "Sorcerer": 4,
+    "Wild Mage": 4,
+    "Warlock": 3,
+    "Acolyte of the Skin": 3
+   },
+   "cost_by_class": {},
+   "text_parsed": true,
+   "_ev": "M",
+   "_src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Spell Changes): \"Enervation, Eladar's Electric Surge, Niac's Biting Cold, and Alchemist Concentration spells are being boosted to 1d6 (+2 damage per caster level, max 25 as above, so 50+1d6) and now stack 5 times.\" https://ddocompendium.com/w/Enervation (revision 2026-10-21): 10 SP, 'applies a stacking damage over time effect for 1d6(+2 per caster level) negative damage. Stacks up to 5 times', cooldown 4 s (Wizard, Warlock, Acolyte of the Skin) / 2.25 s (Sorcerer, Wild Mage), see compendium.json. Dice, max CL 25 and stacks are E; the page states no tick interval or duration, so 2 s / 16 s is taken from the sibling DoTs of the same note sentence (Niac's Biting Cold, Eladar's Electric Surge): level M. Spells.xml has the negative-level text only, hence no row in spells.json. Engine loop 34."
+  },
+  "Thunder Snow": {
+   "name": "Thunder Snow",
+   "school": "Evocation",
+   "parts": [
+    {
+     "damage": "Cold",
+     "power": "Cold",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      4
+     ],
+     "step": null
+    },
+    {
+     "damage": "Electric",
+     "power": "Electric",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      4
+     ],
+     "step": null
+    }
+   ],
+   "max_cl": 20,
+   "cost_xml": 20,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken"
+   ],
+   "save": {
+    "type": "Half Damage",
+    "versus": "Fortitude/Reflex"
+   },
+   "cooldown_desc": 20,
+   "area": true,
+   "desc": "wide wave of hail with a narrow lightning bolt in front of the caster (cone area), consumes Primal Charges",
+   "level_by_class": {},
+   "cost_by_class": {},
+   "dot": null,
+   "text_parsed": true,
+   "_ev": "E",
+   "_src": "EnhancementTrees/PrimalAvatar.tree.xml:1150 (Thunder Snow selection): 1d6+4 Cold and 1d6+4 Electric per Character Level, max CL 20, cost 20 SP, cooldown 20 s. Primal Charge bonus (+25 % per charge) not modelled."
+  }
+ },
+ "soul_eater": {
+  "_doc": "Warlock Soul Eater SLAs that share the Eldritch Blast clock. Dice and cooldowns are the Builder tree texts (EnhancementTrees/SoulEater.tree.xml, via cache) and the wiki Stricken page (Wayback 2026, 'last modified 2025-08-23, Update 75').",
+  "consume": {
+   "base_dice": 2,
+   "sides": 10,
+   "per_step": 2,
+   "interval_s": 2,
+   "duration_s": 16,
+   "cooldown_s": 10,
+   "scale_pct": 125,
+   "max_stacks": 3,
+   "element": "Chaos",
+   "cast_cost_sp": 0,
+   "ev": "E",
+   "src": "Soul Eater: Consume (tree text): 2d10 Chaotic every 2 s for 16 s, 125 % Spell Power, stacks to 3, cooldown 10 s. +2d10 per step: Inhuman Nature (second rank), Greater Hunger, Supreme Hunger (tree texts). Metamagic list assumed equal to Stricken (D); SP cost 0 assumed (D, no cost in the text)."
+  },
+  "stricken": {
+   "base_dice": 12,
+   "sides": 6,
+   "per_step": 4,
+   "cooldown_s": 10,
+   "scale_pct": 125,
+   "element": "Chaos",
+   "cast_cost_sp": 0,
+   "ev": "E",
+   "src": "wiki Stricken (Wayback 2026): 12d6 at top rank, +4d6 per Inhuman Nature II / Greater Hunger / Supreme Hunter, 125 % Spell Power, cooldown 10 s, SP cost 0, metamagics Empower/Intensify/Maximize/Quicken; tree text Soul Eater: Stricken agrees (12d6)."
+  },
+  "strickened_form": {
+   "per_stack_pct": 1.0,
+   "stack_duration_s": 3,
+   "max_stacks": 20,
+   "ev": "M",
+   "stacks_ev": "D",
+   "src": "Soul Eater: Strickened Form (tree text) and wiki Vulnerability: +1 % damage per stack, 3 s, up to 20, loses one stack on expiration. Steady-state stack count is not documented: default = min(20, shots/s x 3 s) (each hit's stack lasts 3 s); the reading 'one shared timer, +1 per hit' would give 20."
+  },
+  "greater_hunger_rider": {
+   "dice": 2,
+   "sides": 6,
+   "element": "Chaos",
+   "ev": "M",
+   "src": "wiki Eldritch_Blast 'Additional damage with Eldritch Blast': Greater Hunger adds 2d6 Chaotic per blast on Consumed targets."
+  }
+ },
+ "eb_essences": {
+  "mutually_exclusive": true,
+  "ev": "M",
+  "src": "wiki Eldritch_Blast section Essences: 'essences are mutually exclusive'. Utterdark: Evil blast (Evil SP, crit, MRR applies). Vampiric Blast: +1 blast die and +1 pact die. Penetrating: +1 blast die, Piercing (PRR). The model picks the best of the owned essences per shot (D: a player is assumed to pick the best)."
+ },
+ "eb_mantles": {
+  "_doc": "Destiny mantle procs that EB triggers only for specific pacts (wiki Eldritch_Blast 'Compatibility with epic mantles', quote of community-author-49). Magnitudes are the Builder tree texts; the proc chance of Flash of the Eclipse is not documented. Off unless the build owns the mantle selection AND the pact matches.",
+  "entries": [
+   {
+    "name": "Flash of the Eclipse",
+    "enh": "Flash of the Eclipse",
+    "tree": "Magus of the Eclipse",
+    "pacts": {
+     "Carceri Storm": "Cold",
+     "Abyss": "Negative"
+    },
+    "dice": [
+     1,
+     6,
+     6
+    ],
+    "per": "character level",
+    "cooldown_s": 5,
+    "ev": "E (dice) / M (pact gate)",
+    "src": "MagusOfTheEclipse.tree.xml Flash of the Eclipse: 1d6+6 per character level, once per 5 s per element; pact gate from the wiki quote."
+   },
+   {
+    "name": "Angelic Form",
+    "enh": "Angelic Form",
+    "tree": "Exalted Angel",
+    "pacts": {
+     "Fiend": "Fire",
+     "True Fiend": "Fire"
+    },
+    "dice": [
+     1,
+     6,
+     6
+    ],
+    "per": "caster level",
+    "cooldown_s": 5,
+    "ev": "E (dice) / M (pact gate)",
+    "src": "ExaltedAngel.tree.xml Angelic Form: offensive Fire spells deal 1d6+6 Fire per caster level, 5 s cooldown; pact gate from the wiki quote."
+   }
+  ],
+  "proc_chance": {
+   "v": 1.0,
+   "ev": "D",
+   "src": "Flash of the Eclipse says 'a chance' without a value; 1.0 is an upper bound, capped by the 5 s cooldown per element."
+  },
+  "not_modelled": "Primal Avatar Thorn (GOO acid) has no magnitude in the cache; Primal Sky Mantle rotates elements and needs secondary spells (community-author-43 transcript hL8S5S6j6PU 9:01)."
+ },
+ "not_in_default_rotation": {
+  "names": [
+   "Acid Well"
+  ],
+  "ev": "D",
+  "src": "Deathdefy, thread 23591 post 327186 (2025-10-22): Acid and Fire Savants lack 'viable spells' and 'a better Acid Well would help'; Acid Well is absent from the documented single-target rotations (gdoc 1f0i8aw, YouTube bUQUZbmV_UM 34:05). Removed from the default filler pool unless a rotation names it."
+ },
+ "cast_time": {
+  "_doc": "Cast time per spell (design 2.4 Q2). Resolution order: per_spell[name], classes[class of the spell], default. Every value is level D (johngalt316 timing.ts assumes 1 s, no in-game measurement exists in the repository); the default stays 1.0 s and the sensitivity set is reported next to every result. A combat-log capture (JanBSorensen/DDO-Combat-Analyzer) of Polar Ray / Iceberg / Frost Lance / Magic Missile / Chain Lightning, 1 minute each, would settle them.",
+  "default": {
+   "v": 1.0,
+   "ev": "D",
+   "src": "rules.json cast_time_s (timing.ts)"
+  },
+  "overrides": {},
+  "overrides_doc": "Measured cast seconds per spell or SLA key ({name: seconds} or {name: {v, ev, src}}), default empty = the class constants below. Read by spells.options.cast_overrides; PARAMS cast_s_overrides updates it. A measured value replaces the class constant of that spell (no cast_s scaling); the casting uptime still divides it.",
+  "classes": {
+   "instant_sla": {
+    "v": 1.0,
+    "ev": "D",
+    "src": "no capture; SLAs and epic strikes are instant casts in game but the global animation lock is not measured"
+   },
+   "projectile": {
+    "v": 1.0,
+    "ev": "D",
+    "src": "no capture; Magic Missile, Scorching Ray, Frost Lance, Force Missiles, bolts and lances"
+   },
+   "channeled_ray": {
+    "v": 1.0,
+    "ev": "D",
+    "src": "no capture; Polar Ray, Disintegrate, Ray of Enfeeblement style rays"
+   },
+   "area": {
+    "v": 1.0,
+    "ev": "D",
+    "src": "no capture; spheres, cones, walls"
+   }
+  },
+  "per_spell": {},
+  "class_regex": {
+   "projectile": "missile|scorching|lance|bolt|lightning|spear|arrow",
+   "channeled_ray": "\\bray\\b|disintegrate|beam"
+  },
+  "quicken_factor": {
+   "v": 0.5,
+   "ev": "C",
+   "src": "wiki Metamagic 'roughly twice as fast'; the measured factor is unknown"
+  },
+  "accelerate_sp": {
+   "v": 5,
+   "ev": "E",
+   "src": "Spells.xml / wiki Metamagic: Accelerate Spell +5 SP"
+  },
+  "sensitivity_s": [
+   0.75,
+   1.0,
+   1.5,
+   2.0
+  ]
+ },
+ "cantrip": {
+  "_doc": "Cantrip filler (design 2.4 Q1). Spells.xml has no cantrip damage rows and no wiki page of the cache lists them, so the damage is a D placeholder: PARAMS cantrip_frac_of_missile x one Magic Missile missile at the caster level. Sparks of Magic (Feats.xml 'Magical Training'): a cantrip that hits restores 1 SP (+1 per Mental Toughness feat) [E text].",
+  "cast_s": {
+   "v": 1.0,
+   "ev": "D",
+   "src": "same constant as the default cast time"
+  },
+  "sparks_base": {
+   "v": 1,
+   "ev": "E",
+   "src": "Feats.xml Magical Training: 'Your cantrips restore 1 spell point when they hit a valid Target'"
+  },
+  "mental_toughness_feats": [
+   "Mental Toughness",
+   "Improved Mental Toughness",
+   "Epic Mental Toughness"
+  ]
+ },
+ "eb_shapes": {
+  "_doc": "Eldritch Blast shapes from the enhancement tree texts (E): form_pct = % of Spell Power the blast scales with, pact_d6 = change of pact dice while active, targets = who is hit.",
+  "Focused": {
+   "form_pct": null,
+   "pact_d6": 0,
+   "targets": "single",
+   "ev": "M",
+   "src": "wiki Eldritch_Blast (170 %, rules eb.focused_scaling_pct)"
+  },
+  "Cone": {
+   "form_pct": 100.0,
+   "pact_d6": -1,
+   "targets": "all",
+   "ev": "E",
+   "src": "Warlock_SoulEater.tree.xml 738: 100 % Spell Power, -1 pact die, standard cone range"
+  },
+  "Chain": {
+   "form_pct": null,
+   "pact_d6": -1,
+   "targets": "chain3",
+   "ev": "E",
+   "src": "Warlock_TaintedScholar.tree.xml 527: jumps to two more enemies, -1 pact die (scaling not stated: Focused)"
+  },
+  "Enervating Shadow": {
+   "form_pct": 150.0,
+   "pact_d6": 0,
+   "targets": "single",
+   "ev": "E",
+   "src": "Warlock_TaintedScholar.tree.xml 908: seeking, 150 % Spell Power, 10 % negative level (not priced)"
+  },
+  "Beam": {
+   "form_pct": 125.0,
+   "pact_d6": -1,
+   "targets": "line",
+   "ev": "E",
+   "src": "Warlock_AcolyteOfTheSkin.tree.xml 757: 125 % Spell Power, -1 pact die, all enemies in a straight line"
+  },
+  "Aura": {
+   "form_pct": null,
+   "pact_d6": 0,
+   "targets": "all",
+   "period_s": 5.0,
+   "cooldown_s": 8.0,
+   "ev": "E",
+   "src": "Warlock_EnlightenedSpirit.tree.xml 16: the same damage as EB to all foes in range every 5 s, no EB while active; cooldown 8 s (stance toggle, not a rate limit)"
+  },
+  "line_targets": {
+   "v": 3,
+   "ev": "D",
+   "src": "narrow line: expected enemies on the line when n_targets > 1; sensitivity 2..4"
+  },
+  "owned_markers": {
+   "Cone": "Blast Shape: Cone",
+   "Chain": "Blast Shape: Chain",
+   "Enervating Shadow": "Enervating Shadow",
+   "Beam": "Blast Shape: Beam",
+   "Aura": "Eldritch Aura"
+  }
+ },
+ "spell_overrides": {
+  "_doc": "Per-spell multipliers priced next to the XML row (design 2.4 Q4). Deathdefy post 328722 (src#maint-hit-evidence he-deathdefy-spell-base): Shout 494.3 = 6.5 avg dice x CL 39 x 1.3 x 1.5; Greater Shout 676 = 6.5 x CL 40 x 1.3 x 2.0. The 1.5 / 2.0 are the Fatesinger selection 'Very Very Vocal' (E, Fatesinger.tree.xml 1313: Shout +50 %, Greater Shout and Horn of Thunder +100 %); the 1.3 is Harmonic Resonance, a vulnerability debuff of the TARGET (+10 % Sonic per stack, 3 stacks, Fatesinger.tree.xml 429), priced as a stack count `harmonic_resonance_stacks` (D, default 0, range 0-3), not as an ownership multiplier. The XML row (1d6+3 per CL, max CL 15 / 20) only reaches Deathdefy's numbers with the CL ceiling lifted by tree effects (read from sheet['spell_max_cl'] when WP1 exports it).",
+  "Shout": {
+   "mult": [
+    {
+     "name": "Very Very Vocal",
+     "x": 1.5,
+     "enh": "Very Very Vocal",
+     "ev": "E",
+     "src": "Fatesinger.tree.xml 1313 (selection text)"
+    }
+   ],
+   "harmonic": {
+    "enh": "Harmonic Resonance",
+    "per_stack": 0.1,
+    "max_stacks": 3,
+    "ev": "E",
+    "src": "Fatesinger.tree.xml 429"
+   }
+  },
+  "Greater Shout": {
+   "mult": [
+    {
+     "name": "Very Very Vocal",
+     "x": 2.0,
+     "enh": "Very Very Vocal",
+     "ev": "E",
+     "src": "Fatesinger.tree.xml 1313 (selection text)"
+    }
+   ],
+   "harmonic": {
+    "enh": "Harmonic Resonance",
+    "per_stack": 0.1,
+    "max_stacks": 3,
+    "ev": "E",
+    "src": "Fatesinger.tree.xml 429"
+   }
+  },
+  "Horn of Thunder": {
+   "mult": [
+    {
+     "name": "Very Very Vocal",
+     "x": 2.0,
+     "enh": "Very Very Vocal",
+     "ev": "E",
+     "src": "Fatesinger.tree.xml 1313 (selection text)"
+    }
+   ],
+   "harmonic": {
+    "enh": "Harmonic Resonance",
+    "per_stack": 0.1,
+    "max_stacks": 3,
+    "ev": "E",
+    "src": "Fatesinger.tree.xml 429"
+   }
+  }
+ },
+ "shapes": {
+  "_doc": "Expected hit count per cast by spell shape and n_targets (design 2.4 Q7). Targets are assumed clustered (D).",
+  "chain": {
+   "cap": 3,
+   "ev": "E",
+   "src": "Chain Lightning text: primary target then arcs; rules chain_targets"
+  },
+  "line": {
+   "cap": 3,
+   "ev": "D",
+   "src": "no radius data"
+  },
+  "cone": {
+   "cap": null,
+   "ev": "D",
+   "src": "no radius data: every target"
+  },
+  "sphere": {
+   "cap": null,
+   "ev": "D",
+   "src": "no radius data: every target"
+  },
+  "cap_per_cl": {
+   "_doc": "Area spells whose page caps the targets hit at one per caster level (engine loop 18, 2026-12-12). options._hit_count takes min(n_targets, int(CL)) for a spell listed here; absent CL = no cap.",
+   "Death Aura": {"ev": "E", "src": "ddocompendium.com/w/Death_Aura (last edited 2026-10-21): 'This aura can effect up to one target per caster level.' The cap counts the caster level of the cast (max CL 20 plus Knowledge bonuses via the spell CL)"},
+   "Lesser Death Aura": {"ev": "E", "src": "ddocompendium.com/w/Lesser_Death_Aura (last edited 2026-10-21): 'This aura can effect up to one target per caster level.'"}
+  },
+  "regex": {
+   "chain": "arcs? to|chain",
+   "line": "\\bline\\b|\\bray\\b.*all|straight line|in its path|in your path",
+   "cone": "\\bcone\\b"
+  },
+  "names": {
+   "_doc": "Spells whose area is stated by a source but not by the description text: every target is hit (cap null, as cone / sphere). Engine loop 9, 2026-12-08. ev E = the ddocompendium.com page states it for the current update; M = the description states several targets without a radius.",
+   "Tsunami": {"ev": "E", "src": "ddocompendium.com/Tsunami (oldid 260480, last edited 2026-10-24): range 'Conal AOE', target 'Foe, Directional, Breakable', 12 s cooldown"},
+   "Heartstopper Poison": {"ev": "D", "src": "ddocompendium.com/Heartstopper_Poison (oldid 260088, 2026-10-22) and Spells.xml: 'explodes on impact ... to a small cluster of enemies'; no radius or target count, so every target (D)"},
+   "Death Aura": {"ev": "E", "src": "ddocompendium.com/Death_Aura (oldid 259976, 2026-10-21): range 'Standard AOE', 'living enemies in the aura take ...'. Only n_targets is touched: the one-tick price and the cost rule are unchanged"},
+   "Cindersmoke": {"ev": "M", "src": "engine loop 16, 2026-12-11: ddocompendium.com/w/Cindersmoke (edited 2026-10-22) 'Enemies caught in the blast take 5 to 10 Fire damage per caster level to enemies caught within the initial blast'; Spells.xml 'explodes into fiery cloud dealing 5 to 10 Fire damage per caster level to enemies struck': plural targets, no radius or count, so every target (D). Not a lingering damage zone (zone.not_names)"},
+   "Lesser Death Aura": {"ev": "E", "src": "ddocompendium.com/Lesser_Death_Aura (oldid 259958, 2026-10-21): range 'Spherical AOE', same aura text"}
+  }
+ },
+ "auras": {
+  "_doc": "Persistent caster auras priced over the rotation window instead of one tick per cast (engine loop 19, 2026-12-12). options._option_damage multiplies the one-tick damage by the active seconds of a cast / the tick interval; options._options_of_spell gives the option a dot of that duration, so the cooldown floor is the duration (an aura is recast when it expires, not before). Active seconds of a cast: the window T split evenly over ceil(T / duration) casts (T / n), never more than the duration: one cast covers a window shorter than its duration, and a window of several durations is covered once by its casts (no cast is credited seconds past the window). SP is charged per cast, as before. The tick interval is read from compendium.json dot_interval_s (the same table as leveling_plan.AURAS, which keeps its own per-tick heal amounts).",
+  "Death Aura": {"base_s": 24, "per_cl_s": 3, "cl_cap": 20, "ev": "E", "src": "ddocompendium.com/w/Death_Aura (last edited 2026-10-21): duration '24 s + 3 s per caster level' (maxcasterlevel 20), cooldown 5 s, 25 SP. Tick interval (compendium.json dot_interval_s 3, level D): the page says every three seconds in the description and the dice line, Spells.xml says every 2 seconds (older Builder text); the page is the current one."},
+  "Lesser Death Aura": {"base_s": 24, "per_cl_s": 3, "cl_cap": 20, "ev": "E", "src": "ddocompendium.com/w/Lesser_Death_Aura (last edited 2026-10-21): 'Aura 24s + 3s per CL (max 20)'. Tick interval (compendium.json dot_interval_s 2, level D): the page description says every three seconds but its dice line and Spells.xml say every 2 seconds; two sources against one, the dice line is kept."}
+ },
+ "fork": {
+  "_doc": "Per-target chance that a hit is replicated once (expected extra hit fraction), applied to the damage on the options path (options._option_damage). Engine loop 9, 2026-12-08.",
+  "names": {
+   "Lightning Bolt": {"p": 0.5, "ev": "M", "src": "ddocompendium.com/Lightning_Bolt (oldid 259835, last edited 2026-10-20): 'For each enemy this spell strikes it has a 50% chance to fork, replicating the spell's effect on that target. This can only happen once.' A split bolt counts as 2 saves. Expected hits per struck target 1 + 0.5 [M: the page states the 50 % and the replication, not whether the replica uses the same CL, crit or spell power]"}
+  }
+ },
+ "max_cl_u814": {
+  "_doc": "Maximum caster level of damage spells after Update 81.4 (engine loop 31, read 2026-12-13). Official rule, ddo.com/update-notes/ddo-update-81-4-release-notes (2026-10-07): 'All damage spells now have their max caster levels set to 20. IE: Burning hands no longer needs a mastery to hit max caster level 20.' and 'Single Target Direct Damage Spells and DOTs without a CC/Death/Debuff component now all have a max caster level of 25. Example of spells affected: Scorching Ray, Shocking Grasp, Nimbus of Light, Vial of Acid, Polar Ray'. Each value below is the `maxcasterlevel` field of the spell's ddocompendium.com page (MediaWiki API revision timestamp in 'rev'), all edited after U81.4; Spells.xml (older Builder text) still carries the pre-U81.4 value, kept as 'was'. ev E = field and official rule agree; ev M = the page's own dice line still says a lower max (stale text), the field and the official floor of 20 are followed. Conflicts kept conservative (review, 2026-12-13): Slay Living has a Death save (Spells.xml) and the official 25 rule excludes a 'Death component', yet its page field says 25: 20 kept, ev M (Finger of Death, also a Death save, is 20). Chill Touch applies Strength damage (a debuff-like rider), page field 25: 25 kept, ev M. Not applied (page text and field disagree with no official rule that settles it): Rend the Soul (field 25, text and dice max 20d6: 20 kept), Niac's Cold Ray (field 25, dice max 5d5: 20 kept), Disintegrate, Venom Concentration, Disrupt Undead, Symbol of Flame, Insidious Spores. ddowiki.com answers 403 to curl, WebFetch and a Playwright browser, so no wiki cross-check.",
+  "rows": {
+   "Acid Blast": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-20",
+    "was": 10
+   },
+   "Acid Concentration": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 20
+   },
+   "Acid Spray": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-19",
+    "was": 5
+   },
+   "Arcane Tempest": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-20",
+    "was": 15
+   },
+   "Ball Lightning": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 15
+   },
+   "Bitter Frost Burst": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 15
+   },
+   "Blighted Breath": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 10
+   },
+   "Burning Blood": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-20",
+    "was": 20
+   },
+   "Burning Hands": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-19",
+    "was": 5
+   },
+   "Call Lightning": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 15
+   },
+   "Caustic Solvent": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 15
+   },
+   "Chaos Bolt": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 10
+   },
+   "Chaos Sphere": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 10
+   },
+   "Chill Touch": {
+    "v": 25,
+    "ev": "M",
+    "rev": "2026-10-19",
+    "was": 20
+   },
+   "Cold Breath": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-24",
+    "was": 15
+   },
+   "Cold Spike": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 10
+   },
+   "Cometfall": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-23",
+    "was": 10
+   },
+   "Cone of Cold": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-19",
+    "was": 15
+   },
+   "Corrode Weapons": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 10
+   },
+   "Creeping Cold": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 18
+   },
+   "Greater Creeping Cold": {
+    "v": 25,
+    "ev": "M",
+    "rev": "2026-10-24",
+    "was": 20
+   },
+   "Deific Vengeance": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 20
+   },
+   "Divine Punishment": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 20
+   },
+   "Draconic Burst: Acid": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 30
+   },
+   "Draconic Burst: Cold": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 30
+   },
+   "Draconic Burst: Electric": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 30
+   },
+   "Draconic Burst: Fire": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 30
+   },
+   "Draconic Burst: Poison": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 30
+   },
+   "Earthquake": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 0
+   },
+   "Eladar's Electric Surge": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-25",
+    "was": 20
+   },
+   "Electric Loop": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-19",
+    "was": 5
+   },
+   "Elemental Prod": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 20
+   },
+   "Enveloping Swarm": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 20
+   },
+   "Finger of Death": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-20",
+    "was": 25
+   },
+   "Fireball": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-20",
+    "was": 10
+   },
+   "Flame Concentration": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 20
+   },
+   "Flame Strike": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 15
+   },
+   "Frost Concentration": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 20
+   },
+   "Frost Lance": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-25",
+    "was": 20
+   },
+   "Glyph of Warding": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 5
+   },
+   "Gold Breath": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 0
+   },
+   "Grasping Thorns": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 10
+   },
+   "Greater Glyph of Warding": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-23",
+    "was": 10
+   },
+   "Greater Venom Vial": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 10
+   },
+   "Heartstopper Poison": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 0
+   },
+   "Ice Flowers": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 15
+   },
+   "Lesser Death Aura": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-21",
+    "was": 0
+   },
+   "Lesser Draconic Burst: Acid": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 10
+   },
+   "Lesser Draconic Burst: Cold": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 10
+   },
+   "Lesser Draconic Burst: Electric": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 10
+   },
+   "Lesser Draconic Burst: Fire": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 10
+   },
+   "Lesser Draconic Burst: Poison": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-06",
+    "was": 10
+   },
+   "Melt Armor": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 10
+   },
+   "Molotov Cocktail": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 15
+   },
+   "Necrotic Ray": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-20",
+    "was": 25
+   },
+   "Negative Energy Burst": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-21",
+    "was": 10
+   },
+   "Niac's Biting Cold": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-21",
+    "was": 20
+   },
+   "Nimbus of Light": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 20
+   },
+   "Order's Wrath": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 10
+   },
+   "Produce Flame": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-23",
+    "was": 15
+   },
+   "Salt Ray": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 10
+   },
+   "Scorch": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-20",
+    "was": 5
+   },
+   "Scorching Ray": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-25",
+    "was": 20
+   },
+   "Searing Light": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 20
+   },
+   "Shocking Grasp": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-19",
+    "was": 5
+   },
+   "Shout": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-19",
+    "was": 15
+   },
+   "Slay Living": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 20
+   },
+   "Snowball Swarm": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-20",
+    "was": 5
+   },
+   "Sparks Concentration": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 20
+   },
+   "Spike Growth": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-11-21",
+    "was": 0
+   },
+   "Splinterbolt": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 12
+   },
+   "Storm of Vengeance": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 25
+   },
+   "Sunburst": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-20",
+    "was": 25
+   },
+   "Thorn Bloom": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 10
+   },
+   "Thorn Strike": {
+    "v": 25,
+    "ev": "E",
+    "rev": "2026-10-23",
+    "was": 10
+   },
+   "Thorn Wave": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 10
+   },
+   "Tsunami": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-24",
+    "was": 40
+   },
+   "Unholy Blight": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 10
+   },
+   "Vial Smash: Acid": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 5
+   },
+   "Vial Smash: Cold": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 5
+   },
+   "Vial Smash: Electric": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 5
+   },
+   "Vial Smash: Fire": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 5
+   },
+   "Vial Smash: Poison": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 5
+   },
+   "Voltaic Backlash": {
+    "v": 20,
+    "ev": "M",
+    "rev": "2026-10-22",
+    "was": 10
+   },
+   "Voltaic Induction": {
+    "v": 20,
+    "ev": "E",
+    "rev": "2026-10-22",
+    "was": 15
+   },
+   "Ki Bolt": {
+    "v": 25,
+    "ev": "M",
+    "rev": "2026-12-08",
+    "was": 20,
+    "src": "Update 82.2 notes (released 2026-12-08), read as quoted by https://ddocompendium.com/w/Update_82.2 (2026-12-15): Ki spells now have the standard maximum caster level for spells, 25 for single target, 20 for AOE. Ki Bolt hits one opponent (25); Incinerating Wave is an AOE spell and stays 20. Level M, not E: the ddo.com U82.2 notes were read only through the compendium. Engine loop 49."
+   }
+  }
+ },
+ "dice_overrides": {
+  "_doc": "Rows of Spells.xml whose damage dice contradict the spell's own description text AND for which an independent source decides. Applied by build_options and logged in the result assumptions. Unreviewed conflicts only appear in data/spells/dice_conflicts.json (not applied).",
+  "Incinerating Wave": {"apply": true, "parts": [{"damage": "Fire", "power": "Fire", "base": null, "bonus": [1, 6, 3], "step": null}, {"damage": "Force", "power": "Force", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Incinerating_Wave_(Spell) (revision 2026-12-10, after U81.4 which changed only the Ki spell scaling): 'dealing 1d6+3 fire and force damage per caster level every 2 seconds'; the same dice in the revision of 2022-09-07 ('4 to 9 ... per caster level'), the Spells.xml description, and forum thread 32040 post 458626 (2026-11-04) '2x (1d6+3)/CL'. Spells.xml parts 1d3+1 is the outlier. Engine loop 17."},
+  "Acolyte's Breath: Blue": {"apply": true, "parts": [{"damage": "Electric", "power": "Electric", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Acolyte's_Breath:_Blue (revision 2026-11-06, after U81.4 and U82.x which do not name it): '1d6+3 Electric damage per caster level (max 30d6+90 at caster level 30)'; same dice in the 2025-02 revision, the Spells.xml description, and the Black row of Spells.xml parts (1d6+3). Parts 1d6+1 is the outlier. Engine loop 17."},
+  "Acolyte's Breath: Green": {"apply": true, "parts": [{"damage": "Poison", "power": "Poison", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Acolyte's_Breath:_Green (revision 2026-11-06, after U81.4 and U82.x which do not name it): '1d6+3 Poison damage per caster level (max 30d6+90 at caster level 30)'; same dice in the 2025-02 revision, the Spells.xml description, and the Black row of Spells.xml parts (1d6+3). Parts 1d6+1 is the outlier. Engine loop 17."},
+  "Acolyte's Breath: Red": {"apply": true, "parts": [{"damage": "Fire", "power": "Fire", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Acolyte's_Breath:_Red (revision 2026-11-06, after U81.4 and U82.x which do not name it): '1d6+3 Fire damage per caster level (max 30d6+90 at caster level 30)'; same dice in the 2025-02 revision, the Spells.xml description, and the Black row of Spells.xml parts (1d6+3). Parts 1d6+1 is the outlier. Engine loop 17."},
+  "Acolyte's Breath: White": {"apply": true, "parts": [{"damage": "Cold", "power": "Cold", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Acolyte's_Breath:_White (revision 2026-11-06, after U81.4 and U82.x which do not name it): '1d6+3 Cold damage per caster level (max 30d6+90 at caster level 30)'; same dice in the 2025-02 revision, the Spells.xml description, and the Black row of Spells.xml parts (1d6+3). Parts 1d6+1 is the outlier. Engine loop 17."},
+  "Draconic Burst: Acid": {"apply": true, "parts": [{"damage": "Acid", "power": "Acid", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Draconic_Burst:_Acid (revision 2026-11-06): '1d6+3 Acid damage per caster level (max 30d6+90 at caster level 30)'; Spells.xml description says the same. Parts 1d6+1 is the outlier. Max CL stays 30 (the page's maxcasterlevel field says 20 against its own text: D, not applied). Engine loop 17."},
+  "Draconic Burst: Cold": {"apply": true, "parts": [{"damage": "Cold", "power": "Cold", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Draconic_Burst:_Cold (revision 2026-11-06): '1d6+3 Cold damage per caster level (max 30d6+90 at caster level 30)'; Spells.xml description says the same. Parts 1d6+1 is the outlier. Max CL stays 30 (the page's maxcasterlevel field says 20 against its own text: D, not applied). Engine loop 17."},
+  "Draconic Burst: Electric": {"apply": true, "parts": [{"damage": "Electric", "power": "Electric", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Draconic_Burst:_Electric (revision 2026-11-06): '1d6+3 Electric damage per caster level (max 30d6+90 at caster level 30)'; Spells.xml description says the same. Parts 1d6+1 is the outlier. Max CL stays 30 (the page's maxcasterlevel field says 20 against its own text: D, not applied). Engine loop 17."},
+  "Draconic Burst: Fire": {"apply": true, "parts": [{"damage": "Fire", "power": "Fire", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Draconic_Burst:_Fire (revision 2026-11-06): '1d6+3 Fire damage per caster level (max 30d6+90 at caster level 30)'; Spells.xml description says the same. Parts 1d6+1 is the outlier. Max CL stays 30 (the page's maxcasterlevel field says 20 against its own text: D, not applied). Engine loop 17."},
+  "Draconic Burst: Poison": {"apply": true, "parts": [{"damage": "Poison", "power": "Poison", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Draconic_Burst:_Poison (revision 2026-11-06): '1d6+3 Poison damage per caster level (max 30d6+90 at caster level 30)'; Spells.xml description says the same. Parts 1d6+1 is the outlier. Max CL stays 30 (the page's maxcasterlevel field says 20 against its own text: D, not applied). Engine loop 17."},
+  "Melf's Acid Arrow": {"apply": true, "parts": [{"damage": "Acid", "power": "Acid", "base": null, "bonus": [1, 6, 0], "step": null}], "max_cl": 25, "ev": "M", "src": "https://ddocompendium.com/w/Melf's_Acid_Arrow (revisions 2026-10-19 and 2026-10-25, after U81.4): 'Deal 1d6 acid damage per caster level (max 25d6)', 'dealing damage 3 times over 6 seconds'; the 2024-06-06 revision said 1d6, max 10d6. Spells.xml 2d4 + 1 per 2 CL (max CL 10) is the older Builder text and its description says the same, so both engine readings were stale. How the 3 ticks relate to the 1d6/CL is unstated and unchanged (dot not set, D): the dice and max CL are E (compendium) but the per-cast damage total is unverified (up to 3x if each tick rolls), hence ev M for the row. Engine loop 17."},
+  "Necrotic Touch": {"apply": true, "parts": [{"damage": "Negative", "power": "Negative", "base": null, "bonus": [1, 6, 1], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Necrotic_Touch (revision 2026-11-03): 'dealing 2 to 7 points of negative energy damage per caster level' and dice '1d6+1'; the Spells.xml description says '2 to 7 (1d6+1)'. Parts 1d6+3 is the outlier. Engine loop 17."},
+  "Vein Freeze": {"apply": true, "parts": [{"damage": "Cold", "power": "Cold", "base": null, "bonus": [1, 6, 4], "step": null}], "ev": "E", "src": "https://ddocompendium.com/w/Vein_Freeze (revision 2026-10-22, after U81.4): 'dealing 5 to 10 Cold damage per caster level', dice 1d6+4, max 20d6+80; unchanged since 2020-01; the Spells.xml description says '5 to 10' and 'DND Dice 1d6+4'. Parts 1d4+4 (5 to 8) is the outlier. Engine loop 17."},
+  "Horrid Wilting": {"apply": true, "parts": [{"damage": "Negative", "power": "Negative", "base": null, "bonus": [1, 6, 7], "step": null}], "ev": "M", "src": "Lead decision, engine loop 17: the official U81.4 release notes win (1d6+7); compendium 1d8+7 kept as the alternative. https://ddocompendium.com/w/Horrid_Wilting (revision 2026-10-20, after U81.4): 'Deals 8 to 15 damage per caster level' = 1d8+7, max CL 20. The U81.4 release notes (ddo.com, 2026-10-07) say 'For players its damage is now 1d6+7' (8 to 13); no later release (U82 2026-10-13, U82.0.1 2026-10-15) names it, so the later compendium range is used, level M because the two sources disagree on the die (mean 11.5 against 10.5). Spells.xml 1d3+3 (4 to 6, max 20d3+60) is the pre-U81.4 value. Engine loop 17."},
+  "Death Aura": {"apply": true, "parts": [{"damage": "Negative", "power": "Negative", "base": [2, 4, 0], "bonus": [0, 0, 1], "step": 2}], "max_cl": 20, "ev": "D", "src": "Engine loop 18, 2026-12-12, level D after review: the sources CONFLICT and an in-game check would settle it. ddocompendium.com/w/Death_Aura (last edited 2026-10-21; raw wikitext): description '2 to 8 negative energy damage plus 1 additional point per caster level', maxcasterlevel 20, notes 'While the description says caster level, it is actually every 1/2 caster level.'; forum thread 20752 post 279236 (2025-07-24, a player's compiled list): 'Aura deals 1d4/2d4 + 1 per 2 caster lvls/3d4 + 1 per 2 caster lvls negative dmg'; thread 4066 post 276612 (2025-07-21): the in-game tooltip table (CL 22) reads 178-223 = (2d4 + 22) x spell-power factor, (223/178 = 1.25 fits 2d4+22, +1 per CL; per 2 CL would give 2d4+11, 13..19, ratio 1.46): the only first-hand game output is per CL, against the note, the 2025 list and thread 9769 post 119878 (\"1 extra damage per 2 levels\"), which are player or wiki text. An in-game tooltip or combat-log check at a known CL would settle it; the per-2-CL price is kept as the lead decision (Pale Master d9331fac +0.14 % / +0.30 %). Spells.xml (2d4 + 1 per CL, MaxCasterLevel 1) is the Builder text the note contradicts; the same half-per-CL rule is already used for Greater Death Aura (tree_mechanics.json, community-author-15 forum 27493). No release note; the tooltip contradicts: level D. Lesser Death Aura stays 1d4 (no scaling in any source)."},
+  "Fiendish Arpeggio": {"apply": false, "note": "Engine loop 17, not applied (level M, XML kept): Spells.xml parts 2d4 + 1 per 2 CL (max 2d4+10) agree with ddocompendium.com/w/Fiendish_Arpeggio (last revision 2021-12-11: 'dealing 2d4 Fire damage, plus 1 fire damage per 2 caster levels (max 2d4+10)'); only the Spells.xml description says 1d6. The compendium names Fire only while Spells.xml parts price Fire and Sonic (D, unsettled; no release note names it)."},
+  "Iceberg": {"apply": true, "parts": [{"damage": "Cold", "power": "Cold", "base": null, "bonus": [1, 6, 24], "step": null}], "max_cl": 25, "ev": "E", "src": "https://ddocompendium.com/w/Iceberg (revision 2026-10-20, edited after Update 81.4 of 2026-10-07: '25 to 30 Cold damage for every caster level', dice 1d6+24 per CL, max 25d6+600, maxcasterlevel 25; the 2026-10-18 and earlier revisions said 1d6+28, max CL 20, as Spells.xml still does)"},
+  "Thunderstroke": {"apply": true, "parts": [{"damage": "Electric", "power": "Electric", "base": null, "bonus": [1, 6, 24], "step": null}], "max_cl": 25, "ev": "E", "src": "https://ddocompendium.com/w/Thunderstroke (revision 2026-10-19, after Update 81.4: '25 to 30 damage for every caster level', 1d6+24 electricity per CL, max 25d6+600, maxcasterlevel 25; the 2024-06-06 revision said 1d6+28, max CL 20, as Spells.xml still does)"},
+  "Black Dragon Bolt": {"apply": true, "dot": {"interval": 2, "duration": 8}, "ev": "E", "src": "https://ddocompendium.com/w/Black_Dragon_Bolt (revision 2026-10-20): 'Deals 2 to 20 acid damage per caster level ... This damage will reapply 3 additional times over 8 seconds' = 4 applications; Spells.xml 'every 2 seconds for 6 seconds' was priced as 3 (duration / interval)."},
+  "Meteor Swarm": {"apply": true, "hits": 4, "ev": "M", "src": "Spells.xml 'causing 4 spheres ... each meteor deals 1d3+1 Fire damage per caster level ... and 1d2 bludgeoning damage per caster level'; ddocompendium Meteor_Swarm 'four ... chunks of rock ... streak in straight lines toward a target ... explode on impact'. The four meteors land on the selected target.", "note": "Dice unchanged (XML). The compendium's bludgeoning '2 to 3 per CL' (text unchanged since 2021) is not applied."},
+  "Magic Missile": {"apply": true, "max_cl": 25, "ev": "E", "src": "ddocompendium.com/w/Magic_Missile (post-U81.4 revision 2026-10-19) '/maxcasterlevel=25'; Spells.xml 20 predates it (engine fidelity step 2 sources, 1d)", "note": "Max caster level only; dice and missile counts unchanged."},
+  "Force Missiles": {"apply": true, "max_cl": 25, "ev": "E", "src": "ddocompendium.com/w/Force_Missiles (post-U81.4 revision 2026-10-25) '/maxcasterlevel=25'; Spells.xml 12 predates it (engine fidelity step 2 sources, 1d)", "note": "Max caster level only; dice and missile counts unchanged."},
+  "Ice Storm": {"apply": true, "max_cl": 20, "ev": "E", "src": "ddocompendium.com/w/Ice_Storm (post-U81.4 revision 2026-10-21) '/maxcasterlevel=20'; Spells.xml 15 predates it (engine fidelity step 2 sources, 1d)", "note": "Max caster level only; dice and missile counts unchanged."},
+  "Wall of Fire": {"apply": true, "max_cl": 20, "ev": "E", "src": "ddocompendium.com/w/Wall_of_Fire (post-U81.4 revision 2026-10-19) '/maxcasterlevel=20'; Spells.xml 15 predates it (engine fidelity step 2 sources, 1d)", "note": "Max caster level only; dice and missile counts unchanged."},
+  "Nimbus of Light": {"apply": true, "parts": [{"damage": "Light", "power": "Light/Alignment", "base": null, "bonus": [1, 6, 2], "step": null}], "ev": "E", "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Spell Changes): \"Nimbus of Light boosted to 1d6+2 light damage.\" Spells.xml text: '1d6 light damage per caster level'. The per-caster-level reading is stated by the ddocompendium.com Nimbus of Light page (2026-10-22): '1 to 6 + 2 points of light damage per caster level', dice line 'Deals 1d6+2 per caster level, max 25d6+50'. Engine loop 33 U81.x audit."},
+  "Niac's Biting Cold": {"apply": true, "parts": [{"damage": "Cold", "power": "Cold", "base": [1, 6, 0], "bonus": [0, 0, 2], "step": null}], "ev": "E", "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Spell Changes): \"Enervation, Eladar's Electric Surge, Niac's Biting Cold, and Alchemist Concentration spells are being boosted to 1d6 (+2 damage per caster level, max 25 as above, so 50+1d6) and now stack 5 times.\" Spells.xml: 1d6 +1 per caster level, 3 stacks. Stacks and cooldown are in compendium.json. Engine loop 33 U81.x audit."},
+  "Eladar's Electric Surge": {"apply": true, "parts": [{"damage": "Electric", "power": "Electric", "base": [1, 6, 0], "bonus": [0, 0, 2], "step": null}], "ev": "E", "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Spell Changes): \"Enervation, Eladar's Electric Surge, Niac's Biting Cold, and Alchemist Concentration spells are being boosted to 1d6 (+2 damage per caster level, max 25 as above, so 50+1d6) and now stack 5 times.\" Spells.xml: 1d6 +1 per caster level, 3 stacks. Stacks and cooldown are in compendium.json. Engine loop 33 U81.x audit."},
+  "Burning Blood": {"apply": true, "parts": [{"damage": "Acid", "power": "Acid", "base": [1, 6, 0], "bonus": [0, 0, 1], "step": null}, {"damage": "Fire", "power": "Fire", "base": [1, 6, 0], "bonus": [0, 0, 1], "step": null}], "ev": "E", "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Spell Changes): \"Burning Blood now does 1d6 acid+(1 per caster level)/1d6 fire +1(per caster level) up from every other caster level and now stacks 5 times.\" Spells.xml: 2d4 + 1 per 2 caster levels per element. Engine loop 33 U81.x audit."},
+  "Enveloping Swarm": {"apply": true, "parts": [{"damage": "Acid", "power": "Acid", "base": [1, 6, 0], "bonus": [0, 0, 2], "step": null}], "ev": "E", "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Spell Changes): \"Enveloping Swarm now does 1d6+(+2 per caster level) and stacks 5 times.\" Spells.xml: 2d6 + 1d6 per 3 Druid levels. Engine loop 33 U81.x audit."},
+  "Creeping Cold": {"apply": true, "parts": [{"damage": "Cold", "power": "Cold", "base": [1, 6, 0], "bonus": [0, 0, 1], "step": null}], "ev": "E", "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Spell Changes): \"Creeping Cold now does 1d6 + (1 per caster level) and stacks 10 times. 8 second cooldown. duration increased to 16 seconds\". Spells.xml: three phases of 1d4 +2 per 3 caster levels, 12 s. Engine loop 33 U81.x audit.", "dot": {"interval": 2, "duration": 16}},
+  "Greater Creeping Cold": {"apply": true, "parts": [{"damage": "Cold", "power": "Cold", "base": [1, 6, 0], "bonus": [0, 0, 1], "step": null}], "ev": "E", "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Spell Changes): \"Greater Creeping Cold now applies 2 stacks of Creeping Cold instead of it's own effect. 8 second cooldown.\" https://ddocompendium.com/w/Greater_Creeping_Cold (revision 2026-10-24): \"Deals on-going 1d6 (+1 per caster level) cold damage to the target every 2 seconds for 16 seconds. This effect can stack 10 times. Every cast applies two stacks.\" Priced as two instances of the Creeping Cold dice per cast (dot.per_cast 2: damage and the renewal floor duration x per_cast / stacks). Spells.xml: 2d4 phases, 12 s. Engine loop 33 U81.x audit, two-stack application engine loop 34.", "dot": {"interval": 2, "duration": 16, "per_cast": 2}},
+  "Flame Strike": {"apply": true, "parts": [{"damage": "Fire", "power": "Fire", "base": null, "bonus": [1, 6, 5], "step": null, "share": 0.5}, {"damage": "Light", "power": "Light/Alignment", "base": null, "bonus": [1, 6, 5], "step": null, "share": 0.5}], "ev": "E", "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Spell Changes): \"Flame Strike now does Fire and Light Damage instead of fire and bane\". https://ddocompendium.com/w/Flame_Strike (revision 2026-10-22): \"dealing 6 to 11 damage per caster level ... Half the damage is fire. Half is light.\" (1d6+5 per caster level, max CL 20, see max_cl_u814). Spells.xml: 1d6+5 with half Fire and half 'divine' (unresisted) power, priced as Fire only. Each part carries share 0.5 of the 1d6+5 dice. Engine loop 34."},
+  "Reverberate": {"apply": true, "parts": [{"damage": "Sonic", "power": "Sonic", "base": [1, 6, 0], "bonus": [0, 0, 2], "step": null}], "ev": "E", "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Spell Changes): \"Reverberate goes to 1d6 (+2 per caster level, so 50+1d6), but only goes to 4 stacks, (account for fate singer). 5 second cooldown.\" 50 = 2 x 25: the max caster level follows the DoT rule (25) as for Niac's Biting Cold. Spells.xml: 1d10 +1 per 3 caster levels, max CL 18. Engine loop 33 U81.x audit.", "max_cl": 25},
+  "Divine Punishment": {"apply": true, "parts": [{"damage": "Light", "power": "Light/Alignment", "base": null, "bonus": [1, 8, 0], "step": null}], "ev": "E", "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Spell Changes): \"Divine Punishment goes to 1d8 per caster (so 25d8) and its stack size remains the same at 3, 8 second cooldown.\" Spells.xml: 1d6 + 1 per caster level. Engine loop 33 U81.x audit."},
+  "Inflict Moderate Damage": {"apply": true, "parts": [{"damage": "Negative", "power": "Negative", "base": [2, 6, 4], "bonus": [0, 0, 1], "step": null}], "ev": "E", "src": "Spells.xml description: '2d6+4 damage plus 1 per caster level (Maximum caster level 15.) to a construct'. The XML row is a lone BonusDice 2d6+4, which the engine read as per caster level (165 at CL 15, above Critical 72); same shape as Inflict Light Damage (1d6+2 plus 1 per CL). Engine loop 135."},
+  "Heartstopper Poison": {"apply": true, "parts": [{"damage": "Poison", "power": "Poison", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "Spells.xml description: 'dealing 4 to 9 Poison damage per caster level' (= 1d6+3 per CL, same dice and Half Damage save as Molotov Cocktail). The XML row is a lone BaseDice 1d6+3 priced once per cast (6.5 at CL 20, 20x low). Max CL stays the U81.4 value of max_cl_u814 (20; the older Builder text says 15). Engine loop 135."},
+  "Gold Breath": {"apply": true, "parts": [{"damage": "Fire", "power": "Fire", "base": null, "bonus": [1, 6, 3], "step": null}, {"damage": "Bludgeon", "power": "Force", "base": null, "bonus": [1, 6, 3], "step": null}], "ev": "E", "src": "Spells.xml description: '4 to 9 Fire and 4 to 9 Bludgeon damage per caster level, max caster level 20'. The XML row is a lone BaseDice 1d6+3 per part, priced once per cast (20x low). Engine loop 135."},
+  "Prismatic Strike": {"apply": true, "parts": [{"damage": "Fire", "power": "Fire", "base": null, "bonus": [1, 6, 0], "step": null, "share": 0.6667}, {"damage": "Force", "power": "Force", "base": null, "bonus": [1, 6, 0], "step": null, "share": 0.6667}, {"damage": "Electric", "power": "Electric", "base": null, "bonus": [1, 6, 0], "step": null, "share": 0.6667}], "ev": "E", "src": "Spells.xml description: '1d6 per caster level in two of three elements (Fire, Force, or Electric) chosen randomly each time'. The XML lists three parts and the engine summed all three (50 % too much); each part carries share 0.6667 (two of three, expected value). Engine loop 135."},
+  "Elemental Prod": {"apply": true, "parts": [{"damage": "Fire", "power": "Fire", "base": null, "bonus": [1, 6, 0], "step": 2, "share": 0.6667}, {"damage": "Force", "power": "Force", "base": null, "bonus": [1, 6, 0], "step": 2, "share": 0.6667}, {"damage": "Electric", "power": "Electric", "base": null, "bonus": [1, 6, 0], "step": 2, "share": 0.6667}], "ev": "E", "src": "Spells.xml description: '1d6 per caster level in two of three elements (Fire, Force, or Electric) chosen randomly each time'. Same share 0.6667 per part as Prismatic Strike; the XML step 2 (one 1d6 per 2 CL) is kept, the text's 'per caster level' is an open question. Engine loop 135."},
+  "Soundburst SLA": {"apply": true, "max_cl": 20, "ev": "M", "src": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (Masteries and Spell Adjustments): \"All damage spells now have their max caster levels set to 20.\" The SLA casts the Soundburst spell, whose own row reads 20; the SLA row still states the pre-U81.4 15 (Spells.xml text 'Max Caster Level 15'). Engine loop 33 U81.x audit.", "note": "Max caster level only; dice unchanged (1d6 per caster level, as the notes: 'Sound Burst goes from 1d6+1 damage to 1d6 on damage per caster level')."},
+  "Blade Barrier": {"apply": true, "max_cl": 20, "ev": "E", "src": "ddocompendium.com/w/Blade_Barrier (post-U81.4 revision 2026-10-23) '/maxcasterlevel=20'; Spells.xml 15 predates it (engine fidelity step 2 sources, 1d)", "note": "Max caster level only; dice and missile counts unchanged."},
+  "Acid Rain": {"apply": true, "max_cl": 20, "ev": "E", "src": "ddocompendium.com/w/Acid_Rain (post-U81.4 revision 2026-10) '/maxcasterlevel=20'; Spells.xml 15 predates it (engine fidelity step 2 sources, 1d)", "note": "Max caster level only; dice and missile counts unchanged."}
+ },
+ "sr": {
+  "_doc": "Spell resistance check (design 2.4 Q7): p_SR = clamp((21 + CL + spell_penetration - SR)/20, 0.05, 1.0) when the scenario target carries `sr`; CL in the roll follows the 3.5 / DDO spell resistance rule [E rule, D whether DDO adds CL]. No target of the repository carries `sr`, so by default nothing is priced.",
+  "ev": "D"
+ },
+ "zone": {
+  "_doc": "Persistent positional area (priced only with include_zones / static_target). Engine loop 7 audit, 2026-12-08: the text regex spellbook._ZONE lost the bare 'area of effect' (it also matched instant blasts: Soundburst, Cometfall, the four Dragon Breath rows); Fire Storm is an instant blast whose text says 'storm'; Wall of Fire and Earthquake are zones whose text carries no zone word.",
+  "names": {"Spike Growth": "engine loop 16, 2026-12-11 [M]: Spells.xml 'Creates hard and pointed vegetation that injures the feet and legs of enemies that pass over it ... 1d4 piercing damage every 2 seconds'; ddocompendium.com/w/Spike_Growth 15 s ground effect, target Foe / Positional; forum thread 24364 post 340415 (2025-11-26): Grasping Thorns 'is like Spike Growth and Web combined', i.e. both persist on the ground", "Grasping Thorns": "engine loop 16, 2026-12-11 [M]: ddocompendium.com/w/Grasping_Thorns (edited 2026-10-24) target Foe / Positional, 'Standard AOE', 10 s, 1d7 every 2 s; forum thread 24364 post 340415 (2025-11-26) 'it is like Spike Growth and Web combined, but only lasts 6-8 seconds ... can be burned away with fireballs': a persistent ground patch", "Wall of Fire": "ddocompendium.com/w/Wall_of_Fire (fetched 2026-12-08): 'Creates a wall of fire', duration 30 s, 'enemies just passing through the wall'; Spells.xml 'targets within the wall ... The duration is 30 seconds'", "Earthquake": "Spells.xml: 'Enemies within the area of effect ... every three seconds they are knocked down and take 2 to 16 points of damage' (a persistent effect)"},
+  "not_names": {"Cindersmoke": "engine loop 16, 2026-12-11 [M]: ddocompendium.com/w/Cindersmoke (edited 2026-10-22) damage 'to enemies caught within the initial blast', duration 12 s = the blind duration, no tick; Spells.xml 'explodes into fiery cloud dealing ... to enemies struck': one burst, no lingering damage", "Fire Storm": "ddocompendium.com/w/Fire_Storm (fetched 2026-12-08): 'blast[s] an area with searing flame ... to targets in its area', no tick or lingering text; the Spells.xml 'storm area' is the shape", "Prey on Fear": "Spells.xml / tree text: touch-range single target ('Target enemy at touch range takes 1d6+2 Evil Damage per Caster Level'); the words 'Dread Mist zone' only state a bonus condition"},
+  "timing": {
+   "_doc": "Engine loop 41, 2026-12-15: duration (and tick interval when a source states it) of the zones whose compendium row has no dot_duration_s, read online (ddocompendium.com pages fetched 2026-12-15). duration_s: fixed seconds; duration_base_s + per_cl_s x min(CL, cl_cap): scaling duration. A zone absent here, or a field absent, keeps the PARAMS defaults zone_tick_s / zone_duration_s (level D). No source states the tick of Wall of Fire (D default). Engine loop 42: Lightning Motes is priced as one hit per monster (PARAMS zone_pass_through, no tick); Call Lightning Storm strikes every 3 s (C) one random monster (zone.hits). ev is the weakest level of the row, duration_ev / interval_ev per field.",
+   "Acid Fog": {"duration_base_s": 40.0, "per_cl_s": 2.0, "cl_cap": 20, "ev": "E", "src": "https://ddocompendium.com/w/Acid_Fog (read 2026-12-15): '40 Seconds + 2 Seconds per Caster Level', 'Deals 2d6 acid damage every 2 seconds' (interval from the compendium row), save None; the cap of CL 20 is the spell row max CL (Cloudkill page, same text)"},
+   "Cloudkill": {"duration_base_s": 40.0, "per_cl_s": 2.0, "cl_cap": 20, "interval_s": 2.0, "ev": "C", "duration_ev": "E", "interval_ev": "C", "src": "https://ddocompendium.com/w/Cloudkill (read 2026-12-15): 'Duration 40 Seconds + 2 Seconds per Caster Level', max CL 20; interval: ddowiki.com/page/Cloudkill as summarised by a web search 2026-12-15 (no initial tick, a creature must stay in the cloud about 2 seconds before taking damage); ddowiki.com itself answered HTTP 403, so the 2 s is C (to re-confirm when ddowiki.com can be read)"},
+   "Wall of Fire": {"duration_s": 30.0, "ev": "E", "src": "https://ddocompendium.com/w/Wall_of_Fire (read 2026-12-15): duration 30 Seconds; no tick interval on the page"},
+   "Lightning Motes": {"duration_s": 16.0, "ev": "M", "duration_ev": "M", "interval_ev": "D", "src": "https://ddocompendium.com/w/Lightning_Motes (read 2026-12-15): duration '2d7+8 Seconds', mean 16; no tick interval on the page"},
+   "Call Lightning Storm": {"duration_base_s": 0.0, "per_cl_s": 3.0, "cl_cap": 20, "ev": "C", "src": "https://ddocompendium.com/w/Call_Lightning_Storm (read 2026-12-15): '3 Seconds per Caster Level', Max Caster Level 20, 'randomly strikes nearby enemies', no interval on the page; interval: ddowiki.com/page/Call_Lightning_Storm as summarised by a web search 2026-12-15 (random enemies 'every ~3 seconds'), ddowiki.com itself unreadable (HTTP 403), so C (engine loop 42)", "interval_s": 3.0, "duration_ev": "E", "interval_ev": "C"}
+  },
+  "hits": {"_doc": "Engine loop 42, 2026-12-15: monsters of a pack that one tick of a zone priced by zone_pack reaches, for the zones that do not hit every monster on every tick (default: every monster). per_tick: monsters per tick, capped at the pack size. part / every_s: only the damage part of that element is struck on per_tick monsters once per every_s seconds (the dot interval prices the rest).", "Call Lightning Storm": {"per_tick": 1, "ev": "C", "src": "https://ddocompendium.com/w/Call_Lightning_Storm (read 2026-12-15): the storm 'randomly strikes nearby enemies with bolts of lightning', no count per strike; ddowiki.com/page/Call_Lightning_Storm via a web search summary 2026-12-15: random enemies every ~3 seconds, i.e. one bolt on one random enemy per strike (C)"}, "Storm of Vengeance": {"part": "Electric", "per_tick": 1, "every_s": 4.0, "ev": "E", "src": "https://ddocompendium.com/w/Storm_of_Vengeance (read 2026-12-15): 'Every 4 seconds, a random enemy within the storm takes 1d6+6 electricity damage for every caster level'; the acid rain ticks every 2 s on every enemy in the storm. part: the element priced as one random monster per every_s seconds, the other parts tick on the whole pack"}},
+  "save": {
+   "_doc": "Engine loop 41, 2026-12-15: saving throw of a zone tick priced by zone_pack when Spells.xml states none that halves. It goes through the existing save pricing (formula.resolve_save_chance, target_save_chance / save_chance_default, 'Half' types only): nothing new. Zones whose Spells.xml row already halves (Lightning Motes, Call Lightning Storm, Earthquake, Storm of Vengeance, Evard's: Reflex half) keep it; Wall of Fire's 'Half Damage first tick' is applied to the first tick only (options._option_damage).",
+   "Cloudkill": {"type": "Half Damage", "versus": "Fortitude", "ev": "E", "src": "https://ddocompendium.com/w/Cloudkill (read 2026-12-15): 'Successful Fortitude saves reduces the Constitution and Acid damage by half'. The Spells.xml row says 'Low HD Death' (the instant kill of 3 HD or fewer, not modelled)"}
+  },
+  "ev": "M",
+  "src": "text audit, engine loop 7, 2026-12-08"
+ },
+ "aoe_hits_regex": "radius|\\barea\\b|\\bcone\\b|all enemies|all creatures|enemies (in|within)|nearby|arcs? to|splash|every foe|to all|around it|around (?:the )?(?:target|point)|\\bsphere\\b|\\bball of\\b|\\bburst\\b|\\bbreath\\b|\\bspray\\b|multiple targets|in (?:its|your) path|\\baoe\\b",
+ "ki_spells": {
+  "names": {"Ki Bolt": 10, "Incinerating Wave": 18},
+  "ev": "M",
+  "ev_by_name": {"Ki Bolt": "E", "Incinerating Wave": "M"},
+  "src": "ddocompendium.com Ki_Bolt_(Spell) 'costs 10 Ki, no SP' (data/spells/compendium.json, rev 2026-10-24); Incinerating_Wave_(Spell) 'costs 18 Ki, no SP' (rev 2026-12-06)",
+  "note": "2026-12-08 [E]: Sacred Fist ki spells spend Ki, not Spell Points; _sp_cost charges them 0 SP (metamagic SP included: Quicken on a ki spell has no source, ki.py 'Quicken on ki spells (cost unknown)'). The Ki pool is only modelled by the ki engines (ddoengine/ki.py); a non-ki engine that owns one of these spells prices the cast with cooldown only, and reports the Ki cost in the option's 'ki' field, which nothing reads yet: the Ki pool is an unmodelled resource on the spells path (listed in rotation 'unmodelled')"
+ },
+ "aoe_regex_note": "2026-12-08 [M, text regex]: 'multiple targets' added so the cost rule and aoe_hits_regex agree; 32 Spells.xml texts say it, but only four of them are damage rows of data/spells/spells.json (the Inflict ... Wounds, Mass spells), and all four have compendium SP rows, so no price moves. Incinerating Wave is level M: its ddocompendium page predates the U81.4 SP rules, Ki Bolt's is current [E]. Fixed in engine loop 6, 2026-12-08: the '\\b' of 'area' / 'cone' in both regexes was a JSON backspace (the file held a single backslash) and never matched; now written '\\\\b'. 22 spell rows change class and all are real area spells (the spells notes, table of the regex fix); no exclusion list needed",
+ "aoe_hits_regex_note": "round 7: regex that decides whether n_targets multiplies a spell. It extends aoe_regex (kept unchanged because the U81.4 SP-cost rule 'single-target spells cost level + 1' also reads it) with 'around it', 'sphere', 'ball of', 'burst', 'breath', 'spray'; engine loop 140 adds the word AoE (Arcane Tempest, Curative Admixture Inflict Serious and Critical Wounds): 24 area spells (Fireball, Cone of Cold, Burning Hands, Acid Spray, breath weapons, Delayed Blast Fireball) were not multiplied by n_targets [M, text regex]",
+ "flat_damage_cap": {
+  "_doc": "Spells whose text states a flat maximum on the BASE damage (before spell power, crit and saves), independent of the caster-level ceiling that Epic / Legendary Knowledge lifts (round 8, audit F9). Harm: 'dealing 10 points of damage per caster level. (Maximum damage 150.)' (Spells.xml; max CL 15 x 10): at CL 28 the uncapped row priced 230 base, a 53 % excess, and the Positive Spell Power row of a healer cleric (df77d066) turned it into 12,004 DPS from Harm alone. The element tag (Positive) is kept: the XML tag says Positive, the text negative energy, and that conflict is not decidable here (src#maint-notes-damage).",
+  "names": {
+   "Harm": {
+    "max_base": 150.0,
+    "ev": "E",
+    "src": "Spells.xml description: 'Maximum damage 150'"
+   }
+  }
+ },
+ "sla_overrides": {
+  "_doc": "U81.4 values for the Spell Like Ability rows of slas.json (derived from the Builder XML, which keeps the pre-U81.4 numbers); matched by the exact 'enh' key, applied by tables.tables() after the dice overrides. ev E = the ddocompendium.com page of the SLA states the number. Engine loop 33 U81.x audit, 2026-12-14. A row may set max_cl, cooldown and sp (spell points per cast; engine loop 71, 2026-12-15).",
+  "rows": [
+   {
+    "enh": "Magus of the Eclipse: Full Moon's Magic / Moon's Shadow",
+    "sp": 40.0,
+    "ev": "C",
+    "src": "https://ddocompendium.com/w/Moon%27s_Shadow_(SLA) (oldid 211412, edited 1 Apr 2024, fetched 2026-12-15): Cost 40 Spell Points, Cooldown 18 seconds; https://ddocompendium.com/w/Moon%27s_Shadow (enhancement, 2021-11-06 and 2024-03-04): EnhancementSLA '18 Seconds, 40 Spell Points'; the Builder XML description (MagusOfTheEclipse.tree.xml) also says 'Cost: 40 Spell Points' while its SpellInfo row, hence slas.json, carries 20. Engine loop 70 research, docs/engine-loop/2026-12-16-open-model-items.md."
+   },
+   {
+    "enh": "Spellsinger: Spell Like Ability II / Reverberate",
+    "max_cl": 25.0,
+    "cooldown": 5.0,
+    "ev": "E",
+    "src": "https://ddocompendium.com/w/Reverberate (11 Oct 2026): 'up to caster level 25', 'Cooldown 5 seconds'; https://ddocompendium.com/w/Reverberate_(Spellsinger) (11 Oct 2026): EnhancementSLA '5 Seconds, 10 Spell Points'; U81.4 notes: 'Reverberate ... 5 second cooldown'. slas.json (Builder XML) had max CL 18 and 9 s."
+   },
+   {
+    "enh": "Stormsinger: Spell Like Ability II / Reverberate",
+    "max_cl": 25.0,
+    "ev": "E",
+    "src": "https://ddocompendium.com/w/Reverberate (11 Oct 2026): 'up to caster level 25'. Cooldown stays 9 s: https://ddocompendium.com/w/Reverberate_(Stormsinger) (8 Nov 2026) EnhancementSLA '9 Seconds, 10 Spell Points', pinned by TestSlaCooldownsVerified. slas.json (Builder XML) had max CL 18."
+   }
+  ]
+ }
+}

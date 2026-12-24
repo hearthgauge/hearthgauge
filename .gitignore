@@ -1,0 +1,21 @@
+/data/ddobuilder/
+/data/cache/
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+/build/
+*.sqlite
+/node_modules/
+.wrangler/
+# Tables written on your machine by tools/rebuild_tables.py (computed from the DDO Builder data, which has no licence)
+/data/spells/spells.json
+/data/spells/slas.json
+/data/spells/dice_conflicts.json
+/data/actives/parsed_actives.json
+/data/leveling/cc-sources.json
+/data/sustain/sources.json
+# Run-time folders of the generator and the agent
+/data/generated/
+/data/agent/

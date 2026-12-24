@@ -1,0 +1,26 @@
+{
+ "_doc": "Observed anchors of the monster model (ddoengine/monsters.py). tools/build_monsters.py --check verifies each anchor against the research files it cites and the PARAMS defaults against the values derived here. ASCII only.",
+ "version": 1,
+ "hp_level": 34,
+ "hp_observations": [
+  {"id": "community-author-47", "hp": 1400000, "source": "forum thread 23069 (community-author-47, ~1.4M), src#maint-dps-ground-truth section 2", "needle_file": "src#maint-dps-ground-truth", "needle": "1.4M"},
+  {"id": "legendary_raid_boss_file", "hp": 1500000, "source": "data/targets/legendary_raid_boss.json (Drakmoon 1.5-1.76M)", "needle_file": "data/targets/legendary_raid_boss.json", "needle": "1500000"},
+  {"id": "community-author-34_expy", "hp": 1576906, "source": "Experiment Y 1,576,906 HP (community-author-34 56 s test), src#maint-dps-ground-truth 144", "needle_file": "src#maint-dps-ground-truth", "needle": "1,576,906"},
+  {"id": "drakmoon", "hp": 1630000, "source": "forum thread 23069 (Drakmoon 1.5-1.76M, midpoint)", "needle_file": "src#maint-dps-ground-truth", "needle": "1.5-1.76M"},
+  {"id": "community-author-35_expy", "hp": 1650000, "source": "community-author-35 1.6-1.7M, src#maint-dps-ground-truth 131 (midpoint)", "needle_file": "src#maint-dps-ground-truth", "needle": "1.6M / 23 s"},
+  {"id": "ettin", "hp": 1700000, "source": "data/targets/ettin_test.json (1.6-1.78M)", "needle_file": "data/targets/ettin_test.json", "needle": "1700000"},
+  {"id": "horde_giant_lower_bound", "hp": 2000000, "source": "forum thread 30652 post 439375 ('2mil+', lower bound)", "needle_file": "data/targets/horde_giant.json", "needle": "2000000"},
+  {"id": "worm", "hp": 2800000, "source": "worm 2.8M observation, src#maint-dps-ground-truth 25", "needle_file": "src#maint-dps-ground-truth", "needle": "2.8M"}
+ ],
+ "damage_point": {
+  "level": 34, "skull": 10, "base_per_hit": 36000, "prr": 300, "after_prr": 9000, "content": "raid",
+  "source": "forum thread 7714 post 188290 ('R10 raid mobs hit for 36k base (9k after 300 PRR)')",
+  "needle_file": "src#maint-round7-audit-ground-truth", "needle": "36k base"
+ },
+ "wiki_facts": [
+  {"fact": "casual CR and DC scaled down two levels", "file": "src#wiki-Difficulty", "needle": "scaled down two levels", "evidence": "E"},
+  {"fact": "DR effectiveness normal 50, hard 75", "file": "src#wiki-Difficulty", "needle": "Enemy Damage Reduction is 75% effective", "evidence": "E"},
+  {"fact": "reaper +1.5 saves per skull", "file": "src#wiki-Reaper_difficulty", "needle": "+1.5 to saves per skull", "evidence": "C"},
+  {"fact": "most monsters have no fortification", "file": "src#wiki-Fortification", "needle": "Most monsters don't have fortification", "evidence": "M"}
+ ]
+}

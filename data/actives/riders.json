@@ -1,0 +1,99 @@
+{
+ "version": 1,
+ "note": "Curated per-hit riders of trees whose text carries the dice but no structured effect (read by procs._curated_riders). interval_d rows are counted in proc_dps_interval['lo'] as zero. 2026-12-06.",
+ "rows": [
+  {
+   "id": "law_of_the_divine",
+   "name": "Divine Crusader: Law of the Divine",
+   "owned_when": {
+    "tree_item": [
+     "Divine Crusader",
+     "Divine Crusader: Law of the Divine"
+    ],
+    "requires_feat_or_item": {
+     "feat": "Embodiment of Law",
+     "items": [
+      "Bulwark of True Law",
+      "Legendary Bulwark of True Law",
+      "Tira's Splendor",
+      "Tira's Splendor (Craftable)"
+     ]
+    }
+   },
+   "dice": {
+    "n": 1,
+    "s": 6,
+    "flat": 0
+   },
+   "per_level_above": 20,
+   "damage_type": "Law",
+   "scaling": {
+    "stat": "maxpower",
+    "pct": 200.0,
+    "stated": true
+   },
+   "trigger": {
+    "kind": "on_hit",
+    "p": null,
+    "icd_s": null
+   },
+   "mitigation": "mrr",
+   "uptime": 1.0,
+   "interval_d": true,
+   "levels": {
+    "amount": "E",
+    "trigger": "D",
+    "scaling": "E",
+    "mitigation": "D"
+   },
+   "source": "DivineCrusader.tree.xml:1162-1166 Law of the Divine: 'If you had the Embodiment of Law feat, you now deal an extra 1d6 Law damage on each attack per Epic or Legendary level, scaling with 200% Melee or Ranged Power'",
+   "notes": [
+    "dice 1d6 x (character level - 20) [E text, epic levels start at 21]; 'on each attack' read as every weapon hit including doublestrike repeats [M]",
+    "trigger semantics unconfirmed (ddowiki Embodiment_of_Law / Divine_Crusader: no retrievable text, HTTP 429 on 2026-12-06, and the cached Divine_Crusader page has no enhancement text): reported as the upper reading, with 0 as the lower end of proc_dps_interval [D]",
+    "[E] DivineCrusader.tree.xml: 'You gain the Embodiment of Law feat if you didn't have it already. If you had the feat, you now deal...': the damage needs the feat from another source (Epic Destiny Feat, Epic.class.xml:1349, or an item granting it: Bulwark of True Law, Tira's Splendor); the tree's own grant alone gives no damage (2026-12-06)"
+   ]
+  },
+  {
+   "id": "dark_imbuement",
+   "name": "Shadowdancer: Dark Imbuement",
+   "owned_when": {
+    "tree_item": [
+     "Shadowdancer",
+     "Shadowdancer: Epic Strike Upgrade I"
+    ],
+    "selection": "Dark Imbuement"
+   },
+   "dice": {
+    "n": 0,
+    "s": 6,
+    "flat": 0
+   },
+   "dice_per_sneak_die": true,
+   "damage_type": "Untyped",
+   "scaling": {
+    "stat": "maxpower",
+    "pct": 100.0,
+    "stated": false
+   },
+   "trigger": {
+    "kind": "on_hit",
+    "p": null,
+    "icd_s": null
+   },
+   "mitigation": "none",
+   "uptime": 1.0,
+   "interval_d": true,
+   "levels": {
+    "amount": "E",
+    "trigger": "M",
+    "scaling": "D",
+    "mitigation": "D"
+   },
+   "source": "data/cache/trees.json :: Shadowdancer: Epic Strike Upgrade I / Dark Imbuement: 'When you activate your Shadowdancer Epic Strike, you imbue your weapons and spells with Evil energies for 10 seconds. You deal 1d6 per Sneak Attack Dice in Untyped damage on hit (scaling with Melee or Ranged Power)'",
+   "notes": [
+    "uptime = min(1, 10 s duration / 8 s Epic Strike cooldown) = 1 if the Epic Strike is fired on cooldown (it is in the rotation of such builds) [E text, D usage]",
+    "the percentage of Power is not stated: 100 % assumed [D]; reported as the upper reading with 0 as the lower end of proc_dps_interval"
+   ]
+  }
+ ]
+}

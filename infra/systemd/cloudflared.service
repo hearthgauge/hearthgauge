@@ -1,0 +1,48 @@
+# Outbound-only Cloudflare Tunnel to the gateway on 127.0.0.1:8080. No inbound port is opened.
+# Config: /etc/cloudflared/config.yml (rendered from infra/cloudflared/config.yml.tmpl). The tunnel credentials JSON stays in the
+# 0700 secrets directory and reaches the service as a systemd credential. Enabled only once that file exists (owner step).
+[Unit]
+Description=Cloudflare Tunnel
+Wants=network-online.target
+After=network-online.target hearthgauge-api.service
+ConditionPathExists=/etc/hearthgauge/secrets/tunnel-credentials.json
+ConditionPathExists=/etc/cloudflared/config.yml
+
+[Service]
+Type=simple
+User=cloudflared
+Group=cloudflared
+LoadCredential=tunnel-credentials.json:/etc/hearthgauge/secrets/tunnel-credentials.json
+ExecStart=/usr/bin/cloudflared --no-autoupdate --config /etc/cloudflared/config.yml tunnel run
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=0
+
+MemoryMax=256M
+TasksMax=128
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+ReadOnlyPaths=/etc/cloudflared
+
+[Install]
+WantedBy=multi-user.target

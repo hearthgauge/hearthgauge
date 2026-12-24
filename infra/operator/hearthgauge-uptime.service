@@ -1,0 +1,9 @@
+# User unit for the OPERATOR machine (not the server). Install: cp infra/operator/hearthgauge-* ~/.config/systemd/user/ ; edit the paths and URL ;
+#   systemctl --user daemon-reload ; systemctl --user enable --now hearthgauge-uptime.timer hearthgauge-backup-pull.timer
+[Unit]
+Description=External uptime check of the API (alerts after 2 failures)
+
+[Service]
+Type=oneshot
+EnvironmentFile=-%h/.config/hearthgauge/alert.env
+ExecStart=/usr/bin/python3 -I %h/hearthgauge/infra/monitor/check_uptime.py --url https://API-HOSTNAME-HERE/healthz --backup-dir %h/hearthgauge-backups

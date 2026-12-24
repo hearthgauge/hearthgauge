@@ -1,0 +1,66 @@
+{
+ "version": 1,
+ "date": "2026-11-29",
+ "policy_default": "cheap",
+ "doc": "Universal consumables baseline of the leveling score (ddoengine/consumables.py): what EVERY build is assumed to use while leveling, whatever its class. Purchasable or looted, no crafting level needed. Every number is {v, ev, src, range}; ev is E exact (game data of the repository), M modelled, C community, D default (a hypothesis with a sweep range). The repository holds NO price table, NO Spell Point potion row and NO wand or scroll rows (items.json has equippable items only): the amounts of the cure line come from spells.json dice (E), the item clickies from the Builder item files (E: the item, its slot, its minimum level, its caster level, its charges), every usage rate is D. Policy 'cheap' is the default (affordable at every level by a character with no crafting level); 'rich' multiplies the usage rates and adds a clickie slot. The module reports units per pull, never a gold price (none is sourced).",
+ "params": {
+  "pull_s": {"v": 30.0, "ev": "D", "src": "sustain.PARAMS fight_s and leveling_plan pull_s: one pull lasts 30 s", "range": [20.0, 60.0]},
+  "potion_uses_per_pull": {"v": 0.5, "ev": "D", "src": "sustain.PARAMS potions_per_pull (src#maint-round7-audit-leveling K5 baseline floor): one vendor cure potion per two pulls", "range": [0.25, 1.0]},
+  "wand_uses_per_pull": {"v": 0.5, "ev": "D", "src": "same rate as potions: a wand or scroll of the cure line is used instead of a second potion", "range": [0.0, 1.0]},
+  "sp_potion_uses_per_pull": {"v": 0.5, "ev": "D", "src": "one Spell Point restorative per two pulls (forum thread 373 lists 'Spell point refillers' among the consumables a solo build carries); no item row in the repository", "range": [0.0, 1.0]},
+  "sp_potion_frac_of_pool": {"v": 0.10, "ev": "D", "src": "an SP restorative gives back a tenth of the pool (scales with the character; no amount in the repository)", "range": [0.05, 0.25]},
+  "sp_potion_min": {"v": 20.0, "ev": "D", "src": "floor of one SP restorative at the lowest levels", "range": [10.0, 60.0]},
+  "item_buff_uses_per_rest": {"v": 3.0, "ev": "D", "src": "scrolls or wand charges of a self-buff carried per rest interval (cheap policy)", "range": [1.0, 6.0]},
+  "umd_dc_base": {"v": 10.0, "ev": "D", "src": "Use Magic Device DC of a scroll or wand of a spell outside the class list = base + per spell level x spell level; the DDO UMD table is not in the repository", "range": [5.0, 20.0]},
+  "umd_dc_per_spell_level": {"v": 3.0, "ev": "D", "src": "see umd_dc_base", "range": [1.0, 5.0]},
+  "clickie_finite_rests": {"v": 5.0, "ev": "D", "src": "a clickie with a charge pool that never refills (items.json amount [CL, max charges, 0]) is spread over this many rest intervals", "range": [2.0, 10.0]},
+  "clickie_slots_heal": {"v": 1, "ev": "D", "src": "one trinket-slot healing clickie (Trinket slot is free in the leveling kit of every build)", "range": [0, 1]},
+  "clickie_slots_buff": {"v": 1, "ev": "D", "src": "one goggles or belt buff clickie (the Cannith kit leaves a ring slot to the clickie)", "range": [0, 2]},
+  "item_buff_slots": {"v": 2, "ev": "D", "src": "scrolls or wand charges carried for self-buffs: at most this many distinct buffs are kept up from them (a character does not read eight scrolls per pull); chosen in the order of item_buffs.spells", "range": [1, 4]},
+  "buff_uptime_min": {"v": 0.5, "ev": "D", "src": "an item buff counts as a scenario buff (on for the whole pull) when its expected uptime reaches this", "range": [0.3, 0.9]},
+  "rich_mult": {"v": 2.0, "ev": "D", "src": "policy 'rich': usage rates of potions, wands, SP restoratives and item buffs are multiplied by this", "range": [1.5, 4.0]},
+  "pulls_per_rest": {"v": 10.0, "ev": "D", "src": "leveling_par PARAMS pulls_needed_hard: pulls between two rests (a shrine rest refills HP and SP, so it is already the length of the K6 horizon and is not added again)", "range": [4.0, 12.0]},
+  "buff_duration_s_per_cl": {"v": 60.0, "ev": "D", "src": "leveling_plan DURATION: self-buffs last one minute per caster level (Spells.xml durations are not parsed); the clickie / scroll caster level comes from the item", "range": [30.0, 120.0]}
+ },
+ "cure_tiers": {
+  "ev": "D",
+  "src": "sustain/sources.json potions.tiers: character-level thresholds of the vendor cure potion tiers (D); the amount of each tier is the dice of the spell in spells.json at caster level = min(character level, the spell's maximum caster level) (E), without spell power (a potion carries none), healing amplification applies (wiki Healing amplification)",
+  "tiers": [
+   {"min_level": 1, "spell": "Cure Light Wounds", "spell_level": 1},
+   {"min_level": 6, "spell": "Cure Moderate Wounds", "spell_level": 2},
+   {"min_level": 11, "spell": "Cure Serious Wounds", "spell_level": 3},
+   {"min_level": 16, "spell": "Cure Critical Wounds", "spell_level": 4}
+  ]
+ },
+ "power_potions": {
+  "ev": "D",
+  "src": "Long Lasting Potion of N Melee / Ranged / Universal Spell Power exist in SelfAndPartyBuffs.xml (E for the name and the amount N); the character level from which a tier is affordable is D; one potion lasts the whole quest (uptime 1 over the rest interval, D)",
+  "tiers": [
+   {"min_level": 5, "n": 10},
+   {"min_level": 10, "n": 12},
+   {"min_level": 15, "n": 15}
+  ],
+  "by_kind": {"melee": "Long Lasting Potion of {n} Melee Power", "ranged": "Long Lasting Potion of {n} Ranged Power", "caster": "Long Lasting Potion of {n} Universal Spell Power"}
+ },
+ "item_buffs": {
+  "ev": "D",
+  "src": "scrolls and wands of these self-buffs, usable by a class that casts them or with Use Magic Device; the spell must be in SelfAndPartyBuffs.xml so that stats.py can apply it as a scenario buff",
+  "spells": ["Displacement", "Haste", "Greater Heroism", "Heroism", "Shield", "Mage Armor", "Barkskin", "Blur"]
+ },
+ "clickies": {
+  "ev": "E",
+  "src": "Builder item files (data/cache/items.json, effect type ItemClickie, atype SLA, amount [caster level, max charges, charges per rest]); the chosen item must be wearable at the level (min_level) and in a slot the kit leaves free. A charge pool with 0 per rest is a finite pool (see clickie_finite_rests).",
+  "heal": [
+   {"spell": "Cure Critical Wounds, Mass", "items": ["Medium Shard Trinket", "Sapphire of the Twelve"]},
+   {"spell": "Cure Serious Wounds", "items": ["Small Shard Trinket"]},
+   {"spell": "Heal", "items": ["Topaz of the Twelve"]},
+   {"spell": "Cure Light Wounds", "items": ["Curative Cloak"]}
+  ],
+  "buff": [
+   {"spell": "Haste", "items": ["Goggles of Time-Sensing", "Epic Goggles of Time-Sensing", "Legendary Goggles of Time-Sensing"]},
+   {"spell": "Greater Heroism", "items": ["Planar Lariat", "Planar Gird"]},
+   {"spell": "Shield", "items": ["Sapphire Studded Buckles", "Mystic Belt", "Goggles of Shielding"]},
+   {"spell": "Nightshield", "items": ["Cranium Sphere"]}
+  ]
+ }
+}

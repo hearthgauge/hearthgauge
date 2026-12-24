@@ -1,0 +1,28 @@
+{
+ "classes": {
+  "alignment_restriction": "An alignment the classes do not allow.",
+  "bab_requirement": "A feat whose only requirement is a base attack bonus of 8 or more, in the place of a level 1 standard feat.",
+  "class_level_requirement": "A feat whose benefit needs a class level share the build lacks (Knowledge of Battle needs half the heroic levels in Favored Soul).",
+  "duplicate_feat": "A second copy of a feat that can be taken once.",
+  "feat_prerequisite": "A feat whose only requirement is another feat the build does not have, in the place of a level 1 standard feat.",
+  "slot_overflow": "One more standard feat than the slots of a level allow."
+ },
+ "covered_codes": [
+  "feat.prereq",
+  "alignment.invalid",
+  "feat.class_threshold",
+  "feat.dupes",
+  "feat.slot_missing"
+ ],
+ "detection_rule": "a violation with the expected code and the mutated subject that the unmodified build did not report (slot overflow: the count of the expected code rises)",
+ "doc": "Pre-registration of the rule-check mutation test. Classes and thresholds are proposed here and frozen only after the owner approves them; the run happens once and writes results.json read-only. Aggregates only, no build content.",
+ "false_alarm_rule": "unmodified builds flagged on a covered code at error severity, reported as an upper bound",
+ "frozen": false,
+ "schema": 1,
+ "status": "proposed",
+ "thresholds": {
+  "detection_min": 0.95,
+  "flagged_unmodified_max": 0.02,
+  "informational_wording_above": 0.05
+ }
+}

@@ -1,0 +1,71 @@
+# Engine worker (template unit: hearthgauge-worker@1, hearthgauge-worker@2 ...).
+# Long-lived: pulls one job at a time from the spool, recycles itself after ~500 jobs or ~400 MB RSS (systemd restarts it).
+# Sandboxed: dedicated user, no network at all, read-only release tree, writes only to the spool, bounded CPU and memory.
+# The worker never sees a credential. Names, paths and users follow the gateway contract (spool, ddospool group).
+# Wants= and After= (not Requires=): restarting the API during a deploy must not restart the workers.
+[Unit]
+Description=Engine worker %i
+Wants=hearthgauge-api.service
+After=network-online.target hearthgauge-api.service
+
+[Service]
+Type=simple
+User=ddoworker
+Group=ddoworker
+SupplementaryGroups=ddospool
+WorkingDirectory=/srv/hearthgauge/current
+# PYTHON_BIN: 3.11 on Debian 12; provision.sh --role staging writes /etc/hearthgauge/python.env for Ubuntu 24.04 (3.12).
+Environment=PYTHON_BIN=/usr/bin/python3.11
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=-/etc/hearthgauge/python.env
+# -I ignores the working directory and PYTHONPATH: the entry script puts the release root on sys.path itself.
+ExecStartPre=/usr/bin/env ${PYTHON_BIN} -I /srv/hearthgauge/current/worker/worker_main.py --selfcheck-only
+ExecStart=/usr/bin/env ${PYTHON_BIN} -I /srv/hearthgauge/current/worker/worker_main.py --spool /run/hearthgauge/spool --id %i
+Restart=always
+RestartSec=1
+# Start-up warm-up (worker/warmup.py): before its first job the worker computes the public sample builds, for at most HEARTHGAUGE_WARMUP_S seconds
+# (default 20, 0 = none). It beats from the first second, so the gateway sees it alive; a job that arrives meanwhile is taken by the other worker or
+# waits. Type=simple has no start timeout to hold; deploy.sh's health check waits 30 x 2 s, more than the budget plus the start (about 25 s).
+Environment=HEARTHGAUGE_WARMUP_S=20
+
+# resource bounds (estimates: two workers on 2 vCPU; tune after the load smoke run)
+CPUQuota=100%
+MemoryMax=1G
+TasksMax=32
+RuntimeMaxSec=6h
+LimitNOFILE=1024
+
+# sandbox
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0007
+ReadOnlyPaths=/srv/hearthgauge
+# '-' : the spool is created at boot by tmpfiles.d (infra/tmpfiles/hearthgauge.conf), and the unit is ordered After= the API; a missing path must not fail with 226/NAMESPACE.
+ReadWritePaths=-/run/hearthgauge/spool
+InaccessiblePaths=/etc/hearthgauge/secrets /var/lib/hearthgauge
+
+[Install]
+WantedBy=multi-user.target

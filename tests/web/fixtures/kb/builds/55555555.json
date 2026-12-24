@@ -1,0 +1,48 @@
+{
+ "schema": 1,
+ "kind": "build",
+ "build": {
+  "id": "55555555",
+  "name": "Synthetic Claim Barbarian",
+  "author": "TestAuthorFive",
+  "author_url": null,
+  "source_url": "https://forums.ddo.com/index.php?threads/synthetic-claim-barbarian.0000002/",
+  "source_kind": "forum",
+  "race": "Human",
+  "classes": [
+   {
+    "name": "Barbarian",
+    "levels": 19
+   },
+   {
+    "name": "Fighter",
+    "levels": 1
+   }
+  ],
+  "split": "19 Barbarian / 1 Fighter",
+  "written_for_update": null,
+  "update_unknown": true,
+  "created": "2026-10-30",
+  "edited": null,
+  "last_touched": "2026-10-30",
+  "copied_on": "2026-11-20",
+  "level": "A",
+  "level_word": "Claimed by the author",
+  "group": null,
+  "group_basis": "none",
+  "categories": [],
+  "fresh": true,
+  "updates_since": 1,
+  "match_key": "human|barbarian:19+fighter:1"
+ },
+ "detail": {
+  "model": null,
+  "sheet": null,
+  "claim": {
+   "quote": "clears reaper 5 solo with this setup"
+  },
+  "gear_lines": null,
+  "gear_source": null,
+  "input_quality": null
+ }
+}

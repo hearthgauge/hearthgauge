@@ -1,0 +1,295 @@
+{
+ "doc": "Pre-registered units of the rank-agreement test. Anonymised: no handle, no URL, no note; numeric sheet inputs only. No model output is stored here. One unit is one independent author.",
+ "schema": 1,
+ "selection_note": "Every unit was already in the benchmark file when the skull errors of the engine were printed, so none was selected before a model output existed (added_before_freeze_blind is false). Units added later with true are the blind ones.",
+ "units": [
+  {
+   "added_before_freeze_blind": false,
+   "calibration_basis": [
+    "benchmark_calibrate_flag"
+   ],
+   "claim": {
+    "bound": "lower",
+    "context": "solo_current",
+    "demonstrated": true,
+    "demonstration": "statement",
+    "kind": "solo_reaper_skulls",
+    "value": 8
+   },
+   "consent": false,
+   "engine": "melee-swf",
+   "engine_family": "melee",
+   "era": "pre-U81.4",
+   "exclusion": null,
+   "in_calibration": true,
+   "path": "declared_sheet",
+   "pipeline_build": null,
+   "sheet": {
+    "ac": 172,
+    "dodge": 34,
+    "doublestrike": 103,
+    "fortification": 156,
+    "hp": 3316,
+    "level": 34,
+    "melee_power": 354,
+    "mrr": 70,
+    "prr": 152
+   },
+   "unit_id": "U01"
+  },
+  {
+   "added_before_freeze_blind": false,
+   "calibration_basis": [],
+   "claim": {
+    "bound": "lower",
+    "context": "solo_current",
+    "demonstrated": false,
+    "demonstration": "statement",
+    "kind": "solo_reaper_skulls",
+    "value": 10
+   },
+   "consent": false,
+   "engine": "caster",
+   "engine_family": "caster",
+   "era": "pre-U81.4",
+   "exclusion": "sheet incomplete: prr not published",
+   "in_calibration": false,
+   "path": "declared_sheet",
+   "pipeline_build": null,
+   "sheet": {
+    "hp": 4000,
+    "level": 32,
+    "mrr": 140,
+    "mrr_cap": 145,
+    "spell_dc": 131,
+    "spell_power": 1300
+   },
+   "unit_id": "U02"
+  },
+  {
+   "added_before_freeze_blind": false,
+   "calibration_basis": [
+    "benchmark_calibrate_flag"
+   ],
+   "claim": {
+    "bound": "lower",
+    "context": "solo",
+    "demonstrated": true,
+    "demonstration": "statement",
+    "kind": "solo_reaper_skulls",
+    "value": 6
+   },
+   "consent": false,
+   "engine": "melee-swf",
+   "engine_family": "melee",
+   "era": "pre-U81.4",
+   "exclusion": null,
+   "in_calibration": true,
+   "path": "declared_sheet",
+   "pipeline_build": null,
+   "sheet": {
+    "dodge": 25,
+    "doublestrike": 95,
+    "healing_amp": 320,
+    "hp": 3600,
+    "level": 34,
+    "melee_power": 300,
+    "mrr": 190,
+    "prr": 330,
+    "spell_crit": 26,
+    "spell_power": 400
+   },
+   "unit_id": "U03"
+  },
+  {
+   "added_before_freeze_blind": false,
+   "calibration_basis": [],
+   "claim": {
+    "bound": "lower",
+    "context": "solo_current",
+    "demonstrated": false,
+    "demonstration": "statement",
+    "kind": "solo_reaper_skulls",
+    "value": 10
+   },
+   "consent": false,
+   "engine": "melee-twf",
+   "engine_family": "melee",
+   "era": "pre-U81.4",
+   "exclusion": "sheet incomplete: hp not published",
+   "in_calibration": false,
+   "path": "declared_sheet",
+   "pipeline_build": null,
+   "sheet": {
+    "dodge": 36,
+    "doublestrike": 100,
+    "level": 36,
+    "mrr": 140,
+    "mrr_cap": 0,
+    "prr": 400
+   },
+   "unit_id": "U04"
+  },
+  {
+   "added_before_freeze_blind": false,
+   "calibration_basis": [],
+   "claim": {
+    "bound": "lower",
+    "context": "solo_old",
+    "demonstrated": true,
+    "demonstration": "statement",
+    "kind": "solo_reaper_skulls",
+    "value": 9
+   },
+   "consent": false,
+   "engine": "handwraps",
+   "engine_family": "monk",
+   "era": "pre-U81.4",
+   "exclusion": "sheet incomplete: hp not published",
+   "in_calibration": false,
+   "path": "declared_sheet",
+   "pipeline_build": null,
+   "sheet": {
+    "ac": 146,
+    "doublestrike": 74,
+    "level": 32,
+    "melee_power": 299,
+    "mrr": 87,
+    "prr": 208
+   },
+   "unit_id": "U05"
+  },
+  {
+   "added_before_freeze_blind": false,
+   "calibration_basis": [],
+   "claim": {
+    "bound": "lower",
+    "context": "solo",
+    "demonstrated": true,
+    "demonstration": "video",
+    "kind": "solo_reaper_skulls",
+    "value": 7
+   },
+   "consent": false,
+   "engine": "melee-twf",
+   "engine_family": "melee",
+   "era": "pre-U81.4",
+   "exclusion": null,
+   "in_calibration": false,
+   "path": "declared_sheet",
+   "pipeline_build": null,
+   "sheet": {
+    "ac": 326,
+    "dodge": 18,
+    "doubleshot": 55,
+    "doublestrike": 109,
+    "fort_bypass": 119,
+    "fortification": 275,
+    "healing_amp": -6,
+    "hp": 3509,
+    "level": 34,
+    "melee_power": 277,
+    "mrr": 232,
+    "prr": 290,
+    "ranged_power": 231,
+    "spell_crit": 21,
+    "spell_crit_damage": 0,
+    "spell_power": 363
+   },
+   "unit_id": "U06"
+  },
+  {
+   "added_before_freeze_blind": false,
+   "calibration_basis": [],
+   "claim": {
+    "bound": "lower",
+    "context": "solo",
+    "demonstrated": true,
+    "demonstration": "statement",
+    "kind": "solo_reaper_skulls",
+    "value": 8
+   },
+   "consent": false,
+   "engine": "melee-snb",
+   "engine_family": "melee",
+   "era": "pre-U81.4",
+   "exclusion": null,
+   "in_calibration": false,
+   "path": "declared_sheet",
+   "pipeline_build": null,
+   "sheet": {
+    "ac": 436,
+    "hp": 4800,
+    "melee_power": 320,
+    "mrr": 240,
+    "prr": 400
+   },
+   "unit_id": "U07"
+  },
+  {
+   "added_before_freeze_blind": false,
+   "calibration_basis": [
+    "legacy_theta_anchor",
+    "benchmark_calibrate_flag"
+   ],
+   "claim": {
+    "bound": "lower",
+    "context": "solo_current",
+    "demonstrated": true,
+    "demonstration": "video",
+    "kind": "solo_reaper_skulls",
+    "value": 6
+   },
+   "consent": false,
+   "engine": "melee-snb",
+   "engine_family": "melee",
+   "era": "pre-U81.4",
+   "exclusion": null,
+   "in_calibration": true,
+   "path": "declared_sheet",
+   "pipeline_build": null,
+   "sheet": {
+    "ac": 313,
+    "dodge": 31,
+    "doublestrike": 97,
+    "fort_bypass": 122,
+    "fortification": 377,
+    "hp": 4900,
+    "level": 36,
+    "melee_power": 358,
+    "mrr": 164,
+    "mrr_cap": 0,
+    "prr": 343
+   },
+   "unit_id": "U08"
+  },
+  {
+   "added_before_freeze_blind": false,
+   "calibration_basis": [],
+   "claim": {
+    "bound": "lower",
+    "context": "solo",
+    "demonstrated": true,
+    "demonstration": "statement",
+    "kind": "solo_reaper_skulls",
+    "value": 6
+   },
+   "consent": false,
+   "engine": "melee-snb",
+   "engine_family": "melee",
+   "era": "pre-U81.4",
+   "exclusion": null,
+   "in_calibration": false,
+   "path": "declared_sheet",
+   "pipeline_build": null,
+   "sheet": {
+    "ac": 300,
+    "hp": 4850,
+    "melee_power": 317,
+    "mrr": 207,
+    "prr": 374
+   },
+   "unit_id": "U09"
+  }
+ ]
+}

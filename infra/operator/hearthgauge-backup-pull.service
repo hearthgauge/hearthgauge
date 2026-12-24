@@ -1,0 +1,8 @@
+# User unit for the OPERATOR machine. See hearthgauge-uptime.service for the install line.
+[Unit]
+Description=Pull the shares-store backups from the server (keeps 14)
+
+[Service]
+Type=oneshot
+EnvironmentFile=-%h/.config/hearthgauge/backup.env
+ExecStart=/bin/bash %h/hearthgauge/infra/backup/pull.sh

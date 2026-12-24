@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "doc": "Taunt and aggro sources for the tank threat criterion KT (design 3.2), WP9. Level D as a whole: hate points of the skill taunts are not in the repository data (placeholder PARAMS taunt_default_hate / taunt_default_cd_s), the rows with evidence M carry numbers read from the DDO Builder tree text. hate is in hate points (1 point = 1 damage of threat), cooldown_s the in-game cooldown. skill names the skill whose total is rolled against dc_taunt (null = a melee strike, p_success 1). Sources are matched by name against the sheet's taunt_sources list (S13), then against the build's enhancements; an unmatched sheet entry uses the default row.",
+ "schema": ["name", "kind", "skill", "hate", "cooldown_s", "evidence", "source"],
+ "default": {"name": "default skill taunt", "kind": "skill", "skill": "Intimidate", "hate": null, "cooldown_s": null, "evidence": "D",
+             "source": "PARAMS taunt_default_hate / taunt_default_cd_s (hypothesis: the hate of an Intimidate taunt is not in the data)"},
+ "sources": [
+  {"name": "Intimidate", "kind": "skill", "skill": "Intimidate", "hate": null, "cooldown_s": null, "evidence": "D",
+   "source": "skill taunt; hate and cooldown are the PARAMS defaults (D)"},
+  {"name": "Improved Taunt", "kind": "feat", "skill": "Intimidate", "hate": null, "cooldown_s": null, "evidence": "D",
+   "source": "synthetic WP0 fixture entry; PARAMS defaults (D)"},
+  {"name": "Bluff", "kind": "skill", "skill": "Bluff", "hate": null, "cooldown_s": null, "evidence": "D",
+   "source": "skill taunt; PARAMS defaults (D)"},
+  {"name": "Diplomacy", "kind": "skill", "skill": "Diplomacy", "hate": null, "cooldown_s": null, "evidence": "D",
+   "source": "skill taunt (threat reduction in game, listed so the S13 key resolves); PARAMS defaults (D)"},
+  {"name": "Ki Shout", "kind": "enhancement", "skill": "Concentration", "hate": null, "cooldown_s": 6.0, "evidence": "M",
+   "source": "EnhancementTrees Monk_HenshinMystic: 'Intimidates nearby enemies ... Cooldown: 6 seconds' (hate value not in the data: PARAMS default)"},
+  {"name": "Celestial Mandate", "kind": "enhancement", "skill": null, "hate": 3000.0, "cooldown_s": 6.0, "evidence": "M",
+   "source": "EnhancementTrees UnyieldingSentinel: 'Adds 3000 Hate to target ... Cooldown: 6 seconds'"},
+  {"name": "Unyielding Sentinel: Knight's Challenge", "kind": "enhancement", "skill": null, "hate": 5000.0, "cooldown_s": 20.0, "evidence": "D",
+   "source": "EnhancementTrees UnyieldingSentinel: 'reset their hate and are compelled to target you for 8 seconds. Cooldown: 20 seconds'; the hate equivalent of the 8 s compulsion (5000) is a hypothesis"},
+  {"name": "Unyielding Sentinel: Throw the Boom", "kind": "enhancement", "skill": null, "hate": 5000.0, "cooldown_s": 20.0, "evidence": "D",
+   "source": "EnhancementTrees UnyieldingSentinel: same hate reset and 8 s compulsion on every struck enemy; hate equivalent hypothesis"}
+ ]
+}

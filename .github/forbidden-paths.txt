@@ -1,0 +1,24 @@
+# Paths that must never exist in this repository. Same glob syntax as the scanner's rule files; one glob per line.
+# Changing this file in a pull request needs the label "scanner-change" (checked by the guard job).
+data/forum/**
+data/gdocs/**
+data/wiki/**
+data/annotations/**
+data/builds/**
+data/validation/**
+data/cache/**
+data/ddobuilder/**
+builds/**
+research/**
+knowledge/**
+data/agent/**
+data/generated/**
+**/*.sqlite
+**/*.db
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/secrets.env

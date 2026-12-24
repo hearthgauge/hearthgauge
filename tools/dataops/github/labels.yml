@@ -1,0 +1,28 @@
+# Labels of the repository; applied by sync_labels.sh.
+- name: wrong-number
+  color: "d73a4a"
+  description: A number does not match the game
+- name: bug
+  color: "b60205"
+  description: Crash, error, rejected file
+- name: data-refresh
+  color: "0e8a16"
+  description: Data refresh pull request
+- name: claims-event
+  color: "fbca04"
+  description: The numbers moved; the claim state falls back to S0 until a new check passes
+- name: needs-human
+  color: "e99695"
+  description: The refresh report lists something a person must decide
+- name: game-update-check
+  color: "1d76db"
+  description: Check the official release notes against the ledger
+- name: good-first-issue
+  color: "7057ff"
+  description: Small and self-contained
+- name: wontfix-model-limit
+  color: "cfd3d7"
+  description: A known limit of the model, listed on the method page
+- name: stale-data
+  color: "5319e7"
+  description: Data behind the latest game update

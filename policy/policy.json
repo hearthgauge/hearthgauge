@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "_doc": "Constants behind the legal pages. Texts under policy/legal/ use {{UPPER_CASE}} placeholders for these values and for the identity placeholders. Retention values come from the API and infrastructure specs; ttl_owner_confirmed stays false until the owner confirms them.",
+  "name": "Hearthgauge",
+  "takedown_contact": "Kmilo06 on Discord",
+  "publisher": "Kmilo06",
+  "host_api": "api.hearthgauge.app",
+  "updated": "{{UPDATED}}",
+  "credit": {
+    "name": "DDO Builder",
+    "author": "Maetrim",
+    "url": "https://github.com/Maetrim/DDOBuilderV2",
+    "line": "Rules data comes from the data files of DDO Builder by Maetrim (https://github.com/Maetrim/DDOBuilderV2). This credit is not an endorsement or a permission: the author of DDO Builder has no part in this project.",
+    "wiki_url": "https://ddowiki.com",
+    "wiki_licence": "CC BY-SA 2.5",
+    "wiki_sources": ["src#wiki-Item-pages", "src#wiki-Sneak_attack", "src#wiki-Spell_power"]
+  },
+  "takedown": {
+    "ack_days": 3,
+    "removal_hours": 24,
+    "subject_prefixes": ["Takedown", "Privacy", "Wrong number"]
+  },
+  "retention": {
+    "ttl_owner_confirmed": false,
+    "build_bytes": "for a few seconds, in memory or in a temporary memory-backed directory, and deleted when the job ends",
+    "handle_hours": 24,
+    "cache_days": 7,
+    "share_days_since_last_view": 90,
+    "tombstone_days": 30,
+    "log_days": 7,
+    "backup_days": 14,
+    "edge_cache_seconds": 300,
+    "pass_minutes": 10,
+    "upload_cap_mb": 4
+  },
+  "cookies_verified": false,
+  "no_model_training_confirmed": false,
+  "local_storage": ["theme", "labs", "shares", "answers", "current result (this tab only)"],
+  "forbidden_name_terms_file": "tools/naming/forbidden_terms.txt",
+  "required_placeholders": ["{{NAME}}", "{{TAKEDOWN_CONTACT}}"],
+  "banned_phrases": [
+    {"id": "absolute-dps", "negatable": false,
+     "regex": "\\b(?:exact|true|real|actual|accurate|precise|guaranteed)\\s+dps\\b|\\bdps\\s+(?:of|is|=)\\s*\\d|\\d[\\d,.]*\\s*dps\\b|\\bpredicts?\\s+(?:your\\s+)?dps\\b"},
+    {"id": "absolute-claim", "negatable": true,
+     "regex": "\\b(?:proven|guaranteed|calibrated|validated|best\\s+build|perfect)\\b"},
+    {"id": "official-status", "negatable": true,
+     "regex": "\\b(?:official|officially|approved|endorsed|authori[sz]ed|licen[sc]ed|certified|partner(?:ed|ship)?|sponsored)\\b"},
+    {"id": "permission-claim", "negatable": true,
+     "regex": "\\b(?:permission|permitted|consent)\\b"}
+  ],
+  "negation_words": ["not", "no", "never", "without", "neither", "nor", "none", "isn't", "aren't", "doesn't", "don't", "cannot", "can't"]
+}

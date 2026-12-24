@@ -1,0 +1,178 @@
+{
+ "_doc": "Ki claims of src#maint-parses-collectes (WP15). Regenerate with python3 -m ddoengine.ki --refresh-claims.",
+ "claims": [
+  {
+   "engine": "ki-caster",
+   "unit_key": "community-author-29",
+   "author": "community-author-29",
+   "date": "2026-09-10",
+   "metric": "per_hit",
+   "value": 60000,
+   "url": "https://forums.ddo.com/index.php?threads/a-comprehensive-look-into-u82-changes.30431/post-433601",
+   "target": "not stated",
+   "scoreable": false,
+   "reasons": [
+    "no_sheet",
+    "no_target_or_duration",
+    "oral_or_estimate:per_hit_or_burst"
+   ]
+  },
+  {
+   "engine": "ki-caster",
+   "unit_key": "ceb2689b-57c0-45a9-a448-9f30d56ef138",
+   "author": "community-author-4",
+   "date": "2026-10-25",
+   "metric": "dps",
+   "value": 150000,
+   "url": "https://www.youtube.com/watch?v=C8sK5yKNl5c&t=2m20s",
+   "target": "unknown (Reaper, max buffs)",
+   "scoreable": false,
+   "reasons": [
+    "no_target_or_duration",
+    "oral_or_estimate:estimate_or_oral"
+   ]
+  },
+  {
+   "engine": "handwraps",
+   "unit_key": "community-author-6",
+   "author": "community-author-6",
+   "date": "2026-10-01",
+   "metric": "autre",
+   "value": 4,
+   "url": "https://www.youtube.com/watch?v=VUb3Oz0aiGA",
+   "target": "Test kobold (hit points not given; the author's December 2025 video cites 500,000 HP)",
+   "scoreable": false,
+   "reasons": [
+    "no_sheet",
+    "oral_or_estimate:time_only",
+    "metric:autre"
+   ]
+  },
+  {
+   "engine": "handwraps",
+   "unit_key": "community-author-13",
+   "author": "community-author-13",
+   "date": "2026-07-03",
+   "metric": "autre",
+   "value": 18,
+   "url": "https://www.reddit.com/r/ddo/comments/1umix5h/lf_razorclaw_buildtips/",
+   "target": "Test dojo boss kobold on Lamannia, 500k HP (said by the author)",
+   "scoreable": false,
+   "reasons": [
+    "no_sheet",
+    "oral_or_estimate:time_only",
+    "metric:autre"
+   ]
+  },
+  {
+   "engine": "ki-caster",
+   "unit_key": "ceb2689b-57c0-45a9-a448-9f30d56ef138",
+   "author": "community-author-4",
+   "date": "2026-10-25",
+   "metric": "dps",
+   "value": 125000,
+   "url": "https://www.ddobuildhub.com/build/ceb2689b-57c0-45a9-a448-9f30d56ef138",
+   "target": "unknown (no target or HP given; pitch: raid, R10, mid-to-high Reaper solo)",
+   "scoreable": false,
+   "reasons": [
+    "no_target_or_duration",
+    "oral_or_estimate:estimate_or_oral"
+   ]
+  },
+  {
+   "engine": "ki-caster",
+   "unit_key": "ceb2689b-57c0-45a9-a448-9f30d56ef138",
+   "author": "community-author-4",
+   "date": "2026-10-25",
+   "metric": "autre",
+   "value": 350000,
+   "url": "https://www.ddobuildhub.com/build/ceb2689b-57c0-45a9-a448-9f30d56ef138",
+   "target": "unknown (raid boss / red-named / hard pack)",
+   "scoreable": false,
+   "reasons": [
+    "no_target_or_duration",
+    "oral_or_estimate:estimate_or_oral",
+    "metric:autre"
+   ]
+  },
+  {
+   "engine": "ki-caster",
+   "unit_key": "3cb9873b-41cf-4e3d-8e62-4cf13a2e3242",
+   "author": "community-author-29",
+   "date": "2026-10-17",
+   "metric": "per_hit",
+   "value": 365000,
+   "url": "https://www.ddobuildhub.com/build/3cb9873b-41cf-4e3d-8e62-4cf13a2e3242",
+   "target": "unknown",
+   "scoreable": false,
+   "reasons": [
+    "no_target_or_duration",
+    "oral_or_estimate:per_hit_or_burst"
+   ]
+  },
+  {
+   "engine": "ki-caster",
+   "unit_key": "3cb9873b-41cf-4e3d-8e62-4cf13a2e3242",
+   "author": "community-author-29",
+   "date": "2026-10-17",
+   "metric": "per_hit",
+   "value": 60000,
+   "url": "https://www.ddobuildhub.com/build/3cb9873b-41cf-4e3d-8e62-4cf13a2e3242",
+   "target": "unknown (cap, sub-R6 content for the one-shots)",
+   "scoreable": false,
+   "reasons": [
+    "no_target_or_duration",
+    "oral_or_estimate:per_hit_or_burst"
+   ]
+  },
+  {
+   "engine": "ki-caster",
+   "unit_key": "ceb2689b-57c0-45a9-a448-9f30d56ef138",
+   "author": "community-author-4",
+   "date": "2026-10-25",
+   "metric": "dps",
+   "value": 400000,
+   "url": "https://www.youtube.com/watch?v=C8sK5yKNl5c",
+   "target": "not stated",
+   "scoreable": false,
+   "reasons": [
+    "oral_or_estimate:estimate_or_oral"
+   ]
+  },
+  {
+   "engine": "ki-caster",
+   "unit_key": "a community build (author withheld)",
+   "author": "a community build (author withheld)",
+   "date": "2026-11-04",
+   "metric": "total_damage",
+   "value": 200000,
+   "url": "https://www.youtube.com/watch?v=EUDPmstdY48&t=59s",
+   "target": "Mage Fire Cannon",
+   "scoreable": false,
+   "reasons": [
+    "no_sheet",
+    "oral_or_estimate:estimate_or_oral",
+    "metric:total_damage"
+   ]
+  },
+  {
+   "engine": "ki-caster",
+   "unit_key": "DDO Player News (summary of forum thread 31755, a community player)",
+   "author": "DDO Player News (summary of forum thread 31755, a community player)",
+   "date": "2026-10-28",
+   "metric": "dps",
+   "value": 120000,
+   "url": "https://www.youtube.com/watch?v=Z593ktjEcRQ&t=154s",
+   "target": "Reaper 10, raid boss not stated",
+   "scoreable": false,
+   "reasons": [
+    "no_sheet",
+    "no_target_or_duration",
+    "oral_or_estimate:estimate_or_oral"
+   ]
+  }
+ ],
+ "n_claims": 11,
+ "scoreable_units": [],
+ "n_scoreable_units": 0
+}

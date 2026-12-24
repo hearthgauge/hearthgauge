@@ -1,0 +1,336 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "DDO build comparison",
+ "description": "Direction and rank of the change per source; no ratio, no percentage.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "service_version",
+  "kind",
+  "absolute_reliable",
+  "engine_version",
+  "data_version",
+  "scenario",
+  "comparable",
+  "reason",
+  "engine",
+  "overall",
+  "skull_solo_current",
+  "leveling_reaper",
+  "sources",
+  "only_in_a",
+  "only_in_b",
+  "notices"
+ ],
+ "properties": {
+  "schema_version": {
+   "enum": [
+    "1.3",
+    "1.4"
+   ]
+  },
+  "service_version": {
+   "type": "string",
+   "minLength": 1
+  },
+  "kind": {
+   "const": "comparison"
+  },
+  "absolute_reliable": {
+   "const": false
+  },
+  "engine_version": {
+   "type": "string",
+   "minLength": 1
+  },
+  "data_version": {
+   "$ref": "#/$defs/DataVersion"
+  },
+  "scenario": {
+   "type": "string",
+   "minLength": 1
+  },
+  "comparable": {
+   "type": "boolean"
+  },
+  "reason": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "engine": {
+   "type": "string",
+   "minLength": 1
+  },
+  "overall": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "direction",
+    "intervals_overlap",
+    "evidence"
+   ],
+   "properties": {
+    "direction": {
+     "enum": [
+      "a_higher",
+      "b_higher",
+      "equal"
+     ]
+    },
+    "intervals_overlap": {
+     "type": "boolean"
+    },
+    "evidence": {
+     "enum": [
+      "E",
+      "M",
+      "C",
+      "D"
+     ]
+    }
+   }
+  },
+  "skull_solo_current": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "direction",
+    "within_tolerance",
+    "evidence"
+   ],
+   "properties": {
+    "direction": {
+     "enum": [
+      "a_higher",
+      "b_higher",
+      "equal"
+     ]
+    },
+    "within_tolerance": {
+     "type": "boolean"
+    },
+    "evidence": {
+     "enum": [
+      "E",
+      "M",
+      "C",
+      "D"
+     ]
+    }
+   }
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "direction",
+     "delta_rank",
+     "rank_a",
+     "rank_b",
+     "evidence"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "direction": {
+      "enum": [
+       "a_higher",
+       "b_higher",
+       "equal"
+      ]
+     },
+     "delta_rank": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "rank_a": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "rank_b": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "evidence": {
+      "enum": [
+       "E",
+       "M",
+       "C",
+       "D"
+      ]
+     }
+    }
+   }
+  },
+  "only_in_a": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "only_in_b": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "notices": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "leveling_reaper": {
+   "anyOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "status",
+      "evidence",
+      "uncalibrated",
+      "validated",
+      "reason",
+      "bands"
+     ],
+     "properties": {
+      "status": {
+       "enum": [
+        "compared",
+        "not_compared"
+       ]
+      },
+      "evidence": {
+       "enum": [
+        "D",
+        null
+       ]
+      },
+      "uncalibrated": {
+       "const": true
+      },
+      "validated": {
+       "const": false
+      },
+      "reason": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "bands": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "levels",
+         "direction",
+         "label_a",
+         "label_b",
+         "evidence",
+         "intervals_differ"
+        ],
+        "properties": {
+         "levels": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "direction": {
+          "enum": [
+           "a_higher",
+           "b_higher",
+           "equal"
+          ]
+         },
+         "label_a": {
+          "type": "string"
+         },
+         "label_b": {
+          "type": "string"
+         },
+         "evidence": {
+          "const": "D"
+         },
+         "intervals_differ": {
+          "type": "boolean"
+         }
+        }
+       }
+      },
+      "reason_key": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+      },
+      "reason_params": {
+       "type": "object"
+      }
+     }
+    }
+   ]
+  },
+  "reason_key": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)+$"
+  },
+  "reason_params": {
+   "type": "object"
+  },
+  "notices_key": {
+   "type": "array",
+   "items": {
+    "type": [
+     "string",
+     "null"
+    ]
+   }
+  }
+ },
+ "$defs": {
+  "DataVersion": {
+   "type": "object",
+   "required": [
+    "ddobuilder_sha",
+    "game_update",
+    "game_update_date",
+    "refreshed_on"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "ddobuilder_sha": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{40}$"
+    },
+    "game_update": {
+     "type": "string",
+     "minLength": 1
+    },
+    "game_update_date": {
+     "type": "string"
+    },
+    "refreshed_on": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,40 @@
+Test Build Alpha
+Human, Fighter 20 / Rogue 14, Level 34. The file looks like melee, handwraps (monk).
+How hard does it hit?
+Not placed yet
+No comparison is available for this version of the figures.
+How does it level solo?
+Not estimated
+Does it follow the rules?
+Not checked
+How far does it solo in Reaper?
+R5 to R10  Rough guessrough
+Most likely R8, with a margin of 3 skulls.
+R1
+R2
+R3
+R4
+R5
+R6
+R7
+R8
+R9
+R10
+All the figures
+Model figure
+Relative index 41.3  Rough guessrough
+Only compare it with other melee, handwraps (monk) builds. It has no unit.
+Survivability
+Effective hit points at Reaper skull 6 2,101  Rough guessrough
+Confidence
+medium. Technical note
+model not calibrated on post-81.4 parses: relative numbers only
+What the words mean
+Each figure carries a word. The local tool and the service print the same four marks as letters: exact is E, modelled is M, estimate is C, rough is D.
+exact = E: established. Read from the game's data or from your file.
+modelled = M: measured or sourced. Comes from a cited source, not fitted.
+estimate = C: fitted to a few player reports. Read it with the stated margin.
+rough = D: deduced. An assumption of the model, not checked against in-game numbers.
+Data
+Data from DDO Builder version aaaaaaa, game update 82.0.1, refreshed on 2026-11-18.
+Reaper fit based on a few player reports, game update 81.3 (before later balance passes).

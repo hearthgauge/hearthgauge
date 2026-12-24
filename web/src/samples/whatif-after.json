@@ -1,0 +1,1822 @@
+{
+ "schema_version": "1.4",
+ "service_version": "1",
+ "kind": "report",
+ "absolute_reliable": false,
+ "engine_version": "0e344db9e0424edd",
+ "data_version": {
+  "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
+  "game_update": "82.2",
+  "game_update_date": "09/12/2026",
+  "refreshed_on": "2026-12-23"
+ },
+ "freshness": {
+  "data_update": "82.2",
+  "refreshed_on": "2026-12-23",
+  "latest_known_update": {
+   "number": "82.2",
+   "date": "2026-12-09"
+  },
+  "state": null,
+  "days": null,
+  "ledger_ok": true,
+  "message": null,
+  "message_key": null,
+  "known_updates": [
+   {
+    "number": "81.3",
+    "date": "2026-09-16"
+   },
+   {
+    "number": "81.4",
+    "date": "2026-10-07"
+   },
+   {
+    "number": "82",
+    "date": "2026-10-14"
+   },
+   {
+    "number": "82.0.1",
+    "date": "2026-10-16"
+   },
+   {
+    "number": "82.1",
+    "date": "2026-11-04"
+   },
+   {
+    "number": "82.2",
+    "date": "2026-12-09"
+   }
+  ]
+ },
+ "request": {
+  "scenario": "P_reaper",
+  "engine": null,
+  "role": null,
+  "leveling_reaper": false,
+  "reaper_points": null,
+  "reaper_skull_scores": false
+ },
+ "build": {
+  "name": "Sample What-if",
+  "race": "Half-Elf",
+  "level": 30,
+  "classes": [
+   {
+    "name": "Sorcerer",
+    "levels": 20
+   }
+  ]
+ },
+ "engine": {
+  "value": "caster",
+  "status": "proposed",
+  "proposed": "caster",
+  "proposal_ambiguous": false,
+  "label": "engine suggested, to be confirmed",
+  "label_key": "engine.label.proposed",
+  "name": "spell caster",
+  "name_key": "engine.caster"
+ },
+ "role": {
+  "value": "caster",
+  "status": "derived_from_engine",
+  "label": "role worked out from the engine, to be confirmed",
+  "label_key": "role.label.derived",
+  "name": "caster",
+  "name_key": "role.caster"
+ },
+ "scored": true,
+ "skull_held": {
+  "solo_current": {
+   "value": 0.0,
+   "lo": 0.0,
+   "hi": 1.0,
+   "evidence": "D",
+   "absolute_reliable": false,
+   "unit": "Reaper skull",
+   "unit_key": "unit.skull",
+   "note": "assumption not checked outside melee builds: no tolerance given",
+   "note_key": "note.skull_no_tolerance"
+  },
+  "group": {
+   "value": 4.0,
+   "lo": 2.0,
+   "hi": 6.0,
+   "evidence": "D",
+   "absolute_reliable": false,
+   "unit": "Reaper skull",
+   "unit_key": "unit.skull",
+   "note": "group result: computed, not checked against in-game sheets, hidden by default",
+   "note_key": "note.group.hidden",
+   "hidden_by_default": true,
+   "validated": false
+  }
+ },
+ "leveling": {
+  "status": "computed",
+  "difficulty": "R1",
+  "G": {
+   "value": 65.0805,
+   "lo": 42.8727,
+   "hi": 69.1219,
+   "evidence": "D",
+   "absolute_reliable": false,
+   "unit": "model leveling index, 0 to 100 (assumption)",
+   "unit_key": "unit.leveling_index"
+  },
+  "levels": [
+   {
+    "level": 1,
+    "S_final": {
+     "value": 52.1759,
+     "lo": 14.9528,
+     "hi": 63.1738,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 2,
+    "S_final": {
+     "value": 55.1421,
+     "lo": 21.3373,
+     "hi": 62.2621,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 3,
+    "S_final": {
+     "value": 68.4691,
+     "lo": 47.1679,
+     "hi": 76.0327,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 4,
+    "S_final": {
+     "value": 73.4799,
+     "lo": 52.0156,
+     "hi": 81.7542,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K1",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 5,
+    "S_final": {
+     "value": 74.7615,
+     "lo": 56.7549,
+     "hi": 81.7004,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 6,
+    "S_final": {
+     "value": 78.6406,
+     "lo": 56.1148,
+     "hi": 85.2596,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 7,
+    "S_final": {
+     "value": 78.8923,
+     "lo": 56.1847,
+     "hi": 85.4775,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 8,
+    "S_final": {
+     "value": 81.223,
+     "lo": 64.5587,
+     "hi": 87.2642,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 9,
+    "S_final": {
+     "value": 79.4232,
+     "lo": 58.922,
+     "hi": 84.7936,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 10,
+    "S_final": null,
+    "driver": null,
+    "masked": true,
+    "reason": "hidden: the model shows an unexplained dip at levels 10-11; the value stays hidden until the cause is known",
+    "reason_key": "leveling.k3_mask"
+   },
+   {
+    "level": 11,
+    "S_final": null,
+    "driver": null,
+    "masked": true,
+    "reason": "hidden: the model shows an unexplained dip at levels 10-11; the value stays hidden until the cause is known",
+    "reason_key": "leveling.k3_mask"
+   },
+   {
+    "level": 12,
+    "S_final": {
+     "value": 82.8747,
+     "lo": 64.9387,
+     "hi": 86.6364,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 13,
+    "S_final": {
+     "value": 82.1939,
+     "lo": 60.5622,
+     "hi": 85.6486,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 14,
+    "S_final": {
+     "value": 74.389,
+     "lo": 52.023,
+     "hi": 79.0939,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 15,
+    "S_final": {
+     "value": 68.6295,
+     "lo": 46.2874,
+     "hi": 72.4601,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 16,
+    "S_final": {
+     "value": 66.8073,
+     "lo": 44.6217,
+     "hi": 68.6058,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 17,
+    "S_final": {
+     "value": 66.997,
+     "lo": 44.6726,
+     "hi": 69.1528,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 18,
+    "S_final": {
+     "value": 68.8302,
+     "lo": 46.7552,
+     "hi": 70.3437,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 19,
+    "S_final": {
+     "value": 64.3606,
+     "lo": 42.3149,
+     "hi": 66.2429,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 20,
+    "S_final": {
+     "value": 66.0614,
+     "lo": 43.8514,
+     "hi": 68.0005,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 21,
+    "S_final": {
+     "value": 64.1247,
+     "lo": 42.0691,
+     "hi": 66.1659,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 22,
+    "S_final": {
+     "value": 61.0109,
+     "lo": 40.1868,
+     "hi": 63.1393,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 23,
+    "S_final": {
+     "value": 59.6222,
+     "lo": 38.238,
+     "hi": 61.8508,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 24,
+    "S_final": {
+     "value": 56.3383,
+     "lo": 35.092,
+     "hi": 58.6956,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 25,
+    "S_final": {
+     "value": 53.8867,
+     "lo": 32.7144,
+     "hi": 56.2802,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 26,
+    "S_final": {
+     "value": 53.7522,
+     "lo": 31.4591,
+     "hi": 55.9987,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 27,
+    "S_final": {
+     "value": 51.4776,
+     "lo": 29.4015,
+     "hi": 53.5337,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 28,
+    "S_final": {
+     "value": 50.6252,
+     "lo": 27.5881,
+     "hi": 52.7272,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 29,
+    "S_final": {
+     "value": 49.318,
+     "lo": 26.7004,
+     "hi": 51.4285,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 30,
+    "S_final": {
+     "value": 50.1224,
+     "lo": 28.8237,
+     "hi": 52.3034,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 31,
+    "S_final": {
+     "value": 49.6167,
+     "lo": 26.7588,
+     "hi": 51.8959,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 32,
+    "S_final": {
+     "value": 47.2288,
+     "lo": 25.2584,
+     "hi": 49.5517,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 33,
+    "S_final": {
+     "value": 47.3586,
+     "lo": 25.4574,
+     "hi": 49.6738,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 34,
+    "S_final": {
+     "value": 48.4165,
+     "lo": 25.0437,
+     "hi": 50.8725,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 35,
+    "S_final": {
+     "value": 46.9997,
+     "lo": 23.7152,
+     "hi": 49.6627,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   },
+   {
+    "level": 36,
+    "S_final": {
+     "value": 46.6596,
+     "lo": 23.3321,
+     "hi": 49.4024,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model leveling index, 0 to 100 (assumption)",
+     "unit_key": "unit.leveling_index"
+    },
+    "driver": "K3",
+    "masked": false,
+    "reason": null
+   }
+  ],
+  "masked_levels": [
+   10,
+   11
+  ],
+  "dead_zones": [],
+  "reason": null,
+  "notes": [
+   "evidence D: the monster model is a stand-in, so these are assumptions, not measurements",
+   "the leveling value includes levels 10 and 11, which are hidden",
+   "one player alone on Reaper 1, without Reaper points: no group, no hireling"
+  ],
+  "notes_key": [
+   "leveling.note.d_evidence",
+   "leveling.note.g_includes_masked",
+   "leveling.note.difficulty"
+  ]
+ },
+ "leveling_reaper": {
+  "status": "not_requested",
+  "context": "solo",
+  "group": "not_rated",
+  "points_profile": "none",
+  "hirelings": "none",
+  "uncalibrated": true,
+  "validated": false,
+  "evidence": null,
+  "reason": "not computed: Reaper skulls take about 30 s (about 90 s with per-skull scores); turn on the leveling-reaper option to compute them",
+  "reach_rule": null,
+  "bands": [],
+  "skull_scores": null,
+  "flags": [],
+  "notes": [],
+  "notes_key": [],
+  "reason_key": "reaper.reason.not_requested"
+ },
+ "not_rated": [
+  {
+   "key": "heal_rating",
+   "label": "Healer rating",
+   "label_key": "not_rated.heal.label",
+   "reason": "The model counts no healing for the healers in its database, so healing cannot be adjusted, and a healer is not described by a damage model",
+   "reason_key": "not_rated.heal.reason",
+   "status": "not_rated",
+   "value": null,
+   "evidence": null
+  },
+  {
+   "key": "tank_rating",
+   "label": "Tank rating",
+   "label_key": "not_rated.tank.label",
+   "reason": "The model judges no tank viable (0 of 884 generated, 0 of 107 published), so no tank threshold is set",
+   "reason_key": "not_rated.tank.reason",
+   "status": "not_rated",
+   "value": null,
+   "evidence": null
+  },
+  {
+   "key": "solo_group_leveling",
+   "label": "Solo versus group leveling",
+   "label_key": "not_rated.solo_group_leveling.label",
+   "reason": "Leveling has no group-size setting and no solo mode; its built-in assumption (one player, no hireling) is not a mode",
+   "reason_key": "not_rated.solo_group_leveling.reason",
+   "status": "not_rated",
+   "value": null,
+   "evidence": null
+  }
+ ],
+ "rating_matrix": {
+  "columns": [
+   "endgame_reaper_solo",
+   "endgame_reaper_group",
+   "leveling_difficulty",
+   "leveling_reaper",
+   "leveling_group"
+  ],
+  "rows": {
+   "melee": {
+    "endgame_reaper_solo": {
+     "status": "exists",
+     "evidence": "C",
+     "reason": "highest Reaper skull held solo, \u00b1 3 skulls: the only value fitted to player reports (melee builds)",
+     "reason_key": "cell.anchor",
+     "reason_params": {
+      "tolerance": 3
+     }
+    },
+    "endgame_reaper_group": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "group result computed, not checked against in-game sheets, hidden by default",
+     "reason_key": "cell.d_group"
+    },
+    "leveling_difficulty": {
+     "status": "exists",
+     "evidence": "D",
+     "reason": "leveling model v2 (leveling option), one player alone on Reaper 1; levels 10-11 hidden",
+     "reason_key": "cell.leveling"
+    },
+    "leveling_reaper": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "partial: solo Reaper skull reached per level band (leveling-reaper option), highest skull held, not fitted to any player report, not checked against in-game sheets; group not rated",
+     "reason_key": "cell.reaper_lev_partial"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: leveling has no group mode",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "caster": {
+    "endgame_reaper_solo": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "highest skull held, computed: the assumption is not checked outside melee builds, no tolerance given",
+     "reason_key": "cell.d_solo"
+    },
+    "endgame_reaper_group": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "group result computed, not checked against in-game sheets, hidden by default",
+     "reason_key": "cell.d_group"
+    },
+    "leveling_difficulty": {
+     "status": "exists",
+     "evidence": "D",
+     "reason": "leveling model v2 (leveling option), one player alone on Reaper 1; levels 10-11 hidden",
+     "reason_key": "cell.leveling"
+    },
+    "leveling_reaper": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "partial: solo Reaper skull reached per level band (leveling-reaper option), highest skull held, not fitted to any player report, not checked against in-game sheets; group not rated",
+     "reason_key": "cell.reaper_lev_partial"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: leveling has no group mode",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "ranged": {
+    "endgame_reaper_solo": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "highest skull held, computed: the assumption is not checked outside melee builds, no tolerance given",
+     "reason_key": "cell.d_solo"
+    },
+    "endgame_reaper_group": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "group result computed, not checked against in-game sheets, hidden by default",
+     "reason_key": "cell.d_group"
+    },
+    "leveling_difficulty": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the leveling value is shown only for melee and caster builds",
+     "reason_key": "cell.level_role_nr"
+    },
+    "leveling_reaper": {
+     "status": "partial",
+     "evidence": "D",
+     "reason": "partial: solo Reaper skull reached per level band (leveling-reaper option), highest skull held, not fitted to any player report, not checked against in-game sheets; group not rated",
+     "reason_key": "cell.reaper_lev_partial"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: leveling has no group mode",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "tank": {
+    "endgame_reaper_solo": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model finds no viable tank (0 of 884), so no tank threshold is set",
+     "reason_key": "cell.tank_nr"
+    },
+    "endgame_reaper_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model finds no viable tank (0 of 884), so no tank threshold is set",
+     "reason_key": "cell.tank_nr"
+    },
+    "leveling_difficulty": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model finds no viable tank (0 of 884), so no tank threshold is set",
+     "reason_key": "cell.tank_nr"
+    },
+    "leveling_reaper": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no Reaper leveling rating for a tank or a healer",
+     "reason_key": "cell.reaper_lev_nr"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: leveling has no group mode",
+     "reason_key": "cell.group_lev_nr"
+    }
+   },
+   "heal": {
+    "endgame_reaper_solo": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model counts no healing for this build, and a healer is not described by a damage model",
+     "reason_key": "cell.heal_nr"
+    },
+    "endgame_reaper_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model counts no healing for this build, and a healer is not described by a damage model",
+     "reason_key": "cell.heal_nr"
+    },
+    "leveling_difficulty": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: the model counts no healing for this build, and a healer is not described by a damage model",
+     "reason_key": "cell.heal_nr"
+    },
+    "leveling_reaper": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: no Reaper leveling rating for a tank or a healer",
+     "reason_key": "cell.reaper_lev_nr"
+    },
+    "leveling_group": {
+     "status": "not_rated",
+     "evidence": null,
+     "reason": "not rated: leveling has no group mode",
+     "reason_key": "cell.group_lev_nr"
+    }
+   }
+  },
+  "role": "caster",
+  "legend": {
+   "exists": "exists and is shown with its evidence letter",
+   "partial": "shown but weaker (D, or hidden by default)",
+   "not_rated": "not rated: nothing is shown, the reason is given"
+  },
+  "legend_key": {
+   "exists": "matrix.legend.exists",
+   "partial": "matrix.legend.partial",
+   "not_rated": "matrix.legend.not_rated"
+  }
+ },
+ "rules": {
+  "status": "issues",
+  "rules_version": "2026-11-06",
+  "mode": "lenient",
+  "counts": {
+   "error": 0,
+   "warn": 1,
+   "info": 3
+  },
+  "checks": [
+   {
+    "key": "rule.item.rank_legacy",
+    "code": "item.rank_legacy",
+    "severity": "warn",
+    "evidence": "E",
+    "scope": "tree",
+    "params": {
+     "subject": "Magus of the Eclipse: Self or Summons",
+     "declared": 3,
+     "max": 1
+    },
+    "text": "Magus of the Eclipse: Self or Summons: 3 ranks declared, maximum 1 (judged on the declared ranks)"
+   },
+   {
+    "key": "rule.meta.undeclared",
+    "code": "meta.undeclared",
+    "severity": "info",
+    "evidence": "D",
+    "scope": "stats",
+    "params": {
+     "subject": "destiny_points",
+     "input": "destiny_points"
+    },
+    "text": "destiny_points not declared: assumed none (lenient)"
+   },
+   {
+    "key": "rule.meta.undeclared",
+    "code": "meta.undeclared",
+    "severity": "info",
+    "evidence": "D",
+    "scope": "stats",
+    "params": {
+     "subject": "racial_ap",
+     "input": "racial_ap"
+    },
+    "text": "racial_ap not declared: assumed none (lenient)"
+   },
+   {
+    "key": "rule.meta.undeclared",
+    "code": "meta.undeclared",
+    "severity": "info",
+    "evidence": "D",
+    "scope": "stats",
+    "params": {
+     "subject": "universal_ap",
+     "input": "universal_ap"
+    },
+    "text": "universal_ap not declared: assumed none (lenient)"
+   }
+  ]
+ },
+ "not_scored": null,
+ "scenarios": {
+  "P_played": {
+   "dps_rel": {
+    "value": 1.21102,
+    "lo": 1.0198,
+    "hi": 1.49048,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's baseline",
+    "unit_key": "unit.relative_index",
+    "note": "as played: procs, actives, owned imbues and toggles priced; read inside one engine only"
+   },
+   "skull_solo_current": {
+    "value": 0.0,
+    "lo": 0.0,
+    "hi": 1.0,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "Reaper skull",
+    "unit_key": "unit.skull",
+    "note": "assumption not checked outside melee builds: no tolerance given",
+    "note_key": "note.skull_no_tolerance"
+   },
+   "headline": true,
+   "dps_rel_sheet_only": {
+    "value": 1.07691,
+    "lo": 1.07691,
+    "hi": 1.29545,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's baseline",
+    "unit_key": "unit.relative_index"
+   },
+   "basis": "build"
+  },
+  "P0": {
+   "dps_rel": {
+    "value": 1.13524,
+    "lo": 1.13524,
+    "hi": 1.36557,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's baseline",
+    "unit_key": "unit.relative_index"
+   },
+   "skull_solo_current": {
+    "value": 0.0,
+    "lo": 0.0,
+    "hi": 1.0,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "Reaper skull",
+    "unit_key": "unit.skull",
+    "note": "assumption not checked outside melee builds: no tolerance given",
+    "note_key": "note.skull_no_tolerance"
+   }
+  },
+  "P_reaper": {
+   "dps_rel": {
+    "value": 1.13524,
+    "lo": 1.13524,
+    "hi": 1.36557,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's baseline",
+    "unit_key": "unit.relative_index"
+   },
+   "skull_solo_current": {
+    "value": 0.0,
+    "lo": 0.0,
+    "hi": 1.0,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "Reaper skull",
+    "unit_key": "unit.skull",
+    "note": "assumption not checked outside melee builds: no tolerance given",
+    "note_key": "note.skull_no_tolerance"
+   }
+  },
+  "P_boss": {
+   "dps_rel": {
+    "value": 1.13524,
+    "lo": 1.13524,
+    "hi": 1.36557,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "index relative to the engine's baseline",
+    "unit_key": "unit.relative_index"
+   },
+   "skull_solo_current": {
+    "value": 0.0,
+    "lo": 0.0,
+    "hi": 1.0,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "Reaper skull",
+    "unit_key": "unit.skull",
+    "note": "assumption not checked outside melee builds: no tolerance given",
+    "note_key": "note.skull_no_tolerance"
+   }
+  }
+ },
+ "detail": {
+  "scenario": "P_reaper",
+  "sources": [
+   {
+    "rank": 1,
+    "name": "Spell: Thunderstroke",
+    "element": "Electric",
+    "note": "10 casts in 60 s, 47 SP, cooldown 6 s, metamagics Empower+Maximize+Quicken",
+    "value": {
+     "value": 471.428,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 2,
+    "name": "Spell: Black Dragon Bolt",
+    "element": "Acid",
+    "note": "8 casts in 60 s, 39 SP, cooldown 8 s, metamagics Empower+Maximize+Quicken",
+    "value": {
+     "value": 427.47,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 3,
+    "name": "Spell: Enervation",
+    "element": "Negative",
+    "note": "15 casts in 60 s, 16 SP, cooldown 3.2 s, metamagics Quicken",
+    "value": {
+     "value": 391.255,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 4,
+    "name": "Spell: Scorching Ray",
+    "element": "Fire",
+    "note": "19 casts in 60 s, 10 SP, cooldown 1.75 s, metamagics Quicken",
+    "value": {
+     "value": 367.348,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 5,
+    "name": "Spell: Necrotic Ray",
+    "element": "Negative",
+    "note": "15 casts in 60 s, 16 SP, cooldown 2 s, metamagics Quicken",
+    "value": {
+     "value": 309.953,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 6,
+    "name": "Spell: Rend the Soul",
+    "element": "Negative",
+    "note": "5 casts in 60 s, 47 SP, cooldown 12 s, metamagics Empower+Maximize+Quicken",
+    "value": {
+     "value": 309.235,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 7,
+    "name": "Spell: Eladar's Electric Surge",
+    "element": "Electric",
+    "note": "10 casts in 60 s, 13 SP, cooldown 5 s, metamagics Quicken",
+    "value": {
+     "value": 273.56,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 8,
+    "name": "Spell: Iceberg",
+    "element": "Cold",
+    "note": "9 casts in 60 s, 47 SP, cooldown 6 s, metamagics Empower+Maximize+Quicken",
+    "value": {
+     "value": 268.465,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 9,
+    "name": "Spell: Gloomspear",
+    "element": "Negative",
+    "note": "10 casts in 60 s, 4 SP, cooldown 6 s",
+    "value": {
+     "value": 190.447,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 10,
+    "name": "Spell: Niac's Biting Cold",
+    "element": "Cold",
+    "note": "6 casts in 60 s, 13 SP, cooldown 5 s, metamagics Quicken",
+    "value": {
+     "value": 97.0611,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 11,
+    "name": "Spell: Arcane Tempest",
+    "element": "Force",
+    "note": "1 casts in 60 s, 38 SP, cooldown 180 s, metamagics Empower+Maximize+Quicken",
+    "value": {
+     "value": 36.7658,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 12,
+    "name": "Spell: Death Aura",
+    "element": "Negative",
+    "note": "1 casts in 60 s, 28 SP, cooldown 84 s, metamagics Quicken",
+    "value": {
+     "value": 18.8213,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 13,
+    "name": "Spell: Horrid Wilting",
+    "element": "Negative",
+    "note": "1 casts in 60 s, 24 SP, cooldown 6 s, metamagics Quicken",
+    "value": {
+     "value": 15.9976,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 14,
+    "name": "Actives",
+    "element": "Physical",
+    "note": "casters price their actives inside spells/ (the Spell rows above already include them: cooldown-limited spells, SLAs, Wellspring); this row is only the weapon-style actives term of damage param caster_actives (0 = none added)",
+    "value": {
+     "value": 0.0,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   }
+  ],
+  "unmodelled": [
+   "actives"
+  ],
+  "ehp": {
+   "mix": {
+    "value": 264.474,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)",
+    "unit_key": "unit.ehp",
+    "unit_params": {
+     "skull": 6
+    }
+   },
+   "phys": {
+    "value": 245.789,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)",
+    "unit_key": "unit.ehp",
+    "unit_params": {
+     "skull": 6
+    }
+   },
+   "mag": {
+    "value": 298.513,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "effective HP at skull 6 (model)",
+    "unit_key": "unit.ehp",
+    "unit_params": {
+     "skull": 6
+    }
+   }
+  },
+  "ledger": {
+   "entries": [
+    {
+     "name": "Spell: Thunderstroke",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.14835,
+      "lo": 0.14835,
+      "hi": 0.14835,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Thunderstroke'"
+    },
+    {
+     "name": "Spell: Black Dragon Bolt",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.134517,
+      "lo": 0.134517,
+      "hi": 0.134517,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Black Dragon Bolt'"
+    },
+    {
+     "name": "Spell: Enervation",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.123121,
+      "lo": 0.123121,
+      "hi": 0.123121,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Enervation'"
+    },
+    {
+     "name": "Spell: Scorching Ray",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.115598,
+      "lo": 0.115598,
+      "hi": 0.115598,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Scorching Ray'"
+    },
+    {
+     "name": "Spell: Necrotic Ray",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.097537,
+      "lo": 0.097537,
+      "hi": 0.097537,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Necrotic Ray'"
+    },
+    {
+     "name": "Spell: Rend the Soul",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.097311,
+      "lo": 0.097311,
+      "hi": 0.097311,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Rend the Soul'"
+    },
+    {
+     "name": "Spell: Eladar's Electric Surge",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.086085,
+      "lo": 0.086085,
+      "hi": 0.086085,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Eladar's Electric Surge'"
+    },
+    {
+     "name": "Spell: Iceberg",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.084481,
+      "lo": 0.084481,
+      "hi": 0.084481,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Iceberg'"
+    },
+    {
+     "name": "Spell: Gloomspear",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.05993,
+      "lo": 0.05993,
+      "hi": 0.05993,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Gloomspear'"
+    },
+    {
+     "name": "Spell: Niac's Biting Cold",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.030543,
+      "lo": 0.030543,
+      "hi": 0.030543,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Niac's Biting Cold'"
+    },
+    {
+     "name": "Spell: Arcane Tempest",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.01157,
+      "lo": 0.01157,
+      "hi": 0.01157,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Arcane Tempest'"
+    },
+    {
+     "name": "Spell: Death Aura",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.005923,
+      "lo": 0.005923,
+      "hi": 0.005923,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Death Aura'"
+    },
+    {
+     "name": "Spell: Horrid Wilting",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.005034,
+      "lo": 0.005034,
+      "hi": 0.005034,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Horrid Wilting'"
+    },
+    {
+     "name": "Actives",
+     "category": "active",
+     "status": "neutral",
+     "share": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "evidence": "C",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "C",
+     "unsourced": false,
+     "reason": "the actives of a spell engine are priced inside the spell rows (spells/); the non-spell actives are listed as unpriced",
+     "origin": "simparse source row 'Actives'"
+    },
+    {
+     "name": "Stance: Empower Spell",
+     "category": "stance",
+     "status": "priced",
+     "share": null,
+     "evidence": null,
+     "unsourced": false,
+     "reason": "on in the sheet: its effect is inside the sheet terms, with no separate share",
+     "origin": "build.stances"
+    },
+    {
+     "name": "Stance: Maximize Spell",
+     "category": "stance",
+     "status": "priced",
+     "share": null,
+     "evidence": null,
+     "unsourced": false,
+     "reason": "on in the sheet: its effect is inside the sheet terms, with no separate share",
+     "origin": "build.stances"
+    },
+    {
+     "name": "Non-spell actives",
+     "category": "active",
+     "status": "unpriced",
+     "share": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.1,
+      "evidence": "D",
+      "basis": "d_default_interval",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": true,
+     "reason": "caster_actives is off: only the spell rotation is priced (spells/); other owned actives are not in the figure",
+     "origin": "assumptions.unmodelled"
+    }
+   ],
+   "totals": {
+    "figure": {
+     "value": 3177.81,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    },
+    "priced_share": {
+     "value": 1.0,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "fraction of the figure"
+    },
+    "unpriced_share_low": {
+     "value": 0.0,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "fraction of the figure"
+    },
+    "unpriced_share_high": {
+     "value": 0.1,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "fraction of the figure"
+    },
+    "unsourced_count": 1,
+    "excluded_share": {
+     "value": 0.0,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "fraction of the figure",
+     "note": "rows at evidence D (D-parameter part of the figure)"
+    }
+   },
+   "role_axes_unpriced": [
+    {
+     "axis": "control",
+     "applies": false,
+     "status": "unpriced",
+     "evidence": "D",
+     "share": null,
+     "reason": "Crowd control and instakill power (Hold, Weird, Power Word Kill, Finger of Death...)"
+    },
+    {
+     "axis": "dc",
+     "applies": false,
+     "status": "unpriced",
+     "evidence": "D",
+     "share": null,
+     "reason": "Spell DC: the chance that a save-or-suffer spell lands against the scenario target"
+    },
+    {
+     "axis": "healing",
+     "applies": false,
+     "status": "unpriced",
+     "evidence": "D",
+     "share": null,
+     "reason": "Healing and support output (cures, heals, party buffs)"
+    }
+   ],
+   "flags": [],
+   "confidence": {
+    "level": "low",
+    "upper_unpriced_share": {
+     "value": 0.1,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "fraction of the figure"
+    },
+    "unsourced_count": 1,
+    "reasons": [
+     "1 unpriced mechanic(s) have no source: their share is a D-level default interval",
+     "stale build: a selection or rank does not match the current data"
+    ]
+   },
+   "notes": [
+    "Shares of priced entries are the engine's own term shares and add up to 1; shares of unpriced entries are D-level upper bounds on the damage they could add, as a fraction of the figure.",
+    "The confidence flag, computed on the upper bounds, replaces any gate on the comparison (owner decision Q2)."
+   ]
+  },
+  "build_warnings": [
+   "[rank] Magus of the Eclipse / Magus of the Eclipse: Self or Summons: 3 ranks declared for a maximum of 1 (clamped; ranks may predate U81.4)"
+  ],
+  "headline_confidence": {
+   "level": "low",
+   "reasons": [
+    "the upper share comes from unsourced mechanics (D interval): one step down",
+    "the upper bound is far above the headline (interval flag wide)",
+    "stale build: a selection or rank does not match the current data"
+   ],
+   "upper_unsourced_share": {
+    "value": 0.1,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "fraction of the figure (upper bound)"
+   },
+   "ledger_share": {
+    "value": 0.1,
+    "evidence": "D",
+    "absolute_reliable": false,
+    "unit": "fraction of the figure"
+   },
+   "upper_source": "ledger",
+   "interval": {
+    "low": {
+     "value": 7465.52,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    },
+    "high": {
+     "value": 13737.9,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    },
+    "flag": "wide",
+    "basis": "low end = the damage model's lower reading (rate, fortification, Doubleshot drivers: cast_s_hi, cast_s_lo, cast_uptime_lo, crit_form_a, crit_form_mit, crit_form_wiki, sla_cast_0_5, window_burst, window_sustained); high end = the damage model's upper reading (cast_s_hi, cast_s_lo, cast_uptime_lo, crit_form_a, crit_form_mit, crit_form_wiki, sla_cast_0_5, window_burst, window_sustained)"
+   }
+  }
+ },
+ "confidence": {
+  "level": "low",
+  "reasons": [
+   "The skull scale was fitted to a single melee build, so a caster result goes beyond the data.",
+   "The model was not fitted to player reports from after update 81.4, so read the numbers as a comparison between builds."
+  ],
+  "reasons_key": [
+   "confidence.single_anchor",
+   "confidence.not_calibrated"
+  ],
+  "reasons_params": [
+   {
+    "role": "caster"
+   },
+   {}
+  ],
+  "ledger_level": "low",
+  "headline_level": "low",
+  "upper_unsourced_share": {
+   "value": 0.1,
+   "evidence": "D",
+   "absolute_reliable": false,
+   "unit": "fraction of the figure (upper bound)"
+  },
+  "interval_flag": "wide",
+  "rank_point_unsafe": false
+ },
+ "warnings": [],
+ "unpriced_share_low": {
+  "value": 0.0,
+  "evidence": "D",
+  "absolute_reliable": false,
+  "unit": "fraction of the figure"
+ },
+ "unpriced_share_high": {
+  "value": 0.1,
+  "evidence": "D",
+  "absolute_reliable": false,
+  "unit": "fraction of the figure"
+ },
+ "excluded_share": {
+  "value": 0.0,
+  "evidence": "D",
+  "absolute_reliable": false,
+  "unit": "fraction of the figure",
+  "note": "rows at evidence D (D-parameter part of the figure)"
+ },
+ "play_source": "default",
+ "gear_source": "own",
+ "spell_model_used": "spells",
+ "stale": true,
+ "stale_reasons": [
+  "ranks declared above the data maximum (build predates U81.4)"
+ ],
+ "detection": {
+  "inferred_engine": "caster",
+  "status": "inferred",
+  "used_engine": "caster",
+  "excluded": false,
+  "exclusion_reason": null,
+  "reasons": [],
+  "flags": []
+ },
+ "comparison": {
+  "headline_scenario": "P_played",
+  "dps_rel_scope": "intra_engine_only",
+  "gear_band": "own",
+  "kit_engine": null,
+  "dps_model_units": {
+   "value": 11596.7,
+   "evidence": "D",
+   "absolute_reliable": false,
+   "unit": "model unit (not absolute)",
+   "unit_key": "unit.model",
+   "note": "one column across engines: model units, same scenario and target; dps_rel has one reference per engine and cannot be read across engines"
+  },
+  "play_note": "dps_rel is the ratio to the engine's own reference; compare builds of different engines on dps_model_units only when both have the same gear_band and a comparable ledger"
+ },
+ "dps_played": {
+  "value": 11596.7,
+  "lo": 7465.52,
+  "hi": 13737.9,
+  "evidence": "D",
+  "absolute_reliable": false,
+  "unit": "model unit (not absolute)",
+  "unit_key": "unit.model",
+  "note": "as played (P_played): the point is the conservative reading, the upper end holds the readings no source settles"
+ },
+ "dps_best_sourced": null,
+ "dps_best_incl_fallback": null,
+ "notices": [
+  "Comparison with a confidence label on each result: no absolute DPS, no percentage, no percentile.",
+  "Values per source are in model units: useful to compare two versions of the same build under the same engine.",
+  "The ranges the engines give are not a statistical margin of error."
+ ],
+ "notices_key": [
+  "notice.comparator",
+  "notice.units",
+  "notice.intervals"
+ ],
+ "evidence_legend": {
+  "E": "Rule read from the game's data or from your build file.",
+  "M": "Measured or sourced from a cited source.",
+  "C": "Fitted to a few player reports. Read it with the stated tolerance.",
+  "D": "Default guess of the model, not checked against in-game sheets."
+ },
+ "evidence_legend_key": {
+  "E": "legend.e",
+  "M": "legend.m",
+  "C": "legend.c",
+  "D": "legend.d"
+ }
+}

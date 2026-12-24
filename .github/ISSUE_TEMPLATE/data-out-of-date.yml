@@ -1,0 +1,25 @@
+name: Data out of date
+description: A game update is out and the tool still uses older data.
+title: "[data] "
+labels:
+  - stale-data
+body:
+  - type: input
+    id: game_update
+    attributes:
+      label: Game update number
+      placeholder: "for example 82.1"
+    validations:
+      required: true
+  - type: input
+    id: notes_link
+    attributes:
+      label: Link to the official release notes
+    validations:
+      required: true
+  - type: textarea
+    id: what_changed
+    attributes:
+      label: What changed that matters to a build
+    validations:
+      required: false

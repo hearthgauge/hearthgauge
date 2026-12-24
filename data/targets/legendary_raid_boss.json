@@ -1,0 +1,118 @@
+{
+ "id": "legendary_raid_boss",
+ "name": "Generic Legendary Elite / Reaper boss",
+ "description": "Replaces the former P_boss constants. Fortification is a sourced range 100-185 with the old 175 kept as the central value.",
+ "enemy_types": [],
+ "boss": true,
+ "fields": {
+  "dr_frac": {
+   "value": 0.0,
+   "range": [
+    0.0,
+    0.25
+   ],
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder. U81.4 monster DR (-25 % / -50 % of weapon damage when unbroken) is summarised in src#maint-formules-degats 8.1 [official-notes summary] but no source gives it for this target."
+  },
+  "prr": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "mrr": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "ac": {
+   "value": null,
+   "range": null,
+   "level": "D",
+   "source": "no source found for this value; neutral placeholder"
+  },
+  "cr": {
+   "value": 36,
+   "range": null,
+   "level": "D",
+   "source": "carried over from the former P_boss constant, no source"
+  },
+  "vuln": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no standing vulnerability; use the 'vulnerability' debuff flag of scenario.get (wiki Vulnerability: +1 % per stack, 20 stacks)"
+  },
+  "helpless_frac": {
+   "value": 0.0,
+   "range": null,
+   "level": "D",
+   "source": "no crowd control assumed"
+  },
+  "fortification": {
+   "value": 175.0,
+   "range": [
+    100.0,
+    185.0
+   ],
+   "level": "D",
+   "source": "forum thread 31059 posts 452480 (2026-10-19) and a community player 2026-10-07, community-author-14: 175 % needed on the Cold Snap end boss (Queen of the Isle), 185 % in new level-37 quests. AMBIGUOUS TERM, level D: in post 126 the author (community-author-14, 2026-10-06) writes 'armor piercing', 'AP' and 'Grazing Hits' (the to-hit side), and only community-author-30's later reply (post 452480) says 'Fort Bypass'; the thread uses the two interchangeably, so 175 may not be a fortification value at all; src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07)",
+   "note": "Reaper skulls are not documented to change monster fortification (src#wiki-Reaper_difficulty 'Monsters are stronger': damage, saves and champions change; no fortification change listed (absence of evidence, level D))."
+  },
+  "hp": {
+   "value": 1500000,
+   "range": [
+    1400000,
+    1760000
+   ],
+   "level": "C",
+   "source": "src#maint-dps-ground-truth section 2 (forum threads 23069, 23591, 30652, 31124; HP and time posted by the authors): community-author-47 ~1.4M, Drakmoon 1.5-1.76M (boss of thread 23069)"
+  }
+ },
+ "sources": [
+  "forum thread 31059 posts 452480 (2026-10-19) and a community player 2026-10-07, community-author-14: 175 % needed on the Cold Snap end boss (Queen of the Isle), 185 % in new level-37 quests. AMBIGUOUS TERM, level D: in post 126 the author (community-author-14, 2026-10-06) writes 'armor piercing', 'AP' and 'Grazing Hits' (the to-hit side), and only community-author-30's later reply (post 452480) says 'Fort Bypass'; the thread uses the two interchangeably, so 175 may not be a fortification value at all",
+  "src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07)",
+  "src#maint-dps-ground-truth section 2 (forum threads 23069, 23591, 30652, 31124; HP and time posted by the authors)"
+ ],
+ "schema_version": 2,
+ "level": 36,
+ "hp": 1500000,
+ "ac": null,
+ "attack_bonus": null,
+ "saves": {
+  "fort": 0,
+  "ref": 0,
+  "will": 0
+ },
+ "prr": 0,
+ "mrr": 0,
+ "dr": {
+  "amount": 0,
+  "kind": "physical",
+  "bypass": []
+ },
+ "fortification": 175.0,
+ "fortification_range": [
+  100.0,
+  185.0
+ ],
+ "concealment": 0.0,
+ "n_targets": 1,
+ "helpless_frac": 0.0,
+ "vulnerability": 0.0,
+ "immunities": [],
+ "evidence": {
+  "dr": "D",
+  "prr": "D",
+  "mrr": "D",
+  "ac": "D",
+  "level": "D",
+  "vuln": "D",
+  "helpless_frac": "D",
+  "fortification": "D",
+  "hp": "C"
+ },
+ "source": "forum thread 31059 posts 452480 (2026-10-19) and a community player 2026-10-07, community-author-14: 175 % needed on the Cold Snap end boss (Queen of the Isle), 185 % in new level-37 quests. AMBIGUOUS TERM, level D: in post 126 the author (community-author-14, 2026-10-06) writes 'armor piercing', 'AP' and 'Grazing Hits' (the to-hit side), and only community-author-30's later reply (post 452480) says 'Fort Bypass'; the thread uses the two interchangeably, so 175 may not be a fortification value at all; src#wiki-Fortification, section 'Fortification on Monsters' (Wayback copy 2026-03-11, page edited 2026-02-07); src#maint-dps-ground-truth section 2 (forum threads 23069, 23591, 30652, 31124; HP and time posted by the authors)",
+ "v2_note": "schema v2 (design 2.5): derived from the fields below; saves 0 and attack_bonus null mean not sourced for this target (level D), ddoengine.monsters models them by level"
+}

@@ -1,0 +1,185 @@
+{
+ "_doc": "Synthetic contract example (WP0, design section 5), not a real build: values are plausible, not measured. Consumers import it instead of inventing a stub. Every key of design 5.1 is present, even those with a documented fallback.",
+ "values": {
+  "hp": 1180.0,
+  "ac": 98.0,
+  "prr": 112.0,
+  "mrr": 76.0,
+  "dodge": 28.0,
+  "bab": 28.0,
+  "alacrity": 21.0,
+  "melee_power": 210.0,
+  "ranged_power": 40.0,
+  "doublestrike": 44.0,
+  "save_fort": 62.0,
+  "save_ref": 58.0,
+  "save_will": 49.0,
+  "spell_power": 30.0,
+  "sp": 420.0,
+  "healing_amp": 35.0,
+  "fortification": 100.0,
+  "temp_hp": 0.0,
+  "weapon_main": {
+   "name": "Synthetic Longsword",
+   "group": "Longsword",
+   "type": "Longsword",
+   "style": "Two Weapon Fighting",
+   "dice_n": 1,
+   "dice_s": 8,
+   "damage_bonus": 34.0,
+   "attack_bonus": 48.0,
+   "dice_bonus": 2,
+   "crit_faces": 2.0,
+   "crit_mult": 2.0,
+   "enchantment": 15.0
+  },
+  "weapon_off": {
+   "name": "Synthetic Shortsword",
+   "group": "Shortsword",
+   "type": "Shortsword",
+   "style": "Two Weapon Fighting",
+   "dice_n": 1,
+   "dice_s": 6,
+   "damage_bonus": 34.0,
+   "attack_bonus": 48.0,
+   "dice_bonus": 2,
+   "crit_faces": 2.0,
+   "crit_mult": 2.0,
+   "enchantment": 15.0
+  },
+  "alacrity_by_class": {
+   "all": 10.0,
+   "melee": 11.0,
+   "ranged": 0.0,
+   "thrown": 0.0,
+   "bow": 0.0,
+   "crossbow": 0.0,
+   "repeater": 0.0,
+   "spell": -3.0
+  },
+  "haste_pct": {
+   "melee": 15,
+   "ranged": 0
+  },
+  "spell_dc_total": {
+   "Evocation": 34,
+   "Enchantment": 36,
+   "Necromancy": 33
+  },
+  "spell_cl": {
+   "*": 20,
+   "Fireball": 24,
+   "Evocation": 22
+  },
+  "spell_max_cl": {
+   "*": 30,
+   "Evocation": 32
+  },
+  "spell_penetration": 12,
+  "sp_cost_pct": 0.0,
+  "sp_cost_reduction": 10.0,
+  "sp_max": 420,
+  "sp_regen": 1.6,
+  "evasion": true,
+  "no_nat1_fail": false,
+  "energy_res": {
+   "Fire": 10.0,
+   "Cold": 10.0
+  },
+  "energy_abs": {
+   "Acid": 5.0
+  },
+  "dr_flat": {
+   "Physical": 3.0
+  },
+  "unconscious_range": 10.0,
+  "dodge_temp": 0.0,
+  "temp_hp_static": 25.0,
+  "concealment": 0.0,
+  "movement_speed_pct": 20.0,
+  "shield_type": null,
+  "prr_raw": 112.0,
+  "crit_damage_bonus": 0.0,
+  "crit_confirm_bonus": 4.0,
+  "song_ds": 0.0,
+  "vorpal_range": 0.0,
+  "ds_offhand_cap": 65,
+  "skill_totals": {
+   "Disable Device": 22,
+   "Open Lock": 14,
+   "Search": 18,
+   "Use Magic Device": 30,
+   "Intimidate": 40,
+   "Diplomacy": 12,
+   "Bluff": 10
+  },
+  "threat": {
+   "melee": 120.0,
+   "ranged": 0.0,
+   "spell": 30.0
+  },
+  "taunt_sources": [
+   {
+    "name": "Improved Taunt",
+    "skill": "Intimidate"
+   }
+  ],
+  "lifesteal_pct": 2.0,
+  "hp_regen_hps": 4.0,
+  "incoming_healing_amp": 10.0,
+  "healing_amp_by_school": {
+   "Positive": 35.0,
+   "Negative": 0.0,
+   "Repair": 0.0
+  },
+  "stances_available": [
+   {
+    "name": "Two Weapon Fighting",
+    "group": "Style",
+    "offensive": true,
+    "effects_summary": "+offhand chance"
+   },
+   {
+    "name": "Reaper",
+    "group": "Reaper",
+    "offensive": true,
+    "effects_summary": "Reaper skull stance"
+   }
+  ],
+  "level": 36,
+  "assumed": [
+   "ac_residual_D",
+   "skills_assumed"
+  ]
+ },
+ "breakdowns": {
+  "attack_bonus": [
+   {
+    "source": "BAB",
+    "amount": 28.0
+   },
+   {
+    "source": "Weapon enchantment",
+    "amount": 15.0
+   },
+   {
+    "source": "Strength",
+    "amount": 10.0
+   }
+  ]
+ },
+ "levels": {
+  "class_levels": {
+   "Fighter": 20,
+   "Barbarian": 8,
+   "Rogue": 8
+  }
+ },
+ "warnings": [],
+ "coverage": {
+  "unparsed": 0
+ },
+ "context": {
+  "scenario": "P_parse"
+ }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Hearthgauge",
+  "siteUrl": "https://hearthgauge.app",
+  "updated": "24 December 2026",
+  "apiBase": "",
+  "contact": {"kind": "discord", "handle": "Kmilo06", "label": "Kmilo06 on Discord"},
+  "contactEmail": "",
+  "creditName": "DDO Builder",
+  "creditUrl": "https://ddobuilder.com/",
+  "creditAuthor": "Maetrim",
+  "methodPath": "/method",
+  "kbBase": "/kb",
+  "fallbacks": {
+    "skullTolerance": 3,
+    "calibratedOnUpdate": "81.3"
+  },
+  "repoUrl": "",
+  "turnstileSiteKey": "",
+  "stagingToken": ""
+}

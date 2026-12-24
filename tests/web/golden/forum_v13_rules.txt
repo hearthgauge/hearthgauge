@@ -1,0 +1,6 @@
+**Test Build Delta** - Human, Barbarian 20, Level 30
+Read as melee, two-handed fighting
+Reaper solo: Below R1 (margin 3 skulls)
+Not legal under the rules we check
+Data: game update 82.0.1
+https://example.invalid/r/ABCDEFGHIJKL

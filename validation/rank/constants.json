@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "metric": "M1_concordance",
+  "doc": "Pre-registered constants of the rank-agreement test. A change of any value needs a new freeze id with a written reason; the drift test and verify refuse otherwise. No value here may be chosen after a model output for the units was seen.",
+  "gap_min": 1,
+  "predictor": "skull_held solo band midpoint, declared-sheet path (survival.evaluate on the published stats)",
+  "predictor_context_map": {"solo_current": "solo_current", "solo": "solo_current", "solo_old": "solo_old"},
+  "tie_score": 0.5,
+  "pass_C_min": 0.80,
+  "pass_p_max": 0.05,
+  "min_clean_units": 8,
+  "min_pairs": 20,
+  "permutations": "exact up to 9 units, else sampled with the fixed seed",
+  "sample_permutations": 200000,
+  "seed": 20261121,
+  "require_blind": false,
+  "require_blind_note": "Inclusion rule 4 (selected before any model output existed) cannot hold for the units already in the benchmark file. false keeps them in the primary population and reports the blind-only subset as a secondary table; true excludes them. Owner decision before the freeze.",
+  "secondary": ["all_units_incl_calibration", "gap_min_2", "melee_only", "m1b_pipeline_units", "by_era", "blind_only"],
+  "downgrade_C_below": 0.60,
+  "monitor_alert_C": 0.70
+}

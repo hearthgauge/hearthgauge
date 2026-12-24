@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "updates": [
+    {"number": "81.3", "date": "2026-09-16", "notes_url": "https://www.ddo.com/update-notes/ddo-update-81-3-release-notes", "note": "Update 81.3"},
+    {"number": "81.4", "date": "2026-10-07", "notes_url": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes", "note": "Update 81.4, global balance pass"},
+    {"number": "82", "date": "2026-10-14", "notes_url": "https://www.ddo.com/update-notes/ddo-update-82-release-notes", "note": "Update 82"},
+    {"number": "82.0.1", "date": "2026-10-16", "notes_url": "https://www.ddo.com/update-notes/ddo-update-82-0-1-release-notes", "note": "Update 82.0.1"},
+    {"number": "82.1", "date": "2026-11-04", "notes_url": "https://www.ddo.com/update-notes/ddo-update-82-1-release-notes", "note": "Update 82.1"},
+    {"number": "82.2", "date": "2026-12-09", "notes_url": "https://www.ddo.com/update-notes/ddo-update-82-2-release-notes", "note": "Update 82.2, ki spells: 150% Melee Power multiplied by 25% of Spell Power"}
+  ]
+}

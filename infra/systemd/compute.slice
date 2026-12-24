@@ -1,0 +1,13 @@
+# Slice for the owner's heavy computations on the production host (ranking, regeneration, ddo-remote jobs): see infra/operator/compute-slice.md.
+# Low CPU weight, a memory ceiling and one core left free, so the API, the workers and the expert unit keep answering while a job runs.
+# Never installed by provision.sh or deploy.sh: the owner installs it by hand, after agreeing to a change on the host.
+[Unit]
+Description=Owner computations (low priority, bounded)
+
+[Slice]
+CPUWeight=20
+CPUQuota=300%
+MemoryHigh=12G
+MemoryMax=14G
+TasksMax=512
+IOWeight=20

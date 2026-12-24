@@ -1,0 +1,37 @@
+name: Bug
+description: The tool crashed, showed an error, or rejected a file it should accept.
+title: "[bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Do not attach a build file unless you are fine with it being public.
+  - type: input
+    id: request_id
+    attributes:
+      label: Request id
+      description: Shown in the error panel.
+    validations:
+      required: false
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you saw.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+    validations:
+      required: false
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I understand this issue is public.
+          required: true

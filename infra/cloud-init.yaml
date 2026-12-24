@@ -1,0 +1,82 @@
+#cloud-config
+# Compute node, first boot (Debian 12 on a generic provider; the production host is the Oracle Cloud VM of infra/providers/oracle.md).
+# What this does: non-root admin user, key-only SSH, inbound firewall closed except SSH, automatic security updates, journald caps,
+# then fetches nothing else: the application layer (service users, directories, units, cloudflared) is infra/provision.sh,
+# run once as root after first boot. Python 3.11 ships with Debian 12.
+# Replace the placeholder public key before use. Never put secrets (API keys, tunnel token) in this file:
+# Cloud providers store user-data in plain text in the server metadata.
+# Oracle Cloud (infra/providers/oracle.md): the image ships /etc/iptables/rules.v4 (tcp 22 open, then REJECT), so the firewall step below
+# leaves it alone there instead of stacking a second firewall on top. ufw is therefore installed only in the else branch of runcmd:
+# on Ubuntu the ufw package Conflicts with iptables-persistent and would remove the loader of that file.
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - python3
+  - unattended-upgrades
+  - fail2ban
+  - git
+  - curl
+  - ca-certificates
+
+users:
+  - name: ops
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"  # key-only SSH is the gate; see README "Hardening, step 2" to require a sudo password instead
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA_REPLACE_WITH_YOUR_PUBLIC_KEY you@your-pc
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-hardening.conf
+    permissions: "0644"
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PubkeyAuthentication yes
+      AllowUsers ops
+      MaxAuthTries 3
+      X11Forwarding no
+      AllowTcpForwarding no
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    permissions: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      APT::Periodic::AutocleanInterval "7";
+  - path: /etc/fail2ban/jail.d/sshd.local
+    permissions: "0644"
+    content: |
+      [sshd]
+      enabled = true
+      maxretry = 4
+      bantime = 1h
+  - path: /etc/systemd/journald.conf.d/hearthgauge.conf
+    permissions: "0644"
+    content: |
+      [Journal]
+      Storage=persistent
+      SystemMaxUse=200M
+      MaxRetentionSec=7day
+  - path: /etc/sysctl.d/90-hearthgauge.conf
+    permissions: "0644"
+    content: |
+      net.ipv4.conf.all.rp_filter = 1
+      net.ipv4.conf.all.accept_redirects = 0
+      net.ipv6.conf.all.accept_redirects = 0
+      net.ipv4.conf.all.send_redirects = 0
+      kernel.kptr_restrict = 2
+      kernel.dmesg_restrict = 1
+
+runcmd:
+  # firewall: nothing inbound but SSH (SSH can later move behind the Cloudflare Tunnel and port 22 be closed)
+  - if [ -f /etc/iptables/rules.v4 ]; then echo "provider host firewall present, ufw not installed"; else DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 install -y ufw || echo "FIREWALL NOT ENABLED (ufw install failed)" >&2; ufw default deny incoming; ufw default allow outgoing; ufw limit 22/tcp; ufw --force enable || echo "FIREWALL NOT ENABLED" >&2; fi
+  - sysctl --system
+  - systemctl restart ssh || systemctl restart sshd
+  - systemctl enable --now fail2ban
+  # everything else (users, directories, units, cloudflared, secrets) is infra/provision.sh --role prod
+
+final_message: "Node base ready after $UPTIME s. Next: infra/README.md, step 4 (provision.sh)."

@@ -1,0 +1,53 @@
+{
+ "schema": 1,
+ "kind": "build",
+ "build": {
+  "id": "22222222",
+  "name": "Synthetic Melee Variant",
+  "author": "TestAuthorTwo",
+  "author_url": "https://www.ddobuildhub.com/user/22222222-aaaa-4aaa-8aaa-000000000000",
+  "source_url": "https://www.ddobuildhub.com/build/22222222-0000-4000-8000-000000000000",
+  "source_kind": "ddobuildhub",
+  "race": "Human",
+  "classes": [
+   {
+    "name": "Barbarian",
+    "levels": 20
+   }
+  ],
+  "split": "20 Barbarian",
+  "written_for_update": "82",
+  "update_unknown": false,
+  "created": "2026-10-25",
+  "edited": "2026-11-12",
+  "last_touched": "2026-11-12",
+  "copied_on": "2026-11-20",
+  "level": "E",
+  "level_word": "Simulated",
+  "group": 1,
+  "group_basis": "interval_overlap",
+  "categories": [
+   {
+    "key": "dps:melee-twf",
+    "group": 1
+   }
+  ],
+  "fresh": true,
+  "updates_since": 0,
+  "match_key": "human|barbarian:20"
+ },
+ "detail": {
+  "model": {
+   "value": 9890,
+   "unit_label": "model units",
+   "engine": "melee-twf",
+   "confidence": "low",
+   "text": "fixture detail: sustained 9,890 / uptime x0.6 6,900"
+  },
+  "sheet": null,
+  "claim": null,
+  "gear_lines": 80,
+  "gear_source": "own",
+  "input_quality": "good"
+ }
+}

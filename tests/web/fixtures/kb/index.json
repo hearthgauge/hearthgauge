@@ -1,0 +1,210 @@
+{
+ "schema": 1,
+ "kind": "index",
+ "builds": [
+  {
+   "id": "11111111",
+   "name": "Synthetic Melee",
+   "author": "TestAuthorOne",
+   "author_url": "https://www.ddobuildhub.com/user/11111111-aaaa-4aaa-8aaa-000000000000",
+   "source_url": "https://www.ddobuildhub.com/build/11111111-0000-4000-8000-000000000000",
+   "source_kind": "ddobuildhub",
+   "race": "Human",
+   "classes": [
+    {
+     "name": "Barbarian",
+     "levels": 20
+    }
+   ],
+   "split": "20 Barbarian",
+   "written_for_update": "81.4",
+   "update_unknown": false,
+   "created": "2026-10-20",
+   "edited": null,
+   "last_touched": "2026-10-20",
+   "copied_on": "2026-11-20",
+   "level": "E",
+   "level_word": "Simulated",
+   "group": 1,
+   "group_basis": "interval_overlap",
+   "categories": [
+    {
+     "key": "dps:melee-twf",
+     "group": 1
+    }
+   ],
+   "fresh": true,
+   "updates_since": 1,
+   "match_key": "human|barbarian:20"
+  },
+  {
+   "id": "22222222",
+   "name": "Synthetic Melee Variant",
+   "author": "TestAuthorTwo",
+   "author_url": "https://www.ddobuildhub.com/user/22222222-aaaa-4aaa-8aaa-000000000000",
+   "source_url": "https://www.ddobuildhub.com/build/22222222-0000-4000-8000-000000000000",
+   "source_kind": "ddobuildhub",
+   "race": "Human",
+   "classes": [
+    {
+     "name": "Barbarian",
+     "levels": 20
+    }
+   ],
+   "split": "20 Barbarian",
+   "written_for_update": "82",
+   "update_unknown": false,
+   "created": "2026-10-25",
+   "edited": "2026-11-12",
+   "last_touched": "2026-11-12",
+   "copied_on": "2026-11-20",
+   "level": "E",
+   "level_word": "Simulated",
+   "group": 1,
+   "group_basis": "interval_overlap",
+   "categories": [
+    {
+     "key": "dps:melee-twf",
+     "group": 1
+    }
+   ],
+   "fresh": true,
+   "updates_since": 0,
+   "match_key": "human|barbarian:20"
+  },
+  {
+   "id": "33333333",
+   "name": "Synthetic Caster",
+   "author": "TestAuthorThree",
+   "author_url": "https://www.ddobuildhub.com/user/33333333-aaaa-4aaa-8aaa-000000000000",
+   "source_url": "https://www.ddobuildhub.com/build/33333333-0000-4000-8000-000000000000",
+   "source_kind": "ddobuildhub",
+   "race": "Half-Elf",
+   "classes": [
+    {
+     "name": "Sorcerer",
+     "levels": 20
+    }
+   ],
+   "split": "20 Sorcerer",
+   "written_for_update": "81.4",
+   "update_unknown": false,
+   "created": "2026-10-10",
+   "edited": null,
+   "last_touched": "2026-10-10",
+   "copied_on": "2026-11-20",
+   "level": "E",
+   "level_word": "Simulated",
+   "group": 2,
+   "group_basis": "interval_overlap",
+   "categories": [
+    {
+     "key": "dps:caster",
+     "group": 2
+    }
+   ],
+   "fresh": true,
+   "updates_since": 3,
+   "match_key": "half-elf|sorcerer:20"
+  },
+  {
+   "id": "44444444",
+   "name": "Synthetic Sheet Monk",
+   "author": "TestAuthorFour",
+   "author_url": null,
+   "source_url": "https://forums.ddo.com/index.php?threads/synthetic-sheet-monk.0000001/",
+   "source_kind": "forum",
+   "race": "Dwarf",
+   "classes": [
+    {
+     "name": "Monk",
+     "levels": 20
+    }
+   ],
+   "split": "20 Monk",
+   "written_for_update": "82",
+   "update_unknown": false,
+   "created": "2026-11-02",
+   "edited": null,
+   "last_touched": "2026-11-02",
+   "copied_on": "2026-11-20",
+   "level": "S",
+   "level_word": "Simulated from an in-game sheet",
+   "group": null,
+   "group_basis": "none",
+   "categories": [],
+   "fresh": true,
+   "updates_since": 1,
+   "match_key": "dwarf|monk:20"
+  },
+  {
+   "id": "55555555",
+   "name": "Synthetic Claim Barbarian",
+   "author": "TestAuthorFive",
+   "author_url": null,
+   "source_url": "https://forums.ddo.com/index.php?threads/synthetic-claim-barbarian.0000002/",
+   "source_kind": "forum",
+   "race": "Human",
+   "classes": [
+    {
+     "name": "Barbarian",
+     "levels": 19
+    },
+    {
+     "name": "Fighter",
+     "levels": 1
+    }
+   ],
+   "split": "19 Barbarian / 1 Fighter",
+   "written_for_update": null,
+   "update_unknown": true,
+   "created": "2026-10-30",
+   "edited": null,
+   "last_touched": "2026-10-30",
+   "copied_on": "2026-11-20",
+   "level": "A",
+   "level_word": "Claimed by the author",
+   "group": null,
+   "group_basis": "none",
+   "categories": [],
+   "fresh": true,
+   "updates_since": 1,
+   "match_key": "human|barbarian:19+fighter:1"
+  },
+  {
+   "id": "66666666",
+   "name": "Synthetic Old Barbarian",
+   "author": "TestAuthorSix",
+   "author_url": "https://www.ddobuildhub.com/user/66666666-aaaa-4aaa-8aaa-000000000000",
+   "source_url": "https://www.ddobuildhub.com/build/66666666-0000-4000-8000-000000000000",
+   "source_kind": "ddobuildhub",
+   "race": "Human",
+   "classes": [
+    {
+     "name": "Barbarian",
+     "levels": 20
+    }
+   ],
+   "split": "20 Barbarian",
+   "written_for_update": "81",
+   "update_unknown": false,
+   "created": "2026-08-01",
+   "edited": null,
+   "last_touched": "2026-08-01",
+   "copied_on": "2026-11-20",
+   "level": "E",
+   "level_word": "Simulated",
+   "group": 3,
+   "group_basis": "interval_overlap",
+   "categories": [
+    {
+     "key": "dps:melee-twf",
+     "group": 3
+    }
+   ],
+   "fresh": false,
+   "updates_since": 5,
+   "match_key": "human|barbarian:20"
+  }
+ ]
+}

@@ -1,0 +1,237 @@
+{
+ "_doc": "Spell ground truth. 'sheet' blocks are DECLARED stats read from the screenshots of the author's own Google Doc (src#gdoc-1f0i8awR, img02.png), not computed by stats.py. 'claim_group': cases that are the same claim about the same build count once (25k and 35k of e8167fa8). 'independent': False when the rotation or the rules were registered from the very source of the claim (rotations.json community-author-8-wizard / b7f87373 / e8167fa8 come from the same gdoc and videos; Magical Ambush and Epic Pact Dice were added after the effect was seen).",
+ "cases": [
+  {
+   "id": "community-author-8-noboost",
+   "claim": 39378,
+   "claim_src": "gdoc 1f0i8aw (community-author-8, Deep Gnome Wizard 20 Archmage): 'DPS (No Boosts) 39,378'; target, duration, tool not stated (bronze-1f0i8awr-noboost)",
+   "kind": "declared",
+   "sheet": {
+    "spell_power": {
+     "Acid": 1093,
+     "Chaos": 1036,
+     "Cold": 1243,
+     "Evil": 1036,
+     "Electric": 1158,
+     "Fire": 1081,
+     "Force": 1177,
+     "Lawful": 1036,
+     "Light": 1066,
+     "Negative": 1206,
+     "Poison": 1154,
+     "Positive": 1020,
+     "Sonic": 984,
+     "Untyped": 609,
+     "Physical": 609
+    },
+    "spell_crit": {
+     "Acid": 52,
+     "Chaos": 37,
+     "Cold": 63,
+     "Evil": 37,
+     "Electric": 63,
+     "Fire": 52,
+     "Force": 56,
+     "Lawful": 37,
+     "Light": 37,
+     "Negative": 68,
+     "Poison": 60,
+     "Positive": 37,
+     "Sonic": 46,
+     "Untyped": 13,
+     "Physical": 13
+    },
+    "spell_crit_damage": {
+     "Acid": 52,
+     "Chaos": 52,
+     "Cold": 103,
+     "Evil": 52,
+     "Electric": 101,
+     "Fire": 52,
+     "Force": 77,
+     "Lawful": 52,
+     "Light": 52,
+     "Negative": 119,
+     "Poison": 112,
+     "Positive": 52,
+     "Sonic": 77,
+     "Untyped": 37,
+     "Physical": 37
+    },
+    "caster_level": {
+     "Wizard": 28
+    },
+    "sp": 6722,
+    "level": 36
+   },
+   "class_levels": {
+    "Wizard": 20
+   },
+   "extra_owned": [
+    "Moon Lance",
+    "Zero Degree Comet",
+    "Thunder Snow"
+   ],
+   "params": {
+    "sp_cost_reduction": 0.35
+   },
+   "rotation": "community-author-8-wizard",
+   "claim_group": "community-author-8-noboost",
+   "gate_note": "Sourced correction; claim conditions unknown (not independent, no target or duration). The 2026-12 port (e5caa2a) moved this row from ln -0.18 / +0.02 to -0.70 / -0.50 through post-U81.4 compendium data only: Wizard cooldowns Polar Ray 3.25 s, Frost Lance 3 s, Iceberg / Thunderstroke 9 s, Lightning Bolt 3 s, Niac's 1.5 s, Eladar's 5 s (about -0.48 ln) and Iceberg / Thunderstroke 1d6+24 (-0.04). The older model matched the claim through a cooldown-free Polar Ray spam. Whether those values were live on 2026-10-11 is unverified. Do NOT fit a constant toward this claim (engine fidelity step 4 report).",
+   "independent": false
+  },
+  {
+   "id": "community-author-8-boosted",
+   "claim": 63040,
+   "claim_src": "same doc: 'DPS (No Timestop) 63,040' (boosts on, no Time Stop); screenshot 2 taken in the boosted state is ASSUMED to be that state (D)",
+   "kind": "declared",
+   "sheet": {
+    "spell_power": {
+     "Acid": 1243,
+     "Chaos": 1186,
+     "Cold": 1393,
+     "Evil": 1186,
+     "Electric": 1308,
+     "Fire": 1231,
+     "Force": 1327,
+     "Lawful": 1186,
+     "Light": 1216,
+     "Negative": 1356,
+     "Poison": 1304,
+     "Positive": 1170,
+     "Sonic": 1134,
+     "Untyped": 759,
+     "Physical": 759
+    },
+    "spell_crit": {
+     "Acid": 77,
+     "Chaos": 62,
+     "Cold": 88,
+     "Evil": 62,
+     "Electric": 88,
+     "Fire": 77,
+     "Force": 81,
+     "Lawful": 62,
+     "Light": 62,
+     "Negative": 93,
+     "Poison": 85,
+     "Positive": 62,
+     "Sonic": 71,
+     "Untyped": 38,
+     "Physical": 38
+    },
+    "spell_crit_damage": {
+     "Acid": 197,
+     "Chaos": 197,
+     "Cold": 248,
+     "Evil": 197,
+     "Electric": 246,
+     "Fire": 197,
+     "Force": 222,
+     "Lawful": 197,
+     "Light": 197,
+     "Negative": 264,
+     "Poison": 257,
+     "Positive": 197,
+     "Sonic": 222,
+     "Untyped": 182,
+     "Physical": 182
+    },
+    "caster_level": {
+     "Wizard": 28
+    },
+    "sp": 6997,
+    "level": 36
+   },
+   "class_levels": {
+    "Wizard": 20
+   },
+   "extra_owned": [
+    "Moon Lance",
+    "Zero Degree Comet",
+    "Thunder Snow"
+   ],
+   "params": {
+    "sp_cost_reduction": 0.35
+   },
+   "rotation": "community-author-8-wizard",
+   "claim_group": "community-author-8-boosted",
+   "gate_note": "Sourced correction; claim conditions unknown (not independent, no target or duration). The 2026-12 port (e5caa2a) moved this row from ln -0.18 / +0.02 to -0.70 / -0.50 through post-U81.4 compendium data only: Wizard cooldowns Polar Ray 3.25 s, Frost Lance 3 s, Iceberg / Thunderstroke 9 s, Lightning Bolt 3 s, Niac's 1.5 s, Eladar's 5 s (about -0.48 ln) and Iceberg / Thunderstroke 1d6+24 (-0.04). The older model matched the claim through a cooldown-free Polar Ray spam. Whether those values were live on 2026-10-11 is unverified. Do NOT fit a constant toward this claim (engine fidelity step 4 report).",
+   "independent": false
+  },
+  {
+   "id": "b7f87373-100k",
+   "claim": 100000,
+   "claim_src": "YouTube bUQUZbmV_UM title '100k DPS' (bronze-b7f87373-100k); unknown target",
+   "kind": "build",
+   "build": "b7f87373",
+   "rotation": "b7f87373",
+   "claim_group": "b7f87373",
+   "independent": false
+  },
+  {
+   "id": "e8167fa8-25k",
+   "claim": 25000,
+   "claim_src": "stream Bciy20ZeO8Q 55:05 oral (bronze-e8167fa8-25k)",
+   "kind": "build",
+   "build": "e8167fa8",
+   "rotation": "e8167fa8",
+   "claim_group": "e8167fa8",
+   "independent": false
+  },
+  {
+   "id": "e8167fa8-35k",
+   "claim": 35000,
+   "claim_src": "oral 30-40k, video hL8S5S6j6PU 6:43 (midpoint)",
+   "kind": "build",
+   "build": "e8167fa8",
+   "rotation": "e8167fa8",
+   "claim_group": "e8167fa8",
+   "independent": false
+  },
+  {
+   "id": "krishna-may-33k",
+   "claim": 33333,
+   "claim_src": "forum thread 28232 post 397928 (community-author-22, 2026-05-28): 'Outside reaper I do about 2 million damage / minute' (= 33.3k DPS); stats of the same post. Method (time/HP, target) not stated in that post; later posts (411901, 439375) give 35-39k on the Horde of the Illithid Controller giant with the same method. Post 398084: mantle, ES and DoTs are under 20 % of the DPS.",
+   "kind": "declared",
+   "sheet": {
+    "spell_power": {
+     "Evil": 1100,
+     "Light": 1100,
+     "Chaos": 1100
+    },
+    "spell_crit": {
+     "Evil": 63,
+     "Light": 63,
+     "Chaos": 63
+    },
+    "spell_crit_damage": {
+     "Evil": 178,
+     "Light": 178,
+     "Chaos": 178
+    },
+    "caster_level": {
+     "Warlock": 28
+    },
+    "sp": 3000,
+    "level": 34,
+    "imbue_dice": 15,
+    "eb_pact": "Dark Powers",
+    "eb_dice_override": {
+     "d8": 25,
+     "d6": 36,
+     "essence": "Utterdark",
+     "imbue": 15
+    }
+   },
+   "sheet_note": "Declared in post 397928 and 398683: 1100 light/alignment spell power (Evil, since Utterdark Blast + Dark Powers pact), 63 % crit, 178 % crit damage (non-boosted), 25 blast dice (with Utterdark) / 36 pact dice / 15 imbue dice. Chaos and Light rows copy the Evil value only so riders can be read; they carry no source (D). sp and caster level are placeholders (EB costs no SP; no spell is cast).",
+   "class_levels": {
+    "Warlock": 20
+   },
+   "extra_owned": [],
+   "rotation": null,
+   "claim_group": "krishna-may-33k",
+   "independent": true
+  }
+ ]
+}

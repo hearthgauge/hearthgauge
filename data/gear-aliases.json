@@ -1,0 +1,290 @@
+{
+  "_comment": "Hand-curated name aliases for ddoengine/gear.py. A line is used only when its target exists in the DDO Builder data; every use is listed in coverage['review']. evidence: E exact rule, M several independent sources, D single source or judgement.",
+  "items": [
+    {
+      "from": "Dark Power's Demands",
+      "to": "Dark Powers' Demands",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Dark Ressurectionists Cloak",
+      "to": "Dark Ressurectionist's Cloak",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Dark Ressurectionists Frock Vest",
+      "to": "Dark Ressurectionist's Frock Vest",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Dark Ressurectionists Hat",
+      "to": "Dark Ressurectionist's Top Hat",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Incandescent Band",
+      "to": "Incandescent Bead",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Legendary Alchemical Battleaxe",
+      "to": "Legendary Alchemical Battle Axe",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Legendary Toxic Sash of Drysvayla",
+      "to": "Legendary Toxic Sash of Drysvalya",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Toxic Sash of Drysvayla",
+      "to": "Toxic Sash of Drysvalya",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Lighter Garb of the Xorian Cultist Robe",
+      "to": "Lighter Garb of the Xorian Cultist",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Necronimicannon",
+      "to": "Necronomicannon",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Dhampir Dark Bargainer's Armor",
+      "to": "Dark Bargainer's Armor",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Dhampir Dark Bargainer's Pactscroll",
+      "to": "Dark Bargainer's Pactscroll",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Unicorn's Rememberance",
+      "to": "Unicorn's Remembrance",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Epic Unicorn's Rememberance",
+      "to": "Epic Unicorn's Remembrance",
+      "evidence": "E",
+      "source": "renamed by DDO Builder between 27b87a1 and 61ae590 (ChangeHistory.txt, builds 2.0.0.87 and 2.0.0.88: item names that did not match the game); same slot, level and effects."
+    },
+    {
+      "from": "Sky Pirate Dagger",
+      "to": "Sky Pirate's Dagger",
+      "evidence": "M",
+      "source": "src#forum-synth-gear and src#maint-equipement (leveling advice) write 'Sky Pirate Dagger'; the data item is \"Sky Pirate's Dagger\" (gear.match_item reads it only through the guarded fuzzy step)."
+    },
+    {
+      "from": "Legendary Heart of Gauntlgrym",
+      "to": "The Legendary Heart of Gauntlgrym",
+      "evidence": "M",
+      "source": "src#maint-equipement 3.2 lists 'Legendary Heart of Gauntlgrym' among the U81 named weapons; the data has only 'The Legendary Heart of Gauntlgrym' (article)."
+    },
+    {
+      "from": "Heart of Gauntlgrym",
+      "to": "The Heart of Gauntlgrym",
+      "evidence": "M",
+      "source": "same item without the article, as written in src#maint-equipement 3.2."
+    },
+    {
+      "from": "Tail of Demogorgon",
+      "to": "Tail of the Demogorgon",
+      "evidence": "M",
+      "source": "article dropped in prose mentions of the ML 11 trinket; data item 'Tail of the Demogorgon' (src#maint-equipement 3.2)."
+    },
+    {
+      "from": "Karazikar Cube",
+      "to": "Karazikar's Cube",
+      "evidence": "M",
+      "source": "possessive dropped in prose mentions; data item \"Karazikar's Cube\" (src#maint-equipement 3.2)."
+    },
+    {
+      "from": "Band of Binding",
+      "to": "The Band of Binding",
+      "evidence": "D",
+      "source": "article dropped in the in-game spelling; the Builder item is 'The Band of Binding' (I19)."
+    },
+    {
+      "from": "Unbreakable Cord",
+      "to": "The Unbreakable Cord",
+      "evidence": "D",
+      "source": "article dropped in the in-game spelling; the Builder item is 'The Unbreakable Cord' (I19)."
+    }
+  ],
+  "augments": [
+    {
+      "from": "Curse of the Shadowed",
+      "to": "Curse of the Shadowtouched",
+      "evidence": "M",
+      "source": "In-game gear dumps print 'Deck Curse: Curse of the Shadowed' in forum threads 25004, 30476, 67 and 7538 and in src#gdoc-1D6Uti7R; the Deck Curse type of the Builder data lists only 'Curse of the Shadowtouched' for that name; src#maint-equipement-parsing section 3 calls the match probable. Effect text not independently checked."
+    },
+    {
+      "from": "Topaz of Feather Falling",
+      "to": "Topaz of Feather Fall",
+      "evidence": "D",
+      "source": "game tooltip, video z2qXRo6R7B0 (2026-09) sheet/f_00775 prints 'Topaz of Feather Falling'; the Builder name is 'Topaz of Feather Fall' (I19)."
+    },
+    {
+      "from": "Diamond of Festive Strength +2",
+      "to": "+2 Festive Strength",
+      "evidence": "D",
+      "source": "game tooltip, video z2qXRo6R7B0 (2026-09) sheet/f_00757 and 7EYI947Hgnk gear/f_00709 print 'Diamond of Festive Constitution +2'; the Builder name is '+2 Festive Strength' (I19)."
+    },
+    {
+      "from": "Diamond of Festive Constitution +2",
+      "to": "+2 Festive Constitution",
+      "evidence": "D",
+      "source": "game tooltip, video z2qXRo6R7B0 (2026-09) sheet/f_00757 and 7EYI947Hgnk gear/f_00709 print 'Diamond of Festive Constitution +2'; the Builder name is '+2 Festive Constitution' (I19)."
+    },
+    {
+      "from": "Diamond of Festive Dexterity +2",
+      "to": "+2 Festive Dexterity",
+      "evidence": "D",
+      "source": "game tooltip, video z2qXRo6R7B0 (2026-09) sheet/f_00757 and 7EYI947Hgnk gear/f_00709 print 'Diamond of Festive Constitution +2'; the Builder name is '+2 Festive Dexterity' (I19)."
+    },
+    {
+      "from": "Diamond of Festive Intelligence +2",
+      "to": "+2 Festive Intelligence",
+      "evidence": "D",
+      "source": "game tooltip, video z2qXRo6R7B0 (2026-09) sheet/f_00757 and 7EYI947Hgnk gear/f_00709 print 'Diamond of Festive Constitution +2'; the Builder name is '+2 Festive Intelligence' (I19)."
+    },
+    {
+      "from": "Diamond of Festive Wisdom +2",
+      "to": "+2 Festive Wisdom",
+      "evidence": "D",
+      "source": "game tooltip, video z2qXRo6R7B0 (2026-09) sheet/f_00757 and 7EYI947Hgnk gear/f_00709 print 'Diamond of Festive Constitution +2'; the Builder name is '+2 Festive Wisdom' (I19)."
+    },
+    {
+      "from": "Diamond of Festive Charisma +2",
+      "to": "+2 Festive Charisma",
+      "evidence": "D",
+      "source": "game tooltip, video z2qXRo6R7B0 (2026-09) sheet/f_00757 and 7EYI947Hgnk gear/f_00709 print 'Diamond of Festive Constitution +2'; the Builder name is '+2 Festive Charisma' (I19)."
+    },
+    {
+      "from": "Fragment of Extraplanar Shadow",
+      "to": "Fragment of Extra-planar Shadow",
+      "evidence": "D",
+      "source": "hyphen dropped in the in-game spelling; Builder name has 'Extra-planar' (I19, member read from a game tooltip)."
+    },
+    {
+      "from": "Fragment of Extraplanar Alignment",
+      "to": "Fragment of Extra-planar Alignment",
+      "evidence": "D",
+      "source": "hyphen dropped in the in-game spelling; Builder name has 'Extra-planar' (I19, member read from a game tooltip)."
+    },
+    {
+      "from": "Enhanced Ghostly",
+      "to": "Horn: Enhanced Ghostly",
+      "evidence": "D",
+      "source": "tooltip reads the augment without its 'Horn:' prefix; the Builder has the single entry 'Horn: Enhanced Ghostly' (I19)."
+    },
+    {
+      "from": "Brightclaw",
+      "to": "Brightclaw: Intelligence",
+      "evidence": "D",
+      "source": "tooltip shows Exceptional +2 Intelligence; the Builder has the single 'Brightclaw: Intelligence' (I19)."
+    },
+    {
+      "from": "Legendary Moment",
+      "to": "Legendary Moment to Legendary Moment",
+      "evidence": "D",
+      "source": "tooltip frame names it 'Legendary Moment'; Builder name is 'Legendary Moment to Legendary Moment' (I19)."
+    },
+    {
+      "from": "Set Augment: Cruel Cut",
+      "to": "Cruel Cut",
+      "evidence": "M",
+      "source": "game tooltip, video z2qXRo6R7B0 (2026-09) sheet/f_00751 prints 'Set Augment: Cruel Cut (3 pieces: +15% Artifact damage vs helpless)'; the Builder augment is 'Cruel Cut' and its set exists (I19)."
+    },
+    {
+      "from": "Solar Gem of Damage (Legendary)",
+      "to": "Solar Gem of Weapon Damage (Legendary)",
+      "evidence": "M",
+      "source": "game tooltip, video 4tX5FC3hjxA w3/f_00870: 'Solar Gem of Damage (Legendary): +4 Artifact Bonus to Damage' = the Builder Weapon_Damage Artifact +4 (I19)."
+    },
+    {
+      "from": "Topaz of Damage",
+      "to": "Topaz of Deadly",
+      "evidence": "D",
+      "source": "game tooltip z2qXRo6R7B0 sheet/f_00706 'Topaz of Damage +11' at Augment Level 34 = Builder Topaz of Deadly level_values 11 (Weapon_Damage Competence); the DDO Compendium Yellow Augments list 'Topaz of Damage +N' with the same value series 1,3,4,5,6,8,9,10,11 and '+N Competence bonus to damage'; release note 'Legendary Deadly now correctly gives a bonus to Damage'. Inference from the value series and the frame, no explicit rename statement (I19)."
+    },
+    {
+      "from": "Ruby of Good",
+      "to": "Ruby of Good DR Bypass",
+      "evidence": "D",
+      "source": "game tooltip prints 'Ruby of Good'; the Builder name is 'Ruby of Good DR Bypass' (I19)."
+    },
+    {
+      "from": "Ruby of Law",
+      "to": "Ruby of Law DR Bypass",
+      "evidence": "D",
+      "source": "same naming pattern as Ruby of Good (I-0414 note: the Law, Chaos and Evil rubies show it too); the Builder has 'Ruby of Law DR Bypass' (I19, verifier 'engine')."
+    },
+    {
+      "from": "Ruby of Chaos",
+      "to": "Ruby of Chaos DR Bypass",
+      "evidence": "D",
+      "source": "same naming pattern as Ruby of Good (I-0414 note: the Law, Chaos and Evil rubies show it too); the Builder has 'Ruby of Chaos DR Bypass' (I19, verifier 'engine')."
+    },
+    {
+      "from": "Ruby of Evil",
+      "to": "Ruby of Evil DR Bypass",
+      "evidence": "D",
+      "source": "same naming pattern as Ruby of Good (I-0414 note: the Law, Chaos and Evil rubies show it too); the Builder has 'Ruby of Evil DR Bypass' (I19, verifier 'engine')."
+    },
+    {
+      "from": "Sapphire of Heavy Fortification",
+      "to": "Sapphire of Fortification",
+      "evidence": "D",
+      "source": "Builder 'Sapphire of Fortification' has level_values [25,75,100] at levels [1,4,8]: Heavy = 100 is the top tier, reached at character level 8 or above only (the assumed tier follows the level, it is not pinned to 100); not confirmed by the web (I19)."
+    },
+    {
+      "from": "Curse of the Minor Tactician",
+      "to": "Curse of Minor Tactician",
+      "evidence": "M",
+      "source": "game tooltip, video P8YMLFHPMQY gear/f_00702 (and f_00938, d774) prints 'Curse of the Minor Tactician: Card Power +1 Fortune Bonus to Tactical Feat DCs'; DeckOfManyCurses.Augments.xml has 'Curse of Minor Tactician' TacticalDC +1 Fortune (I34)."
+    },
+    {
+      "from": "Curse of the Unending Song",
+      "to": "Curse of Unending Song",
+      "evidence": "M",
+      "source": "game tooltip, video P8YMLFHPMQY gear/f_00702 (and f_00938, d774) prints the 'the' form; Builder 'Curse of Unending Song' (+2 Perform, +1 song count) (I34)."
+    },
+    {
+      "from": "Curse of the Minor Combatant",
+      "to": "Curse of Minor Combatant",
+      "evidence": "M",
+      "source": "game tooltip, video P8YMLFHPMQY gear/f_00702 (and f_00938, d774) prints the 'the' form; Builder 'Curse of Minor Combatant' (+2 Melee Power) (I34)."
+    },
+    {
+      "from": "Curse of Major Reflexes",
+      "to": "Curse of Major Reflex",
+      "evidence": "D",
+      "source": "plural form made explicit (it matched only by fuzzy 0.95); Builder name 'Curse of Major Reflex' (I34)."
+    },
+    {
+      "from": "Curse of Minor Reflexes",
+      "to": "Curse of Minor Reflex",
+      "evidence": "D",
+      "source": "plural form made explicit (it matched only by fuzzy 0.95); Builder name 'Curse of Minor Reflex' (I34)."
+    }
+  ],
+  "filigrees": []
+}

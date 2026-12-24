@@ -1,0 +1,19 @@
+Hearthgauge
+Copyright 2026 Kmilo06
+
+This product includes software developed by Kmilo06 (Apache License 2.0, see LICENSE).
+
+Third-party material
+
+- Game rules data: this project reads the data files published with DDO Builder V2 by Maetrim
+  (https://github.com/Maetrim/DDOBuilderV2). They are not part of this repository: they are fetched from the
+  upstream repository at a pinned commit (tools/ddobuilder.sha) when you build. Tables computed from them stay on
+  the server that runs the service and are not published here. The Apache-2.0 licence of this repository does NOT
+  apply to the upstream data or to anything computed from it. This credit is not an endorsement and not a permission:
+  the author of DDO Builder has no part in this project. If the author, or any rights holder, asks for a credit to
+  change or for the use to stop, send a direct message to Kmilo06 on Discord: we remove first and discuss after.
+  See DATA.md.
+
+Hearthgauge is an unofficial fan project, not affiliated with or endorsed by Standing Stone Games, Daybreak Game Company,
+Wizards of the Coast or the author of DDO Builder. Dungeons & Dragons Online, Dungeons & Dragons and related names are
+trademarks of their respective owners and are used only to say what this tool is for.

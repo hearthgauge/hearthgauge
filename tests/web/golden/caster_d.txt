@@ -1,0 +1,46 @@
+Synthetic Caster
+Half-Elf, Sorcerer 20, Level 30. The file looks like spell caster.
+How hard does it hit?
+Not placed yet
+No comparison is available for this version of the figures.
+How does it level solo?
+Not estimated
+not computed: leveling takes about 10 s; turn on the leveling option to compute it
+Does it follow the rules?
+No rule broken  Verified ruleexact
+Checked against DDO Builder's rules.
+What we assumed
+Your file does not give bonus epic destiny points, racial action point tomes and universal action point tomes, so the check assumed values for them. If yours differ, the result may change.
+How far does it solo in Reaper?
+Below R1  Rough guessrough
+A rough step on the scale: caster builds were never compared with player reports.
+below R1R1
+R2
+R3
+R4
+R5
+R6
+R7
+R8
+R9
+R10
+All the figures
+Model figure
+Relative index 1.1  Rough guessrough
+Only compare it with other spell caster builds. It has no unit.
+Survivability
+Effective hit points at Reaper skull 6 204  Rough guessrough
+Confidence
+low. The skull scale was fitted to a single melee build, so a spell caster result goes beyond the data.
+What the words mean
+Each figure carries a word. The local tool and the service print the same four marks as letters: exact is E, modelled is M, estimate is C, rough is D.
+exact = E: established. Read from the game's data or from your file.
+modelled = M: measured or sourced. Comes from a cited source, not fitted.
+estimate = C: fitted to a few player reports. Read it with the stated margin.
+rough = D: deduced. An assumption of the model, not checked against in-game numbers.
+More about confidence
+The model was not fitted to player reports from after update 81.4, so read the numbers as a comparison between builds.
+Data
+Game update 82.1 came out 17 days ago. These numbers use data from update 82.0.1 and may not match the game yet.
+Data from DDO Builder version 27b87a1, game update 82.0.1, refreshed on 2026-11-18.
+Reaper fit based on a few player reports, game update 81.3 (before later balance passes).

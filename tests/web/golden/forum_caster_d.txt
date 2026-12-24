@@ -1,0 +1,6 @@
+**Synthetic Caster** - Half-Elf, Sorcerer 20, Level 30
+Read as spell caster
+Reaper solo: Below R1 (margin unknown)
+Legal under the rules we check. Checked against DDO Builder rules, not tested in game.
+Data: game update 82.0.1
+https://example.invalid/r/ABCDEFGHIJKL

@@ -1,0 +1,7 @@
+{
+ "_comment": "Copy of policy/strings.json written by web/scripts/sync_config.py. Do not edit here.",
+ "footer_line": "{{NAME}} is an unofficial fan project, not affiliated with or endorsed by Standing Stone Games, Daybreak Game Company, Wizards of the Coast or the author of DDO Builder.",
+ "upload_notice": "Your file is processed on our server and deleted when the job ends. It is not stored unless you click Share.",
+ "share_notice": "Anyone with the link can read the shared report, which may include your build or character name. You get a delete code.",
+ "wrong_number_warning": "Issues on GitHub are public. Do not attach a file that contains data you do not want public."
+}

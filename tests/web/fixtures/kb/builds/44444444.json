@@ -1,0 +1,45 @@
+{
+ "schema": 1,
+ "kind": "build",
+ "build": {
+  "id": "44444444",
+  "name": "Synthetic Sheet Monk",
+  "author": "TestAuthorFour",
+  "author_url": null,
+  "source_url": "https://forums.ddo.com/index.php?threads/synthetic-sheet-monk.0000001/",
+  "source_kind": "forum",
+  "race": "Dwarf",
+  "classes": [
+   {
+    "name": "Monk",
+    "levels": 20
+   }
+  ],
+  "split": "20 Monk",
+  "written_for_update": "82",
+  "update_unknown": false,
+  "created": "2026-11-02",
+  "edited": null,
+  "last_touched": "2026-11-02",
+  "copied_on": "2026-11-20",
+  "level": "S",
+  "level_word": "Simulated from an in-game sheet",
+  "group": null,
+  "group_basis": "none",
+  "categories": [],
+  "fresh": true,
+  "updates_since": 1,
+  "match_key": "dwarf|monk:20"
+ },
+ "detail": {
+  "model": null,
+  "sheet": {
+   "skulls": 6,
+   "index": 1.4
+  },
+  "claim": null,
+  "gear_lines": null,
+  "gear_source": null,
+  "input_quality": null
+ }
+}

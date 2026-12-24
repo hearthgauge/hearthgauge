@@ -1,0 +1,53 @@
+{
+ "schema": 1,
+ "kind": "build",
+ "build": {
+  "id": "33333333",
+  "name": "Synthetic Caster",
+  "author": "TestAuthorThree",
+  "author_url": "https://www.ddobuildhub.com/user/33333333-aaaa-4aaa-8aaa-000000000000",
+  "source_url": "https://www.ddobuildhub.com/build/33333333-0000-4000-8000-000000000000",
+  "source_kind": "ddobuildhub",
+  "race": "Half-Elf",
+  "classes": [
+   {
+    "name": "Sorcerer",
+    "levels": 20
+   }
+  ],
+  "split": "20 Sorcerer",
+  "written_for_update": "81.4",
+  "update_unknown": false,
+  "created": "2026-10-10",
+  "edited": null,
+  "last_touched": "2026-10-10",
+  "copied_on": "2026-11-20",
+  "level": "E",
+  "level_word": "Simulated",
+  "group": 2,
+  "group_basis": "interval_overlap",
+  "categories": [
+   {
+    "key": "dps:caster",
+    "group": 2
+   }
+  ],
+  "fresh": true,
+  "updates_since": 3,
+  "match_key": "half-elf|sorcerer:20"
+ },
+ "detail": {
+  "model": {
+   "value": 5200,
+   "unit_label": "model units",
+   "engine": "caster",
+   "confidence": "low",
+   "text": "fixture detail: sustained 5,200"
+  },
+  "sheet": null,
+  "claim": null,
+  "gear_lines": 70,
+  "gear_source": "own",
+  "input_quality": "good"
+ }
+}

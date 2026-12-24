@@ -1,0 +1,16 @@
+# Tunnel ingress template. provision.sh renders it to /etc/cloudflared/config.yml with TUNNEL_ID and API_HOSTNAME from the
+# environment (placeholders only here: no real id or hostname is stored in this repository).
+# The credentials file is the systemd credential of cloudflared.service (see that unit); it never lives in this directory.
+tunnel: {{TUNNEL_ID}}
+credentials-file: /run/credentials/cloudflared.service/tunnel-credentials.json
+no-autoupdate: true
+metrics: 127.0.0.1:8082          # loopback only, never published
+
+ingress:
+  # The gateway is the only service behind the tunnel. The admin listener (127.0.0.1:8081) is deliberately NOT listed.
+  - hostname: {{API_HOSTNAME}}
+    service: http://127.0.0.1:8080
+    originRequest:
+      connectTimeout: 5s
+      noTLSVerify: false
+  - service: http_status:404

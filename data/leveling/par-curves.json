@@ -1,0 +1,1792 @@
+{
+ "version": "fit-1",
+ "gear_policy": "cannith",
+ "doc": "Par curves fitted by tools/fit_par.py on the fit units only (tier-A positives outside the frozen holdout). Evidence D: calibrated against the stand-in monster model and the engine before the round 7 merge; WP-Ic refits after the merge (design 6). A value with fewer than 3 units, or whose leave-one-out error is not below the seed's, keeps the seed.",
+ "difficulty_multipliers": {
+  "K1": {
+   "casual": 0.7,
+   "normal": 0.85,
+   "hard": 1.0,
+   "elite": 1.2
+  },
+  "K2": {
+   "casual": 0.7,
+   "normal": 0.85,
+   "hard": 1.0,
+   "elite": 1.2
+  }
+ },
+ "role_notes": "par is role-independent (design 3.3: the role changes the weights, not the par).",
+ "curves": {
+  "K1": {
+   "points": [
+    [
+     1,
+     0.3135
+    ],
+    [
+     3,
+     0.38163
+    ],
+    [
+     5,
+     0.66745
+    ],
+    [
+     7,
+     1.52607
+    ],
+    [
+     9,
+     2.30414
+    ],
+    [
+     12,
+     3.9108
+    ],
+    [
+     15,
+     7.29039
+    ],
+    [
+     18,
+     15.26246
+    ],
+    [
+     20,
+     16.0
+    ],
+    [
+     24,
+     17.06325
+    ],
+    [
+     28,
+     18.0
+    ],
+    [
+     30,
+     18.5
+    ],
+    [
+     32,
+     19.0
+    ],
+    [
+     34,
+     19.5
+    ],
+    [
+     36,
+     20.0
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K2": {
+   "points": [
+    [
+     1,
+     1.29333
+    ],
+    [
+     3,
+     1.15778
+    ],
+    [
+     5,
+     2.26793
+    ],
+    [
+     7,
+     4.26724
+    ],
+    [
+     9,
+     8.66925
+    ],
+    [
+     12,
+     12.75739
+    ],
+    [
+     15,
+     40.0
+    ],
+    [
+     18,
+     43.15614
+    ],
+    [
+     20,
+     45.0
+    ],
+    [
+     24,
+     47.65813
+    ],
+    [
+     28,
+     50.0
+    ],
+    [
+     30,
+     51.25
+    ],
+    [
+     32,
+     52.5
+    ],
+    [
+     34,
+     53.75
+    ],
+    [
+     36,
+     55.0
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K3": {
+   "points": [
+    [
+     1,
+     76.24445
+    ],
+    [
+     3,
+     10.21558
+    ],
+    [
+     5,
+     5.24527
+    ],
+    [
+     7,
+     3.97249
+    ],
+    [
+     9,
+     3.63569
+    ],
+    [
+     12,
+     3.01076
+    ],
+    [
+     15,
+     4.06039
+    ],
+    [
+     18,
+     3.39858
+    ],
+    [
+     20,
+     3.58995
+    ],
+    [
+     24,
+     3.81491
+    ],
+    [
+     28,
+     3.88213
+    ],
+    [
+     30,
+     4.00063
+    ],
+    [
+     32,
+     4.03149
+    ],
+    [
+     34,
+     3.80758
+    ],
+    [
+     36,
+     3.57784
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K4": {
+   "points": [
+    [
+     1,
+     0.4
+    ],
+    [
+     3,
+     0.465
+    ],
+    [
+     5,
+     0.38
+    ],
+    [
+     7,
+     0.5385
+    ],
+    [
+     9,
+     0.54
+    ],
+    [
+     12,
+     0.565
+    ],
+    [
+     15,
+     0.57
+    ],
+    [
+     18,
+     0.533
+    ],
+    [
+     20,
+     0.572
+    ],
+    [
+     24,
+     0.575
+    ],
+    [
+     28,
+     0.608
+    ],
+    [
+     30,
+     0.596
+    ],
+    [
+     32,
+     0.641
+    ],
+    [
+     34,
+     0.65
+    ],
+    [
+     36,
+     0.68
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K5": {
+   "points": [
+    [
+     1,
+     0.65185
+    ],
+    [
+     3,
+     0.46586
+    ],
+    [
+     5,
+     0.37682
+    ],
+    [
+     7,
+     0.29371
+    ],
+    [
+     9,
+     0.25772
+    ],
+    [
+     12,
+     0.29518
+    ],
+    [
+     15,
+     0.31781
+    ],
+    [
+     18,
+     0.22392
+    ],
+    [
+     20,
+     0.2064
+    ],
+    [
+     24,
+     0.23514
+    ],
+    [
+     28,
+     0.26469
+    ],
+    [
+     30,
+     0.27605
+    ],
+    [
+     32,
+     0.26652
+    ],
+    [
+     34,
+     0.25128
+    ],
+    [
+     36,
+     0.25882
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K6": {
+   "points": [
+    [
+     1,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     15,
+     1
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     28,
+     1
+    ],
+    [
+     36,
+     1
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K7": {
+   "points": [
+    [
+     1,
+     1.0
+    ],
+    [
+     3,
+     1.0
+    ],
+    [
+     4,
+     1.0
+    ],
+    [
+     5,
+     1.32
+    ],
+    [
+     7,
+     1.32
+    ],
+    [
+     9,
+     1.32
+    ],
+    [
+     12,
+     1.32
+    ],
+    [
+     15,
+     1.32
+    ],
+    [
+     18,
+     1.32
+    ],
+    [
+     20,
+     1.32
+    ],
+    [
+     24,
+     1.32
+    ],
+    [
+     28,
+     1.32
+    ],
+    [
+     30,
+     1.32
+    ],
+    [
+     32,
+     1.32
+    ],
+    [
+     34,
+     1.32
+    ],
+    [
+     36,
+     1.3
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K8": {
+   "points": [
+    [
+     1,
+     0.75
+    ],
+    [
+     5,
+     0.75
+    ],
+    [
+     15,
+     0.75
+    ],
+    [
+     20,
+     0.75
+    ],
+    [
+     28,
+     0.75
+    ],
+    [
+     36,
+     0.75
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K9": {
+   "points": [
+    [
+     1,
+     0.5
+    ],
+    [
+     5,
+     0.5
+    ],
+    [
+     15,
+     0.5
+    ],
+    [
+     20,
+     0.5
+    ],
+    [
+     28,
+     0.5
+    ],
+    [
+     36,
+     0.5
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "KT": {
+   "points": [
+    [
+     1,
+     1.0
+    ],
+    [
+     3,
+     1.0
+    ],
+    [
+     5,
+     1.0
+    ],
+    [
+     7,
+     1.0
+    ],
+    [
+     9,
+     1.0
+    ],
+    [
+     12,
+     1.0
+    ],
+    [
+     15,
+     1.0
+    ],
+    [
+     18,
+     1.0
+    ],
+    [
+     20,
+     1.0
+    ],
+    [
+     24,
+     1.0
+    ],
+    [
+     28,
+     1.0
+    ],
+    [
+     30,
+     1.0
+    ],
+    [
+     32,
+     1.0
+    ],
+    [
+     34,
+     1.0
+    ],
+    [
+     36,
+     1.0
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "KH": {
+   "points": [
+    [
+     1,
+     0.92325
+    ],
+    [
+     3,
+     0.15146
+    ],
+    [
+     5,
+     0.1117
+    ],
+    [
+     7,
+     0.07615
+    ],
+    [
+     9,
+     0.05701
+    ],
+    [
+     12,
+     0.06783
+    ],
+    [
+     15,
+     0.05824
+    ],
+    [
+     18,
+     0.05012
+    ],
+    [
+     20,
+     0.05114
+    ],
+    [
+     24,
+     0.04413
+    ],
+    [
+     28,
+     0.04032
+    ],
+    [
+     30,
+     0.03992
+    ],
+    [
+     32,
+     0.03801
+    ],
+    [
+     34,
+     0.03687
+    ],
+    [
+     36,
+     0.03776
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  }
+ },
+ "seed_curves": {
+  "K1": {
+   "points": [
+    [
+     1,
+     8
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     20,
+     16
+    ],
+    [
+     28,
+     18
+    ],
+    [
+     36,
+     20
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K2": {
+   "points": [
+    [
+     1,
+     25
+    ],
+    [
+     5,
+     30
+    ],
+    [
+     10,
+     35
+    ],
+    [
+     15,
+     40
+    ],
+    [
+     20,
+     45
+    ],
+    [
+     28,
+     50
+    ],
+    [
+     36,
+     55
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K3": {
+   "points": [
+    [
+     1,
+     12
+    ],
+    [
+     5,
+     14
+    ],
+    [
+     10,
+     16
+    ],
+    [
+     15,
+     18
+    ],
+    [
+     20,
+     20
+    ],
+    [
+     28,
+     22
+    ],
+    [
+     36,
+     24
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K4": {
+   "points": [
+    [
+     1,
+     0.4
+    ],
+    [
+     5,
+     0.38
+    ],
+    [
+     10,
+     0.36
+    ],
+    [
+     15,
+     0.35
+    ],
+    [
+     20,
+     0.35
+    ],
+    [
+     28,
+     0.35
+    ],
+    [
+     36,
+     0.35
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K5": {
+   "points": [
+    [
+     1,
+     0.15
+    ],
+    [
+     5,
+     0.15
+    ],
+    [
+     10,
+     0.15
+    ],
+    [
+     15,
+     0.15
+    ],
+    [
+     20,
+     0.15
+    ],
+    [
+     28,
+     0.15
+    ],
+    [
+     36,
+     0.15
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K6": {
+   "points": [
+    [
+     1,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     15,
+     1
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     28,
+     1
+    ],
+    [
+     36,
+     1
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K7": {
+   "points": [
+    [
+     1,
+     1.0
+    ],
+    [
+     5,
+     1.05
+    ],
+    [
+     10,
+     1.1
+    ],
+    [
+     15,
+     1.15
+    ],
+    [
+     20,
+     1.2
+    ],
+    [
+     28,
+     1.25
+    ],
+    [
+     36,
+     1.3
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K8": {
+   "points": [
+    [
+     1,
+     0.75
+    ],
+    [
+     5,
+     0.75
+    ],
+    [
+     10,
+     0.75
+    ],
+    [
+     15,
+     0.75
+    ],
+    [
+     20,
+     0.75
+    ],
+    [
+     28,
+     0.75
+    ],
+    [
+     36,
+     0.75
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "K9": {
+   "points": [
+    [
+     1,
+     0.5
+    ],
+    [
+     5,
+     0.5
+    ],
+    [
+     10,
+     0.5
+    ],
+    [
+     15,
+     0.5
+    ],
+    [
+     20,
+     0.5
+    ],
+    [
+     28,
+     0.5
+    ],
+    [
+     36,
+     0.5
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "KT": {
+   "points": [
+    [
+     1,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     15,
+     1
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     28,
+     1
+    ],
+    [
+     36,
+     1
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  },
+  "KH": {
+   "points": [
+    [
+     1,
+     0.8
+    ],
+    [
+     5,
+     0.8
+    ],
+    [
+     10,
+     0.8
+    ],
+    [
+     15,
+     0.8
+    ],
+    [
+     20,
+     0.8
+    ],
+    [
+     28,
+     0.8
+    ],
+    [
+     36,
+     0.8
+    ]
+   ],
+   "smoothing": "monotone-cubic"
+  }
+ },
+ "fit": {
+  "difficulty": "hard",
+  "levels": [
+   1,
+   3,
+   5,
+   7,
+   9,
+   12,
+   15,
+   18,
+   20,
+   24,
+   28,
+   30,
+   32,
+   34,
+   36
+  ],
+  "units": [
+   "30ecc4b7",
+   "3cb9873b",
+   "70060d2d",
+   "96f13b28",
+   "ad21f5b4",
+   "b6c41198",
+   "f1f30586"
+  ],
+  "n_units": 7,
+  "holdout_excluded": [
+   "5004e5a4",
+   "a8e06c4c",
+   "b9fdbf5d",
+   "c3b470e4",
+   "c44e9a0f"
+  ],
+  "holdout_file": "validation/leveling-holdout.json",
+  "min_units": 3,
+  "report": {
+   "K1": {
+    "1": {
+     "n": 7,
+     "value": 0.3135,
+     "seed": 8.0,
+     "status": "fitted"
+    },
+    "3": {
+     "n": 7,
+     "value": 0.38163,
+     "seed": 9.04908,
+     "status": "fitted"
+    },
+    "5": {
+     "n": 7,
+     "value": 0.66745,
+     "seed": 10.0,
+     "status": "fitted"
+    },
+    "7": {
+     "n": 7,
+     "value": 1.52607,
+     "seed": 10.83332,
+     "status": "fitted"
+    },
+    "9": {
+     "n": 7,
+     "value": 2.30414,
+     "seed": 11.6074,
+     "status": "fitted"
+    },
+    "12": {
+     "n": 7,
+     "value": 3.9108,
+     "seed": 12.8,
+     "status": "fitted"
+    },
+    "15": {
+     "n": 7,
+     "value": 7.29039,
+     "seed": 14.0,
+     "status": "fitted"
+    },
+    "18": {
+     "n": 7,
+     "value": 15.26246,
+     "seed": 15.26246,
+     "status": "loo_rejected"
+    },
+    "20": {
+     "n": 7,
+     "value": 16.0,
+     "seed": 16.0,
+     "status": "loo_rejected"
+    },
+    "24": {
+     "n": 7,
+     "value": 17.06325,
+     "seed": 17.06325,
+     "status": "loo_rejected"
+    },
+    "28": {
+     "n": 7,
+     "value": 18.0,
+     "seed": 18.0,
+     "status": "loo_rejected"
+    },
+    "30": {
+     "n": 7,
+     "value": 18.5,
+     "seed": 18.5,
+     "status": "loo_rejected"
+    },
+    "32": {
+     "n": 7,
+     "value": 19.0,
+     "seed": 19.0,
+     "status": "loo_rejected"
+    },
+    "34": {
+     "n": 7,
+     "value": 19.5,
+     "seed": 19.5,
+     "status": "loo_rejected"
+    },
+    "36": {
+     "n": 7,
+     "value": 20.0,
+     "seed": 20.0,
+     "status": "loo_rejected"
+    }
+   },
+   "K2": {
+    "1": {
+     "n": 7,
+     "value": 1.29333,
+     "seed": 25.0,
+     "status": "fitted"
+    },
+    "3": {
+     "n": 7,
+     "value": 1.15778,
+     "seed": 27.6227,
+     "status": "fitted"
+    },
+    "5": {
+     "n": 7,
+     "value": 2.26793,
+     "seed": 30.0,
+     "status": "fitted"
+    },
+    "7": {
+     "n": 7,
+     "value": 4.26724,
+     "seed": 32.08331,
+     "status": "fitted"
+    },
+    "9": {
+     "n": 7,
+     "value": 8.66925,
+     "seed": 34.01851,
+     "status": "fitted"
+    },
+    "12": {
+     "n": 7,
+     "value": 12.75739,
+     "seed": 37.0,
+     "status": "fitted"
+    },
+    "15": {
+     "n": 7,
+     "value": 40.0,
+     "seed": 40.0,
+     "status": "loo_rejected"
+    },
+    "18": {
+     "n": 7,
+     "value": 43.15614,
+     "seed": 43.15614,
+     "status": "loo_rejected"
+    },
+    "20": {
+     "n": 7,
+     "value": 45.0,
+     "seed": 45.0,
+     "status": "loo_rejected"
+    },
+    "24": {
+     "n": 7,
+     "value": 47.65813,
+     "seed": 47.65813,
+     "status": "loo_rejected"
+    },
+    "28": {
+     "n": 7,
+     "value": 50.0,
+     "seed": 50.0,
+     "status": "loo_rejected"
+    },
+    "30": {
+     "n": 7,
+     "value": 51.25,
+     "seed": 51.25,
+     "status": "loo_rejected"
+    },
+    "32": {
+     "n": 7,
+     "value": 52.5,
+     "seed": 52.5,
+     "status": "loo_rejected"
+    },
+    "34": {
+     "n": 7,
+     "value": 53.75,
+     "seed": 53.75,
+     "status": "loo_rejected"
+    },
+    "36": {
+     "n": 7,
+     "value": 55.0,
+     "seed": 55.0,
+     "status": "loo_rejected"
+    }
+   },
+   "K3": {
+    "1": {
+     "n": 7,
+     "value": 76.24445,
+     "seed": 12.0,
+     "status": "fitted"
+    },
+    "3": {
+     "n": 7,
+     "value": 10.21558,
+     "seed": 13.04908,
+     "status": "fitted"
+    },
+    "5": {
+     "n": 7,
+     "value": 5.24527,
+     "seed": 14.0,
+     "status": "fitted"
+    },
+    "7": {
+     "n": 7,
+     "value": 3.97249,
+     "seed": 14.83332,
+     "status": "fitted"
+    },
+    "9": {
+     "n": 7,
+     "value": 3.63569,
+     "seed": 15.6074,
+     "status": "fitted"
+    },
+    "12": {
+     "n": 7,
+     "value": 3.01076,
+     "seed": 16.8,
+     "status": "fitted"
+    },
+    "15": {
+     "n": 7,
+     "value": 4.06039,
+     "seed": 18.0,
+     "status": "fitted"
+    },
+    "18": {
+     "n": 7,
+     "value": 3.39858,
+     "seed": 19.26246,
+     "status": "fitted"
+    },
+    "20": {
+     "n": 7,
+     "value": 3.58995,
+     "seed": 20.0,
+     "status": "fitted"
+    },
+    "24": {
+     "n": 7,
+     "value": 3.81491,
+     "seed": 21.06325,
+     "status": "fitted"
+    },
+    "28": {
+     "n": 7,
+     "value": 3.88213,
+     "seed": 22.0,
+     "status": "fitted"
+    },
+    "30": {
+     "n": 7,
+     "value": 4.00063,
+     "seed": 22.5,
+     "status": "fitted"
+    },
+    "32": {
+     "n": 7,
+     "value": 4.03149,
+     "seed": 23.0,
+     "status": "fitted"
+    },
+    "34": {
+     "n": 7,
+     "value": 3.80758,
+     "seed": 23.5,
+     "status": "fitted"
+    },
+    "36": {
+     "n": 7,
+     "value": 3.57784,
+     "seed": 24.0,
+     "status": "fitted"
+    }
+   },
+   "K4": {
+    "1": {
+     "n": 7,
+     "value": 0.4,
+     "seed": 0.4,
+     "status": "loo_rejected"
+    },
+    "3": {
+     "n": 7,
+     "value": 0.465,
+     "seed": 0.38951,
+     "status": "fitted"
+    },
+    "5": {
+     "n": 7,
+     "value": 0.38,
+     "seed": 0.38,
+     "status": "loo_rejected"
+    },
+    "7": {
+     "n": 7,
+     "value": 0.5385,
+     "seed": 0.37103,
+     "status": "fitted"
+    },
+    "9": {
+     "n": 7,
+     "value": 0.54,
+     "seed": 0.36307,
+     "status": "fitted"
+    },
+    "12": {
+     "n": 7,
+     "value": 0.565,
+     "seed": 0.35456,
+     "status": "fitted"
+    },
+    "15": {
+     "n": 7,
+     "value": 0.57,
+     "seed": 0.35,
+     "status": "fitted"
+    },
+    "18": {
+     "n": 7,
+     "value": 0.533,
+     "seed": 0.35,
+     "status": "fitted"
+    },
+    "20": {
+     "n": 7,
+     "value": 0.572,
+     "seed": 0.35,
+     "status": "fitted"
+    },
+    "24": {
+     "n": 7,
+     "value": 0.575,
+     "seed": 0.35,
+     "status": "fitted"
+    },
+    "28": {
+     "n": 7,
+     "value": 0.608,
+     "seed": 0.35,
+     "status": "fitted"
+    },
+    "30": {
+     "n": 7,
+     "value": 0.596,
+     "seed": 0.35,
+     "status": "fitted"
+    },
+    "32": {
+     "n": 7,
+     "value": 0.641,
+     "seed": 0.35,
+     "status": "fitted"
+    },
+    "34": {
+     "n": 7,
+     "value": 0.65,
+     "seed": 0.35,
+     "status": "fitted"
+    },
+    "36": {
+     "n": 7,
+     "value": 0.68,
+     "seed": 0.35,
+     "status": "fitted"
+    }
+   },
+   "K5": {
+    "1": {
+     "n": 7,
+     "value": 0.65185,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "3": {
+     "n": 7,
+     "value": 0.46586,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "5": {
+     "n": 7,
+     "value": 0.37682,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "7": {
+     "n": 7,
+     "value": 0.29371,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "9": {
+     "n": 7,
+     "value": 0.25772,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "12": {
+     "n": 7,
+     "value": 0.29518,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "15": {
+     "n": 7,
+     "value": 0.31781,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "18": {
+     "n": 7,
+     "value": 0.22392,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "20": {
+     "n": 7,
+     "value": 0.2064,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "24": {
+     "n": 7,
+     "value": 0.23514,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "28": {
+     "n": 7,
+     "value": 0.26469,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "30": {
+     "n": 7,
+     "value": 0.27605,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "32": {
+     "n": 7,
+     "value": 0.26652,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "34": {
+     "n": 7,
+     "value": 0.25128,
+     "seed": 0.15,
+     "status": "fitted"
+    },
+    "36": {
+     "n": 7,
+     "value": 0.25882,
+     "seed": 0.15,
+     "status": "fitted"
+    }
+   },
+   "K7": {
+    "1": {
+     "n": 7,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "loo_rejected"
+    },
+    "3": {
+     "n": 7,
+     "value": 1.0,
+     "seed": 1.02623,
+     "status": "fitted"
+    },
+    "5": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.05,
+     "status": "fitted"
+    },
+    "7": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.07083,
+     "status": "fitted"
+    },
+    "9": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.09019,
+     "status": "fitted"
+    },
+    "12": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.12,
+     "status": "fitted"
+    },
+    "15": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.15,
+     "status": "fitted"
+    },
+    "18": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.18156,
+     "status": "fitted"
+    },
+    "20": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.2,
+     "status": "fitted"
+    },
+    "24": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.22658,
+     "status": "fitted"
+    },
+    "28": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.25,
+     "status": "fitted"
+    },
+    "30": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.2625,
+     "status": "fitted"
+    },
+    "32": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.275,
+     "status": "fitted"
+    },
+    "34": {
+     "n": 7,
+     "value": 1.32,
+     "seed": 1.2875,
+     "status": "fitted"
+    },
+    "36": {
+     "n": 7,
+     "value": 1.3,
+     "seed": 1.3,
+     "status": "loo_rejected"
+    }
+   },
+   "KT": {
+    "1": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "3": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "5": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "7": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "9": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "12": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "15": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "18": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "20": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "24": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "28": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "30": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "32": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "34": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    },
+    "36": {
+     "n": 0,
+     "value": 1.0,
+     "seed": 1.0,
+     "status": "seeded"
+    }
+   },
+   "KH": {
+    "1": {
+     "n": 8,
+     "value": 0.92325,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "3": {
+     "n": 8,
+     "value": 0.15146,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "5": {
+     "n": 8,
+     "value": 0.1117,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "7": {
+     "n": 8,
+     "value": 0.07615,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "9": {
+     "n": 8,
+     "value": 0.05701,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "12": {
+     "n": 8,
+     "value": 0.06783,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "15": {
+     "n": 8,
+     "value": 0.05824,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "18": {
+     "n": 8,
+     "value": 0.05012,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "20": {
+     "n": 8,
+     "value": 0.05114,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "24": {
+     "n": 8,
+     "value": 0.04413,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "28": {
+     "n": 8,
+     "value": 0.04032,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "30": {
+     "n": 8,
+     "value": 0.03992,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "32": {
+     "n": 8,
+     "value": 0.03801,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "34": {
+     "n": 8,
+     "value": 0.03687,
+     "seed": 0.8,
+     "status": "model_anchored"
+    },
+    "36": {
+     "n": 8,
+     "value": 0.03776,
+     "seed": 0.8,
+     "status": "model_anchored"
+    }
+   }
+  },
+  "independence": "the fit units cover 5 independent classes (3 thf builds counted as one batch, swf, snb, caster, ki-caster); there is no bow, ranged, tank or healer unit: ranged, KT and KH stay seeded or uncalibrated (evidence D)",
+  "kh_units": [
+   "0ba4de0c",
+   "10d35682",
+   "30ecc4b7",
+   "35cc26a9",
+   "5dea768e",
+   "69492fb3",
+   "6f1904fd",
+   "70472969"
+  ],
+  "status_counts": {
+   "fitted": 69,
+   "seeded": 15,
+   "loo_rejected": 21,
+   "model_anchored": 15
+  }
+ }
+}

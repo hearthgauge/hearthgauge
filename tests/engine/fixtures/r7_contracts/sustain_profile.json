@@ -1,0 +1,16 @@
+{
+ "_doc": "Synthetic contract example (WP0, design section 5), not a real build: values are plausible, not measured. Consumers import it instead of inventing a stub. sustain.profile result.",
+ "temp_hp": 25.0,
+ "self_heal_hps": 6.0,
+ "regen_hps": 4.0,
+ "lifesteal_hps": 8.0,
+ "ally_heal_hps": 0.0,
+ "heal_in_dps": 18.0,
+ "potion_floor_hps": 5.0,
+ "heal_output": 0.0,
+ "evidence": "D",
+ "assumptions": [
+  "lifesteal at 70% hit rate"
+ ],
+ "flags": []
+}

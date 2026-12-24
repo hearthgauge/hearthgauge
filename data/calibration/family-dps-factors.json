@@ -1,0 +1,208 @@
+{
+ "_doc": "Per-engine-family DPS calibration factors from the collected parses (finding C7, kit-vs-own-gear-and-dps-rel-scale).",
+ "method": "The model's units differ by engine family (the bow reference build prices at about 0.13 of a caster while the posted parses say\n1.7x). For each family F of ``FAMILY_PARSES``:\n\n* ``parse_median`` = median ``value`` of the single-target DPS parses of ``src#maint-parses-collectes`` whose verdict is 'confirmé' or 'corrigé', whose\n  ``metric`` is 'dps' and whose ``target_mode`` is 'single' (36 parses), grouped by ``build.engine``;\n* ``model_ref`` = median of the top 3 ``sim.dummy.dps_model`` of the family's builds in ``data/rankings.json`` priced on their OWN gear (``gear_source`` 'own',\n  ``gear_adequate``): the parses come from strong, well geared builds, so the top of the model's family is the like-for-like side (a build-by-build match does\n  not exist: 29 of the 36 parses name no loadable build);\n* ``factor`` = ``parse_median / model_ref``; the interval is the min / max of the parses over ``model_ref`` (n < 5) or their quartiles (n >= 5);\n* a family with fewer than ``MIN_PARSES`` parses has no factor of its own: a melee style falls back to the pooled melee group ('group'), anything else gets factor 1\n  and the flag ``calibration: none``.",
+ "evidence": "C",
+ "date": "2026-12-06",
+ "min_parses": 3,
+ "top_n": 3,
+ "sources": [
+  "src#maint-parses-collectes (36 single-target DPS parses, verdict confirmé / corrigé; level D, self-reported)",
+  "data/rankings.json sim.dummy.dps_model of the own-gear builds (model units)"
+ ],
+ "model_basis": {
+  "engine_version": "2e3c731e5904ee43",
+  "rankings_generated": "2026-12-02 03:36 UTC"
+ },
+ "families": {
+  "bow": {
+   "factor": 10.156140734265735,
+   "factor_lo": 8.268793706293707,
+   "factor_hi": 13.658216783216783,
+   "flag": "calibration: own parses; thin model side (1 own-gear build)",
+   "n_parses": 3,
+   "parse_median": 92949.0,
+   "model_ref": 9152.0,
+   "model_n": 1,
+   "note": "median of 3 parses / median of the top 3 model builds of bow",
+   "parse_label": "bow"
+  },
+  "caster": {
+   "factor": 1.7031895291949932,
+   "factor_lo": 0.9802401677361967,
+   "factor_hi": 3.081517250142957,
+   "flag": "calibration: own parses",
+   "n_parses": 13,
+   "parse_median": 53613.0,
+   "model_ref": 31478.0,
+   "model_n": 17,
+   "note": "median of 13 parses / median of the top 3 model builds of caster, caster-cold, dc-caster",
+   "parse_label": "caster"
+  },
+  "caster-cold": {
+   "factor": 1.7031895291949932,
+   "factor_lo": 0.9802401677361967,
+   "factor_hi": 3.081517250142957,
+   "flag": "calibration: own parses",
+   "n_parses": 13,
+   "parse_median": 53613.0,
+   "model_ref": 31478.0,
+   "model_n": 17,
+   "note": "median of 13 parses / median of the top 3 model builds of caster, caster-cold, dc-caster",
+   "parse_label": "caster"
+  },
+  "crossbow": {
+   "factor": 4.0394624407674975,
+   "factor_lo": 3.9547114114813953,
+   "factor_hi": 8.933426551697352,
+   "flag": "calibration: own parses; thin model side (1 own-gear build)",
+   "n_parses": 3,
+   "parse_median": 52000.0,
+   "model_ref": 12873.0,
+   "model_n": 1,
+   "note": "median of 3 parses / median of the top 3 model builds of crossbow",
+   "parse_label": "crossbow"
+  },
+  "dc-caster": {
+   "factor": 1.7031895291949932,
+   "factor_lo": 0.9802401677361967,
+   "factor_hi": 3.081517250142957,
+   "flag": "calibration: own parses",
+   "n_parses": 13,
+   "parse_median": 53613.0,
+   "model_ref": 31478.0,
+   "model_n": 17,
+   "note": "median of 13 parses / median of the top 3 model builds of caster, caster-cold, dc-caster",
+   "parse_label": "caster"
+  },
+  "handwraps": {
+   "factor": 3.9644953553313957,
+   "factor_lo": 2.372143386333846,
+   "factor_hi": 3.9892859178207103,
+   "flag": "calibration: group melee",
+   "n_parses": 5,
+   "parse_median": 69565.0,
+   "model_ref": 17547.0,
+   "model_n": 27,
+   "note": "pooled melee parses (5) / top 3 of all melee styles",
+   "parse_label": "melee (pooled)"
+  },
+  "healer": {
+   "factor": 1.0,
+   "factor_lo": 1.0,
+   "factor_hi": 1.0,
+   "flag": "calibration: none",
+   "n_parses": 0,
+   "parse_median": null,
+   "model_ref": null,
+   "model_n": 1,
+   "note": "no parse of this family"
+  },
+  "ki-caster": {
+   "factor": 1.0,
+   "factor_lo": 1.0,
+   "factor_hi": 1.0,
+   "flag": "calibration: none",
+   "n_parses": 0,
+   "model_ref": 1826.0,
+   "model_n": 5,
+   "parse_median": null,
+   "note": "fewer than 3 parses or no model builds: no factor, raw model units",
+   "parse_label": "ki-caster"
+  },
+  "melee-snb": {
+   "factor": 3.9644953553313957,
+   "factor_lo": 2.372143386333846,
+   "factor_hi": 3.9892859178207103,
+   "flag": "calibration: group melee",
+   "n_parses": 5,
+   "parse_median": 69565.0,
+   "model_ref": 17547.0,
+   "model_n": 27,
+   "note": "pooled melee parses (5) / top 3 of all melee styles",
+   "parse_label": "melee (pooled)"
+  },
+  "melee-swf": {
+   "factor": 3.9644953553313957,
+   "factor_lo": 2.372143386333846,
+   "factor_hi": 3.9892859178207103,
+   "flag": "calibration: group melee",
+   "n_parses": 5,
+   "parse_median": 69565.0,
+   "model_ref": 17547.0,
+   "model_n": 27,
+   "note": "pooled melee parses (5) / top 3 of all melee styles",
+   "parse_label": "melee (pooled)"
+  },
+  "melee-thf": {
+   "factor": 15.653808250035196,
+   "factor_lo": 7.671969590313952,
+   "factor_hi": 28.15711671124877,
+   "flag": "calibration: own parses; thin model side (2 own-gear builds)",
+   "n_parses": 4,
+   "parse_median": 55594.5,
+   "model_ref": 3551.5,
+   "model_n": 2,
+   "note": "median of 4 parses / median of the top 3 model builds of melee-thf",
+   "parse_label": "melee-thf"
+  },
+  "melee-twf": {
+   "factor": 3.9644953553313957,
+   "factor_lo": 2.372143386333846,
+   "factor_hi": 3.9892859178207103,
+   "flag": "calibration: group melee",
+   "n_parses": 5,
+   "parse_median": 69565.0,
+   "model_ref": 17547.0,
+   "model_n": 27,
+   "note": "pooled melee parses (5) / top 3 of all melee styles",
+   "parse_label": "melee (pooled)"
+  },
+  "repeater": {
+   "factor": 18.176992255808145,
+   "factor_lo": 15.577379465400949,
+   "factor_hi": 25.568136397701725,
+   "flag": "calibration: own parses; thin model side (1 own-gear build)",
+   "n_parses": 6,
+   "parse_median": 72762.5,
+   "model_ref": 4003.0,
+   "model_n": 1,
+   "note": "median of 6 parses / median of the top 3 model builds of repeater",
+   "parse_label": "repeater"
+  },
+  "tank": {
+   "factor": 1.0,
+   "factor_lo": 1.0,
+   "factor_hi": 1.0,
+   "flag": "calibration: none",
+   "n_parses": 0,
+   "parse_median": null,
+   "model_ref": null,
+   "model_n": 5,
+   "note": "no parse of this family"
+  },
+  "thrower": {
+   "factor": 1.0,
+   "factor_lo": 1.0,
+   "factor_hi": 1.0,
+   "flag": "calibration: none",
+   "n_parses": 1,
+   "model_ref": 4661.5,
+   "model_n": 2,
+   "parse_median": 84848.0,
+   "note": "fewer than 3 parses or no model builds: no factor, raw model units",
+   "parse_label": "thrower"
+  },
+  "warlock-eb": {
+   "factor": 3.2821786569679765,
+   "factor_lo": 2.497915373015169,
+   "factor_hi": 3.7257163133150004,
+   "flag": "calibration: own parses",
+   "n_parses": 4,
+   "parse_median": 37000.0,
+   "model_ref": 11273.0,
+   "model_n": 4,
+   "note": "median of 4 parses / median of the top 3 model builds of warlock-eb",
+   "parse_label": "warlock-eb"
+  }
+ }
+}

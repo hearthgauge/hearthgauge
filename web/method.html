@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method | Hearthgauge</title>
+<meta name="description" content="What the numbers on a result are based on, how far they were checked, and what they do not tell you.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#e9e2cf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10131a" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Method | Hearthgauge">
+<meta property="og:description" content="What the numbers on a result are based on, how far they were checked, and what they do not tell you.">
+<link rel="canonical" href="https://hearthgauge.app/method">
+<meta property="og:url" content="https://hearthgauge.app/method">
+<meta property="og:image" content="https://hearthgauge.app/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A build result on Hearthgauge: damage, solo leveling, Reaper reach and rule check">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/src/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/src/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/src/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/src/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/styles.css">
+<script type="module" src="/src/page.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<header class="site">
+  <p class="brand"><a href="/" aria-label="Hearthgauge, start page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 3h16v9c0 5-3.6 8-8 9.5C7.6 20 4 17 4 12z"/><path d="M12 7.5c1.6 1.8 3 3.4 3 5.4a3 3 0 0 1-6 0c0-1.3.7-2.2 1.5-3 .1 1 .6 1.6 1.2 1.9-.3-1.6-.3-2.8.3-4.3z" fill="currentColor" stroke-width="1"/></svg><span id="site-name">Hearthgauge</span></a></p>
+  <nav class="top-nav" aria-label="Main" data-i18n-aria="nav.main"><a href="/" data-i18n="nav.check">Check a build</a><a href="/kb" data-i18n="nav.library">Library</a><a href="/improve" data-i18n="nav.improve">Improve</a></nav>
+</header>
+<main id="main" tabindex="-1" class="doc">
+<div class="doc-sheet"><div class="doc-in">
+<h1 id="method">Method</h1>
+<p>How far to trust a result, and what it is based on.</p>
+<h2 id="verdict">The short answer</h2>
+<p>The Reaper range is a <strong>rough guess</strong> today. The sheet match is 8 of 455 rows (hit points, armor class, saves). The rule check and the compare direction have not been tested yet. Read a figure like this: the badge says how much to trust it, and the word beside it (exact, modelled, estimate or rough) says what it rests on.</p>
+<p class="note source">Source: the site&#x27;s list of allowed claims and the published validation results</p>
+<h2 id="what-it-does">What the tool does and does not do</h2>
+<p>It reads a .DDOBuild file and answers four questions: how hard the build hits, whether it follows the rules, how it levels and how far it solos in Reaper. It can also compare two builds. How hard it hits is a relative index, placed among the library builds of the same style: the lower, middle or upper third, with the hatched part showing how unsure we are, and never a position number. A style with only two to four library builds is drawn without a verdict, and one with fewer gets no placement. How it levels is an estimate, evidence word rough (letter D): it reads every level as one player alone on Reaper 1, never on Elite or below. For a kind of build the model was never compared with player reports for, the Reaper answer is a step of the scale (R1 to R3, R4 to R6, R7 or more), not one skull.</p>
+<p>Relative index, not DPS. Estimated from game rules and not yet validated against in-game sheets. Tank and healer builds are not rated.</p>
+<p class="note source">Source: the site&#x27;s list of allowed claims</p>
+<h2 id="badges">How to read the badges and words</h2>
+<p>Each figure carries a word. The local tool and the service print the same four marks as letters: exact is E, modelled is M, estimate is C, rough is D. The letters stay in the service, in the local tool and in the legend of each result.</p><ul>
+<li><strong>exact</strong> = E: established. Read from the game&#x27;s data or from your file. Badge: verified rule.</li>
+<li><strong>modelled</strong> = M: measured or sourced. Comes from a cited source, not fitted. Badge: estimate.</li>
+<li><strong>estimate</strong> = C: fitted to a few player reports. Read it with the stated margin. Badge: estimate.</li>
+<li><strong>rough</strong> = D: deduced. An assumption of the model, not checked against in-game numbers. Badge: rough guess.</li>
+</ul>
+<p>The Reaper range badge is Rough guess today, even when its evidence word is estimate (letter C). This is deliberate: the checks done so far are too small to justify a stronger badge.</p>
+<p class="note source">Source: the site&#x27;s list of allowed claims (badges)</p>
+<h2 id="how-to-export">How to export a build from DDO Builder</h2><ol><li>Open your character in DDO Builder.</li><li>Choose File, then Save (or Save As). The menu names can differ a little between DDO Builder versions; look for the save command.</li><li>Keep the file name ending .DDOBuild. The file is plain text. Do not zip it and do not send a screenshot.</li><li>Drop that file on the start page, or choose it there. Files larger than 4 MB are refused; a build file is normally far smaller.</li></ol>
+<p>If a file is refused as unreadable, export it again from DDO Builder and retry. The sample builds on the start page show what a result looks like without a file.</p>
+<p class="note source">Source: the upload limit in the site policy</p>
+<h2 id="numbers">Current numbers</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Table: Check, Result"><table><thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Skull range against player claims</td><td>Not run yet: 3 clean builds and 3 qualifying pairs so far; it needs 8 builds and 20 pairs</td></tr><tr><td>Range coverage on clean builds</td><td>3 of 3 inside give or take 3 skulls</td></tr><tr><td>Sheet match, HP, AC and saves</td><td>8 of 455 comparable rows within tolerance</td></tr><tr><td>Rule check test on deliberately broken builds</td><td>Not run yet</td></tr><tr><td>Compare direction (stat swaps)</td><td>Not measured yet</td></tr></tbody></table></div>
+<p>We compared hit points, armor class and saves with in-game sheets on 455 rows from player videos. Only 8 matched (hit points 3 of 107, armor class 0 of 93, saves 5 of 255), partly because many of those builds lack their real gear. Read survivability as a rough guide.</p>
+<p>A range of give or take 3 skulls covers most of the 10-skull scale, so holding the author's claim for 3 of 3 clean builds is a weak check.</p>
+<p class="note source">Source: the published validation results</p>
+<h2 id="what-was-checked">What was checked, per screen</h2>
+<details><summary>The per-screen table, one row each</summary><div class="scroll" tabindex="0" role="region" aria-label="Table: Screen, What the checks found, What the site says, What would raise the badge"><table><thead><tr><th scope="col">Screen</th><th scope="col">What the checks found</th><th scope="col">What the site says</th><th scope="col">What would raise the badge</th></tr></thead><tbody><tr><td>Relative index</td><td>For spell builds, the ordering matched player reports on 6 characters (correlation 0.89), too few to rely on. Across all build types on 8 characters it was only 0.24. For non-spell (physical) builds the index came out 6x to 40x low. The skull labels were fitted on 33 builds, so the test half is no longer a fresh check.</td><td>Relative index, not DPS. Not yet validated against in-game sheets. Do not rank builds rated with different model types against each other.</td><td>test on fresh builds after launch</td></tr><tr><td>Reaper solo range</td><td>Older method: 9 of 11 builds within one skull step of player reports, but 7 of those were also used to fit it. Current method, tested by leaving each build out in turn: 3 of 9 within one step, with an average miss of 2.44 skulls. Coverage of the displayed range is in the numbers section.</td><td>Rough guess for every kind of build until more checks have been done</td><td>test of the skull order against player claims</td></tr><tr><td>What-if compare</td><td>Direction of the compare not measured yet; only the overlap sentence is used</td><td>Only the overlap sentence is used; that claim stays off until its numbers exist</td><td>compare test after launch</td></tr><tr><td>Rule and red-flag check</td><td>No known-illegal set; false alarm rate not measured until the test on deliberately broken builds is run</td><td>Checks a fixed list of rules. It does not claim to catch every problem.</td><td>a test on deliberately broken builds, not yet run</td></tr><tr><td>Data origin lines</td><td>Only says where the data comes from. The model was fitted on player reports from before update 81.4.</td><td>Data from DDO Builder, Reaper fit based on a few player reports</td><td>none</td></tr><tr><td>Survivability and HP</td><td>Video-round HP, AC and saves rows: see the sheet match figures in the numbers section</td><td>Estimate badge. We do not claim these figures match the in-game sheet.</td><td>a larger sheet comparison not yet done</td></tr></tbody></table></div></details>
+<p>Not shown on this site: Top Gear, group skull, per-source units, a 25-cell matrix and the build-choice questionnaire (the one that picks builds for you). None of them backs any figure on a result. The questions on the <a href="/improve">Improve</a> page are a different thing: they ask players what they see in game, and they choose no build for you.</p>
+<p class="note source">Source: the published validation summary</p>
+<h2 id="faq">Questions</h2>
+<details><summary>Why a range and not one number?</summary><p>The Reaper range carries a tolerance of give or take 3 skulls on melee builds, so the tool shows a range.</p></details>
+<details><summary>Why is the Reaper range only a Rough guess?</summary><p>The checks so far are small: the skull range was tested on 3 clean builds and the test needs 8. A badge improves only when new checks have been done.</p></details>
+<details><summary>Where does the placement among library builds come from?</summary><p>Every library build is run through the same code that answers an upload, with the same version of the model. If the model has changed since the library was computed, the page says how your build compares with our reference build of its style and does not place it.</p></details>
+<details><summary>What happens to my file?</summary><p>Your file is processed on our server and deleted when the job ends. It is not stored unless you click Share. Details: <a href="/privacy">Privacy</a>.</p></details>
+<details><summary>A number looks wrong, what do I do?</summary><p>To report a wrong number, use the "Something looks wrong?" form on the <a href="/improve">Improve page</a>; if you cannot, send a direct message to Kmilo06 on Discord starting with "Wrong number".</p></details>
+<p class="note source">Source: the site&#x27;s list of allowed claims and the privacy page</p>
+<h2 id="claims">What the page may claim</h2>
+<p>Right now every Reaper range carries the Rough guess badge. The site uses one fixed list of sentences and badges, and a badge only improves when new checks have been done. Claims marked Not used yet stay off until their evidence exists.</p>
+<p>The first column is the internal id of each sentence, kept so every row can be traced.</p>
+<details><summary>Every sentence this site may show, one row each</summary><div class="scroll" tabindex="0" role="region" aria-label="Table: Claim, Status, Sentence"><table><thead><tr><th scope="col">Claim id</th><th scope="col">Status</th><th scope="col">Sentence</th></tr></thead><tbody><tr><td>C-INDEX</td><td>May be shown</td><td>Relative index, not DPS.</td></tr><tr><td>C-STAMP</td><td>May be shown</td><td>Data from DDO Builder a version, refreshed a date. Reaper fit based on a few player reports, game update a number.</td></tr><tr><td>C-RULECHECK</td><td>May be shown</td><td>Checked a number rules: the list of rules. Found a number possible issues.</td></tr><tr><td>C-RULECHECK-TESTED</td><td>Not used yet</td><td>Not shown on this site.</td></tr><tr><td>C-COMPARE-OVERLAP</td><td>May be shown</td><td>These two builds overlap: the difference is within the model&#x27;s uncertainty.</td></tr><tr><td>C-COMPARE-SEPARATED</td><td>May be shown</td><td>the first build is higher on the relative index (not DPS); intervals do not overlap.</td></tr><tr><td>C-COMPARE-INCOMPARABLE</td><td>May be shown</td><td>Not comparable: different damage engines.</td></tr><tr><td>C-SWAP-DIRECTION</td><td>Not used yet</td><td>Not shown on this site.</td></tr><tr><td>C-SURV</td><td>Not used yet</td><td>The sentence about matching in-game sheets is not used. Effective hit points are shown under All the figures on a result, with the Estimate badge and without this sentence.</td></tr><tr><td>C-BAND-RANK</td><td>Not used yet</td><td>Not shown on this site.</td></tr></tbody></table></div></details>
+<h3>Leveling tests</h3>
+<p>These tests check the leveling estimate shown on a result. Some of them fail and one has too little data, so it stays a Rough guess. None of them supports the relative index, the Reaper range, the what if comparison or the rule check. Two of them, the arrival level and the spike level checks, are used only as examples for the rule check.</p>
+<details><summary>The leveling checks, one row each</summary><div class="scroll" tabindex="0" role="region" aria-label="Table: Check, What it checks, Outcome, Result"><table><thead><tr><th scope="col">Check</th><th scope="col">What it checks</th><th scope="col">Outcome</th><th scope="col">Result</th></tr></thead><tbody><tr><td>1</td><td>Whether the leveling comfort score ranks good builds above bad ones</td><td>not enough data</td><td>ranking score 0.667 on 6 good and 3 bad builds (18 pairs, 40 needed)</td></tr><tr><td>2</td><td>Magical Ambush arrival level</td><td>passed</td><td>8 of 8 exact</td></tr><tr><td>3</td><td>Mid-range dip at level 20</td><td>for information</td><td>difference 0.019, no pass mark</td></tr><tr><td>4</td><td>Agreement with one author's power ranking</td><td>for information</td><td>3 of 3 in the same order, rank correlation 0.8, no pass mark</td></tr><tr><td>5</td><td>Game rules against a file of builds saved at several levels</td><td>failed</td><td>feats 2 of 34, class 34 of 34, abilities 34 of 34</td></tr><tr><td>6</td><td>Power-spike levels against what players report</td><td>passed</td><td>8 of 10 within one level (8 testable)</td></tr><tr><td>7</td><td>Comparison with random legal builds</td><td>failed</td><td>median published build beats 26 to 44 percent of random builds, 80 percent needed</td></tr><tr><td>8</td><td>Builds players like but Reaper treats badly (also used to fit the model)</td><td>for information</td><td>2 of 5 above the median of the pool plus a typical spread</td></tr><tr><td>9</td><td>Does the result hold when gear choices or the order of ability points change</td><td>partly done</td><td>gear correlation 0.964 on 63 builds; the ability point order could not be tested</td></tr><tr><td>10</td><td>Skull labels made after update 81.4</td><td>not run yet</td><td>no new labels</td></tr><tr><td>11</td><td>Deliberately adding fake area damage and fake self-healing</td><td>failed</td><td>one fake passed as fine, one test was empty</td></tr><tr><td>12</td><td>Spread limit and its safety check</td><td>passed</td><td>safety check active on four model types</td></tr><tr><td>13</td><td>Ranking against timed runs</td><td>not run yet</td><td>no test available</td></tr></tbody></table></div></details>
+<p class="note source">Source: the site&#x27;s list of allowed claims</p>
+<h2 id="data">Where the data comes from</h2>
+<p>Rules data comes from the data files of DDO Builder by Maetrim. This is a credit, not an endorsement: the author of DDO Builder has no part in this project. See <a href="/credits">Credits</a> for the full list.</p>
+<p>Each result ends with two lines. They say which DDO Builder version and game update the rules data comes from, when it was refreshed, and which game update the Reaper fit is based on. They only say where the data comes from. They do not mean the numbers match in-game sheets.</p>
+<p class="note source">Source: the credits page and the site&#x27;s list of allowed claims</p>
+<h2 id="wrong-number">Report a wrong number</h2>
+<p>If a number does not match the game or your own record: To report a wrong number, use the "Something looks wrong?" form on the <a href="/improve">Improve page</a>; if you cannot, send a direct message to Kmilo06 on Discord starting with "Wrong number". State the number, the letter next to it, and where you read the in-game value.</p>
+<p class="note source">Source: the Improve page and the takedown page</p>
+</div></div>
+</main>
+<footer class="site">
+  <p id="footer-line">Hearthgauge is an unofficial fan project, not affiliated with or endorsed by Standing Stone Games, Daybreak Game Company, Wizards of the Coast or the author of DDO Builder.</p>
+  <p id="credit"></p>
+  <p id="takedown"></p>
+  <p id="refreshed" class="note"></p>
+  <nav aria-label="Site" data-i18n-aria="nav.label"><ul class="foot-nav"><li><a href="/method" aria-current="page" data-i18n="nav.method">Method</a></li><li><a href="/sources" data-i18n="nav.sources">Sources</a></li><li><a href="/calibration" data-i18n="nav.calibration">Calibration</a></li><li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li><li><a href="/terms" data-i18n="nav.terms">Terms</a></li><li><a href="/takedown" data-i18n="nav.takedown">Takedown</a></li><li><a href="/credits" data-i18n="nav.credits">Credits</a></li></ul></nav>
+</footer>
+</body>
+</html>

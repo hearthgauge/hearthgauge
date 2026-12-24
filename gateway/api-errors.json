@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "source": "gateway/errors.py (03-api.md 5.12)",
+  "codes": {
+    "bad_request": {
+      "status": 400,
+      "source": "engine or gateway",
+      "message": null,
+      "fix": null
+    },
+    "incompatible_answers": {
+      "status": 400,
+      "source": "engine",
+      "message": null,
+      "fix": null
+    },
+    "input_rejected": {
+      "status": 422,
+      "source": "engine or gateway",
+      "message": null,
+      "fix": null
+    },
+    "unsupported_engine": {
+      "status": 422,
+      "source": "engine",
+      "message": null,
+      "fix": null
+    },
+    "data_error": {
+      "status": 500,
+      "source": "engine",
+      "message": "The engine data failed to load.",
+      "fix": "Try again later; this has been logged."
+    },
+    "payload_too_large": {
+      "status": 413,
+      "source": "gateway",
+      "message": "The upload is larger than 4 MB.",
+      "fix": "Upload the .DDOBuild file itself, not an archive or a screenshot."
+    },
+    "pass_required": {
+      "status": 401,
+      "source": "gateway",
+      "message": "A verification pass is required.",
+      "fix": "Complete the check and retry."
+    },
+    "rate_limited": {
+      "status": 429,
+      "source": "gateway",
+      "message": "Too many requests from your network.",
+      "fix": "Wait {n} seconds and try again."
+    },
+    "busy": {
+      "status": 503,
+      "source": "gateway",
+      "message": "The service is busy.",
+      "fix": "Try again in {n} seconds."
+    },
+    "job_timeout": {
+      "status": 504,
+      "source": "worker/gateway",
+      "message": "The calculation took too long and was stopped.",
+      "fix": "Try again; if it repeats, report the request id."
+    },
+    "release_mismatch": {
+      "status": 409,
+      "source": "gateway",
+      "message": "One of these results was computed with an older version.",
+      "fix": "Upload the older build again (for a shared comparison, upload both builds)."
+    },
+    "release_changed": {
+      "status": 503,
+      "source": "worker",
+      "message": null,
+      "fix": null,
+      "internal": true
+    },
+    "forbidden": {
+      "status": 403,
+      "source": "gateway",
+      "message": "Wrong delete token.",
+      "fix": "Use the delete link you received when you shared."
+    },
+    "not_found": {
+      "status": 404,
+      "source": "gateway",
+      "message": "Not found.",
+      "fix": "Check the link."
+    },
+    "gone": {
+      "status": 410,
+      "source": "gateway",
+      "message": "This result has expired.",
+      "fix": "Upload the build again."
+    },
+    "method_not_allowed": {
+      "status": 405,
+      "source": "gateway",
+      "message": "Method not allowed.",
+      "fix": "Check the method in the API reference."
+    },
+    "read_only": {
+      "status": 503,
+      "source": "gateway (flag)",
+      "message": "Calculations are paused for maintenance. Saved reports and shared links still work.",
+      "fix": "Try again later; you can still open shared links.",
+      "retry_after": 600
+    },
+    "stopped": {
+      "status": 503,
+      "source": "gateway (kill flag)",
+      "message": "This service is stopped.",
+      "fix": "Check the project page for news."
+    },
+    "unmaintained": {
+      "status": 503,
+      "source": "gateway (HEARTHGAUGE_MODE)",
+      "message": "This tool is no longer being updated and no longer analyses new builds. Existing shared results stay available.",
+      "fix": "Open a shared link, or see the project page."
+    },
+    "internal_error": {
+      "status": 500,
+      "source": "gateway/worker",
+      "message": "Unexpected failure.",
+      "fix": "Try again; report the request id if it repeats."
+    },
+    "link_not_supported": {
+      "status": 422,
+      "source": "gateway",
+      "message": "This service reads a .DDOBuild file exported from DDO Builder, not a link.",
+      "fix": "Open the build in DDO Builder, choose File, then Save, and upload the .DDOBuild file itself."
+    },
+    "answers_closed": {
+      "status": 503,
+      "source": "gateway (flag)",
+      "message": "Answers are closed for now.",
+      "fix": "Try again later; nothing was stored.",
+      "retry_after": 600
+    }
+  },
+  "busy_reasons": {
+    "queue": {
+      "message": "The service is busy.",
+      "fix": "Try again in {n} seconds."
+    },
+    "daily_cap": {
+      "message": "Today's free capacity is used up, results already computed still work.",
+      "fix": "Try again tomorrow, or open a shared link."
+    },
+    "daily_cap_leveling": {
+      "message": "Today's capacity for the level-by-level view is used up. The rest of the analysis still works.",
+      "fix": "Try the level-by-level view again tomorrow."
+    }
+  },
+  "rate_limited_reasons": {
+    "hour": {
+      "message": "You have used all your analyses for this hour.",
+      "fix": "Try again in {n} seconds."
+    },
+    "day": {
+      "message": "You have used all your analyses for today.",
+      "fix": "Try again in {n} seconds, or tomorrow."
+    },
+    "leveling_hour": {
+      "message": "You have asked for the level-by-level view too often this hour. Your other results are not affected.",
+      "fix": "Ask for it again in {n} seconds."
+    },
+    "leveling_day": {
+      "message": "You have used all your level-by-level views for today. Your other results are not affected.",
+      "fix": "Ask for it again in {n} seconds, or tomorrow."
+    },
+    "inflight": {
+      "message": "Your earlier analyses are still running.",
+      "fix": "Wait for them to finish, then try again in {n} seconds."
+    }
+  }
+}

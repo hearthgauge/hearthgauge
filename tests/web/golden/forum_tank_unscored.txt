@@ -1,0 +1,4 @@
+**Synthetic Melee** - Human, Barbarian 20, Level 30
+Not rated by this version of the model.
+Data: game update 82.0.1
+https://example.invalid/r/ABCDEFGHIJKL

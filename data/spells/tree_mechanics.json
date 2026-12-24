@@ -1,0 +1,2025 @@
+{
+ "_doc": "Damage mechanics of enhancement and destiny trees missing from Spells.xml / slas.json (wave engine-dps-fidelity, 2026-12-06). Found by a per-archetype audit of the Builder tree texts (src#maint-engine-dps-fidelity-audit-*.json), the rows priced here are the ones with a stated magnitude; the rest is listed there with its reason. Ownership keys are exact build-parser names ('Tree: Item' or 'Tree: Item / Selection').",
+ "spells": {
+  "_doc": "Damaging SLAs, Epic Strikes and tree spells absent from Spells.xml (or wrong there). parts follow spells.json (base once, bonus per level or per `step` levels); per = 'character level' or 'caster level'; own = exact ownership keys ('Item' or 'Item / Selection' as the build parser names them); hits = strikes per cast; area = hits every target of an AoE; epic_strike = shares the Epic Strike cooldown group; replace = overrides a Spells.xml row.",
+  "Black Dragon Breath": {
+   "tree": "Draconic Incarnation",
+   "own": [
+    "Draconic Incarnation: Dragon Breath / Black Dragon Breath"
+   ],
+   "parts": [
+    {
+     "damage": "Acid",
+     "power": "Acid",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      5
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "max_cl": null,
+   "sp": 25,
+   "cooldown_s": 12,
+   "epic_strike": true,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "area": true,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Reflex"
+   },
+   "school": "Conjuration",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:706 (selection text: 1d6+5 Acid per Character Level, 25 SP, 12 s, Epic Strike, metamagics listed)"
+  },
+  "Blue Dragon Breath": {
+   "tree": "Draconic Incarnation",
+   "own": [
+    "Draconic Incarnation: Dragon Breath / Blue Dragon Breath"
+   ],
+   "parts": [
+    {
+     "damage": "Electric",
+     "power": "Electric",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      5
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "max_cl": null,
+   "sp": 25,
+   "cooldown_s": 12,
+   "epic_strike": true,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "area": true,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Reflex"
+   },
+   "school": "Conjuration",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:728 (selection text: 1d6+5 Electric per Character Level, 25 SP, 12 s, Epic Strike, metamagics listed)"
+  },
+  "Green Dragon Breath": {
+   "tree": "Draconic Incarnation",
+   "own": [
+    "Draconic Incarnation: Dragon Breath / Green Dragon Breath"
+   ],
+   "parts": [
+    {
+     "damage": "Poison",
+     "power": "Poison",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      5
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "max_cl": null,
+   "sp": 25,
+   "cooldown_s": 12,
+   "epic_strike": true,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "area": true,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Reflex"
+   },
+   "school": "Conjuration",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:751 (selection text: 1d6+5 Poison per Character Level, 25 SP, 12 s, Epic Strike, metamagics listed)"
+  },
+  "Red Dragon Breath": {
+   "tree": "Draconic Incarnation",
+   "own": [
+    "Draconic Incarnation: Dragon Breath / Red Dragon Breath"
+   ],
+   "parts": [
+    {
+     "damage": "Fire",
+     "power": "Fire",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      5
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "max_cl": null,
+   "sp": 25,
+   "cooldown_s": 12,
+   "epic_strike": true,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "area": true,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Reflex"
+   },
+   "school": "Conjuration",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:773 (selection text: 1d6+5 Fire per Character Level, 25 SP, 12 s, Epic Strike, metamagics listed)"
+  },
+  "Shadow Dragon Breath": {
+   "tree": "Draconic Incarnation",
+   "own": [
+    "Draconic Incarnation: Dragon Breath / Shadow Dragon Breath"
+   ],
+   "parts": [
+    {
+     "damage": "Negative",
+     "power": "Negative",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      5
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "max_cl": null,
+   "sp": 25,
+   "cooldown_s": 12,
+   "epic_strike": true,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "area": true,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Reflex"
+   },
+   "school": "Conjuration",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:796 (selection text: 1d6+5 Negative per Character Level, 25 SP, 12 s, Epic Strike, metamagics listed)"
+  },
+  "White Dragon Breath": {
+   "tree": "Draconic Incarnation",
+   "own": [
+    "Draconic Incarnation: Dragon Breath / White Dragon Breath"
+   ],
+   "parts": [
+    {
+     "damage": "Cold",
+     "power": "Cold",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      5
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "max_cl": null,
+   "sp": 25,
+   "cooldown_s": 12,
+   "epic_strike": true,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "area": true,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Reflex"
+   },
+   "school": "Conjuration",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:818 (selection text: 1d6+5 Cold per Character Level, 25 SP, 12 s, Epic Strike, metamagics listed)"
+  },
+  "Carrion Swarm": {
+   "tree": "Primal Avatar",
+   "own": [
+    "Primal Avatar: Primal Spell Selection I / Carrion Swarm"
+   ],
+   "parts": [
+    {
+     "damage": "Acid",
+     "power": "Acid",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      1
+     ],
+     "step": 2
+    },
+    {
+     "damage": "Poison",
+     "power": "Poison",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      1
+     ],
+     "step": 2
+    }
+   ],
+   "per": "character level",
+   "max_cl": 20,
+   "sp": 2,
+   "cooldown_s": 6,
+   "epic_strike": true,
+   "dot": {
+    "interval": 2,
+    "duration": 8,
+    "stacks": 3
+   },
+   "area": true,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "school": "Conjuration",
+   "ev": "E",
+   "src": "PrimalAvatar.tree.xml:562 and ddocompendium Carrion_Swarm_(SLA) (2 SP, 6 s): 1d6+1 Acid and 1d6+1 Poison per 2 Character Levels every 2 s for 8 s, max CL 20, stacks 3; metamagics D (Druid spell)"
+  },
+  "Spring to Summer": {
+   "tree": "Primal Avatar",
+   "own": [
+    "Primal Avatar: Primal Spell Selection I / Spring to Summer"
+   ],
+   "parts": [
+    {
+     "damage": "Fire",
+     "power": "Fire",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "max_cl": 20,
+   "sp": 2,
+   "cooldown_s": 12,
+   "epic_strike": true,
+   "area": true,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Reflex"
+   },
+   "school": "Evocation",
+   "ev": "E",
+   "src": "PrimalAvatar.tree.xml:598 (1d6+6 Fire per Character Level, max CL 20, 2 SP, 12 s, Epic Strike)"
+  },
+  "Storm Catcher": {
+   "tree": "Primal Avatar",
+   "own": [
+    "Primal Avatar: Primal Spell Selection I / Storm Catcher"
+   ],
+   "parts": [
+    {
+     "damage": "Electric",
+     "power": "Electric",
+     "base": null,
+     "bonus": [
+      1,
+      8,
+      8
+     ],
+     "step": null
+    },
+    {
+     "damage": "Cold",
+     "power": "Cold",
+     "base": null,
+     "bonus": [
+      4,
+      6,
+      0
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": 20,
+   "sp": 2,
+   "cooldown_s": 8,
+   "epic_strike": true,
+   "school": "Evocation",
+   "ev": "E/M",
+   "src": "PrimalAvatar.tree.xml:632 (1d8+8 Electric per CL instantly, then 1d6 Cold per CL every 2 s for 8 s = 4 ticks, priced as 4d6 per CL at cast [M]; max CL 20, 2 SP, 8 s)"
+  },
+  "Shard Storm": {
+   "tree": "Primal Avatar",
+   "own": [
+    "Primal Avatar: Primal Spell / Shard Storm"
+   ],
+   "parts": [
+    {
+     "damage": "Poison",
+     "power": "Poison",
+     "base": null,
+     "bonus": [
+      1,
+      4,
+      2
+     ],
+     "step": null
+    },
+    {
+     "damage": "Acid",
+     "power": "Acid",
+     "base": null,
+     "bonus": [
+      1,
+      4,
+      2
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "max_cl": 20,
+   "hits": 6,
+   "sp": 20,
+   "cooldown_s": 20,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "school": "Conjuration",
+   "ev": "E",
+   "src": "PrimalAvatar.tree.xml:1116 and ddocompendium Shard_Storm_(SLA): 6 strikes over 6 s, each 1d4+2 Poison and 1d4+2 Acid per Character Level, max CL 20, 20 SP, 20 s; with one target every strike hits it; metamagics D (Druid spell)"
+  },
+  "Reborn in Fire": {
+   "tree": "Primal Avatar",
+   "own": [
+    "Primal Avatar: Primal Spell / Reborn in Fire"
+   ],
+   "parts": [
+    {
+     "damage": "Fire",
+     "power": "Fire",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      0
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "max_cl": 20,
+   "sp": 20,
+   "cooldown_s": 20,
+   "area": true,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Reflex"
+   },
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "school": "Evocation",
+   "ev": "E",
+   "src": "PrimalAvatar.tree.xml:1078 (1d6 Fire per Character Level, max CL 20, 20 SP, 20 s)"
+  },
+  "Holy Fireball": {
+   "tree": "Exalted Angel",
+   "own": [
+    "Exalted Angel: Heavenly Magic / Holy Fireball"
+   ],
+   "parts": [
+    {
+     "damage": "Light",
+     "power": "Light",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      4
+     ],
+     "step": null
+    },
+    {
+     "damage": "Fire",
+     "power": "Fire",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      4
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": 20,
+   "sp": 40,
+   "cooldown_s": 10,
+   "area": true,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Reflex"
+   },
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "school": "Evocation",
+   "ev": "E",
+   "src": "ExaltedAngel.tree.xml:1321 (1d6+4 Light and 1d6+4 Fire per CL, max CL 20, 40 SP, 10 s)"
+  },
+  "Channel Entropy": {
+   "tree": "Wild Mage",
+   "own": [
+    "Wild Mage: Channel Entropy"
+   ],
+   "parts": [
+    {
+     "damage": "Chaos",
+     "power": "Chaos",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      18
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": 20,
+   "sp": 50,
+   "cooldown_s": 12,
+   "area": true,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Will"
+   },
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "school": "Evocation",
+   "ev": "E",
+   "src": "Sorcerer_WildMage.tree.xml:225 (1d6+18 Chaos per CL, max 20) and ddocompendium Channel_Entropy_(SLA) (50 SP, 12 s)"
+  },
+  "Wild Strike": {
+   "tree": "Wild Mage",
+   "own": [
+    "Wild Mage: Wild Strike"
+   ],
+   "parts": [
+    {
+     "damage": "Chaos",
+     "power": "Chaos",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": 10,
+   "sp": 25,
+   "cooldown_s": 6,
+   "school": "Evocation",
+   "ev": "E",
+   "src": "Sorcerer_WildMage.tree.xml:968 (1d6+6 Chaos per CL, max CL 10, 25 SP, 6 s)"
+  },
+  "Strike a Chord": {
+   "tree": "Fatesinger",
+   "own": [
+    "Fatesinger: Epic Strike / Strike a Chord"
+   ],
+   "parts": [
+    {
+     "damage": "Sonic",
+     "power": "Sonic",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      3
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "max_cl": null,
+   "sp": 2,
+   "cooldown_s": 2,
+   "epic_strike": true,
+   "school": "Evocation",
+   "ev": "E",
+   "src": "Fatesinger.tree.xml:380 (1d6+3 Sonic per Character Level, 2 SP, 2 s, Epic Strike)"
+  },
+  "Nightmare Lance": {
+   "tree": "Shadowdancer",
+   "own": [
+    "Shadowdancer: Epic Strike / Nightmare Lance"
+   ],
+   "parts": [
+    {
+     "damage": "Force",
+     "power": "Force",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "max_cl": null,
+   "sp": 5,
+   "cooldown_s": 8,
+   "epic_strike": true,
+   "area": true,
+   "school": "Illusion",
+   "ev": "E",
+   "src": "Shadowdancer.tree.xml:782 (1d6+6 Force per Character Level to all enemies in a line, 8 s, Epic Strike; the tree text gives no SP cost: the 5 SP of the other Epic Strikes is a [D] default, 2026-12-16)"
+  },
+  "Fey Lights": {
+   "tree": "Shiradi Champion",
+   "own": [
+    "Shiradi Champion: Shiradi Strike / Fey Lights"
+   ],
+   "parts": [
+    {
+     "damage": "Force",
+     "power": "Force",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      3
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": null,
+   "sp": 10,
+   "cooldown_s": 6,
+   "epic_strike": true,
+   "area": true,
+   "school": "Illusion",
+   "ev": "E",
+   "src": "ShiradiChampion.tree.xml:442 (1d6+3 Force per caster level in a cone, 10 SP, 6 s, Epic Strike; the Daze, Blind and Silence saves are not priced)"
+  },
+  "Galvanic Blast": {
+   "tree": "Machrotechnic",
+   "own": [
+    "Machrotechnic: Epic Strike / Galvanic Blast"
+   ],
+   "parts": [
+    {
+     "damage": "Electric",
+     "power": "Electric",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": null,
+   "sp": 20,
+   "cooldown_s": 10,
+   "epic_strike": true,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "area": true,
+   "school": "Evocation",
+   "ev": "E",
+   "src": "Machrotechnic.tree.xml:460 (1d6+6 Electric per caster level to all enemies nearby, no save, 20 SP, 10 s, Epic Strike)"
+  },
+  "Sonic Boom": {
+   "tree": "Machrotechnic",
+   "own": [
+    "Machrotechnic: Epic Strike / Sonic Boom"
+   ],
+   "parts": [
+    {
+     "damage": "Sonic",
+     "power": "Sonic",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": null,
+   "sp": 20,
+   "cooldown_s": 10,
+   "epic_strike": true,
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "area": true,
+   "school": "Evocation",
+   "ev": "E",
+   "src": "Machrotechnic.tree.xml:491 (1d6+6 Sonic per caster level to all enemies nearby, no save, 20 SP, 10 s, Epic Strike)"
+  },
+  "Shadowblade": {
+   "tree": "Feydark Illusionist",
+   "own": [
+    "Feydark Illusionist: Shadowblade"
+   ],
+   "parts": [
+    {
+     "damage": "Force",
+     "power": "Force",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      2
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": 20,
+   "sp": 6,
+   "cooldown_s": 4,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Will"
+   },
+   "school": "Illusion",
+   "ev": "E",
+   "src": "FeydarkIllusionist.tree.xml:661 (1d6+2 Force per CL, max 20, 6 SP, 4 s)"
+  },
+  "Fan of Shadowblades": {
+   "tree": "Feydark Illusionist",
+   "own": [
+    "Feydark Illusionist: Fan of Shadowblades"
+   ],
+   "parts": [
+    {
+     "damage": "Force",
+     "power": "Force",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      2
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": 20,
+   "sp": 12,
+   "cooldown_s": 8,
+   "area": true,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Will"
+   },
+   "school": "Illusion",
+   "ev": "E",
+   "src": "FeydarkIllusionist.tree.xml:872 (1d6+2 Force per CL, max 20, 12 SP, 8 s, cone)"
+  },
+  "Crushing Dread": {
+   "tree": "Dhampir Dark Bargainer",
+   "own": [
+    "Dhampir Dark Bargainer: Crushing Dread"
+   ],
+   "parts": [
+    {
+     "damage": "Evil",
+     "power": "Evil",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      8
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": null,
+   "sp": 8,
+   "cooldown_s": 15,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Will"
+   },
+   "school": "Necromancy",
+   "ev": "E",
+   "src": "DarkBargainer.tree.xml:744 (1d6+8 Evil per CL, 8 SP, 15 s; the Growing Dread 1d20 per stack rider inside Dread Mist is not priced)"
+  },
+  "Greater Death Aura": {
+   "replace": true,
+   "tree": "Pale Master",
+   "own": [
+    "Pale Master: Embraced the Void"
+   ],
+   "parts": [
+    {
+     "damage": "Negative",
+     "power": "Negative",
+     "base": [
+      3,
+      4,
+      0
+     ],
+     "bonus": [
+      0,
+      0,
+      1
+     ],
+     "step": 2
+    }
+   ],
+   "per": "caster level",
+   "max_cl": 20,
+   "sp": 100,
+   "cooldown_s": 30,
+   "dot": {
+    "interval": 2,
+    "duration": 30,
+    "aura": true
+   },
+   "area": true,
+   "metamagics": ["Quicken", "Embolden", "Heighten"],
+   "save": {"type": "Half Damage", "versus": "Fortitude"},
+   "school": "Necromancy",
+   "ev": "C",
+   "src": "ddocompendium Greater_Death_Aura (edited 21 Oct 2026) and Embraced_the_Void (edited 3 Nov 2026), re-fetched 2026-12-08: cooldown 30 s, 100 SP, up to one target per CL, Fortitude half; the compendium note 'While the description says caster level, it is actually every 1/2 caster level' gives base 3d4 (the Builder text '3 to 12') plus 1 per 2 CL (the XML row, which lists 3d4+1 as a per-CL BonusDice with no BaseDice, is a data quirk: priced per CL it would be 8.5 per CL); max CL 20 = the Builder text 'plus 1 per caster level (max 10)' read as a bonus cap of +10 at half per CL, same as community-author-15's quote (forum thread 27493, 3d4+10 at CL 20, leveling_plan.AURAS) [C]; the compendium max CL field is blank and Spells.xml MaxCasterLevel 10 is the per-CL reading. Tick: CONFLICT, 2 s kept = Builder PMCore6 'Embraced the Void' enhancement text [E for that text] and compendium; Spells.xml spell text and community-author-15 say 3 s (alternative edge, no engine axis). Priced as a persistent aura: ticks over min(duration, cooldown) = 30 s per cast; page duration '24 Seconds per 3 Level' is >= 30 s from CL 4 [D]. The XML Amount sets 12 / 8 / 4 (sp 2, 4 s) are template leftovers."
+  },
+  "Moon Lance": {
+   "replace": true,
+   "tree": "Magus of the Eclipse",
+   "own": [],
+   "parts": [
+    {
+     "damage": "Cold",
+     "power": "Cold",
+     "base": null,
+     "bonus": [
+      1,
+      8,
+      8
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": 20,
+   "sp": 5,
+   "cooldown_s": 6,
+   "school": "Evocation",
+   "ev": "E",
+   "src": "MagusOfTheEclipse.tree.xml:336 and ddocompendium Moon_Lance_(SLA) (rev. after U81.4): 1d8+8 Cold per CL, max CL 20; Spells.xml had 1d6+6 and no ceiling"
+  },
+  "Gloomspear": {
+   "replace": true,
+   "tree": "Magus of the Eclipse",
+   "own": [],
+   "parts": [
+    {
+     "damage": "Negative",
+     "power": "Negative",
+     "base": null,
+     "bonus": [
+      1,
+      8,
+      8
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": 20,
+   "sp": 5,
+   "cooldown_s": 6,
+   "school": "Necromancy",
+   "ev": "E",
+   "src": "MagusOfTheEclipse.tree.xml:314: 1d8+8 Negative per CL, max CL 20 (same tree text as Moon Lance)"
+  },
+  "Poison": {
+   "tree": "Blight Caster",
+   "own": [
+    "Blight Caster: Poison of the Hydra"
+   ],
+   "via": "class",
+   "parts": [
+    {
+     "damage": "Poison",
+     "power": "Poison",
+     "base": null,
+     "bonus": [
+      1,
+      4,
+      1
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "max_cl": null,
+   "hits": 4,
+   "sp": 10,
+   "cooldown_s": 3.5,
+   "area": true,
+   "max_targets": 5,
+   "save": {
+    "type": "Half Damage",
+    "versus": "Fortitude"
+   },
+   "metamagics": [
+    "Empower",
+    "Maximize",
+    "Quicken",
+    "Intensify"
+   ],
+   "school": "Necromancy",
+   "ev": "E (dice, ticks, targets) / D (metamagics)",
+   "src": "Druid_BlightCaster.tree.xml:929 (Poison of the Hydra: the Poison spell also deals 2 to 5 Poison per caster level on application and every 4 s up to 12 s = 4 applications, up to five targets, Fortitude half) and ddocompendium Poison_(Spell) (10 SP, cooldown 3.5 s). Priced only when the build owns the enhancement; the build must memorise Poison (spell list)"
+  }
+ },
+ "overrides": [
+  {
+   "spell": "Black Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Gaping Maw",
+   "parts": [
+    {
+     "damage": "Acid",
+     "power": "Acid",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1405 (Gaping Maw: 1d6+10 per Caster Level)"
+  },
+  {
+   "spell": "Black Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Energy Burst",
+   "parts": [
+    {
+     "damage": "Acid",
+     "power": "Acid",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1391 (Energy Burst: 1d6+10 per Caster Level to all nearby enemies)"
+  },
+  {
+   "spell": "Blue Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Gaping Maw",
+   "parts": [
+    {
+     "damage": "Electric",
+     "power": "Electric",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1405 (Gaping Maw: 1d6+10 per Caster Level)"
+  },
+  {
+   "spell": "Blue Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Energy Burst",
+   "parts": [
+    {
+     "damage": "Electric",
+     "power": "Electric",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1391 (Energy Burst: 1d6+10 per Caster Level to all nearby enemies)"
+  },
+  {
+   "spell": "Green Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Gaping Maw",
+   "parts": [
+    {
+     "damage": "Poison",
+     "power": "Poison",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1405 (Gaping Maw: 1d6+10 per Caster Level)"
+  },
+  {
+   "spell": "Green Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Energy Burst",
+   "parts": [
+    {
+     "damage": "Poison",
+     "power": "Poison",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1391 (Energy Burst: 1d6+10 per Caster Level to all nearby enemies)"
+  },
+  {
+   "spell": "Red Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Gaping Maw",
+   "parts": [
+    {
+     "damage": "Fire",
+     "power": "Fire",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1405 (Gaping Maw: 1d6+10 per Caster Level)"
+  },
+  {
+   "spell": "Red Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Energy Burst",
+   "parts": [
+    {
+     "damage": "Fire",
+     "power": "Fire",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1391 (Energy Burst: 1d6+10 per Caster Level to all nearby enemies)"
+  },
+  {
+   "spell": "Shadow Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Gaping Maw",
+   "parts": [
+    {
+     "damage": "Negative",
+     "power": "Negative",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1405 (Gaping Maw: 1d6+10 per Caster Level)"
+  },
+  {
+   "spell": "Shadow Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Energy Burst",
+   "parts": [
+    {
+     "damage": "Negative",
+     "power": "Negative",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1391 (Energy Burst: 1d6+10 per Caster Level to all nearby enemies)"
+  },
+  {
+   "spell": "White Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Gaping Maw",
+   "parts": [
+    {
+     "damage": "Cold",
+     "power": "Cold",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1405 (Gaping Maw: 1d6+10 per Caster Level)"
+  },
+  {
+   "spell": "White Dragon Breath",
+   "enh": "Draconic Incarnation: Improve Dragon Breath / Energy Burst",
+   "parts": [
+    {
+     "damage": "Cold",
+     "power": "Cold",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      10
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1391 (Energy Burst: 1d6+10 per Caster Level to all nearby enemies)"
+  },
+  {
+   "spell": "Shard Storm",
+   "enh": "Primal Avatar: At Its Core",
+   "mult": 2.0,
+   "ev": "E",
+   "src": "PrimalAvatar.tree.xml:1434 (At Its Core doubles the damage of the selected Primal Spell)"
+  },
+  {
+   "spell": "Reborn in Fire",
+   "enh": "Primal Avatar: At Its Core",
+   "mult": 2.0,
+   "ev": "E",
+   "src": "PrimalAvatar.tree.xml:1434 (At Its Core doubles the damage of the selected Primal Spell)"
+  },
+  {
+   "spell": "Thunder Snow",
+   "enh": "Primal Avatar: At Its Core",
+   "mult": 2.0,
+   "ev": "E",
+   "src": "PrimalAvatar.tree.xml:1434 (At Its Core doubles the damage of the selected Primal Spell)"
+  },
+  {
+   "spell": "Strike a Chord",
+   "enh": "Fatesinger: Master the Acoustics",
+   "mult": 2.0,
+   "ev": "E",
+   "src": "Fatesinger.tree.xml:671 (rank 3: the Sonic damage of this tree's Epic Strikes is doubled; ranks not checked)"
+  },
+  {
+   "spell": "Sonic Blast",
+   "enh": "Fatesinger: Master the Acoustics",
+   "mult": 1.5,
+   "ev": "E",
+   "src": "Fatesinger.tree.xml:671 (rank 3: Sonic Blast and Reverberate +50 %; ranks not checked)"
+  },
+  {
+   "spell": "Reverberate",
+   "enh": "Fatesinger: Master the Acoustics",
+   "mult": 1.5,
+   "ev": "E",
+   "src": "Fatesinger.tree.xml:671 (rank 3: Sonic Blast and Reverberate +50 %; ranks not checked)"
+  }
+ ],
+ "riders": [
+  {
+   "name": "Coated Thorns: Vile Thorns",
+   "enh": "Blight Caster: Coated Thorns / Vile Thorns",
+   "spells": [
+    "Splinterbolt"
+   ],
+   "prefixes": [
+    "Thorn "
+   ],
+   "parts": [
+    {
+     "damage": "Acid",
+     "power": "Acid",
+     "base": null,
+     "bonus": [
+      0,
+      0,
+      1
+     ],
+     "step": null
+    }
+   ],
+   "ev": "E",
+   "src": "Druid_BlightCaster.tree.xml:1154 (+1 Acid per caster level on Splinterbolt and Thorn spells, scales with Spell Power)"
+  },
+  {
+   "name": "Coated Thorns: Poisoned Thorns",
+   "enh": "Blight Caster: Coated Thorns / Poisoned Thorns",
+   "spells": [
+    "Splinterbolt"
+   ],
+   "prefixes": [
+    "Thorn "
+   ],
+   "parts": [
+    {
+     "damage": "Poison",
+     "power": "Poison",
+     "base": null,
+     "bonus": [
+      0,
+      0,
+      2
+     ],
+     "step": null
+    }
+   ],
+   "ev": "E",
+   "src": "Druid_BlightCaster.tree.xml:1154 (+2 Poison per caster level on Splinterbolt and Thorn spells, scales with Spell Power)"
+  },
+  {
+   "name": "Master of Fire and Light",
+   "enh": "Feat: Master of Fire and Light",
+   "elements": [
+    "Fire",
+    "Light"
+   ],
+   "per_epic_level": [
+    1,
+    6,
+    4
+   ],
+   "once_per_cast": true,
+   "direct_only": true,
+   "ev": "E",
+   "src": "Epic.class.xml:3222 ('Master of Fire and Light: Your Direct Damage Fire and Light spells do an additional 1d6+3 damage per Epic or Legendary level. This can only occur once cast. This does not apply to persistent spells'); U81.4 release notes (https://www.ddo.com/update-notes/ddo-update-81-4-release-notes, dated 2026-10-06, checked 2026-12-07; E): 'deal an additional 1d6+4 damage of that type for each epic or legendary level you have. This can only occur once per cast'; the Builder text and the ddocompendium feat pages (2026-10-18) still say 1d6+3 (stale)"
+  },
+  {
+   "name": "Master of Force",
+   "enh": "Feat: Master of Force",
+   "elements": [
+    "Force",
+    "Bludgeon",
+    "Pierce",
+    "Slash",
+    "Physical"
+   ],
+   "per_epic_level": [
+    1,
+    6,
+    4
+   ],
+   "once_per_cast": true,
+   "direct_only": true,
+   "ev": "E",
+   "src": "Epic.class.xml:3245 ('Master of Force: Your Direct Damage Force or Physical spells do an additional 1d6+3 damage per Epic or Legendary level. This can only occur once cast. This does not apply to persistent spells'); U81.4 release notes (https://www.ddo.com/update-notes/ddo-update-81-4-release-notes, dated 2026-10-06, checked 2026-12-07; E): 'deal an additional 1d6+4 damage of that type for each epic or legendary level you have. This can only occur once per cast'; the Builder text and the ddocompendium feat pages (2026-10-18) still say 1d6+3 (stale)"
+  },
+  {
+   "name": "Master of Decay",
+   "enh": "Feat: Master of Decay",
+   "elements": [
+    "Negative",
+    "Poison",
+    "Sonic"
+   ],
+   "per_epic_level": [
+    1,
+    6,
+    4
+   ],
+   "once_per_cast": true,
+   "direct_only": true,
+   "ev": "E",
+   "src": "Elements from the U81.4 notes ('Master of the Dead become Master of Decay ... cause Negative, Poison & Sonic Damage'), not from the Builder text, which lists Acid and no Sonic (pre-release wording). Builder: Epic.class.xml:3314 ('Master of Decay: Your Direct Damage Negative, Acid and Poison Energy spells do an additional 1d6+3 damage per Epic or Legendary level. This can only occur once cast. This does not apply to persistent spells'); U81.4 release notes (https://www.ddo.com/update-notes/ddo-update-81-4-release-notes, dated 2026-10-06, checked 2026-12-07; E): 'deal an additional 1d6+4 damage of that type for each epic or legendary level you have. This can only occur once per cast'; the Builder text and the ddocompendium feat pages (2026-10-18) still say 1d6+3 (stale)"
+  },
+  {
+   "name": "Master of the Storm",
+   "enh": "Feat: Master of the Storm",
+   "elements": [
+    "Electric",
+    "Sonic",
+    "Cold"
+   ],
+   "per_epic_level": [
+    1,
+    6,
+    4
+   ],
+   "once_per_cast": true,
+   "direct_only": true,
+   "ev": "E",
+   "src": "Epic.class.xml:3175 ('Master of the Storm: Your Direct Damage Electric, Sonic and Cold spells do an additional 1d6+3 damage per Epic or Legendary level. This can only occur once cast. This does not apply to persistent spells'); U81.4 release notes (https://www.ddo.com/update-notes/ddo-update-81-4-release-notes, dated 2026-10-06, checked 2026-12-07; E): 'deal an additional 1d6+4 damage of that type for each epic or legendary level you have. This can only occur once per cast'; the Builder text and the ddocompendium feat pages (2026-10-18) still say 1d6+3 (stale)"
+  },
+  {
+   "name": "Master of Alignment",
+   "enh": "Feat: Master of Alignment",
+   "elements": [
+    "Evil",
+    "Chaos",
+    "Law",
+    "Lawful",
+    "Good"
+   ],
+   "per_epic_level": [
+    1,
+    6,
+    4
+   ],
+   "once_per_cast": true,
+   "direct_only": true,
+   "ev": "E",
+   "src": "Not among the four masteries of the U81.4 notes (Storm, Fire and Light, Decay, Force); kept from the Builder, unchecked. Epic.class.xml:3199 ('Master of Alignment: Your Direct Damage Evil, Chaos, Law and Good spells do an additional 1d6+3 damage per Epic or Legendary level. This can only occur once cast. This does not apply to persistent spells'); 1d6+4 by analogy with the four masteries of the U81.4 notes (D); the Builder text says 1d6+3"
+  }
+ ],
+ "procs": [
+  {
+   "name": "Primal Mantle: Thorn",
+   "enh": "Primal Avatar: Mantle of Nature / Thorn",
+   "elements": [
+    "Acid",
+    "Force",
+    "Poison"
+   ],
+   "per_element": true,
+   "parts": [
+    {
+     "damage": "same",
+     "power": "same",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "cooldown_s": 5,
+   "chance": null,
+   "ev": "E (dice, cooldown) / D (chance)",
+   "src": "PrimalAvatar.tree.xml:1016 (Acid, Force, Poison spells: chance of 1d6+6 per Character Level of that type, 100 % Spell Power, once per 5 s per element)"
+  },
+  {
+   "name": "Primal Mantle: Sky",
+   "enh": "Primal Avatar: Mantle of Nature / Sky",
+   "elements": [
+    "Cold",
+    "Electric",
+    "Sonic"
+   ],
+   "per_element": true,
+   "parts": [
+    {
+     "damage": "same",
+     "power": "same",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      0
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "cooldown_s": 5,
+   "chance": null,
+   "ev": "E / D (chance)",
+   "src": "PrimalAvatar.tree.xml:981 (Cold, Electric, Sonic spells: chance of 1d6 per Character Level, once per 5 s per element)"
+  },
+  {
+   "name": "Primal Mantle: Heart",
+   "enh": "Primal Avatar: Mantle of Nature / Heart",
+   "elements": [
+    "Fire",
+    "Light",
+    "Good",
+    "Lawful",
+    "Chaos",
+    "Evil",
+    "Light/Alignment"
+   ],
+   "per_element": true,
+   "parts": [
+    {
+     "damage": "same",
+     "power": "same",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      0
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "cooldown_s": 5,
+   "chance": null,
+   "ev": "E / D (chance)",
+   "src": "PrimalAvatar.tree.xml:945 (Fire, Light, Alignment spells: chance of 1d6 per Character Level, once per 5 s per type)"
+  },
+  {
+   "name": "Flash of the Eclipse (spells)",
+   "enh": "Magus of the Eclipse: Frostlight Improvement I / Flash of the Eclipse",
+   "elements": [
+    "Cold",
+    "Negative"
+   ],
+   "per_element": true,
+   "parts": [
+    {
+     "damage": "same",
+     "power": "same",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "character level",
+   "cooldown_s": 5,
+   "chance": null,
+   "ev": "E / D (chance)",
+   "src": "MagusOfTheEclipse.tree.xml:774 (Cold and Negative spells: chance of 1d6+6 per Character Level, once per 5 s per element); EB mantle rows of rules.json are separate"
+  },
+  {
+   "name": "Angelic Form: Fire",
+   "enh": "Exalted Angel: Destiny Mantle / Angelic Form",
+   "elements": [
+    "Fire"
+   ],
+   "per_element": true,
+   "parts": [
+    {
+     "damage": "Fire",
+     "power": "Fire",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "cooldown_s": 5,
+   "chance": 1.0,
+   "ev": "E",
+   "src": "ExaltedAngel.tree.xml:368 (offensive Fire spells +1d6+6 Fire per CL, 5 s)"
+  },
+  {
+   "name": "Angelic Form: Light",
+   "enh": "Exalted Angel: Destiny Mantle / Angelic Form",
+   "elements": [
+    "Light",
+    "Light/Alignment",
+    "Good",
+    "Lawful"
+   ],
+   "per_element": false,
+   "parts": [
+    {
+     "damage": "Light",
+     "power": "Light",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "cooldown_s": 5,
+   "chance": 1.0,
+   "ev": "E",
+   "src": "ExaltedAngel.tree.xml:368 (offensive Light and Alignment spells +1d6+6 Light per CL, 5 s)"
+  },
+  {
+   "name": "Shiradi Prism",
+   "enh": "Shiradi Champion: Prism",
+   "elements": null,
+   "any_spell": true,
+   "per_element": false,
+   "parts": [
+    {
+     "damage": "same",
+     "power": "same",
+     "base": [
+      7,
+      77,
+      0
+     ],
+     "bonus": null,
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "cooldown_s": 0,
+   "chance": 0.07,
+   "ev": "E (chance, dice) / D (random type priced as the spell's type)",
+   "src": "ShiradiChampion.tree.xml:304 (offensive spells: 7 % chance of 7d77 of a random type, scaling with that type's Spell Power)"
+  },
+  {
+   "name": "Stormsinger: Lightning Strike",
+   "enh": "Stormsinger: Lightning Strike",
+   "elements": [
+    "Sonic",
+    "Cold"
+   ],
+   "per_element": false,
+   "parts": [
+    {
+     "damage": "Electric",
+     "power": "Electric",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      0
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "cooldown_s": 0,
+   "chance": 0.2,
+   "ev": "E",
+   "src": "Bard_Stormsinger.tree.xml:46 (Sonic and Cold spells: 20 % chance of 1d6 Electric per CL; upgrades 80 / 111 / 216)",
+   "upgrades": [
+    {
+     "enh": "Stormsinger: Enhanced Bolt I",
+     "parts": [
+      {
+       "damage": "Electric",
+       "power": "Electric",
+       "base": null,
+       "bonus": [
+        1,
+        6,
+        2
+       ],
+       "step": null
+      }
+     ]
+    },
+    {
+     "enh": "Stormsinger: Enhanced Bolt II",
+     "parts": [
+      {
+       "damage": "Electric",
+       "power": "Electric",
+       "base": null,
+       "bonus": [
+        1,
+        6,
+        4
+       ],
+       "step": null
+      }
+     ]
+    },
+    {
+     "enh": "Stormsinger: Master of Storms",
+     "parts": [
+      {
+       "damage": "Electric",
+       "power": "Electric",
+       "base": null,
+       "bonus": [
+        1,
+        6,
+        6
+       ],
+       "step": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Attune the Arcane (Acid)",
+   "enh": "Draconic Incarnation: Attune the Arcane",
+   "requires_frag": [
+    "Draconic Bloodline: Black"
+   ],
+   "any_spell": true,
+   "per_element": false,
+   "parts": [
+    {
+     "damage": "Acid",
+     "power": "Acid",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "cooldown_s": 5,
+   "chance": 1.0,
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1016 and ddocompendium Attune_the_Arcane (5 s): offensive spells deal an additional 1d6+6 per Caster Level in the Draconic Bloodline element (Black = Acid)",
+   "upgrades": [
+    {
+     "enh": "Draconic Incarnation: Inevitable",
+     "hits": 4,
+     "ev": "E/M",
+     "src": "DraconicIncarnation.tree.xml:1181 (Inevitable: the mantle damage is applied again 3 more times as a DoT; the text also says 4 ticks: 4 applications kept)"
+    }
+   ],
+   "chance_src": "E: 'deal an additional' in the enhancement text (DraconicIncarnation.tree.xml:1016-1018) and in the compendium revisions of 2024-03-01 and 2026-11-15; the 25 % appears only in the XML stance description (:1036-1038) and the 2021 compendium text, dropped on 2022-04-28 (src#maint-engine-dps-fidelity-step2-sources). Range 0.25-1.0 via PARAMS attune_chance"
+  },
+  {
+   "name": "Attune the Arcane (Electric)",
+   "enh": "Draconic Incarnation: Attune the Arcane",
+   "requires_frag": [
+    "Draconic Bloodline: Blue"
+   ],
+   "any_spell": true,
+   "per_element": false,
+   "parts": [
+    {
+     "damage": "Electric",
+     "power": "Electric",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "cooldown_s": 5,
+   "chance": 1.0,
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1016 and ddocompendium Attune_the_Arcane (5 s): offensive spells deal an additional 1d6+6 per Caster Level in the Draconic Bloodline element (Blue = Electric)",
+   "upgrades": [
+    {
+     "enh": "Draconic Incarnation: Inevitable",
+     "hits": 4,
+     "ev": "E/M",
+     "src": "DraconicIncarnation.tree.xml:1181 (Inevitable: the mantle damage is applied again 3 more times as a DoT; the text also says 4 ticks: 4 applications kept)"
+    }
+   ],
+   "chance_src": "E: 'deal an additional' in the enhancement text (DraconicIncarnation.tree.xml:1016-1018) and in the compendium revisions of 2024-03-01 and 2026-11-15; the 25 % appears only in the XML stance description (:1036-1038) and the 2021 compendium text, dropped on 2022-04-28 (src#maint-engine-dps-fidelity-step2-sources). Range 0.25-1.0 via PARAMS attune_chance"
+  },
+  {
+   "name": "Attune the Arcane (Poison)",
+   "enh": "Draconic Incarnation: Attune the Arcane",
+   "requires_frag": [
+    "Draconic Bloodline: Green"
+   ],
+   "any_spell": true,
+   "per_element": false,
+   "parts": [
+    {
+     "damage": "Poison",
+     "power": "Poison",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "cooldown_s": 5,
+   "chance": 1.0,
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1016 and ddocompendium Attune_the_Arcane (5 s): offensive spells deal an additional 1d6+6 per Caster Level in the Draconic Bloodline element (Green = Poison)",
+   "upgrades": [
+    {
+     "enh": "Draconic Incarnation: Inevitable",
+     "hits": 4,
+     "ev": "E/M",
+     "src": "DraconicIncarnation.tree.xml:1181 (Inevitable: the mantle damage is applied again 3 more times as a DoT; the text also says 4 ticks: 4 applications kept)"
+    }
+   ],
+   "chance_src": "E: 'deal an additional' in the enhancement text (DraconicIncarnation.tree.xml:1016-1018) and in the compendium revisions of 2024-03-01 and 2026-11-15; the 25 % appears only in the XML stance description (:1036-1038) and the 2021 compendium text, dropped on 2022-04-28 (src#maint-engine-dps-fidelity-step2-sources). Range 0.25-1.0 via PARAMS attune_chance"
+  },
+  {
+   "name": "Attune the Arcane (Fire)",
+   "enh": "Draconic Incarnation: Attune the Arcane",
+   "requires_frag": [
+    "Draconic Bloodline: Red"
+   ],
+   "any_spell": true,
+   "per_element": false,
+   "parts": [
+    {
+     "damage": "Fire",
+     "power": "Fire",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "cooldown_s": 5,
+   "chance": 1.0,
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1016 and ddocompendium Attune_the_Arcane (5 s): offensive spells deal an additional 1d6+6 per Caster Level in the Draconic Bloodline element (Red = Fire)",
+   "upgrades": [
+    {
+     "enh": "Draconic Incarnation: Inevitable",
+     "hits": 4,
+     "ev": "E/M",
+     "src": "DraconicIncarnation.tree.xml:1181 (Inevitable: the mantle damage is applied again 3 more times as a DoT; the text also says 4 ticks: 4 applications kept)"
+    }
+   ],
+   "chance_src": "E: 'deal an additional' in the enhancement text (DraconicIncarnation.tree.xml:1016-1018) and in the compendium revisions of 2024-03-01 and 2026-11-15; the 25 % appears only in the XML stance description (:1036-1038) and the 2021 compendium text, dropped on 2022-04-28 (src#maint-engine-dps-fidelity-step2-sources). Range 0.25-1.0 via PARAMS attune_chance"
+  },
+  {
+   "name": "Attune the Arcane (Cold)",
+   "enh": "Draconic Incarnation: Attune the Arcane",
+   "requires_frag": [
+    "Draconic Bloodline: White"
+   ],
+   "any_spell": true,
+   "per_element": false,
+   "parts": [
+    {
+     "damage": "Cold",
+     "power": "Cold",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "cooldown_s": 5,
+   "chance": 1.0,
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1016 and ddocompendium Attune_the_Arcane (5 s): offensive spells deal an additional 1d6+6 per Caster Level in the Draconic Bloodline element (White = Cold)",
+   "upgrades": [
+    {
+     "enh": "Draconic Incarnation: Inevitable",
+     "hits": 4,
+     "ev": "E/M",
+     "src": "DraconicIncarnation.tree.xml:1181 (Inevitable: the mantle damage is applied again 3 more times as a DoT; the text also says 4 ticks: 4 applications kept)"
+    }
+   ],
+   "chance_src": "E: 'deal an additional' in the enhancement text (DraconicIncarnation.tree.xml:1016-1018) and in the compendium revisions of 2024-03-01 and 2026-11-15; the 25 % appears only in the XML stance description (:1036-1038) and the 2021 compendium text, dropped on 2022-04-28 (src#maint-engine-dps-fidelity-step2-sources). Range 0.25-1.0 via PARAMS attune_chance"
+  },
+  {
+   "name": "Attune the Arcane (Negative)",
+   "enh": "Draconic Incarnation: Attune the Arcane",
+   "requires_frag": [
+    "Draconic Bloodline: Shadow"
+   ],
+   "any_spell": true,
+   "per_element": false,
+   "parts": [
+    {
+     "damage": "Negative",
+     "power": "Negative",
+     "base": null,
+     "bonus": [
+      1,
+      6,
+      6
+     ],
+     "step": null
+    }
+   ],
+   "per": "caster level",
+   "cooldown_s": 5,
+   "chance": 1.0,
+   "ev": "E",
+   "src": "DraconicIncarnation.tree.xml:1016 and ddocompendium Attune_the_Arcane (5 s): offensive spells deal an additional 1d6+6 per Caster Level in the Draconic Bloodline element (Shadow = Negative)",
+   "upgrades": [
+    {
+     "enh": "Draconic Incarnation: Inevitable",
+     "hits": 4,
+     "ev": "E/M",
+     "src": "DraconicIncarnation.tree.xml:1181 (Inevitable: the mantle damage is applied again 3 more times as a DoT; the text also says 4 ticks: 4 applications kept)"
+    }
+   ],
+   "chance_src": "E: 'deal an additional' in the enhancement text (DraconicIncarnation.tree.xml:1016-1018) and in the compendium revisions of 2024-03-01 and 2026-11-15; the 25 % appears only in the XML stance description (:1036-1038) and the 2021 compendium text, dropped on 2022-04-28 (src#maint-engine-dps-fidelity-step2-sources). Range 0.25-1.0 via PARAMS attune_chance"
+  }
+ ],
+ "actives": [
+  {
+   "name": "Arcane Supremacy",
+   "enh": "Archmage: Arcane Supremacy",
+   "duration_s": 12,
+   "cooldown_s": 60,
+   "effects": {
+    "spell_crit": 25,
+    "spell_crit_damage": 100
+   },
+   "elements": null,
+   "ev": "E",
+   "src": "Wizard_ArchMage.tree.xml:2246 (+25 % spell crit chance, +100 % spell crit damage, 12 s, cooldown 60 s)"
+  },
+  {
+   "name": "Turn the Tide",
+   "enh": "Fatesinger: Turn the Tide",
+   "duration_s": 20,
+   "cooldown_s": 300,
+   "effects": {
+    "spell_power": 100
+   },
+   "elements": null,
+   "ev": "E",
+   "src": "Fatesinger.tree.xml:1528 (Epic Moment: +100 Universal Spell Power for 20 s, cooldown 5 min)"
+  },
+  {
+   "name": "Tainted Spellcasting",
+   "enh": "Tainted Scholar: Tainted Spellcasting",
+   "duration_s": 20,
+   "cooldown_s": 60,
+   "effects": {
+    "spell_power": 25
+   },
+   "elements": null,
+   "ev": "E",
+   "src": "Warlock_TaintedScholar.tree.xml:17 (+25 Universal Spell Power for 20 s, cooldown 60 s, 10 Depravity)"
+  },
+  {
+   "name": "Spell Power Boost",
+   "enh": "Angel of Vengeance: Spell Power Boost",
+   "duration_s": 30,
+   "cooldown_s": 30,
+   "effects": {
+    "spell_power": 30
+   },
+   "elements": null,
+   "ev": "E",
+   "src": "FavoredSoul_AngelOfVengeance.tree.xml:716 (+30 Spell Power for 30 s, cooldown 30 s, 5 uses per rest: covers a 60 s window)"
+  },
+  {
+   "name": "Awaken Elemental Weakness: Electric",
+   "enh": "Air Savant: Awaken Elemental Weakness: Electric",
+   "duration_s": 60,
+   "cooldown_s": 60,
+   "effects": {
+    "damage_taken_pct": 15
+   },
+   "elements": [
+    "Electric"
+   ],
+   "ev": "E (15 %) / D (uptime 1: the curse costs 5 SP on a 2 s cooldown, duration not stated)",
+   "src": "Sorcerer_AirSavant.tree.xml:1648 (target takes +15 % Electric damage)"
+  },
+  {
+   "name": "Awaken Elemental Weakness: Acid",
+   "enh": "Earth Savant: Awaken Elemental Weakness: Acid",
+   "duration_s": 60,
+   "cooldown_s": 60,
+   "effects": {
+    "damage_taken_pct": 15
+   },
+   "elements": [
+    "Acid"
+   ],
+   "ev": "E (15 %) / D (uptime 1: the curse costs 5 SP on a 2 s cooldown, duration not stated)",
+   "src": "Sorcerer_EarthSavant.tree.xml:1524 (target takes +15 % Acid damage)"
+  },
+  {
+   "name": "Awaken Elemental Weakness: Fire",
+   "enh": "Fire Savant: Awaken Elemental Weakness: Fire",
+   "duration_s": 60,
+   "cooldown_s": 60,
+   "effects": {
+    "damage_taken_pct": 15
+   },
+   "elements": [
+    "Fire"
+   ],
+   "ev": "E (15 %) / D (uptime 1: the curse costs 5 SP on a 2 s cooldown, duration not stated)",
+   "src": "Sorcerer_FireSavant.tree.xml:1625 (target takes +15 % Fire damage)"
+  },
+  {
+   "name": "Awaken Elemental Weakness: Cold",
+   "enh": "Water Savant: Awaken Elemental Weakness: Cold",
+   "duration_s": 60,
+   "cooldown_s": 60,
+   "effects": {
+    "damage_taken_pct": 15
+   },
+   "elements": [
+    "Cold"
+   ],
+   "ev": "E (15 %) / D (uptime 1: the curse costs 5 SP on a 2 s cooldown, duration not stated)",
+   "src": "Sorcerer_WaterSavant.tree.xml:1582 (target takes +15 % Cold damage)"
+  }
+ ],
+ "_docs": {
+  "overrides": "An owned enhancement changes a spell: parts (dice), max_cl, mult (damage multiplier), hits, cooldown_s, sp. enh = exact ownership key.",
+  "riders": "Extra dice added to every cast of the matching spells (spells / prefixes / elements), at the spell's caster level and metamagics.",
+  "procs": "Rate-limited blasts on spellcast. elements: triggering damage types; per_element: one internal cooldown per element; parts element 'same' = the triggering element; chance null = PARAMS mantle_proc_chance (D); requires: extra exact keys that must be owned; upgrades: later owned rows replace parts / hits.",
+  "actives": "Clickies priced at their uptime over the window (spells.apply_actives). effects: spell_power / spell_crit / spell_crit_damage added to the listed elements (all when null), damage_taken_pct on the target for those elements.",
+  "cl_bonus": "caster level bonuses by element the class-keyed sheet caster_level misses (stats/spellvalues.py reads CasterLevel effects by class only). 'stance': the season stance the bonus needs; a build that declares no season stance is in Winter (D: Elder of Winter is the Blight Caster / Druid caster season)."
+ },
+ "cl_bonus": [
+  {
+   "name": "Elder of Winter (Winter)",
+   "enh": "Season's Herald: Elder of Winter",
+   "elements": [
+    "Acid",
+    "Cold",
+    "Electric"
+   ],
+   "stance": "Elder of Winter",
+   "cl": 1,
+   "ev": "E",
+   "src": "Druid_SeasonsHerald.tree.xml (Effect CasterLevel +1, Items ['Acid', 'Cold', 'Electric'], Requirement Stance Elder of Winter; text 'Passive: Your caster level is increased by 1 in your season')"
+  },
+  {
+   "name": "Elder of Winter (Summer)",
+   "enh": "Season's Herald: Elder of Winter",
+   "elements": [
+    "Fire",
+    "Light",
+    "Sonic",
+    "Force",
+    "Positive"
+   ],
+   "stance": "Child of Summer",
+   "cl": 1,
+   "ev": "E",
+   "src": "Druid_SeasonsHerald.tree.xml (Effect CasterLevel +1, Items ['Fire', 'Light', 'Sonic', 'Force', 'Positive'], Requirement Stance Child of Summer; text 'Passive: Your caster level is increased by 1 in your season')"
+  },
+  {
+   "name": "Hierophant (Winter)",
+   "enh": "Season's Herald: Hierophant",
+   "elements": [
+    "Acid",
+    "Cold",
+    "Electric"
+   ],
+   "stance": "Elder of Winter",
+   "cl": 1,
+   "ev": "E",
+   "src": "Druid_SeasonsHerald.tree.xml (Effect CasterLevel +1, Items ['Acid', 'Cold', 'Electric'], Requirement Stance Elder of Winter; text 'Passive: Your caster level is increased by 1 in your season')"
+  },
+  {
+   "name": "Hierophant (Summer)",
+   "enh": "Season's Herald: Hierophant",
+   "elements": [
+    "Fire",
+    "Light",
+    "Sonic",
+    "Force",
+    "Positive"
+   ],
+   "stance": "Child of Summer",
+   "cl": 1,
+   "ev": "E",
+   "src": "Druid_SeasonsHerald.tree.xml (Effect CasterLevel +1, Items ['Fire', 'Light', 'Sonic', 'Force', 'Positive'], Requirement Stance Child of Summer; text 'Passive: Your caster level is increased by 1 in your season')"
+  },
+  {
+   "name": "Time and Tide",
+   "enh": "Season's Herald: Time and Tide",
+   "elements": [
+    "Acid",
+    "Cold",
+    "Electric",
+    "Fire",
+    "Light",
+    "Sonic",
+    "Force",
+    "Positive"
+   ],
+   "cl": 1,
+   "ev": "E",
+   "src": "Druid_SeasonsHerald.tree.xml (Effect CasterLevel +1, no stance)"
+  }
+ ]
+}

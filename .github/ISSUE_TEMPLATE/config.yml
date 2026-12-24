@@ -1,0 +1,12 @@
+# Issue chooser. Blank issues are off. Takedown and privacy requests go to the takedown contact, never to a public issue.
+blank_issues_enabled: false
+contact_links:
+  - name: Takedown or privacy request
+    url: "https://hearthgauge.app/takedown"
+    about: Send a direct message to Kmilo06 on Discord, starting with Takedown or Privacy. Do not open a public issue.
+  - name: Security problem
+    url: "https://github.com/hearthgauge/hearthgauge/security/policy"
+    about: Report a vulnerability privately. Do not open a public issue.
+  - name: Question
+    url: "https://github.com/hearthgauge/hearthgauge/discussions"
+    about: Ask how something works. Use an issue only for a wrong number, a bug or out-of-date data.

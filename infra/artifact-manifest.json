@@ -1,0 +1,24 @@
+{
+  "comment": "What goes into the private release artifact. Everything else (data/ddobuilder, data/cache/generate, data/builds, tests, research) is left out. The self-check on the assembled tree is the proof that this list is sufficient.",
+  "code_dirs": ["ddoengine", "service", "gateway", "worker"],
+  "code_files": ["ddodata.py"],
+  "tree_files": ["web/config/questions.json"],
+  "data_files": ["DATA-VERSION.json", "game-updates.json", "anchors.json", "sources.json", "data-corrections.json", "gear-aliases.json", "items-extra.json", "gear-reference-kits.json"],
+  "data_dirs": ["actives", "spells", "sustain", "i18n", "targets", "ki", "leveling", "consumables", "calibration", "monsters"],
+  "cache_file_count": 18,
+  "never_in_artifact": ["data/ddobuilder", "data/cache/generate", "data/cache/leveling", "data/builds"],
+  "health_fixture": "health/fixture.DDOBuild",
+  "health_fixture_source": "infra/health/fixture.DDOBuild",
+  "warmup_dir": "health/warmup",
+  "warmup_source": "infra/health/warmup",
+  "profiles": {
+    "expert": {
+      "comment": "The read-only MCP host: the release tree plus ddoagent/ (without its eval, prompts and notes) and the static KB export web/kb/. never_in_artifact_extra comes on top of never_in_artifact.",
+      "archive_prefix": "hearthgauge-expert-",
+      "code_dirs": ["ddoagent"],
+      "code_ignore": ["eval", "prompts", "*.md"],
+      "tree_dirs": ["web/kb"],
+      "never_in_artifact_extra": ["data/forum", "data/gdocs", "data/wiki", "data/annotations", "research/round7/inbox"]
+    }
+  }
+}

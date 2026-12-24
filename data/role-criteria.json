@@ -1,0 +1,2053 @@
+{
+ "version": 1,
+ "generated_from": "src#maint-round8-research-claims (verdict supported or corrected only; corrected values used)",
+ "evidence_levels": {
+  "A": "official source (release notes, Compendium) read directly",
+  "B": "game data files or wiki rule, formula or table",
+  "C": "player-declared or observed figures (forums, builds); not measured, often pre-81.4",
+  "D": "design choice or extrapolation of this project"
+ },
+ "conventions": {
+  "stat": "key of ddoengine.score.compute_sheet(...)['values']; 'key.sub' addresses a dict entry (spell_power.Positive, threat.melee); 'key.*' means the build's main element (spell_power, spell_crit), its best school (spell_dc, spell_dc_total) or the literal '*' entry (spell_max_cl). A bare key that is a dict in the sheet is refused by the validator.",
+  "caps.kind": "hard = no value above counts; soft_half = above the value each point counts half",
+  "floors": "per content (leveling, solo_r1_r3, solo_r4_r7, solo_r8_r10, raid); 'min' is a heuristic target, not an official requirement (threat reduction floors are maxima, lower is better); MRR floors read mrr_eff (the armour cap applied)",
+  "update": "game update the figure is valid for; values dated before U81.4 (2026-10-07) say pre-81.4 in the source field",
+  "caps.direction": "upper (default): values above the cap are wasted; lower: values below the cap are wasted (threat reduction, more negative is better)"
+ },
+ "objective_note": "Exponents of J = dps^a * ehp^b * heal^c * threat^d are design choices of this project (evidence level D), not game facts.",
+ "objective_level": "D",
+ "roles": {
+  "melee": {
+   "family": "melee",
+   "objective": {
+    "dps": 1,
+    "ehp": 0.5,
+    "heal": 0,
+    "threat": 0,
+    "dc": 0
+   },
+   "key_stats": [
+    {
+     "stat": "melee_power",
+     "why": "Scales weapon, sneak and imbue damage; the main DPS stat",
+     "source": "src#forum-synth-dps (community-author-24 2025-12-18, 2026-10-03) ; src#maint-mecaniques section 8.2 and 8.1 [research-claims #3]",
+     "claim": 3
+    },
+    {
+     "stat": "doublestrike",
+     "why": "Extra hit chance; soft cap 200 % since U81.4",
+     "source": "https://ddocompendium.com/w/Update_81.4 ; src#maint-mecaniques section 8.1 (row Doublestrike/Doubleshot, citing https://ddowiki.com/page/Doublestrike) [research-claims #0]",
+     "claim": 0
+    },
+    {
+     "stat": "fort_bypass",
+     "why": "Offence against enemy fortification (175-185 % needed on Reaper end bosses)",
+     "source": "src#forum-synth-dps (community-author-14, community-author-24, community-author-30 2026-10-19; community-author-50 2026-10-09) ; src#maint-mecaniques section 8.1 and 8.2 [research-claims #5]",
+     "claim": 5
+    },
+    {
+     "stat": "crit_damage_bonus",
+     "why": "Critical profile: threat range 15-20 and multiplier decide the weapon",
+     "source": "src#forum-synth-melee-thf (community-author-51 2025-10-25; community-author-16 2026-10-18) ; src#forum-synth-dps (community-author-40 2025-10-19; community-author-37 2026-01-27) [research-claims #6]",
+     "claim": 6
+    },
+    {
+     "stat": "alacrity",
+     "why": "Attack speed; no cap number is documented in the knowledge base",
+     "source": "src#forum-synth-melee-swf ; src#forum-synth-dps [research-claims #16]",
+     "claim": 16
+    },
+    {
+     "stat": "prr",
+     "why": "Survival in Reaper content",
+     "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+     "claim": 10
+    },
+    {
+     "stat": "mrr_eff",
+     "why": "Survival in Reaper content",
+     "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+     "claim": 10
+    },
+    {
+     "stat": "hp",
+     "why": "Buffer for solo Reaper and raids",
+     "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+     "claim": 10
+    },
+    {
+     "stat": "dodge_eff",
+     "why": "Survival; observed 48 % on strong builds",
+     "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+     "claim": 10
+    }
+   ],
+   "caps": [
+    {
+     "stat": "doublestrike",
+     "value": 200,
+     "kind": "soft_half",
+     "source": "https://ddocompendium.com/w/Update_81.4 ; src#maint-mecaniques section 8.1 (row Doublestrike/Doubleshot, citing https://ddowiki.com/page/Doublestrike) [research-claims #0]",
+     "claim": 0,
+     "update": "U81.4 (2026-10-07)",
+     "level": "A",
+     "note": "Since U81.4 no hard cap: above 200 % total bonus each point counts half (230 % = 215 % effective). Handwraps are exempt from the off-hand penalty."
+    },
+    {
+     "stat": "dodge_eff",
+     "value": 95,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1 and 8.2 (https://ddowiki.com/page/Dodge_bonus) [research-claims #44]",
+     "claim": 44,
+     "update": "U42 (hard cap); base cap 25 raised by gear",
+     "level": "B",
+     "note": "Base maximum dodge is 25 %; gear and feats raise it; the hard cap is 95 %. Temporary dodge ignores the cap. No dodge against spells."
+    },
+    {
+     "stat": "mrr",
+     "value": 50,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "robe or no armour",
+     "note": "The sheet exposes this as mrr_cap / mrr_eff."
+    },
+    {
+     "stat": "mrr",
+     "value": 100,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "light armour",
+     "note": "Medium and heavy armour have no MRR cap."
+    }
+   ],
+   "floors": {
+    "solo_r8_r10": [
+     {
+      "stat": "fort_bypass",
+      "min": 175,
+      "source": "src#forum-synth-dps (community-author-14, community-author-24, community-author-30 2026-10-19; community-author-50 2026-10-09) ; src#maint-mecaniques section 8.1 and 8.2 [research-claims #5]",
+      "claim": 5,
+      "update": "post-U81.4, 2026-10",
+      "level": "C",
+      "note": "175 % Cold Snap end boss; 185 % Darklake (bow solo); handwrap monk 145 %."
+     },
+     {
+      "stat": "prr",
+      "min": 250,
+      "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+      "claim": 10,
+      "update": "2024-2026 mixed",
+      "level": "C",
+      "note": "Observed range 250-450+; lower bound used."
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 140,
+      "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+      "claim": 10,
+      "update": "2024-2026 mixed",
+      "level": "C",
+      "note": "Observed range 140-290. Effective MRR (mrr_eff, the armour cap applied), not the raw sheet value."
+     },
+     {
+      "stat": "hp",
+      "min": 5000,
+      "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+      "claim": 10,
+      "update": "2024-2026 mixed",
+      "level": "C",
+      "note": "Observed range 5000-9000."
+     },
+     {
+      "stat": "dodge_eff",
+      "min": 30,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "fortification",
+      "min": 310,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ],
+    "raid": [
+     {
+      "stat": "melee_power",
+      "min": 350,
+      "source": "src#forum-synth-dps (community-author-24 2025-12-18, 2026-10-03) ; src#maint-mecaniques section 8.2 and 8.1 [research-claims #3]",
+      "claim": 3,
+      "update": "2024-2026 mixed pre/post U81.4",
+      "level": "C",
+      "note": "Order of magnitude for a strong melee; builds 284-426."
+     }
+    ],
+    "solo_r1_r3": [
+     {
+      "stat": "prr",
+      "min": 80,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 50,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 3000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ],
+    "solo_r4_r7": [
+     {
+      "stat": "prr",
+      "min": 150,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 120,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 4000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ]
+   },
+   "unmapped": [
+    {
+     "criterion": "DR bypass",
+     "value": "-25 % weapon damage (BPS/Bane) or -50 % (other types) if the DR is not broken",
+     "source": "https://ddocompendium.com/w/Update_81.4 ; src#maint-validite section C2 [research-claims #4]",
+     "claim": 4,
+     "update": "U81.4",
+     "level": "A",
+     "why": "No sheet key: handled by the weapon, not the sheet"
+    },
+    {
+     "criterion": "Two-weapon and single-weapon prerequisites",
+     "value": "TWF DEX 15; ITWF DEX 17 BAB 6; GTWF DEX 17 BAB 11; SWF no stat prerequisite",
+     "source": "src#forum-synth-melee-twf (community-author-51 2026-07-07; a community player 2025-06-02) ; src#forum-synth-melee-swf (community-author-51 2026-10-19; 2026-01-16) [research-claims #8]",
+     "claim": 8,
+     "update": "2025-2026",
+     "level": "B",
+     "why": "Feat prerequisites, checked by the legality checker"
+    }
+   ],
+   "objective_level": "D"
+  },
+  "ranged": {
+   "family": "ranged",
+   "objective": {
+    "dps": 1,
+    "ehp": 0.5,
+    "heal": 0,
+    "threat": 0,
+    "dc": 0
+   },
+   "key_stats": [
+    {
+     "stat": "ranged_power",
+     "why": "Scales ranged weapon, sneak and imbue damage",
+     "source": "https://ddocompendium.com/w/Update_81.4 ; src#maint-meta-archetypes B1 [research-claims #13]",
+     "claim": 13
+    },
+    {
+     "stat": "doubleshot",
+     "why": "Extra shot chance; soft cap 200 % since U81.4; post-U81.4 bows reach 125-146 %",
+     "source": "src#forum-synth-dps (builds table) ; src#maint-etat-du-jeu lines 176, 247 [research-claims #12]",
+     "claim": 12
+    },
+    {
+     "stat": "fort_bypass",
+     "why": "Offence against enemy fortification (185 % Darklake bow solo)",
+     "source": "src#forum-synth-dps (community-author-14, community-author-24, community-author-30 2026-10-19; community-author-50 2026-10-09) ; src#maint-mecaniques section 8.1 and 8.2 [research-claims #5]",
+     "claim": 5
+    },
+    {
+     "stat": "crit_damage_bonus",
+     "why": "Manyshot and Scattershot add +2 threat range and multiplier",
+     "source": "https://ddocompendium.com/w/Update_81.4 ; src#maint-meta-archetypes B1 [research-claims #13]",
+     "claim": 13
+    },
+    {
+     "stat": "alacrity",
+     "why": "Attack speed; bows are about 30 % faster at cap",
+     "source": "https://ddocompendium.com/w/Update_81.4 ; src#maint-meta-archetypes B1 [research-claims #13]",
+     "claim": 13
+    },
+    {
+     "stat": "threat.ranged",
+     "why": "Threat reduction for throwers: at least -95 % (ideal -100 %)",
+     "source": "src#forum-synth-tank (community-author-40 2026-05-21 and 2026-11-04, community-author-11 2025-03-30, a community player 2026-02-09, community-author-27 2026-07-12) [research-claims #53]",
+     "claim": 53
+    },
+    {
+     "stat": "prr",
+     "why": "Survival in Reaper content",
+     "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+     "claim": 10
+    },
+    {
+     "stat": "mrr_eff",
+     "why": "Survival in Reaper content",
+     "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+     "claim": 10
+    },
+    {
+     "stat": "hp",
+     "why": "Buffer",
+     "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+     "claim": 10
+    }
+   ],
+   "caps": [
+    {
+     "stat": "doubleshot",
+     "value": 200,
+     "kind": "soft_half",
+     "source": "https://ddocompendium.com/w/Update_81.4 ; src#maint-mecaniques section 8.1 (row Doublestrike/Doubleshot, citing https://ddowiki.com/page/Doublestrike) [research-claims #0]",
+     "claim": 0,
+     "update": "U81.4 (2026-10-07)",
+     "level": "A",
+     "note": "Since U81.4 no hard cap: above 200 % total bonus each point counts half (230 % = 215 % effective). Handwraps are exempt from the off-hand penalty."
+    },
+    {
+     "stat": "threat.ranged",
+     "value": -100,
+     "kind": "hard",
+     "source": "src#forum-synth-tank (community-author-40 2026-05-21 and 2026-11-04, community-author-11 2025-03-30, a community player 2026-02-09, community-author-27 2026-07-12) [research-claims #53]",
+     "claim": 53,
+     "update": "2025-03 to 2026-11-04",
+     "level": "C",
+     "note": "About -100 % total (lower is better). Thrower target: at least -95 %, ideal -100 %.",
+     "direction": "lower"
+    },
+    {
+     "stat": "dodge_eff",
+     "value": 95,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1 and 8.2 (https://ddowiki.com/page/Dodge_bonus) [research-claims #44]",
+     "claim": 44,
+     "update": "U42 (hard cap); base cap 25 raised by gear",
+     "level": "B",
+     "note": "Base maximum dodge is 25 %; gear and feats raise it; the hard cap is 95 %. Temporary dodge ignores the cap. No dodge against spells."
+    },
+    {
+     "stat": "mrr",
+     "value": 50,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "robe or no armour",
+     "note": "The sheet exposes this as mrr_cap / mrr_eff."
+    },
+    {
+     "stat": "mrr",
+     "value": 100,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "light armour",
+     "note": "Medium and heavy armour have no MRR cap."
+    }
+   ],
+   "floors": {
+    "solo_r8_r10": [
+     {
+      "stat": "fort_bypass",
+      "min": 185,
+      "source": "src#forum-synth-dps (community-author-14, community-author-24, community-author-30 2026-10-19; community-author-50 2026-10-09) ; src#maint-mecaniques section 8.1 and 8.2 [research-claims #5]",
+      "claim": 5,
+      "update": "post-U81.4, 2026-10",
+      "level": "C",
+      "note": "185 % Darklake (bow solo)."
+     },
+     {
+      "stat": "prr",
+      "min": 300,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 140,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 4900,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "dodge_eff",
+      "min": 30,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "fortification",
+      "min": 310,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ],
+    "raid": [
+     {
+      "stat": "doubleshot",
+      "min": 125,
+      "source": "src#forum-synth-dps (builds table) ; src#maint-etat-du-jeu lines 176, 247 [research-claims #12]",
+      "claim": 12,
+      "update": "U81.4",
+      "level": "C",
+      "note": "Bow Doubleshot post-U81.4: 125-140 % depending on life, about 146 % standing."
+     }
+    ],
+    "solo_r1_r3": [
+     {
+      "stat": "prr",
+      "min": 80,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 50,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 3000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ],
+    "solo_r4_r7": [
+     {
+      "stat": "prr",
+      "min": 150,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 120,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 4000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ]
+   },
+   "unmapped": [
+    {
+     "criterion": "To-hit on the weapon die",
+     "value": "180-200 to-hit for R6+ Lamordia and MD/Chill; 180 confirmed in MD/Chill",
+     "source": "pre-81.4: src#forum-synth-ranged (community-author-32 2025-12-08, community-author-3 2025-12-08) ; src#forum-synth-dps [research-claims #14]",
+     "claim": 14,
+     "update": "pre-81.4 (2025-12)",
+     "level": "C",
+     "why": "The sheet has no to-hit key"
+    }
+   ],
+   "objective_level": "D"
+  },
+  "caster": {
+   "family": "caster",
+   "objective": {
+    "dps": 1,
+    "ehp": 0.5,
+    "heal": 0,
+    "threat": 0,
+    "dc": 0
+   },
+   "key_stats": [
+    {
+     "stat": "spell_power.*",
+     "why": "Spell Power of the main element: about 1000-1200+ for damage casters",
+     "source": "src#maint-complements-sorts-et-ki line 349 (https://forums.ddo.com/index.php?threads/alt-sorc-dcs-and-sp.30236/) ; src#maint-mecaniques section 8.1, 8.2 [research-claims #17]",
+     "claim": 17
+    },
+    {
+     "stat": "spell_crit.*",
+     "why": "Spell lore crit of the main element; spell crit damage is x2 base",
+     "source": "src#maint-mecaniques §8.1 and §9 (https://ddowiki.com/page/Spell_critical, https://ddocompendium.com/w/Update_81.4); src#forum-synth-casters l.79 [research-claims #65]",
+     "claim": 65
+    },
+    {
+     "stat": "spell_penetration",
+     "why": "Spell Penetration and Piercing feats against resistant targets",
+     "source": "src#maint-etat-du-jeu line 206 and 251 ; src#maint-meta-archetypes D2 [research-claims #20]",
+     "claim": 20
+    },
+    {
+     "stat": "sp",
+     "why": "Spell point pool; single-target damage costs level+1 SP since U81.4",
+     "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (read 2026-11-25); src#maint-complements-sorts-et-ki §2.1 [research-claims #77]",
+     "claim": 77
+    },
+    {
+     "stat": "spell_max_cl.*",
+     "why": "Bonus added to the maximum caster level of the spells (the sheet holds the bonus, 8 at level 36); the ceilings themselves (20, 25) are listed as unmapped",
+     "source": "src#maint-complements-sorts-et-ki lines 12-13, 115, 356 ; src#maint-validite section C1, C5 [research-claims #18]",
+     "claim": 18
+    },
+    {
+     "stat": "hp",
+     "why": "Buffer",
+     "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+     "claim": 72
+    },
+    {
+     "stat": "prr",
+     "why": "Survival",
+     "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+     "claim": 72
+    },
+    {
+     "stat": "mrr_eff",
+     "why": "Survival",
+     "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+     "claim": 72
+    }
+   ],
+   "caps": [
+    {
+     "stat": "dodge_eff",
+     "value": 95,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1 and 8.2 (https://ddowiki.com/page/Dodge_bonus) [research-claims #44]",
+     "claim": 44,
+     "update": "U42 (hard cap); base cap 25 raised by gear",
+     "level": "B",
+     "note": "Base maximum dodge is 25 %; gear and feats raise it; the hard cap is 95 %. Temporary dodge ignores the cap. No dodge against spells."
+    },
+    {
+     "stat": "mrr",
+     "value": 50,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "robe or no armour",
+     "note": "The sheet exposes this as mrr_cap / mrr_eff."
+    },
+    {
+     "stat": "mrr",
+     "value": 100,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "light armour",
+     "note": "Medium and heavy armour have no MRR cap."
+    }
+   ],
+   "floors": {
+    "raid": [
+     {
+      "stat": "spell_power.*",
+      "min": 1000,
+      "source": "src#maint-complements-sorts-et-ki line 349 (https://forums.ddo.com/index.php?threads/alt-sorc-dcs-and-sp.30236/) ; src#maint-mecaniques section 8.1, 8.2 [research-claims #17]",
+      "claim": 17,
+      "update": "2026-08 to 2026-10",
+      "level": "C",
+      "note": "Player figures, not official: Wizard about 1072 total, Negative about 1300 sustained."
+     }
+    ],
+    "solo_r1_r3": [
+     {
+      "stat": "prr",
+      "min": 80,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 50,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 3000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ],
+    "solo_r4_r7": [
+     {
+      "stat": "prr",
+      "min": 150,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 120,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 4000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ],
+    "solo_r8_r10": [
+     {
+      "stat": "prr",
+      "min": 300,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 140,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 4900,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "dodge_eff",
+      "min": 30,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "fortification",
+      "min": 310,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ]
+   },
+   "unmapped": [
+    {
+     "criterion": "Relative damage of casters",
+     "value": "best single-target nuker about 55-60 % of the meta melee/ranged",
+     "source": "src#maint-meta-archetypes section 4 and C1-C7 ; src#forum-synth-dps [research-claims #19]",
+     "claim": 19,
+     "update": "2026-06 to 2026-10",
+     "level": "C",
+     "why": "A comparison, not a stat target"
+    },
+    {
+     "criterion": "Maximum caster level of damage spells (default)",
+     "value": "max CL 20 (damage spells (default))",
+     "source": "src#maint-complements-sorts-et-ki lines 12-13, 115, 356 ; src#maint-validite section C1, C5 [research-claims #18]",
+     "claim": 18,
+     "update": "U81.4 / U82",
+     "level": "A",
+     "why": "A ceiling on the caster level of the spell itself. The sheet key spell_max_cl holds the BONUS added to a spell's own max CL (8 at level 36), so it cannot be compared with 20; the optimiser does not model this ceiling (it reports it here instead)."
+    },
+    {
+     "criterion": "Maximum caster level of single-target direct damage and DoT without CC, Death or Debuff",
+     "value": "max CL 25 (single-target direct damage and DoT without CC, Death or Debuff)",
+     "source": "src#maint-complements-sorts-et-ki lines 12-13, 115, 356 ; src#maint-validite section C1, C5 [research-claims #18]",
+     "claim": 18,
+     "update": "U81.4 / U82",
+     "level": "A",
+     "why": "A ceiling on the caster level of the spell itself. The sheet key spell_max_cl holds the BONUS added to a spell's own max CL (8 at level 36), so it cannot be compared with 25; the optimiser does not model this ceiling (it reports it here instead)."
+    }
+   ],
+   "objective_level": "D"
+  },
+  "dc_caster": {
+   "family": "caster",
+   "objective": {
+    "dps": 0.5,
+    "ehp": 0.5,
+    "heal": 0,
+    "threat": 0,
+    "dc": 2
+   },
+   "key_stats": [
+    {
+     "stat": "spell_dc_total.*",
+     "why": "Saving-throw DC of the main school; the crowd-control stat",
+     "source": "src#forum-synth-dc-cc (section En bref) ; src#forum-synth-dps (Solo et Reaper) [research-claims #21]",
+     "claim": 21
+    },
+    {
+     "stat": "spell_dc.*",
+     "why": "Per-school DC (Spell Focus, Epic and Legendary Spell Focus, Archmage Spell Mastery +1)",
+     "source": "src#maint-etat-du-jeu line 206 and 251 ; src#maint-meta-archetypes D2 [research-claims #20]",
+     "claim": 20
+    },
+    {
+     "stat": "spell_penetration",
+     "why": "Piercing feats remove resistance for 15 s",
+     "source": "src#maint-etat-du-jeu line 206 and 251 ; src#maint-meta-archetypes D2 [research-claims #20]",
+     "claim": 20
+    },
+    {
+     "stat": "sp",
+     "why": "Spell point pool",
+     "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (read 2026-11-25); src#maint-complements-sorts-et-ki §2.1 [research-claims #77]",
+     "claim": 77
+    },
+    {
+     "stat": "spell_max_cl.*",
+     "why": "Bonus added to the maximum caster level of the spells (the sheet holds the bonus, 8 at level 36); the ceilings themselves (20, 25) are listed as unmapped",
+     "source": "src#maint-complements-sorts-et-ki lines 12-13, 115, 356 ; src#maint-validite section C1, C5 [research-claims #18]",
+     "claim": 18
+    },
+    {
+     "stat": "hp",
+     "why": "Buffer",
+     "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+     "claim": 72
+    },
+    {
+     "stat": "mrr_eff",
+     "why": "Survival",
+     "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+     "claim": 72
+    }
+   ],
+   "caps": [
+    {
+     "stat": "dodge_eff",
+     "value": 95,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1 and 8.2 (https://ddowiki.com/page/Dodge_bonus) [research-claims #44]",
+     "claim": 44,
+     "update": "U42 (hard cap); base cap 25 raised by gear",
+     "level": "B",
+     "note": "Base maximum dodge is 25 %; gear and feats raise it; the hard cap is 95 %. Temporary dodge ignores the cap. No dodge against spells."
+    },
+    {
+     "stat": "mrr",
+     "value": 50,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "robe or no armour",
+     "note": "The sheet exposes this as mrr_cap / mrr_eff."
+    },
+    {
+     "stat": "mrr",
+     "value": 100,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "light armour",
+     "note": "Medium and heavy armour have no MRR cap."
+    }
+   ],
+   "floors": {
+    "leveling": [
+     {
+      "stat": "spell_dc_total.*",
+      "min": 100,
+      "source": "pre-81.4: src#forum-synth-dc-cc (section En bref) ; src#forum-synth-dps (Solo et Reaper) [research-claims #21]",
+      "claim": 21,
+      "update": "pre-81.4 (2024-12 to 2026-10, mostly pre-81.4)",
+      "level": "C",
+      "note": "100 is enough against low saves. Read on the best school of the build (spell_dc_total is keyed by school)."
+     }
+    ],
+    "solo_r8_r10": [
+     {
+      "stat": "spell_dc_total.*",
+      "min": 120,
+      "source": "pre-81.4: src#forum-synth-dc-cc (section En bref) ; src#forum-synth-dps (Solo et Reaper) [research-claims #21]",
+      "claim": 21,
+      "update": "pre-81.4 (2024-12 to 2026-10, mostly pre-81.4)",
+      "level": "C",
+      "note": "120-130 for a reliable R10 instakill. Read on the best school of the build (spell_dc_total is keyed by school)."
+     },
+     {
+      "stat": "prr",
+      "min": 300,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 140,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 4900,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "dodge_eff",
+      "min": 30,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "fortification",
+      "min": 310,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ],
+    "raid": [
+     {
+      "stat": "spell_dc_total.*",
+      "min": 140,
+      "source": "pre-81.4: src#forum-synth-dc-cc (section En bref) ; src#forum-synth-dps (Solo et Reaper) [research-claims #21]",
+      "claim": 21,
+      "update": "pre-81.4 (2024-12 to 2026-10, mostly pre-81.4)",
+      "level": "C",
+      "note": "140+ for no-fail Necromancy and Illusion. Post-U81.4 maxima: Wizard Archmage Necromancy 157, Illusion 153; Wizard and Sorcerer plateau about 140. Read on the best school of the build (spell_dc_total is keyed by school)."
+     }
+    ],
+    "solo_r1_r3": [
+     {
+      "stat": "prr",
+      "min": 80,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 50,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 3000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ],
+    "solo_r4_r7": [
+     {
+      "stat": "prr",
+      "min": 150,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 120,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 4000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ]
+   },
+   "unmapped": [
+    {
+     "criterion": "Time Stop boss debuff",
+     "value": "replaced by -15 PRR/MRR on the boss",
+     "source": "src#maint-etat-du-jeu line 267 ; src#maint-meta-archetypes C6, D2 [research-claims #23]",
+     "claim": 23,
+     "update": "U82 (2026-10-14)",
+     "level": "A",
+     "why": "A debuff, not a stat of the build"
+    },
+    {
+     "criterion": "Maximum caster level of damage spells (default)",
+     "value": "max CL 20 (damage spells (default))",
+     "source": "src#maint-complements-sorts-et-ki lines 12-13, 115, 356 ; src#maint-validite section C1, C5 [research-claims #18]",
+     "claim": 18,
+     "update": "U81.4 / U82",
+     "level": "A",
+     "why": "A ceiling on the caster level of the spell itself. The sheet key spell_max_cl holds the BONUS added to a spell's own max CL (8 at level 36), so it cannot be compared with 20; the optimiser does not model this ceiling (it reports it here instead)."
+    },
+    {
+     "criterion": "Maximum caster level of single-target direct damage and DoT without CC, Death or Debuff",
+     "value": "max CL 25 (single-target direct damage and DoT without CC, Death or Debuff)",
+     "source": "src#maint-complements-sorts-et-ki lines 12-13, 115, 356 ; src#maint-validite section C1, C5 [research-claims #18]",
+     "claim": 18,
+     "update": "U81.4 / U82",
+     "level": "A",
+     "why": "A ceiling on the caster level of the spell itself. The sheet key spell_max_cl holds the BONUS added to a spell's own max CL (8 at level 36), so it cannot be compared with 25; the optimiser does not model this ceiling (it reports it here instead)."
+    }
+   ],
+   "objective_level": "D",
+   "objective_note": "dc = mean chance that a mob of the content fails the save of the build's main DC school (gearopt.dc_landing); exponent 2 because landing the save is the build's goal (instakill, crowd control), dps 0.5 because the engine prices only the damage rotation of the build. Level D (design choice), owner request 2026-11-26."
+  },
+  "ki_caster": {
+   "family": "ki",
+   "objective": {
+    "dps": 1,
+    "ehp": 0.5,
+    "heal": 0,
+    "threat": 0,
+    "dc": 0
+   },
+   "key_stats": [
+    {
+     "stat": "melee_power",
+     "why": "Ki spells scale 150 % Melee Power + 100 % Spell Power (U81.4)",
+     "source": "https://ddocompendium.com/w/Update_81.4 ; src#maint-validite section C1 [research-claims #24]",
+     "claim": 24
+    },
+    {
+     "stat": "spell_power.*",
+     "why": "Ki spells also scale on Spell Power",
+     "source": "https://ddocompendium.com/w/Update_81.4 ; src#maint-validite section C1 [research-claims #24]",
+     "claim": 24
+    },
+    {
+     "stat": "doublestrike",
+     "why": "Melee side of the build; soft cap 200 %",
+     "source": "https://ddocompendium.com/w/Update_81.4 ; src#maint-mecaniques section 8.1 (row Doublestrike/Doubleshot, citing https://ddowiki.com/page/Doublestrike) [research-claims #0]",
+     "claim": 0
+    },
+    {
+     "stat": "fort_bypass",
+     "why": "Offence against fortification",
+     "source": "src#forum-synth-dps (community-author-14, community-author-24, community-author-30 2026-10-19; community-author-50 2026-10-09) ; src#maint-mecaniques section 8.1 and 8.2 [research-claims #5]",
+     "claim": 5
+    },
+    {
+     "stat": "prr",
+     "why": "Survival",
+     "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+     "claim": 10
+    },
+    {
+     "stat": "mrr_eff",
+     "why": "Survival",
+     "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+     "claim": 10
+    },
+    {
+     "stat": "hp",
+     "why": "Buffer",
+     "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+     "claim": 10
+    },
+    {
+     "stat": "dodge_eff",
+     "why": "Survival",
+     "source": "src#maint-mecaniques section 8.2 'Lecture prudente' and table (Terror Tank, community-author-25) [research-claims #10]",
+     "claim": 10
+    }
+   ],
+   "caps": [
+    {
+     "stat": "doublestrike",
+     "value": 200,
+     "kind": "soft_half",
+     "source": "https://ddocompendium.com/w/Update_81.4 ; src#maint-mecaniques section 8.1 (row Doublestrike/Doubleshot, citing https://ddowiki.com/page/Doublestrike) [research-claims #0]",
+     "claim": 0,
+     "update": "U81.4 (2026-10-07)",
+     "level": "A",
+     "note": "Since U81.4 no hard cap: above 200 % total bonus each point counts half (230 % = 215 % effective). Handwraps are exempt from the off-hand penalty."
+    },
+    {
+     "stat": "dodge_eff",
+     "value": 95,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1 and 8.2 (https://ddowiki.com/page/Dodge_bonus) [research-claims #44]",
+     "claim": 44,
+     "update": "U42 (hard cap); base cap 25 raised by gear",
+     "level": "B",
+     "note": "Base maximum dodge is 25 %; gear and feats raise it; the hard cap is 95 %. Temporary dodge ignores the cap. No dodge against spells."
+    },
+    {
+     "stat": "mrr",
+     "value": 50,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "robe or no armour",
+     "note": "The sheet exposes this as mrr_cap / mrr_eff."
+    },
+    {
+     "stat": "mrr",
+     "value": 100,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "light armour",
+     "note": "Medium and heavy armour have no MRR cap."
+    }
+   ],
+   "floors": {
+    "solo_r8_r10": [
+     {
+      "stat": "fort_bypass",
+      "min": 175,
+      "source": "src#forum-synth-dps (community-author-14, community-author-24, community-author-30 2026-10-19; community-author-50 2026-10-09) ; src#maint-mecaniques section 8.1 and 8.2 [research-claims #5]",
+      "claim": 5,
+      "update": "post-U81.4, 2026-10",
+      "level": "D",
+      "note": "Extrapolated from melee: Ki spells scale on Melee Power (claim 24)."
+     },
+     {
+      "stat": "prr",
+      "min": 300,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 140,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 4900,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "dodge_eff",
+      "min": 30,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "fortification",
+      "min": 310,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ],
+    "raid": [
+     {
+      "stat": "melee_power",
+      "min": 350,
+      "source": "src#forum-synth-dps (community-author-24 2025-12-18, 2026-10-03) ; src#maint-mecaniques section 8.2 and 8.1 [research-claims #3]",
+      "claim": 3,
+      "update": "2024-2026 mixed pre/post U81.4",
+      "level": "D",
+      "note": "Extrapolated from melee: Ki spells scale 150 % Melee Power (claim 24)."
+     }
+    ],
+    "solo_r1_r3": [
+     {
+      "stat": "prr",
+      "min": 80,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 50,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 3000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ],
+    "solo_r4_r7": [
+     {
+      "stat": "prr",
+      "min": 150,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 120,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     },
+     {
+      "stat": "hp",
+      "min": 4000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "generic solo Reaper survival floor (survie-soins.md 8.3 applies to every solo build); copied from the healer floors on 2026-11-26"
+     }
+    ]
+   },
+   "unmapped": [],
+   "objective_level": "D"
+  },
+  "tank": {
+   "family": "tank",
+   "objective": {
+    "dps": 0.2,
+    "ehp": 1,
+    "heal": 0,
+    "threat": 0.5,
+    "dc": 0
+   },
+   "key_stats": [
+    {
+     "stat": "prr",
+     "why": "Physical damage reduction: damage x100/(100+rating); shields add 5/10/15 PRR",
+     "source": "src#maint-mecaniques section 8.1 (cites https://ddowiki.com/page/Physical_Resistance_Rating) [research-claims #35]",
+     "claim": 35
+    },
+    {
+     "stat": "mrr_eff",
+     "why": "Magical damage reduction, capped by armour type",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36
+    },
+    {
+     "stat": "hp",
+     "why": "A buffer: stack PRR, MRR, absorbs, dodge and incorporeality first",
+     "source": "src#forum-synth-tank (two community players 2026-01-04/05; a community player 2026-03-07) [research-claims #43]",
+     "claim": 43
+    },
+    {
+     "stat": "dodge_eff",
+     "why": "25-30 % at R1-R3, 30-48 % at R8-R10",
+     "source": "src#maint-complements-survie-soins section 8.3 [research-claims #38]",
+     "claim": 38
+    },
+    {
+     "stat": "fortification",
+     "why": "310 % for full crit immunity of a melee DPS; 220 % takes only sneaky hits",
+     "source": "https://ddowiki.com/page/Fortification (wiki copy 2026-02-07, U77); src#maint-complements-survie-soins section 8.2 (LOMI); src#forum-synth-tank (community-author-2 2026-08-20) [research-claims #46]",
+     "claim": 46
+    },
+    {
+     "stat": "healing_amp",
+     "why": "Receiving heals: 150+ at R1-R3, 400+ at R8-R10",
+     "source": "src#maint-complements-survie-soins section 5, 8.3; src#maint-mecaniques section 8.2; src#forum-synth-tank [research-claims #51]",
+     "claim": 51
+    },
+    {
+     "stat": "intimidate",
+     "why": "Intimidate tank about 120+, threat tank 105+",
+     "source": "src#forum-synth-tank (community-author-40 2026-05-21 and 2026-11-04, community-author-11 2025-03-30, a community player 2026-02-09, community-author-27 2026-07-12) [research-claims #53]",
+     "claim": 53
+    },
+    {
+     "stat": "save_fort",
+     "why": "Fortitude 120-130 for no auto-fail on 1",
+     "source": "src#forum-synth-tank (https://forums.ddo.com/index.php?posts/384542/ and /384543/); https://ddowiki.com/page/Reaper_difficulty [research-claims #48]",
+     "claim": 48
+    },
+    {
+     "stat": "threat.melee",
+     "why": "Threat generation",
+     "source": "src#forum-synth-tank (community-author-40 2026-05-21 and 2026-11-04, community-author-11 2025-03-30, a community player 2026-02-09, community-author-27 2026-07-12) [research-claims #53]",
+     "claim": 53
+    }
+   ],
+   "caps": [
+    {
+     "stat": "dodge_eff",
+     "value": 95,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1 and 8.2 (https://ddowiki.com/page/Dodge_bonus) [research-claims #44]",
+     "claim": 44,
+     "update": "U42 (hard cap); base cap 25 raised by gear",
+     "level": "B",
+     "note": "Base maximum dodge is 25 %; gear and feats raise it; the hard cap is 95 %. Temporary dodge ignores the cap. No dodge against spells."
+    },
+    {
+     "stat": "mrr",
+     "value": 50,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "robe or no armour",
+     "note": "The sheet exposes this as mrr_cap / mrr_eff."
+    },
+    {
+     "stat": "mrr",
+     "value": 100,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "light armour",
+     "note": "Medium and heavy armour have no MRR cap."
+    }
+   ],
+   "floors": {
+    "solo_r1_r3": [
+     {
+      "stat": "prr",
+      "min": 80,
+      "source": "src#maint-complements-survie-soins section 8.3 [research-claims #38]",
+      "claim": 38,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 50,
+      "source": "src#maint-complements-survie-soins section 8.3 [research-claims #38]",
+      "claim": 38,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C",
+      "note": "Effective MRR (mrr_eff, the armour cap applied), not the raw sheet value."
+     },
+     {
+      "stat": "hp",
+      "min": 3000,
+      "source": "src#maint-complements-survie-soins section 8.3 [research-claims #38]",
+      "claim": 38,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "dodge_eff",
+      "min": 25,
+      "source": "src#maint-complements-survie-soins section 8.3 [research-claims #38]",
+      "claim": 38,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "fortification",
+      "min": 220,
+      "source": "src#maint-complements-survie-soins section 8.3 [research-claims #38]",
+      "claim": 38,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "healing_amp",
+      "min": 150,
+      "source": "src#maint-complements-survie-soins section 8.3 [research-claims #38]",
+      "claim": 38,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     }
+    ],
+    "solo_r4_r7": [
+     {
+      "stat": "prr",
+      "min": 150,
+      "source": "src#maint-complements-survie-soins section 8.3 and 8.1 [research-claims #39]",
+      "claim": 39,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 120,
+      "source": "src#maint-complements-survie-soins section 8.3 and 8.1 [research-claims #39]",
+      "claim": 39,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C",
+      "note": "Effective MRR (mrr_eff, the armour cap applied), not the raw sheet value."
+     },
+     {
+      "stat": "hp",
+      "min": 4000,
+      "source": "src#maint-complements-survie-soins section 8.3 and 8.1 [research-claims #39]",
+      "claim": 39,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "dodge_eff",
+      "min": 29,
+      "source": "src#maint-complements-survie-soins section 8.3 and 8.1 [research-claims #39]",
+      "claim": 39,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "fortification",
+      "min": 310,
+      "source": "src#maint-complements-survie-soins section 8.3 and 8.1 [research-claims #39]",
+      "claim": 39,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "healing_amp",
+      "min": 150,
+      "source": "pre-81.4: src#maint-complements-survie-soins section 5, 8.3; src#maint-mecaniques section 8.2; src#forum-synth-tank [research-claims #51]",
+      "claim": 51,
+      "update": "pre-81.4 (2025-2026, pre-81.4 values)",
+      "level": "D",
+      "note": "Interpolated: claim 51 gives HAMP only for R1-R3 (150+) and R8-R10 (400+); the R4-R7 value is a project extrapolation, not a sourced figure."
+     }
+    ],
+    "solo_r8_r10": [
+     {
+      "stat": "prr",
+      "min": 300,
+      "source": "src#maint-complements-survie-soins section 8.3; src#maint-mecaniques section 8.2 (Terror Tank thread, https://forums.ddo.com/index.php?threads/terror-tank-20-barbarian-endgame-r10-tank.13375/) [research-claims #40]",
+      "claim": 40,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 140,
+      "source": "src#maint-complements-survie-soins section 8.3; src#maint-mecaniques section 8.2 (Terror Tank thread, https://forums.ddo.com/index.php?threads/terror-tank-20-barbarian-endgame-r10-tank.13375/) [research-claims #40]",
+      "claim": 40,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C",
+      "note": "Effective MRR (mrr_eff, the armour cap applied), not the raw sheet value."
+     },
+     {
+      "stat": "hp",
+      "min": 4900,
+      "source": "src#maint-complements-survie-soins section 8.3; src#maint-mecaniques section 8.2 (Terror Tank thread, https://forums.ddo.com/index.php?threads/terror-tank-20-barbarian-endgame-r10-tank.13375/) [research-claims #40]",
+      "claim": 40,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "dodge_eff",
+      "min": 30,
+      "source": "src#maint-complements-survie-soins section 8.3; src#maint-mecaniques section 8.2 (Terror Tank thread, https://forums.ddo.com/index.php?threads/terror-tank-20-barbarian-endgame-r10-tank.13375/) [research-claims #40]",
+      "claim": 40,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "fortification",
+      "min": 310,
+      "source": "src#maint-complements-survie-soins section 8.3; src#maint-mecaniques section 8.2 (Terror Tank thread, https://forums.ddo.com/index.php?threads/terror-tank-20-barbarian-endgame-r10-tank.13375/) [research-claims #40]",
+      "claim": 40,
+      "update": "2026-10 (heuristic, NON VERIFIE, builds pre-81.4)",
+      "level": "C"
+     },
+     {
+      "stat": "healing_amp",
+      "min": 400,
+      "source": "pre-81.4: src#maint-complements-survie-soins section 5, 8.3; src#maint-mecaniques section 8.2; src#forum-synth-tank [research-claims #51]",
+      "claim": 51,
+      "update": "pre-81.4 (2025-2026, pre-81.4 values)",
+      "level": "C"
+     }
+    ],
+    "raid": [
+     {
+      "stat": "prr",
+      "min": 397,
+      "source": "pre-81.4: src#forum-synth-tank (table); src#maint-mecaniques section 8.2 [research-claims #42]",
+      "claim": 42,
+      "update": "pre-81.4 (2025-12 to 2026-07)",
+      "level": "C",
+      "note": "Observed tanks about 400-500."
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 235,
+      "source": "pre-81.4: src#forum-synth-tank (table); src#maint-mecaniques section 8.2 [research-claims #42]",
+      "claim": 42,
+      "update": "pre-81.4 (2025-12 to 2026-07)",
+      "level": "C",
+      "note": "Observed about 235-365. Effective MRR (mrr_eff, the armour cap applied), not the raw sheet value."
+     },
+     {
+      "stat": "hp",
+      "min": 6294,
+      "source": "pre-81.4: src#forum-synth-tank (table); src#maint-mecaniques section 8.2 [research-claims #42]",
+      "claim": 42,
+      "update": "pre-81.4 (2025-12 to 2026-07)",
+      "level": "C",
+      "note": "Observed about 6.3-8.9k."
+     },
+     {
+      "stat": "fortification",
+      "min": 400,
+      "source": "pre-81.4: src#forum-synth-tank (table); src#maint-mecaniques section 8.2 [research-claims #42]",
+      "claim": 42,
+      "update": "pre-81.4 (2025-12 to 2026-07)",
+      "level": "C",
+      "note": "Observed 403-422 % where published (claim 42 corrected); 400 is the rounded lower bound."
+     },
+     {
+      "stat": "save_fort",
+      "min": 120,
+      "source": "pre-81.4: src#forum-synth-tank (https://forums.ddo.com/index.php?posts/384542/ and /384543/); https://ddowiki.com/page/Reaper_difficulty [research-claims #48]",
+      "claim": 48,
+      "update": "pre-81.4 (2026-04-05)",
+      "level": "C",
+      "note": "120-130 for no fail on 1."
+     },
+     {
+      "stat": "intimidate",
+      "min": 105,
+      "source": "src#forum-synth-tank (community-author-40 2026-05-21 and 2026-11-04, community-author-11 2025-03-30, a community player 2026-02-09, community-author-27 2026-07-12) [research-claims #53]",
+      "claim": 53,
+      "update": "2025-03 to 2026-11-04",
+      "level": "C",
+      "note": "Threat tank 105+; intimidate tank about 120+."
+     }
+    ]
+   },
+   "unmapped": [
+    {
+     "criterion": "PRR needed for effective damage multiplier 1.1, per skull",
+     "value": "R1 9, R2 36, R3 82, R4 145, R5 227, R6 327, R7 445, R8 582, R9 736, R10 909 (R10 in a group about 350 PRR at multiplier 2.5)",
+     "source": "pre-81.4: src#maint-complements-survie-soins section 8.1 (cites https://www.ddobuildhub.com/build/96f13b28-67ef-4709-a215-d44acecd29f1) [research-claims #37]",
+     "claim": 37,
+     "update": "pre-81.4 (2026-08), NON VERIFIE",
+     "level": "D",
+     "why": "A calculation per skull, kept as reference beside the heuristic floors"
+    }
+   ],
+   "objective_level": "D"
+  },
+  "healer": {
+   "family": "healer",
+   "objective": {
+    "dps": 0,
+    "ehp": 0.5,
+    "heal": 1,
+    "threat": 0,
+    "dc": 0
+   },
+   "key_stats": [
+    {
+     "stat": "spell_power.Positive",
+     "why": "Positive Spell Power scales every heal",
+     "source": "src#maint-complements-survie-soins §0.1, §2, §5 (cites CMP-HAMP ddocompendium.com/w/Healing_Amplification, OFF814 'do not effect inflicts/harm/heal/cures') [research-claims #58]",
+     "claim": 58
+    },
+    {
+     "stat": "spell_crit.Positive",
+     "why": "Positive spell crit chance (observed 50-77 %), crit damage x2",
+     "source": "src#forum-synth-support (community-author-23 2026-09-05 posts/431434); src#maint-mecaniques §8.1 'Spell Crit'; survie-soins.md §5 [research-claims #64]",
+     "claim": 64
+    },
+    {
+     "stat": "healing_amp",
+     "why": "Healing Amplification of the healer; allies' HAMP multiplies the heal received",
+     "source": "src#maint-complements-survie-soins §5 and §12.6 (community-author-24 doc) [research-claims #67]",
+     "claim": 67
+    },
+    {
+     "stat": "sp",
+     "why": "Spell point pool",
+     "source": "src#forum-synth-support table (community-author-26 posts/161971, posts/242881; community-author-50 posts/438908); src#maint-mecaniques §8.2 [research-claims #80]",
+     "claim": 80
+    },
+    {
+     "stat": "hp",
+     "why": "Healer survival",
+     "source": "src#forum-synth-support table (community-author-26 posts/161971; community-author-23 posts/383834; community-author-45 posts/413201); survie-soins.md §8.2 (BH-0ba4de0c) [research-claims #73]",
+     "claim": 73
+    },
+    {
+     "stat": "prr",
+     "why": "Healer survival",
+     "source": "src#forum-synth-support table (community-author-26 posts/161971; community-author-23 posts/383834; community-author-45 posts/413201); survie-soins.md §8.2 (BH-0ba4de0c) [research-claims #73]",
+     "claim": 73
+    },
+    {
+     "stat": "mrr_eff",
+     "why": "Healer survival (MRR threshold 318 reported)",
+     "source": "src#forum-synth-support table (community-author-26 posts/161971; community-author-23 posts/383834; community-author-45 posts/413201); survie-soins.md §8.2 (BH-0ba4de0c) [research-claims #73]",
+     "claim": 73
+    }
+   ],
+   "caps": [
+    {
+     "stat": "dodge_eff",
+     "value": 95,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1 and 8.2 (https://ddowiki.com/page/Dodge_bonus) [research-claims #44]",
+     "claim": 44,
+     "update": "U42 (hard cap); base cap 25 raised by gear",
+     "level": "B",
+     "note": "Base maximum dodge is 25 %; gear and feats raise it; the hard cap is 95 %. Temporary dodge ignores the cap. No dodge against spells."
+    },
+    {
+     "stat": "mrr",
+     "value": 50,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "robe or no armour",
+     "note": "The sheet exposes this as mrr_cap / mrr_eff."
+    },
+    {
+     "stat": "mrr",
+     "value": 100,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "light armour",
+     "note": "Medium and heavy armour have no MRR cap."
+    }
+   ],
+   "floors": {
+    "solo_r1_r3": [
+     {
+      "stat": "prr",
+      "min": 80,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 50,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "Effective MRR (mrr_eff, the armour cap applied), not the raw sheet value."
+     },
+     {
+      "stat": "hp",
+      "min": 3000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     }
+    ],
+    "solo_r4_r7": [
+     {
+      "stat": "prr",
+      "min": 150,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 120,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "Effective MRR (mrr_eff, the armour cap applied), not the raw sheet value."
+     },
+     {
+      "stat": "hp",
+      "min": 4000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     }
+    ],
+    "solo_r8_r10": [
+     {
+      "stat": "prr",
+      "min": 300,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 140,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "Effective MRR (mrr_eff, the armour cap applied), not the raw sheet value."
+     },
+     {
+      "stat": "hp",
+      "min": 4900,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     },
+     {
+      "stat": "dodge_eff",
+      "min": 30,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     },
+     {
+      "stat": "fortification",
+      "min": 310,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     }
+    ],
+    "raid": [
+     {
+      "stat": "spell_power.Positive",
+      "min": 760,
+      "source": "pre-81.4: src#forum-synth-support, table 'Builds et chiffres de référence' (community-author-26 2024-08-20 posts/161971; community-author-50 2026-05-16 posts/394867; community-author-50 2026-09-21 posts/438908; community-author-20 2025-12-17 posts/346726) [research-claims #63]",
+      "claim": 63,
+      "update": "pre-81.4 (2024 to 2026-09)",
+      "level": "C",
+      "note": "Self-declared range 761-1050 (Bard 1460 outlier); not measured on a dummy; lower bound used."
+     },
+     {
+      "stat": "spell_crit.Positive",
+      "min": 50,
+      "source": "pre-81.4: src#forum-synth-support (community-author-23 2026-09-05 posts/431434); src#maint-mecaniques §8.1 'Spell Crit'; survie-soins.md §5 [research-claims #64]",
+      "claim": 64,
+      "update": "pre-81.4 (2026-09-05)",
+      "level": "C",
+      "note": "Observed 50-77 %."
+     }
+    ]
+   },
+   "unmapped": [
+    {
+     "criterion": "Self-heal in combat under Reaper",
+     "value": "x(11-skull)/25 (R1 0.40, R10 0.04); no self-heal plan above R3",
+     "source": "src#maint-complements-survie-soins §3.1, §3.2 (WIKI-RD via search extracts; forum https://forums.ddo.com/index.php?threads/self-healing-in-reaper.17555/; a community player 2025-03-17 posts/223615) [research-claims #69]",
+     "claim": 69,
+     "update": "2025-03-17 test, formulas confirmed on U81.4 wiki",
+     "level": "B",
+     "why": "A rule of the content, not a stat of the build"
+    },
+    {
+     "criterion": "Race heal factors",
+     "value": "Warforged and Bladeforged Positive heals x0.5; Undead Positive x0.5",
+     "source": "src#maint-complements-survie-soins §0.6, §10-§11; src#forum-synth-support (community-author-40 posts/227801) [research-claims #90]",
+     "claim": 90,
+     "update": "23/10/2026",
+     "level": "B",
+     "why": "Race rule, handled by the wear and race layer"
+    }
+   ],
+   "objective_level": "D"
+  },
+  "support": {
+   "family": "support",
+   "objective": {
+    "dps": 0.5,
+    "ehp": 0.5,
+    "heal": 0.5,
+    "threat": 0,
+    "dc": 0
+   },
+   "key_stats": [
+    {
+     "stat": "spell_dc_total.*",
+     "why": "Crowd-control DC: 100 weak saves, 120-130 reliable at R10, 140+ no-fail",
+     "source": "src#forum-synth-dc-cc 'En bref' (a community player posts/362988; community-author-48 posts/364687); src#forum-synth-casters l.6; support.md table [research-claims #86]",
+     "claim": 86
+    },
+    {
+     "stat": "spell_power.Positive",
+     "why": "Heals and Inspire Greatness scale on Positive Spell Power",
+     "source": "https://www.ddo.com/update-notes/ddo-update-81-4-release-notes (read 2026-11-25); src#maint-complements-survie-soins header; src#maint-validite 'Non confirmé' item 8 [research-claims #82]",
+     "claim": 82
+    },
+    {
+     "stat": "healing_amp",
+     "why": "Every DPS should have some HAMP to receive support heals",
+     "source": "src#maint-complements-survie-soins §5 and §12.6 (community-author-24 doc) [research-claims #67]",
+     "claim": 67
+    },
+    {
+     "stat": "sp",
+     "why": "Spell point pool",
+     "source": "src#forum-synth-support table (community-author-26 posts/161971, posts/242881; community-author-50 posts/438908); src#maint-mecaniques §8.2 [research-claims #80]",
+     "claim": 80
+    },
+    {
+     "stat": "hp",
+     "why": "Survival",
+     "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+     "claim": 72
+    },
+    {
+     "stat": "prr",
+     "why": "Survival",
+     "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+     "claim": 72
+    },
+    {
+     "stat": "mrr_eff",
+     "why": "Survival",
+     "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+     "claim": 72
+    }
+   ],
+   "caps": [
+    {
+     "stat": "dodge_eff",
+     "value": 95,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1 and 8.2 (https://ddowiki.com/page/Dodge_bonus) [research-claims #44]",
+     "claim": 44,
+     "update": "U42 (hard cap); base cap 25 raised by gear",
+     "level": "B",
+     "note": "Base maximum dodge is 25 %; gear and feats raise it; the hard cap is 95 %. Temporary dodge ignores the cap. No dodge against spells."
+    },
+    {
+     "stat": "mrr",
+     "value": 50,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "robe or no armour",
+     "note": "The sheet exposes this as mrr_cap / mrr_eff."
+    },
+    {
+     "stat": "mrr",
+     "value": 100,
+     "kind": "hard",
+     "source": "src#maint-mecaniques section 8.1, section 5 (past lives); src#forum-synth-survival (community-author-9/community-author-34 2024-11-27) [research-claims #36]",
+     "claim": 36,
+     "update": "U81.4",
+     "level": "B",
+     "condition": "light armour",
+     "note": "Medium and heavy armour have no MRR cap."
+    }
+   ],
+   "floors": {
+    "leveling": [
+     {
+      "stat": "spell_dc_total.*",
+      "min": 100,
+      "source": "pre-81.4: src#forum-synth-dc-cc 'En bref' (a community player posts/362988; community-author-48 posts/364687); src#forum-synth-casters l.6; support.md table [research-claims #86]",
+      "claim": 86,
+      "update": "pre-81.4 (2026-02 pre-81.4; U80 raised loot DCs)",
+      "level": "C",
+      "note": "100 is enough against weak saves. Read on the best school of the build (spell_dc_total is keyed by school)."
+     }
+    ],
+    "solo_r1_r3": [
+     {
+      "stat": "prr",
+      "min": 80,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 50,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "Effective MRR (mrr_eff, the armour cap applied), not the raw sheet value."
+     },
+     {
+      "stat": "hp",
+      "min": 3000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     }
+    ],
+    "solo_r4_r7": [
+     {
+      "stat": "prr",
+      "min": 150,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 120,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "Effective MRR (mrr_eff, the armour cap applied), not the raw sheet value."
+     },
+     {
+      "stat": "hp",
+      "min": 4000,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     }
+    ],
+    "solo_r8_r10": [
+     {
+      "stat": "prr",
+      "min": 300,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     },
+     {
+      "stat": "mrr_eff",
+      "min": 140,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C",
+      "note": "Effective MRR (mrr_eff, the armour cap applied), not the raw sheet value."
+     },
+     {
+      "stat": "hp",
+      "min": 4900,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     },
+     {
+      "stat": "dodge_eff",
+      "min": 30,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     },
+     {
+      "stat": "fortification",
+      "min": 310,
+      "source": "src#maint-complements-survie-soins §8.1-8.3 [research-claims #72]",
+      "claim": 72,
+      "update": "23/10/2026; builds pre-81.4 (2026-07 to 08)",
+      "level": "C"
+     },
+     {
+      "stat": "spell_dc_total.*",
+      "min": 120,
+      "source": "pre-81.4: src#forum-synth-dc-cc 'En bref' (a community player posts/362988; community-author-48 posts/364687); src#forum-synth-casters l.6; support.md table [research-claims #86]",
+      "claim": 86,
+      "update": "pre-81.4 (2026-02 pre-81.4; U80 raised loot DCs)",
+      "level": "C",
+      "note": "Read on the best school of the build (spell_dc_total is keyed by school)."
+     }
+    ],
+    "raid": [
+     {
+      "stat": "spell_dc_total.*",
+      "min": 140,
+      "source": "pre-81.4: src#forum-synth-dc-cc 'En bref' (a community player posts/362988; community-author-48 posts/364687); src#forum-synth-casters l.6; support.md table [research-claims #86]",
+      "claim": 86,
+      "update": "pre-81.4 (2026-02 pre-81.4; U80 raised loot DCs)",
+      "level": "C",
+      "note": "Wizard and Sorcerer DC capped about 140. Read on the best school of the build (spell_dc_total is keyed by school)."
+     }
+    ]
+   },
+   "unmapped": [
+    {
+     "criterion": "Support effects",
+     "value": "Time Stop debuff -15 PRR/MRR on bosses (U82); Inspire Greatness gives PRR and MRR = half Bard+Epic+Legendary level",
+     "source": "src#maint-complements-survie-soins header (OFF82); src#forum-synth-support 'Obsolète ou changé'; src#maint-meta-archetypes §G [research-claims #88]",
+     "claim": 88,
+     "update": "U82 (2026-10-14)",
+     "level": "A",
+     "why": "Buffs and debuffs, not sheet stats"
+    }
+   ],
+   "objective_level": "D"
+  }
+ }
+}

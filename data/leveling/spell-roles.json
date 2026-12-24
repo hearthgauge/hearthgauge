@@ -1,0 +1,42 @@
+{
+ "version": 1,
+ "date": "2026-11-29",
+ "doc": "Tagged spell-role table of the derived caster plan (ddoengine/leveling_plan.py derive). Seeded from the buff, temp HP, absorb and heal lists of the four hand-written plans of data/leveling/plans (arcane-generic, caster-generic-divine, druid-generic, pale-master-wizard: owner requests 2026-11-26 and 2026-11-27) and from SelfAndPartyBuffs.xml (E for the existence of each buff entry). Each spell counts only from the level the build owns it (spells.owned_spells rule, negative slot levels included). Within one exclusive group only the first owned spell counts (the effects do not stack: Highest Only). The cure line is NOT here: its heal is the heal ledger of the consumables module (one source of truth, no double count). Evidence D for the choice of the table (which spells a leveling character keeps up), E for what each spell does (Spells.xml / SelfAndPartyBuffs.xml).",
+ "spells": {
+  "Displacement":        {"kind": "buff", "role": "concealment", "group": "concealment", "ev": "D", "src": "pale-master-wizard plan; 50 % concealment"},
+  "Blur":                {"kind": "buff", "role": "concealment", "group": "concealment", "ev": "D", "src": "all four plans; 20 % concealment"},
+  "Shield":              {"kind": "buff", "role": "ac", "ev": "D", "src": "all four plans"},
+  "Mage Armor":          {"kind": "buff", "role": "ac", "ev": "D", "src": "all four plans"},
+  "Nightshield":         {"kind": "buff", "role": "defense", "ev": "D", "src": "all four plans; saves and MRR"},
+  "Barkskin":            {"kind": "buff", "role": "ac", "ev": "D", "src": "druid-generic plan; natural armour"},
+  "Protection from Evil": {"kind": "buff", "role": "ac", "ev": "D", "src": "caster-generic-divine and druid-generic plans"},
+  "Holy Aura":           {"kind": "buff", "role": "ac", "ev": "D", "src": "caster-generic-divine and druid-generic plans"},
+  "Haste":               {"kind": "buff", "role": "speed", "ev": "D", "src": "all four plans; alacrity, attack, movement"},
+  "Greater Heroism":     {"kind": "buff", "role": "offense", "group": "heroism", "ev": "D", "src": "arcane-generic, caster-generic-divine, druid-generic plans"},
+  "Heroism":             {"kind": "buff", "role": "offense", "group": "heroism", "ev": "D", "src": "all four plans"},
+  "Prayer":              {"kind": "buff", "role": "offense", "group": "luck", "ev": "D", "src": "caster-generic-divine and druid-generic plans"},
+  "Bless":               {"kind": "buff", "role": "offense", "group": "luck", "ev": "D", "src": "caster-generic-divine and druid-generic plans"},
+  "Recitation":          {"kind": "buff", "role": "offense", "ev": "D", "src": "caster-generic-divine and druid-generic plans"},
+  "Death Ward":          {"kind": "buff", "role": "defense", "ev": "D", "src": "caster-generic-divine and druid-generic plans"},
+  "Spell Resistance":    {"kind": "buff", "role": "defense", "ev": "D", "src": "caster-generic-divine and druid-generic plans"},
+  "Freedom of Movement": {"kind": "buff", "role": "defense", "ev": "D", "src": "caster-generic-divine and druid-generic plans"},
+  "False Life":          {"kind": "temp_hp", "role": "temp_hp", "ev": "E", "src": "Spells.xml: 10 + 1 per CL, max CL 10; every plan"},
+  "Stoneskin":           {"kind": "absorb", "role": "absorb", "ev": "E", "src": "Spells.xml: DR 10/Adamantine until 10 per CL absorbed; every plan"},
+  "Lesser Death Aura":   {"kind": "heal", "role": "undead_heal", "needs_shroud": true, "ev": "E", "src": "pale-master-wizard plan; heals the caster in a Pale Shroud"},
+  "Death Aura":          {"kind": "heal", "role": "undead_heal", "needs_shroud": true, "ev": "D", "src": "pale-master-wizard plan"},
+  "Greater Death Aura":  {"kind": "heal", "role": "undead_heal", "needs_shroud": true, "ev": "C", "src": "pale-master-wizard plan; forum thread 27493"},
+  "Negative Energy Burst": {"kind": "panic_heal", "role": "undead_heal", "needs_shroud": true, "ev": "E", "src": "pale-master-wizard plan; Spells.xml 1d6+4 per 2 CL"}
+ },
+ "feat_buffs": {
+  "doc": "Self-and-party buffs a class gives through a feat (no spell, no SP: songs and auras). The buff is kept up from the level the build owns the feat. Evidence D for keeping them up, E for the feat and the buff entry.",
+  "Bard: Inspire Courage": {"feat": "Inspire Courage", "ev": "D"},
+  "Bard: Inspire Heroics": {"feat": "Inspire Heroics", "ev": "D"},
+  "Bard: Inspire Excellence": {"feat": "Inspire Excellence", "ev": "D"},
+  "Aura of Courage": {"feat": "Aura of Courage", "ev": "D"},
+  "Aura of Good": {"feat": "Aura of Good", "ev": "D"}
+ },
+ "stances": {
+  "doc": "Defensive stances the derived plan switches on when the build owns the enhancement that grants them (the automatic toggles never switch a defensive form on).",
+  "Shroud of the Lich": {"needs_enhancement": "Pale Shroud", "ev": "D", "src": "pale-master-wizard plan (community-author-17, forum thread 31893)"}
+ }
+}

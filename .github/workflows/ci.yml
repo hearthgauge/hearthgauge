@@ -1,0 +1,90 @@
+# Pull requests and pushes run the quick public subset; the weekly run and manual runs add the slow modules.
+# The tree is the clean copy of the private repository: the DDO Builder data is downloaded here and every derived table is rebuilt by
+# tools/rebuild_tables.py, exactly as a player does it.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: scan and name lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.11"
+      - name: Scanner self-test
+        run: python tools/public_scan.py selftest
+      - name: Scan the tree (paths, personal data, secrets)
+        # .github/scan-allow-in.txt lists the five guard lists of infra/ that name a forbidden folder (the name is the rule).
+        run: python tools/public_scan.py tree . --paths .github/forbidden-paths.txt --allow-in-file .github/scan-allow-in.txt
+      - name: No table copied from DDO Builder is committed
+        # tools/rebuild_tables.py fills the `classes` field of data/spells/spell_slots.json on your machine; it must not come back in a pull request.
+        run: |
+          python - <<'PY'
+          import json, sys
+          doc = json.load(open("data/spells/spell_slots.json", encoding="utf-8"))
+          if doc.get("classes"):
+              sys.exit("data/spells/spell_slots.json carries the classes copied from DDO Builder (no licence).\nFix: git checkout data/spells/spell_slots.json before committing")
+          print("spell_slots.json: classes empty")
+          PY
+      - name: Name lint
+        # The product name may not contain "ddo" or "sim" (case-insensitive). A placeholder is accepted until the name is chosen.
+        run: |
+          python - <<'PY'
+          import json, re, sys
+          name = json.load(open("policy/policy.json", encoding="utf-8"))["name"]
+          if not name.startswith("{{") and re.search(r"ddo|sim", name, re.I):
+              sys.exit(f"name lint: {name!r} contains a forbidden term\nFix: choose a name without 'DDO' or 'Sim'")
+          print("name lint ok:", name)
+          PY
+
+  tests:
+    name: tests (python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Cache the DDO Builder data (keyed on the pinned commit)
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
+        with:
+          path: data/ddobuilder
+          key: ddobuilder-${{ hashFiles('tools/ddobuilder.sha') }}
+      - name: Fetch the DDO Builder data at the pinned commit
+        run: tools/fetch-ddobuilder.sh data/ddobuilder
+      - name: Rebuild the cache and every table derived from it (one command)
+        run: python tools/rebuild_tables.py
+      - name: Everything is in place
+        run: python tools/rebuild_tables.py --check
+      - name: Agent and MCP tests
+        run: python tools/run_tests.py --modules agent.test_runner,agent.test_final,agent.test_mcp_server,agent.test_mcp_readonly,agent.test_mcp_http
+      - name: Public tests
+        # The quick subset on pull requests and pushes; test_service (about 6 minutes) joins on the weekly run and manual runs.
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python tools/run_tests.py --public
+          else
+            python tools/run_tests.py --public --quick
+          fi

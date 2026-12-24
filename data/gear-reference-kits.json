@@ -1,0 +1,2706 @@
+{
+ "_comment": "Reference endgame kits per engine, derived from the KB by ddoengine.gear.derive_kits (python -m ddoengine.gear --derive-kits --write). Evidence level D: the modal published gear of the engine, NOT a meta ceiling and NOT any player's gear. Applied only when a scenario sets 'reference_kit'.",
+ "level": "D",
+ "derived_with": {
+  "rule": "Rule [D]: per slot the item most often worn by the pool (tie: the one carrying more augments, then the higher item level, then alphabetical); its augments are the names most often found on it in the pool, as many as the median count of augments on it; filigrees are the most frequent 15 (sentient) and 5 (artifact). The kit is an average published build, not a meta ceiling. Pool = level 36, ``gear_adequate`` coverage and >= KIT_MIN_LINES lines."
+ },
+ "engines": {
+  "bow": {
+   "pool": 1,
+   "builds": [
+    "e2caaad4"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Attuned Bone Longbow",
+     "support": "1/1",
+     "augments": [
+      "Deconstructor",
+      "Iceclaw: Wisdom",
+      "MeltScale",
+      "Meltfang",
+      "Melthorn",
+      "Ruby of Good DR Bypass"
+     ]
+    },
+    "Armor": {
+     "item": "Medium Armor of the Warblade's Reflection",
+     "support": "1/1",
+     "augments": [
+      "Curse of Major Warding",
+      "Esoterica",
+      "Solar Gem of Wisdom (Legendary)",
+      "The Art of Sabotage, Vol. 3"
+     ]
+    },
+    "Ring1": {
+     "item": "Legendary Ring of Mystic Constitution",
+     "support": "1/1",
+     "augments": [
+      "Dusk Raider",
+      "Emerald of Arcane Empowerment"
+     ]
+    },
+    "Ring2": {
+     "item": "Legendary Band of Faith and Fortress",
+     "support": "1/1",
+     "augments": [
+      "+1 Reaper Bonus to Spell, Tactical, and Assassinate DCs",
+      "Diamond of Spot",
+      "Esoterica"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Helm of the Crownblade",
+     "support": "1/1",
+     "augments": [
+      "+2 Reaper Ability Scores",
+      "Curse of Cruelty",
+      "Dusk Raider",
+      "Legendary Undying Sapphire",
+      "Solar Gem of Doubleshot (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "Legendary Night Brigade Necklace",
+     "support": "1/1",
+     "augments": [
+      "Globe of True Imperial Blood",
+      "Lunar Gem of Wisdom (Legendary)"
+     ]
+    },
+    "Trinket": {
+     "item": "Doctor Lifestone's Hunting Horn",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Wisdom",
+      "Diamond of Insightful Constitution"
+     ]
+    },
+    "Cloak": {
+     "item": "Dinosaur Bone Cloak",
+     "support": "1/1",
+     "augments": [
+      "Claw: Positive Spell Critical Damage",
+      "Fang: Positive Spell Critical Damage",
+      "Horn: Sacred DCs",
+      "Legendary Sapphire of Riposte",
+      "Scale: +14 Dexterity",
+      "The Legendary Dread Isle's Curse",
+      "Topaz of Ranged Power"
+     ]
+    },
+    "Belt": {
+     "item": "Ophael's Cincture",
+     "support": "1/1",
+     "augments": [
+      "Insightful Wisdom +7",
+      "Lunar Gem of Enchantment (Legendary)",
+      "Topaz of Enchanted Power",
+      "Topaz of Spell Focus: Enchantment"
+     ]
+    },
+    "Goggles": {
+     "item": "The Ruined Vision",
+     "support": "1/1",
+     "augments": [
+      "Curse of Minor Arcana",
+      "Dolorous Quality Wisdom (Legendary)",
+      "Esoterica",
+      "Legendary Moment to Legendary Moment",
+      "Melancholic Charisma (Legendary)",
+      "Miserable Force Absorption (Legendary)",
+      "Solar Gem of Sneak Attack Dice (Legendary)",
+      "Woeful Quality Spell Focus Mastery (Legendary)"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Birchlore Gauntlets",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Constitution",
+      "Curse of Major Wisdom",
+      "Sapphire of Resistance",
+      "Scale: Positive Spell Critical Damage"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "1/1",
+     "augments": [
+      "Curse of Intangibility",
+      "Dusk Raider",
+      "Lunar Gem of Magical Protection (Legendary)",
+      "Sapphire of Natural Armor"
+     ]
+    },
+    "Bracers": {
+     "item": "Dinosaur Bone Bracers",
+     "support": "1/1",
+     "augments": [
+      "Claw: Stunning",
+      "Curse of Major Sheltering",
+      "Fang: Healing Amplification +56",
+      "Horn: Relentless Fury",
+      "Sapphire of Armored Agility",
+      "Scale: +15 Wisdom",
+      "Topaz of Fear Immunity",
+      "Topaz of Feather Fall"
+     ]
+    }
+   },
+   "filigrees": [
+    "Celerity/Vigilance +2 Wisdom",
+    "Deadly Rain: +1 Wisdom",
+    "Lunar Magic: +1 Wisdom",
+    "Lunar Magic: +3 MRR",
+    "Lunar Magic: +6 Universal Spell Power",
+    "Soulweaver/Splendid Cacophony +2 Constitution",
+    "Spines of the Manticore/The Wreath of Flame +6 Ranged Power",
+    "Spines of the Manticore: +3 Ranged Power",
+    "Splendid Cacophony: +1 Constitution",
+    "Wildhunter: +1 Wisdom"
+   ],
+   "artifact_filigrees": [
+    "Celerity/Vigilance +2 Wisdom",
+    "Spines of the Manticore/The Wreath of Flame +6 Ranged Power",
+    "Spines of the Manticore: +3 Ranged Power",
+    "Wildhunter: +1 Wisdom"
+   ]
+  },
+  "caster": {
+   "pool": 13,
+   "builds": [
+    "0430c451",
+    "0ba4de0c",
+    "35cc26a9",
+    "415f0e34",
+    "69492fb3",
+    "6f1904fd",
+    "73218b0d",
+    "d9331fac",
+    "df77d066",
+    "e1294b38",
+    "e297f732",
+    "ec85824c",
+    "ee6a93b8"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "The Slayer of the Living",
+     "support": "4/13",
+     "augments": [
+      "Melancholic Shadows (Legendary)",
+      "Tough Shields",
+      "Diamond of Heal",
+      "Dolorous Arcana: Negative (Legendary)",
+      "Miserable Acid (Legendary)",
+      "Woeful Acidburn (Legendary)"
+     ]
+    },
+    "Weapon2": {
+     "item": "Legendary Cataclysmic Large Shield",
+     "support": "5/12",
+     "augments": [
+      "Melancholic Dimlight (Legendary)",
+      "Woeful Exceptional Spell Focus Mastery (Legendary)",
+      "Dolorous Arcana: Positive (Legendary)",
+      "Ruby of Positive Spell Power",
+      "Miserable Sparks (Legendary)",
+      "Tough Shields"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary University Bulwark's Coat",
+     "support": "2/13",
+     "augments": [
+      "+2 Festive Constitution",
+      "Curse of Major Warding",
+      "Legendary Delight of the Devourer",
+      "Topaz of Spell Focus: Enchantment",
+      "Mythic Shield Boost"
+     ]
+    },
+    "Ring1": {
+     "item": "Clouded Dreams",
+     "support": "2/13",
+     "augments": [
+      "+1 Reaper Bonus to Spell, Tactical, and Assassinate DCs",
+      "Curse of Uncontrollable Energy",
+      "Essence of Pomura's Memento",
+      "Topaz of Enchanted Power"
+     ]
+    },
+    "Ring2": {
+     "item": "Clouded Dreams",
+     "support": "2/13",
+     "augments": [
+      "+1 Reaper Bonus to Spell, Tactical, and Assassinate DCs",
+      "Curse of the Voltaic Way",
+      "Essence of Dark Diversion",
+      "Sapphire of Defense"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Lamordian Bowler",
+     "support": "2/13",
+     "augments": [
+      "Dolorous Quality Intelligence (Legendary)",
+      "Melancholic Intelligence (Legendary)",
+      "+2 Festive Constitution",
+      "+2 Festive Intelligence",
+      "+2 Reaper Ability Scores",
+      "Curse of Major Intelligence",
+      "Solar Gem of Spell Critical Chance (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "The Dying Hope",
+     "support": "3/13",
+     "augments": [
+      "Wild Fortitude",
+      "Lunar Gem of Spell Difficulty (Legendary)",
+      "Curse of Minor Will",
+      "Dolorous Healing Amplification (Legendary)",
+      "Globe of Cursed Blood",
+      "Melancholic Acid Spell Critical Damage (Legendary)",
+      "Miserable Magical Resistance Rating (Legendary)"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Heartshard",
+     "support": "5/13",
+     "augments": [
+      "Dolorous Negative Spell Critical Damage (Legendary)",
+      "Esoterica",
+      "Melancholic Negative Spell Critical Damage (Legendary)",
+      "Miserable Negative Spell Critical Damage (Legendary)",
+      "Sapphire of Good Luck + 3",
+      "Solar Gem of Spell Penetration (Legendary)"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Gravekeeper's Heavy Cloak",
+     "support": "2/13",
+     "augments": [
+      "+2 Festive Constitution",
+      "Dolorous Healing Amplification (Legendary)",
+      "Esoterica",
+      "Melancholic Constitution (Legendary)",
+      "Solar Gem of Spell Critical Chance (Legendary)"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary Strap of Savviness",
+     "support": "3/13",
+     "augments": [
+      "Esoterica",
+      "Essence of Pomura's Memento",
+      "Lunar Gem of Spellpower (Legendary)"
+     ]
+    },
+    "Goggles": {
+     "item": "Syne, the Way of the Melody",
+     "support": "2/13",
+     "augments": [
+      "Insightful Constitution +7",
+      "Esoterica",
+      "Essence of Dark Diversion",
+      "Essence of Pomura's Memento",
+      "Solar Gem of Charisma (Legendary)"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Grip of the Marilith",
+     "support": "2/13",
+     "augments": [
+      "+16 Charisma (Catalyst Crafting)",
+      "Essence of the Epic Litany of the Dead",
+      "Lunar Gem of Charisma (Legendary)",
+      "Sapphire of Armored Agility"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "8/13",
+     "augments": [
+      "Lunar Gem of Physical Protection (Legendary)",
+      "Esoterica",
+      "Globe of True Imperial Blood"
+     ]
+    },
+    "Bracers": {
+     "item": "Legendary Cuffs of the Forbidden",
+     "support": "2/13",
+     "augments": [
+      "Lunar Gem of Spell Difficulty (Legendary)",
+      "Tough Shields",
+      "Curse of the Evoker",
+      "Globe of Cursed Blood"
+     ]
+    }
+   },
+   "filigrees": [
+    "Lunar Magic: +6 Universal Spell Power",
+    "Otto's Irrevocable Power: +6 Universal Spell Power",
+    "Eye of the Beholder: +6 Universal Spell Power",
+    "Lunar Magic: +1 Charisma",
+    "Sanctified Fervor/Reverberation +2 Charisma",
+    "To Hell and Back/Embraced by Light +2 Charisma",
+    "Celerity/Vigilance +2 Wisdom",
+    "Eye of the Beholder/The Inevitable Grave +2 Intelligence",
+    "Frozen Wanderer: +9 Cold Spell Power",
+    "Lunar Magic: +3 MRR",
+    "Otto's Irrevocable Power: +1 Charisma",
+    "Otto's Irrevocable Power: +1 Constitution",
+    "Otto's Irrevocable Power: +3 PRR",
+    "Dragonsoul: +1 Charisma",
+    "Dragonsoul: +5% Fire Absorption"
+   ],
+   "artifact_filigrees": [
+    "Lunar Magic: +1 Charisma",
+    "Sanctified Fervor/Reverberation +2 Charisma",
+    "To Hell and Back/Embraced by Light +2 Charisma",
+    "Celerity/Vigilance +2 Wisdom",
+    "Frozen Wanderer: +9 Cold Spell Power"
+   ]
+  },
+  "caster-cold": {
+   "pool": 1,
+   "builds": [
+    "eda3d5ce"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "The Slayer of the Living",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Focus (Legendary)",
+      "Melancholic Dimlight (Legendary)",
+      "Meridian Fragment",
+      "Miserable Sparks (Legendary)",
+      "Wild Fortitude",
+      "Woeful Frostbite (Legendary)"
+     ]
+    },
+    "Weapon2": {
+     "item": "Legendary Cataclysmic Large Shield",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Acid (Legendary)",
+      "Esoterica",
+      "Melancholic Shadows (Legendary)",
+      "Miserable Cold Spell Crit Chance (Legendary)",
+      "Ruby of Positive Spell Power",
+      "Woeful Flames (Legendary)"
+     ]
+    },
+    "Armor": {
+     "item": "Medium Armor of the Artblade's Reflection",
+     "support": "1/1",
+     "augments": [
+      "Essence of Pomura's Memento",
+      "Solar Gem of Charisma (Legendary)",
+      "Tough Shields"
+     ]
+    },
+    "Ring1": {
+     "item": "The Theurgy of Winter",
+     "support": "1/1",
+     "augments": [
+      "Essence of Dark Diversion",
+      "Sapphire of Defense",
+      "Topaz of Evocation Power"
+     ]
+    },
+    "Ring2": {
+     "item": "The Time Taken",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Quality Dexterity (Legendary)",
+      "Melancholic Dexterity (Legendary)",
+      "Miserable Rebellion (Legendary)",
+      "Sapphire of Good Luck + 3",
+      "Wild Fortitude",
+      "Woeful Profane DCs (Legendary)"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Lamordian Cowl",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Charisma",
+      "+2 Reaper Ability Scores",
+      "Dolorous Quality Charisma (Legendary)",
+      "Esoterica",
+      "Melancholic Charisma (Legendary)",
+      "Solar Gem of Magical Resistance Rating (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "Legendary Elder's Focus",
+     "support": "1/1",
+     "augments": [
+      "Globe of True Imperial Blood",
+      "Sapphire of Resistance"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Gem of Many Facets",
+     "support": "1/1",
+     "augments": [
+      "Essence of the Epic Litany of the Dead",
+      "Fortification",
+      "Insightful Constitution",
+      "Legendary Elder's Knowledge",
+      "Protection"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Gravekeeper's Mystic Cloak",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Healing Amplification (Legendary)",
+      "Melancholic False Life (Legendary)",
+      "Sapphire of Natural Armor",
+      "Solar Gem of Spell Penetration (Legendary)",
+      "Tough Shields"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary Baron Aubrecker's Monogrammed Belt",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Quality Constitution (Legendary)",
+      "Lunar Gem of Charisma (Legendary)",
+      "Melancholic Constitution (Legendary)",
+      "Ravil's Book of Legendary Recipes",
+      "Tough Shields"
+     ]
+    },
+    "Goggles": {
+     "item": "The Ruined Vision",
+     "support": "1/1",
+     "augments": [
+      "Crystallized Drop of Tea",
+      "Dolorous Cold Spell Critical Damage (Legendary)",
+      "Melancholic Cold Spell Critical Damage (Legendary)",
+      "Miserable Cold Spell Critical Damage (Legendary)",
+      "Solar Gem of Spellpower (Legendary)",
+      "Wild Fortitude",
+      "Woeful Sacred DCs (Legendary)"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Gloves of the Glacier",
+     "support": "1/1",
+     "augments": [
+      "Diamond of Spellcraft",
+      "Legendary Undying Sapphire"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Constitution",
+      "Esoterica",
+      "Lunar Gem of Physical Protection (Legendary)"
+     ]
+    },
+    "Bracers": {
+     "item": "Legendary Bracers of the Glacier",
+     "support": "1/1",
+     "augments": [
+      "How to Cast Faster",
+      "Topaz of Deathblock"
+     ]
+    }
+   },
+   "filigrees": [
+    "Dragonsoul: +1 Charisma",
+    "Dragonsoul: Universal Spell Power",
+    "Frozen Wanderer: +1 Charisma",
+    "Frozen Wanderer: +3 PRR",
+    "Frozen Wanderer: +9 Cold Spell Power",
+    "Otto's Irrevocable Power: +1 Charisma",
+    "Otto's Irrevocable Power: +1 Constitution",
+    "Otto's Irrevocable Power: +6 Universal Spell Power",
+    "Sanctified Fervor/Reverberation +2 Charisma",
+    "To Hell and Back/Embraced by Light +2 Charisma"
+   ],
+   "artifact_filigrees": [
+    "Dragonsoul: +1 Charisma",
+    "Frozen Wanderer: +9 Cold Spell Power",
+    "Otto's Irrevocable Power: +1 Charisma",
+    "Sanctified Fervor/Reverberation +2 Charisma",
+    "To Hell and Back/Embraced by Light +2 Charisma"
+   ]
+  },
+  "crossbow": {
+   "pool": 1,
+   "builds": [
+    "2c27f525"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "The Slaughtering Shot",
+     "support": "1/1",
+     "augments": [
+      "Curse of Divine Fortune",
+      "Deconstructor",
+      "Dolorous Flames (Legendary)",
+      "Melancholic Arcana (Legendary)",
+      "Miserable Sparks (Legendary)",
+      "Quickblade",
+      "Woeful Acid (Legendary)"
+     ]
+    },
+    "Weapon2": {
+     "item": "Dinosaur Bone Runearm",
+     "support": "1/1",
+     "augments": [
+      "Fragment of Extra-planar Shadow",
+      "Goldfang",
+      "Meltfang",
+      "Perfect Silence",
+      "Shadowscale"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary The Shadow King's Cruelty",
+     "support": "1/1",
+     "augments": [
+      "+16 Charisma (Catalyst Crafting)",
+      "Essence of Dark Diversion",
+      "Imbued Infusion",
+      "Solar Gem of Charisma (Legendary)"
+     ]
+    },
+    "Ring1": {
+     "item": "Cannith Crafted Ring",
+     "support": "1/1",
+     "augments": [
+      "+5 Reaper Bonus to Melee / Ranged Power",
+      "Adds a Colorless augment slot",
+      "Adds a Green augment slot",
+      "Insightful Physical Sheltering",
+      "Quickblade",
+      "Sapphire of Greater Heroism",
+      "Sheltering"
+     ]
+    },
+    "Ring2": {
+     "item": "Baphomet's Reign",
+     "support": "1/1",
+     "augments": [
+      "+5 Reaper Bonus to Melee / Ranged Power",
+      "Mythic Power Boost",
+      "Quickblade",
+      "Topaz of Feather Fall",
+      "Undying Sapphire"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Crown of Ioun",
+     "support": "1/1",
+     "augments": [
+      "+16 Constitution (Catalyst Crafting)",
+      "Ravil's Book of Legendary Recipes",
+      "Solar Gem of Ranged Power (Legendary)",
+      "Truthful Blow"
+     ]
+    },
+    "Necklace": {
+     "item": "Legendary Glabrezu Claw Pendant",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Constitution",
+      "+7 Insightful Charisma",
+      "Imbued Infusion",
+      "Lunar Gem of Charisma (Legendary)"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Gem of Many Facets",
+     "support": "1/1",
+     "augments": [
+      "Accuracy",
+      "Insightful Seeker",
+      "Legendary Vulkoor's Might",
+      "Seeker",
+      "The Art of Sabotage, Vol. 3",
+      "Topaz of Ranged Power"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Lamordian Nimble Cloak",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Quality Damage (Legendary)",
+      "Essence of the Epic Litany of the Dead",
+      "Melancholic Doubleshot (Legendary)",
+      "Solar Gem of Magical Resistance Rating Cap (Legendary)",
+      "Truthful Blow"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary Belt of the Burrower",
+     "support": "1/1",
+     "augments": [
+      "+3 Quality Charisma",
+      "Globe of True Imperial Blood",
+      "Lunar Gem of Weapon Damage (Legendary)",
+      "Truthful Blow"
+     ]
+    },
+    "Goggles": {
+     "item": "Legendary Goggles of the Berserker",
+     "support": "1/1",
+     "augments": [
+      "Imbued Infusion",
+      "Sapphire of Dodge",
+      "Solar Gem of Physical Resistance Rating (Legendary)"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Blood-Stained Doctor's Gloves",
+     "support": "1/1",
+     "augments": [
+      "Lunar Gem of Magical Protection (Legendary)",
+      "Perfect Silence",
+      "Sapphire of Healing Amplification"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Coldlight Runners",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Quality Constitution (Legendary)",
+      "Lunar Gem of Ranged Power (Legendary)",
+      "Melancholic False Life (Legendary)",
+      "Perfect Silence",
+      "Topaz of Striding"
+     ]
+    },
+    "Bracers": {
+     "item": "Legendary Bracers of the Claw",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Charisma",
+      "Emerald of Arcane Empowerment"
+     ]
+    }
+   },
+   "filigrees": [
+    "Crackshot Negotiator: +1 Attack and Damage",
+    "Crackshot Negotiator: +1 Charisma",
+    "Crackshot Negotiator: +3 Ranged Power",
+    "Shattered Device: +1 Attack and Damage",
+    "Shattered Device: +3 Ranged Power",
+    "Spines of the Manticore/The Wreath of Flame +6 Ranged Power",
+    "Spines of the Manticore: +1 Attack and Damage",
+    "Spines of the Manticore: +3 Ranged Power",
+    "Wildhunter: +2 Deception",
+    "Wildhunter: +3 Ranged Power"
+   ],
+   "artifact_filigrees": [
+    "Crackshot Negotiator: +3 Ranged Power",
+    "Shattered Device: +3 Ranged Power",
+    "Spines of the Manticore/The Wreath of Flame +6 Ranged Power",
+    "Wildhunter: +2 Deception",
+    "Wildhunter: +3 Ranged Power"
+   ]
+  },
+  "dc-caster": {
+   "pool": 3,
+   "builds": [
+    "5e81aaa0",
+    "8baa3f7d",
+    "b7f87373"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Legendary Calamitous Kukri",
+     "support": "1/3",
+     "augments": [
+      "Dolorous Acid (Legendary)",
+      "Melancholic Acid (Legendary)",
+      "Miserable Destruction (Legendary)",
+      "The Eye of Shavarath",
+      "Woeful Flames (Legendary)"
+     ]
+    },
+    "Weapon2": {
+     "item": "Toven's Prototype",
+     "support": "1/3",
+     "augments": [
+      "Crystal",
+      "Tough Shields"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary Gravekeeper's Vest",
+     "support": "2/3",
+     "augments": [
+      "Dolorous Silencer (Legendary)",
+      "Melancholic Booster (Legendary)",
+      "Miserable Acid Spell Critical Damage (Legendary)",
+      "Sapphire of Dodge",
+      "Solar Gem of Pact Dice (Legendary)"
+     ]
+    },
+    "Ring1": {
+     "item": "The Theurgy of Winter",
+     "support": "1/3",
+     "augments": [
+      "Sapphire of Negative Healing Amplification",
+      "Topaz of Feather Fall",
+      "Touch of Power"
+     ]
+    },
+    "Ring2": {
+     "item": "Cannith Crafted Ring",
+     "support": "1/3",
+     "augments": [
+      "Adds a Colorless augment slot",
+      "Adds a Green augment slot",
+      "Crystallized Drop of Tea",
+      "Impulse",
+      "Perfect Silence"
+     ]
+    },
+    "Helmet": {
+     "item": "The Anguished Mind",
+     "support": "1/3",
+     "augments": [
+      "+2 Reaper Ability Scores",
+      "Curse of Major Constitution",
+      "Diamond of Spellcraft",
+      "Dolorous Force Spell Critical Damage (Legendary)",
+      "Melancholic Force Spell Critical Damage (Legendary)",
+      "Miserable Force Spell Critical Damage (Legendary)",
+      "Solar Gem of Spellpower (Legendary)",
+      "Tough Shields",
+      "Woeful Sacred DCs (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "Legendary Baron Aubrecker's Family Amulet",
+     "support": "1/3",
+     "augments": [
+      "Diamond of Charisma",
+      "Dolorous Force Spell Critical Damage (Legendary)",
+      "Lunar Gem of Pact Dice (Legendary)",
+      "Melancholic Force Spell Critical Damage (Legendary)"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Heartshard",
+     "support": "1/3",
+     "augments": [
+      "Crystallized Drop of Tea",
+      "Diamond of Spellcraft",
+      "Dolorous Force Spell Critical Damage (Legendary)",
+      "Melancholic Force Spell Critical Damage (Legendary)",
+      "Miserable Force Spell Critical Damage (Legendary)",
+      "Solar Gem of Sneak Attack Dice (Legendary)"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Gravekeeper's Elegant Cloak",
+     "support": "1/3",
+     "augments": [
+      "Diamond of Disable Device",
+      "Dolorous Quality Constitution (Legendary)",
+      "Esoterica",
+      "Melancholic Constitution (Legendary)",
+      "Solar Gem of Spell Critical Chance (Legendary)"
+     ]
+    },
+    "Belt": {
+     "item": "The Unbreakable Cord",
+     "support": "1/3",
+     "augments": [
+      "Dolorous Quality Intelligence (Legendary)",
+      "Lunar Gem of Intelligence (Legendary)",
+      "Melancholic Intelligence (Legendary)",
+      "Miserable Sonic Spell Critical Damage (Legendary)",
+      "Perfect Silence",
+      "Sapphire of Greater Heroism",
+      "Woeful Resistance (Legendary)"
+     ]
+    },
+    "Goggles": {
+     "item": "Red Wizard's Sight",
+     "support": "1/3",
+     "augments": [
+      "Insightful Constitution +7",
+      "Perfect Silence",
+      "Solar Gem of Intelligence (Legendary)",
+      "Topaz of Ranged Power"
+     ]
+    },
+    "Gloves": {
+     "item": "The Cruel Hands of Fate",
+     "support": "1/3",
+     "augments": [
+      "Dolorous Healing Amplification (Legendary)",
+      "Esoterica",
+      "How to Cast Faster",
+      "Lunar Gem of Physical Protection (Legendary)",
+      "Melancholic False Life (Legendary)",
+      "Miserable Cold Spell Critical Damage (Legendary)",
+      "Woeful Cold Spell Crit Chance (Legendary)"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "1/3",
+     "augments": [
+      "Facet of Condensed Power",
+      "Lunar Gem of Spellpower (Legendary)",
+      "Touch of Power"
+     ]
+    },
+    "Bracers": {
+     "item": "Bracers of the Battlerager",
+     "support": "1/3",
+     "augments": [
+      "Esoterica",
+      "Essence of Pomura's Memento",
+      "Insightful Intelligence +7",
+      "Lunar Gem of Spell Difficulty (Legendary)"
+     ]
+    }
+   },
+   "filigrees": [
+    "Dragonsoul: +1 Intelligence",
+    "Eye of the Beholder/The Inevitable Grave +2 Intelligence",
+    "Eye of the Beholder: +1 Intelligence",
+    "Eye of the Beholder: +6 Universal Spell Power",
+    "Lunar Magic/Serpent +2 Intelligence",
+    "Lunar Magic: +1 Intelligence",
+    "Lunar Magic: +6 Universal Spell Power",
+    "Nystul's Mystical Defense: +1 Constitution",
+    "Nystul's Mystical Defense: +5% Fire Absorption",
+    "Reverberation: +1 Charisma",
+    "Zarigan's Arcane Enlightenment/Voltaic Experiment +2 Intelligence",
+    "Zarigan's Arcane Enlightenment: +1 Intelligence",
+    "Zarigan's Arcane Enlightenment: +9 Force Spell Power"
+   ],
+   "artifact_filigrees": [
+    "Dragonsoul: +1 Intelligence",
+    "Zarigan's Arcane Enlightenment/Voltaic Experiment +2 Intelligence",
+    "Coalesced Magic: +1 Intelligence",
+    "Coalesced Magic: +1% Universal Spell Critical Damage",
+    "Coalesced Magic: +6 Universal Spell Power"
+   ]
+  },
+  "handwraps": {
+   "pool": 4,
+   "builds": [
+    "53f237bc",
+    "d4d61753",
+    "e963f69e",
+    "f7621d06"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Kinesis, the Hidden Force",
+     "support": "3/4",
+     "augments": [
+      "Legendary Dust",
+      "+2 Festive Dexterity",
+      "Curse of Minor Reflex"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary Downcast Brawler's Garb",
+     "support": "1/4",
+     "augments": [
+      "+5% Reaper Bonus to AC and +3 PRR",
+      "Dolorous Silencer (Legendary)",
+      "Melancholic Converter (Legendary)",
+      "Miserable Stunning (Legendary)",
+      "Perfect Silence",
+      "Solar Gem of Physical Resistance Rating (Legendary)",
+      "Woeful Armor-Piercing (Legendary)"
+     ]
+    },
+    "Ring1": {
+     "item": "The Time Taken",
+     "support": "1/4",
+     "augments": [
+      "Curse of the Shadowtouched",
+      "Dolorous Cold Spell Critical Damage (Legendary)",
+      "Esoterica",
+      "Essence of Dark Diversion",
+      "Melancholic Cold Spell Critical Damage (Legendary)",
+      "Miserable Cold Spell Critical Damage (Legendary)",
+      "Woeful Cold Spell Crit Chance (Legendary)"
+     ]
+    },
+    "Ring2": {
+     "item": "Legendary Ludendorf Class Ring",
+     "support": "1/4",
+     "augments": [
+      "+5 Reaper Bonus to Melee / Ranged Power",
+      "Curse of the Unstoppable One",
+      "Dolorous Damage (Legendary)",
+      "Globe of True Imperial Blood",
+      "Melancholic Doublestrike (Legendary)",
+      "Sapphire of Dodge"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary University Sentry's Helm",
+     "support": "2/4",
+     "augments": [
+      "+2 Festive Constitution",
+      "+2 Reaper Ability Scores",
+      "Curse of the Mechanical Marvel",
+      "Diamond of Constitution",
+      "Legendary Devil's Infernal Dance"
+     ]
+    },
+    "Necklace": {
+     "item": "Legendary Black Dynamo",
+     "support": "2/4",
+     "augments": [
+      "Dolorous Accuracy (Legendary)",
+      "+2 Festive Wisdom",
+      "Lunar Gem of Spell Difficulty (Legendary)",
+      "Melancholic Doublestrike (Legendary)",
+      "Wraithborn Emerald"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Heartshard",
+     "support": "2/4",
+     "augments": [
+      "Dolorous Quality Constitution (Legendary)",
+      "Melancholic Constitution (Legendary)",
+      "+3 Melee/Ranged and Spell Power",
+      "Arcane Barrier",
+      "Miserable Force Absorption (Legendary)",
+      "Sapphire of Accuracy",
+      "Solar Gem of Melee Power (Legendary)"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Lamordian Stoic Cloak",
+     "support": "2/4",
+     "augments": [
+      "+2 Festive Constitution",
+      "+3 Melee/Ranged and Spell Power",
+      "Arcane Barrier",
+      "Dolorous Damage (Legendary)",
+      "Melancholic Constitution (Legendary)",
+      "Solar Gem of Doublestrike (Legendary)"
+     ]
+    },
+    "Belt": {
+     "item": "Ophael's Cincture",
+     "support": "3/4",
+     "augments": [
+      "Lunar Gem of Physical Protection (Legendary)",
+      "+10 Reaper Bonus to hit points, and +3 PRR",
+      "+2 Festive Wisdom",
+      "Cruel Cut"
+     ]
+    },
+    "Goggles": {
+     "item": "Legendary Goggles of the Berserker",
+     "support": "3/4",
+     "augments": [
+      "+3 Melee/Ranged and Spell Power",
+      "Curse of Major Renewal",
+      "Imbued Infusion",
+      "Legendary Swordcrossed Topaz"
+     ]
+    },
+    "Gloves": {
+     "item": "Gauntlets of the Stormreaver",
+     "support": "2/4",
+     "augments": [
+      "Curse of Major Strength",
+      "Sapphire of Defense",
+      "Topaz of Deathblock"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "3/4",
+     "augments": [
+      "+5 Reaper Bonus to PRR/MRR",
+      "Cruel Cut",
+      "Curse of Anger's Heart",
+      "Diamond of Dexterity"
+     ]
+    },
+    "Bracers": {
+     "item": "Rocard, Champion's Cuffs",
+     "support": "1/4",
+     "augments": [
+      "Curse of Cruelty",
+      "Essence of Dark Diversion",
+      "Lunar Gem of Melee Power (Legendary)",
+      "Perfect Silence",
+      "Sapphire of False Life",
+      "Wisdom +15"
+     ]
+    }
+   },
+   "filigrees": [
+    "Dreadbringer: +1 Tactics DC",
+    "Dreadbringer: +3 Melee Power",
+    "Shattered Device: +1 Attack and Damage",
+    "Shattered Device: +3 Melee Power",
+    "Sucker Punch/One Against Many +2 Strength",
+    "Bravery Throughout/Shattered Device +6 PRR",
+    "Celerity/Vigilance +2 Wisdom",
+    "Shattered Device: +5% Armor Piercing",
+    "Treachery: +50% Threat Reduction",
+    "Dreadbringer: +1 Strength",
+    "Dreadbringer: +3 PRR",
+    "Eye of the Beholder: +1 Wisdom",
+    "Eye of the Beholder: +3 MRR",
+    "Eye of the Beholder: +6 Universal Spell Power",
+    "Frozen Wanderer: +1 Wisdom"
+   ],
+   "artifact_filigrees": [
+    "Dreadbringer: +3 Melee Power",
+    "Sucker Punch/One Against Many +2 Strength",
+    "Celerity/Vigilance +2 Wisdom",
+    "Dreadbringer: +1 Tactics DC",
+    "Bravery Throughout/Shattered Device +6 PRR"
+   ]
+  },
+  "healer": {
+   "pool": 1,
+   "builds": [
+    "a8e06c4c"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Legendary Cataclysmic Longsword",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Arcana: Positive (Legendary)",
+      "Essence of the Champion of the Twins",
+      "Legendary Ruby of Implements's Flame",
+      "Melancholic Arcana (Legendary)",
+      "Miserable Acid (Legendary)",
+      "Woeful Dimlight (Legendary)"
+     ]
+    },
+    "Weapon2": {
+     "item": "Legendary Tower Shield of the Golden Age",
+     "support": "1/1",
+     "augments": [
+      "Meridian Fragment",
+      "Ruby of Positive Spell Power"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary Heavy Armor of the Crownblade",
+     "support": "1/1",
+     "augments": [
+      "Legendary Undying Sapphire",
+      "Solar Gem of Armor Layers (Legendary)",
+      "Tough Shields"
+     ]
+    },
+    "Ring1": {
+     "item": "Legendary Band of Faith and Fortress",
+     "support": "1/1",
+     "augments": [
+      "Bold Tactician",
+      "Sapphire of Greater Heroism"
+     ]
+    },
+    "Ring2": {
+     "item": "Cannith Crafted Ring",
+     "support": "1/1",
+     "augments": [
+      "Adds a Green augment slot",
+      "Adds a Yellow augment slot",
+      "Essence of the Dethek Runestone",
+      "Insightful Heal",
+      "Sheltering",
+      "Topaz of Feather Fall",
+      "Wizardry"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Lamordian Cowl",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Charisma",
+      "+2 Reaper Ability Scores",
+      "Dolorous Quality Charisma (Legendary)",
+      "Melancholic Charisma (Legendary)",
+      "Solar Gem of Charisma (Legendary)",
+      "Tough Shields"
+     ]
+    },
+    "Necklace": {
+     "item": "The Dying Hope",
+     "support": "1/1",
+     "augments": [
+      "Diamond of Jump",
+      "Dolorous Positive Spell Critical Damage (Legendary)",
+      "Lunar Gem of Magical Protection (Legendary)",
+      "Melancholic Positive Spell Critical Damage (Legendary)",
+      "Miserable Sunder (Legendary)",
+      "Sapphire of Natural Armor",
+      "Woeful Positive Spell Crit Chance (Legendary)"
+     ]
+    },
+    "Trinket": {
+     "item": "The Heart of Suulomades",
+     "support": "1/1",
+     "augments": [
+      "Crystallized Unicorn Tear",
+      "Globe of Cursed Blood",
+      "Sapphire of Healing Amplification"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Lamordian Mystic Cloak",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Constitution",
+      "Dolorous Quality Combat Mastery (Legendary)",
+      "Essence of Pomura's Memento",
+      "Melancholic Constitution (Legendary)",
+      "Solar Gem of Constitution (Legendary)"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary Admiral's Cummerbund",
+     "support": "1/1",
+     "augments": [
+      "Claw: Positive Spell Critical Damage",
+      "Essence of Ultimatum",
+      "Ravil's Book of Legendary Recipes"
+     ]
+    },
+    "Goggles": {
+     "item": "Legendary Goggles of the Berserker",
+     "support": "1/1",
+     "augments": [
+      "Sapphire of Protection",
+      "Solar Gem of Magical Resistance Rating (Legendary)",
+      "Tough Shields"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Darstil's Gloves",
+     "support": "1/1",
+     "augments": [
+      "Diamond of Intimidate",
+      "Essence of The Masque",
+      "Lunar Gem of Natural Armor (Legendary)"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "1/1",
+     "augments": [
+      "Bold Tactician",
+      "Globe of Cursed Blood",
+      "Lunar Gem of Physical Protection (Legendary)"
+     ]
+    },
+    "Bracers": {
+     "item": "Bracers of the Battlerager",
+     "support": "1/1",
+     "augments": [
+      "Bold Tactician",
+      "Insightful Constitution +7",
+      "Lunar Gem of Constitution (Legendary)",
+      "Topaz of Swiftness"
+     ]
+    }
+   },
+   "filigrees": [
+    "Bravery Throughout/Shattered Device +6 PRR",
+    "Bravery Throughout: +2 Intimidate",
+    "Bravery Throughout: +3 PRR",
+    "Bravery Throughout: +4 Armor Class",
+    "Grandfather's Shield: +1 Constitution",
+    "Purity/Touch of Grace +20 Healing Amplification",
+    "Purity: +1 Constitution",
+    "Purity: +10 Healing Amplification",
+    "Sanctified Fervor/Reverberation +2 Charisma",
+    "Snake Bite/Grandfather's Shield +2 Constitution"
+   ],
+   "artifact_filigrees": [
+    "Purity/Touch of Grace +20 Healing Amplification",
+    "Sanctified Fervor/Reverberation +2 Charisma",
+    "Snake Bite/Grandfather's Shield +2 Constitution"
+   ]
+  },
+  "ki-caster": {
+   "pool": 1,
+   "builds": [
+    "3cb9873b"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Staff of the Summer Solstice",
+     "support": "1/1",
+     "augments": [
+      "Ruby of Force/Untyped Spell Power"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary Docent of the Artblade",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Constitution",
+      "Solar Gem of Spell Critical Damage (Legendary)"
+     ]
+    },
+    "Ring1": {
+     "item": "Legendary Ruler of Ruin",
+     "support": "1/1",
+     "augments": [
+      "Diamond of Spellcraft"
+     ]
+    },
+    "Ring2": {
+     "item": "Legendary Band of Faith and Fortress",
+     "support": "1/1",
+     "augments": []
+    },
+    "Helmet": {
+     "item": "Legendary Drow Captain's Mask",
+     "support": "1/1",
+     "augments": [
+      "Solar Gem of Strikethrough (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "Legendary Beads of Winter",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Fire Spell Critical Damage (Legendary)",
+      "Lunar Gem of Repair Amplification (Legendary)",
+      "Melancholic False Life (Legendary)"
+     ]
+    },
+    "Trinket": {
+     "item": "Demogorgon's Reign",
+     "support": "1/1",
+     "augments": [
+      "Sapphire of Repair Amplification",
+      "Solar Gem of Spellpower (Legendary)"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Sanguine Sash of Estelar",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Constitution",
+      "Solar Gem of Spell Critical Chance (Legendary)"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary Flamewhip Belt",
+     "support": "1/1",
+     "augments": [
+      "Evocation Focus +13",
+      "Lunar Gem of Spellpower (Legendary)"
+     ]
+    },
+    "Goggles": {
+     "item": "Legendary Glasses of the Studious Mage",
+     "support": "1/1",
+     "augments": [
+      "Solar Gem of Melee Power (Legendary)"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Gloves of the Resilient",
+     "support": "1/1",
+     "augments": [
+      "Lunar Gem of Physical Protection (Legendary)"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "1/1",
+     "augments": [
+      "Lunar Gem of Magical Protection (Legendary)"
+     ]
+    },
+    "Bracers": {
+     "item": "The Wicked Spines",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Wisdom",
+      "Diamond of Insightful Wisdom",
+      "Dolorous Quality Wisdom (Legendary)",
+      "Lunar Gem of Melee Power (Legendary)",
+      "Melancholic Wisdom (Legendary)",
+      "Miserable Fire Spell Critical Damage (Legendary)",
+      "Woeful Resistance (Legendary)"
+     ]
+    }
+   },
+   "filigrees": [
+    "Dreadbringer: +3 Melee Power",
+    "Dreadbringer: +3 PRR",
+    "The Wreath of Flame: +3 Melee Power",
+    "The Wreath of Flame: +9 Fire Spell Power"
+   ],
+   "artifact_filigrees": [
+    "Dreadbringer: +3 Melee Power",
+    "Dreadbringer: +3 PRR",
+    "The Wreath of Flame: +3 Melee Power",
+    "The Wreath of Flame: +9 Fire Spell Power"
+   ]
+  },
+  "melee-snb": {
+   "pool": 6,
+   "builds": [
+    "1a4cb612",
+    "688204d3",
+    "96f13b28",
+    "c44e9a0f",
+    "c644a251",
+    "fd96b087"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Demise, the Beginning of the Fall",
+     "support": "2/6",
+     "augments": [
+      "Deconstructor",
+      "Ruby of Good DR Bypass",
+      "Warp the Seared"
+     ]
+    },
+    "Weapon2": {
+     "item": "Legendary Large Shield of the Golden Age",
+     "support": "2/6",
+     "augments": [
+      "Sapphire of Armored Agility",
+      "The Eye of Mabar"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary Gravekeeper's Gambeson",
+     "support": "2/6",
+     "augments": [
+      "Curse of Major Masterworks",
+      "Dolorous Silencer (Legendary)",
+      "Melancholic Converter (Legendary)",
+      "Miserable Legendary Armor Piercing (Legendary)",
+      "Paragon Guard",
+      "Solar Gem of Melee Power (Legendary)",
+      "Topaz of Feather Fall"
+     ]
+    },
+    "Ring1": {
+     "item": "The Time Taken",
+     "support": "2/6",
+     "augments": [
+      "Curse of Major Wisdom",
+      "Dolorous Deception (Legendary)",
+      "Globe of True Imperial Blood",
+      "Melancholic Charisma (Legendary)",
+      "Miserable Force Absorption (Legendary)",
+      "Sapphire of Protection",
+      "Woeful Armor-Piercing (Legendary)"
+     ]
+    },
+    "Ring2": {
+     "item": "The Autumn Equinox",
+     "support": "2/6",
+     "augments": [
+      "Curse of Divine Fortune",
+      "Ravil's Book of Legendary Recipes",
+      "Sapphire of Defense",
+      "Emerald of Greater Rage"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Lamordian Helm",
+     "support": "2/6",
+     "augments": [
+      "+2 Festive Strength",
+      "Curse of Major Combatant",
+      "Dolorous Damage (Legendary)",
+      "Legendary Demonheart Emerald",
+      "Melancholic Constitution (Legendary)",
+      "Solar Gem of Magical Resistance Rating (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "Legendary Black Dynamo",
+     "support": "2/6",
+     "augments": [
+      "+2 Festive Charisma",
+      "Curse of Major Charisma",
+      "Dolorous Quality Damage (Legendary)",
+      "Legendary Brightbane Emerald",
+      "Lunar Gem of Weapon Damage (Legendary)",
+      "Melancholic Wisdom (Legendary)"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Souvenir Coin",
+     "support": "2/6",
+     "augments": [
+      "Curse of Unparalleled Might",
+      "Dolorous Quality Accuracy (Legendary)",
+      "Essence of the Epic Litany of the Dead",
+      "Melancholic False Life (Legendary)",
+      "Solar Gem of Physical Resistance Rating (Legendary)",
+      "Topaz of Swiftness"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Lamordian Heavy Cloak",
+     "support": "2/6",
+     "augments": [
+      "Curse of the Visionary",
+      "Dolorous Seeker (Legendary)",
+      "Melancholic Dexterity (Legendary)",
+      "Mythic Shield Boost",
+      "Paragon Guard",
+      "Sapphire of Dodge",
+      "Solar Gem of Fortification Bypass (Legendary)"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary Agarta's Belt",
+     "support": "3/5",
+     "augments": [
+      "+3 PRR",
+      "Curse of Major Prowess",
+      "Draconic Soul Gem",
+      "Lunar Gem of Physical Protection (Legendary)",
+      "Paragon Guard"
+     ]
+    },
+    "Goggles": {
+     "item": "Legendary Goggles of the Berserker",
+     "support": "5/6",
+     "augments": [
+      "Mythic Power Boost",
+      "+2 Festive Constitution",
+      "Curse of Anger's Heart",
+      "Sapphire of Greater Heroism",
+      "Solar Gem of Doublestrike (Legendary)"
+     ]
+    },
+    "Gloves": {
+     "item": "Staggershockers",
+     "support": "2/6",
+     "augments": [
+      "Curse of Weapon's Touch",
+      "Legendary Moment to Legendary Moment",
+      "Mythic Power Boost",
+      "Sapphire of Accuracy"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "5/6",
+     "augments": [
+      "Sapphire of Resistance",
+      "+5 Reaper Bonus to PRR/MRR",
+      "Curse of Major Warding"
+     ]
+    },
+    "Bracers": {
+     "item": "Bracers of the Battlerager",
+     "support": "4/6",
+     "augments": [
+      "Topaz of Melee Power",
+      "Crystallized Unicorn Tear",
+      "Curse of Minor Dexterity",
+      "Lunar Gem of Magical Protection (Legendary)",
+      "Quality Constitution +3"
+     ]
+    }
+   },
+   "filigrees": [
+    "Sucker Punch/One Against Many +2 Strength",
+    "Bravery Throughout/Shattered Device +6 PRR",
+    "Dreadbringer: +1 Tactics DC",
+    "Dreadbringer: +3 Melee Power",
+    "Treachery: +3 Melee Power",
+    "Dreadbringer: +1 Strength",
+    "Dreadbringer: +3 PRR",
+    "Purity/Touch of Grace +20 Healing Amplification",
+    "Sanctified Fervor/Reverberation +2 Charisma",
+    "Shattered Device: +1 Attack and Damage",
+    "Shattered Device: +3 Melee Power",
+    "Shattered Device: +5% Armor Piercing",
+    "The Long Shadow: +3 Melee Power",
+    "Treachery: +50% Threat Reduction",
+    "City's Beacon/Enlightened Step +2 Strength"
+   ],
+   "artifact_filigrees": [
+    "Sucker Punch/One Against Many +2 Strength",
+    "Dreadbringer: +3 Melee Power",
+    "Bravery Throughout/Shattered Device +6 PRR",
+    "Dreadbringer: +1 Tactics DC",
+    "Purity/Touch of Grace +20 Healing Amplification"
+   ]
+  },
+  "melee-swf": {
+   "pool": 8,
+   "builds": [
+    "0ed1d5aa",
+    "3ec7b5c8",
+    "41e45cbc",
+    "4420c9eb",
+    "70060d2d",
+    "c9b4f97e",
+    "db0ff8f3",
+    "f2803479"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Char, the Hellstorm's Edge",
+     "support": "1/8",
+     "augments": [
+      "Deconstructor",
+      "Feareater",
+      "Warp the Seared"
+     ]
+    },
+    "Weapon2": {
+     "item": "Legendary Unbridled Power",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Acid (Legendary)",
+      "Melancholic Acid (Legendary)"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary Duergarcraft Chain",
+     "support": "2/8",
+     "augments": [
+      "Solar Gem of Armor Layers (Legendary)",
+      "+15 Dexterity"
+     ]
+    },
+    "Ring1": {
+     "item": "Baphomet's Reign",
+     "support": "3/8",
+     "augments": []
+    },
+    "Ring2": {
+     "item": "Legendary Ludendorf Class Ring",
+     "support": "2/8",
+     "augments": [
+      "Melancholic Doublestrike (Legendary)",
+      "Dolorous Accuracy (Legendary)"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Helm of the Sun's Wrath",
+     "support": "5/8",
+     "augments": [
+      "Solar Gem of Melee Power (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "Legendary Glabrezu Claw Pendant",
+     "support": "2/8",
+     "augments": [
+      "+7 Insightful Charisma",
+      "Lunar Gem of Charisma (Legendary)"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Breaker's Bauble",
+     "support": "2/8",
+     "augments": [
+      "+2 Festive Strength",
+      "Diamond of Intimidate",
+      "Solar Gem of Enduring (Legendary)"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Great Forge Cloak",
+     "support": "2/8",
+     "augments": [
+      "+7 Insightful Intelligence",
+      "Solar Gem of Intelligence (Legendary)"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary Buckle of Transformation",
+     "support": "3/8",
+     "augments": []
+    },
+    "Goggles": {
+     "item": "Legendary Goggles of the Berserker",
+     "support": "5/8",
+     "augments": [
+      "Solar Gem of Physical Resistance Rating (Legendary)",
+      "Diamond of Insightful Constitution"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Gloves of the Strong",
+     "support": "2/8",
+     "augments": [
+      "Lunar Gem of Melee Power (Legendary)",
+      "Sapphire of Healing Amplification"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "3/8",
+     "augments": [
+      "Lunar Gem of Magical Protection (Legendary)"
+     ]
+    },
+    "Bracers": {
+     "item": "Bracers of the Battlerager",
+     "support": "2/8",
+     "augments": [
+      "Insightful Strength +7",
+      "Lunar Gem of Constitution (Legendary)",
+      "Sapphire of Defense"
+     ]
+    }
+   },
+   "filigrees": [
+    "Dreadbringer: +3 Melee Power",
+    "Sucker Punch/One Against Many +2 Strength",
+    "Treachery: +50% Threat Reduction",
+    "Dreadbringer: +1 Strength",
+    "Shattered Device: +1 Attack and Damage",
+    "Shattered Device: +3 Melee Power",
+    "Dreadbringer: +3 PRR",
+    "Dreadbringer: +4 Armor Class",
+    "Next Fall: +1 Attack and Damage",
+    "The Blood Feast: +3 Melee Power",
+    "The Long Shadow: +3 Melee Power",
+    "Ultimate Fury: +1 Strength",
+    "Divinity/Ultimate Fury +2 Strength",
+    "Divinity: +1 Strength",
+    "Dreadbringer: +1 Tactics DC"
+   ],
+   "artifact_filigrees": [
+    "Sucker Punch/One Against Many +2 Strength",
+    "Treachery: +50% Threat Reduction",
+    "Dreadbringer: +1 Strength",
+    "Dreadbringer: +3 Melee Power",
+    "Shattered Device: +3 Melee Power"
+   ]
+  },
+  "melee-thf": {
+   "pool": 2,
+   "builds": [
+    "ad21f5b4",
+    "e1cb50dc"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Dinosaur Bone Maul",
+     "support": "1/2",
+     "augments": [
+      "Brighthorn",
+      "Iceclaw: Wisdom",
+      "MeltScale",
+      "Meltfang"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary Gravekeeper's Armor",
+     "support": "1/2",
+     "augments": [
+      "Dolorous Voidwheel (Legendary)",
+      "Melancholic Converter (Legendary)",
+      "Solar Gem of Armor Layers (Legendary)"
+     ]
+    },
+    "Ring1": {
+     "item": "Legendary Signet of Daanvi",
+     "support": "1/2",
+     "augments": []
+    },
+    "Ring2": {
+     "item": "Baphomet's Reign",
+     "support": "1/2",
+     "augments": []
+    },
+    "Helmet": {
+     "item": "Legendary Helm of the Sun's Wrath",
+     "support": "1/2",
+     "augments": [
+      "Solar Gem of Melee Power (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "Legendary Glabrezu Claw Pendant",
+     "support": "1/2",
+     "augments": [
+      "+7 Insightful Wisdom",
+      "Lunar Gem of Magical Protection (Legendary)"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Breaker's Bauble",
+     "support": "1/2",
+     "augments": [
+      "Solar Gem of Doublestrike (Legendary)"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Great Forge Cloak",
+     "support": "1/2",
+     "augments": [
+      "+7 Insightful Constitution",
+      "Solar Gem of Constitution (Legendary)"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary Agarta's Belt",
+     "support": "2/2",
+     "augments": [
+      "Lunar Gem of Strength (Legendary)"
+     ]
+    },
+    "Goggles": {
+     "item": "Legendary Agony's Eyes",
+     "support": "1/2",
+     "augments": [
+      "Dolorous Quality Charisma (Legendary)",
+      "Melancholic Charisma (Legendary)",
+      "Miserable Positive Spell Critical Damage (Legendary)",
+      "Solar Gem of Wisdom (Legendary)"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Gloves of the Resilient",
+     "support": "1/2",
+     "augments": [
+      "Lunar Gem of Constitution (Legendary)"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Gravekeeper's Greaves",
+     "support": "1/2",
+     "augments": [
+      "Dolorous Positive Spell Critical Damage (Legendary)",
+      "Lunar Gem of Wisdom (Legendary)",
+      "Melancholic Positive Spell Critical Damage (Legendary)"
+     ]
+    },
+    "Bracers": {
+     "item": "Legendary Manacles of Justice",
+     "support": "1/2",
+     "augments": []
+    }
+   },
+   "filigrees": [
+    "Dreadbringer: +1 Strength",
+    "Dreadbringer: +4 Armor Class",
+    "Electrocution: +1 Constitution",
+    "Electrocution: +3 MRR",
+    "Grandfather's Shield: +10 Healing Amplification",
+    "Grandfather's Shield: +4 Armor Class",
+    "Prowess: +1 Attack and Damage",
+    "Prowess: +1 Strength",
+    "Prowess: +3 Melee Power",
+    "Reverberation: +3 PRR",
+    "Snake Bite: +1 Attack and Damage",
+    "Snake Bite: +4 Poison Protection",
+    "The Long Shadow: +1 Attack and Damage",
+    "The Long Shadow: +3 Melee Power",
+    "Vigilance: +1 Wisdom"
+   ],
+   "artifact_filigrees": [
+    "Dreadbringer: +1 Strength",
+    "Dreadbringer: +4 Armor Class",
+    "Electrocution: +1 Constitution",
+    "Grandfather's Shield: +4 Armor Class",
+    "Prowess: +1 Strength"
+   ]
+  },
+  "melee-twf": {
+   "pool": 4,
+   "builds": [
+    "2bc5ea30",
+    "48dfa698",
+    "b992d454",
+    "eaa2c167"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Audion, the Shattering Way",
+     "support": "1/4",
+     "augments": [
+      "Deconstructor",
+      "Legendary Dust",
+      "Truthful Blow"
+     ]
+    },
+    "Weapon2": {
+     "item": "Demise, the Beginning of the Fall",
+     "support": "1/4",
+     "augments": [
+      "Topaz of Melee Power",
+      "Truthful Blow",
+      "Warp the Seared"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary The Shadow King's Cruelty",
+     "support": "2/4",
+     "augments": [
+      "+16 Constitution (Catalyst Crafting)",
+      "Dusk Raider",
+      "Sapphire of Dodge",
+      "Solar Gem of Magical Resistance Rating Cap (Legendary)"
+     ]
+    },
+    "Ring1": {
+     "item": "Baphomet's Reign",
+     "support": "3/4",
+     "augments": [
+      "Diamond of Insightful Constitution",
+      "Dusk Raider",
+      "Essence of Dark Diversion"
+     ]
+    },
+    "Ring2": {
+     "item": "The Time Taken",
+     "support": "3/4",
+     "augments": [
+      "Dolorous Deception (Legendary)",
+      "Topaz of Swiftness",
+      "Melancholic Wisdom (Legendary)",
+      "Woeful Resistance (Legendary)",
+      "Miserable Legendary Armor Piercing (Legendary)",
+      "Sapphire of Fortification"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Helm of Eternal Day",
+     "support": "2/4",
+     "augments": [
+      "Legendary Moment to Legendary Moment",
+      "Solar Gem of Doublestrike (Legendary)",
+      "Tough Shields"
+     ]
+    },
+    "Necklace": {
+     "item": "Dracolich's Eye",
+     "support": "2/4",
+     "augments": [
+      "Insightful Strength +7",
+      "Lunar Gem of Healing Amplification (Legendary)",
+      "Topaz of Deadly",
+      "Tough Shields"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary The Bloody Boulder",
+     "support": "2/4",
+     "augments": [
+      "Legendary Sapphire of Riposte",
+      "Solar Gem of Magical Resistance Rating Cap (Legendary)",
+      "Tough Shields"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Lamordian Stoic Cloak",
+     "support": "2/4",
+     "augments": [
+      "Dolorous Quality Damage (Legendary)",
+      "Imbued Infusion",
+      "Melancholic Dexterity (Legendary)",
+      "Solar Gem of Sneak Attack Dice (Legendary)",
+      "The Art of Sabotage, Vol. 3"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary Six-Blade Belt",
+     "support": "3/4",
+     "augments": [
+      "+3 Quality Strength",
+      "Globe of True Imperial Blood",
+      "Imbued Infusion",
+      "Lunar Gem of Melee Power (Legendary)"
+     ]
+    },
+    "Goggles": {
+     "item": "Legendary Goggles of the Berserker",
+     "support": "4/4",
+     "augments": [
+      "+2 Festive Strength",
+      "Sapphire of Defense",
+      "Solar Gem of Weapon Damage (Legendary)"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Burrowing Claws",
+     "support": "3/3",
+     "augments": [
+      "Imbued Infusion",
+      "Lunar Gem of Weapon Damage (Legendary)",
+      "+15 Constitution",
+      "Sapphire of Accuracy"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "4/4",
+     "augments": [
+      "Lunar Gem of Strength (Legendary)",
+      "Sapphire of Greater Heroism",
+      "Truthful Blow"
+     ]
+    },
+    "Bracers": {
+     "item": "Bracers of the Battlerager",
+     "support": "2/4",
+     "augments": [
+      "Dusk Raider",
+      "Insightful Constitution +7",
+      "Legendary Moment to Legendary Moment",
+      "Lunar Gem of Physical Protection (Legendary)"
+     ]
+    }
+   },
+   "filigrees": [
+    "Dreadbringer: +1 Strength",
+    "Dreadbringer: +1 Tactics DC",
+    "Dreadbringer: +3 Melee Power",
+    "Sucker Punch/One Against Many +2 Strength",
+    "Treachery: +3 Melee Power",
+    "Shattered Device: +3 Melee Power",
+    "Treachery: +50% Threat Reduction",
+    "Bravery Throughout/Shattered Device +6 PRR",
+    "Shattered Device: +1 Strength",
+    "The Long Shadow: +3 Melee Power",
+    "Next Fall: +1 Attack and Damage",
+    "Next Fall: +3 Melee Power",
+    "Prowess: +1 Attack and Damage",
+    "Prowess: +1 Strength",
+    "Prowess: +2 Critical Attack and Damage"
+   ],
+   "artifact_filigrees": [
+    "Dreadbringer: +3 Melee Power",
+    "Sucker Punch/One Against Many +2 Strength",
+    "Shattered Device: +3 Melee Power",
+    "Treachery: +50% Threat Reduction",
+    "The Long Shadow: +3 Melee Power"
+   ]
+  },
+  "repeater": {
+   "pool": 1,
+   "builds": [
+    "269e3c78"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Repeating Heavy Crossbow of the Undying Age",
+     "support": "1/1",
+     "augments": [
+      "Deconstructor",
+      "Legendary Dust",
+      "Ruby of the Vampire Slayer"
+     ]
+    },
+    "Weapon2": {
+     "item": "Legendary Frozen Contraption",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Flames (Legendary)",
+      "Melancholic Chill (Legendary)",
+      "Topaz of Ranged Power",
+      "Topaz of Swiftness"
+     ]
+    },
+    "Armor": {
+     "item": "Medium Armor of the Warblade's Reflection",
+     "support": "1/1",
+     "augments": [
+      "Essence of the Epic Litany of the Dead",
+      "Imbued Infusion",
+      "Solar Gem of Sneak Attack Dice (Legendary)"
+     ]
+    },
+    "Ring1": {
+     "item": "The Winter Solstice",
+     "support": "1/1",
+     "augments": [
+      "Emerald of Arcane Empowerment",
+      "The Art of Sabotage, Vol. 3",
+      "Wild Fortitude"
+     ]
+    },
+    "Ring2": {
+     "item": "Legendary Illithid Hunter's Signet",
+     "support": "1/1",
+     "augments": [
+      "Globe of True Imperial Blood",
+      "Tough Shields"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Lamordian Bowler",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Intelligence",
+      "+2 Reaper Ability Scores",
+      "Dolorous Quality Intelligence (Legendary)",
+      "Imbued Infusion",
+      "Melancholic Intelligence (Legendary)",
+      "Solar Gem of Intelligence (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "Legendary Night Brigade Necklace",
+     "support": "1/1",
+     "augments": [
+      "Arcane Guardian",
+      "Lunar Gem of Intelligence (Legendary)",
+      "Ravil's Book of Legendary Recipes"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Heartshard",
+     "support": "1/1",
+     "augments": [
+      "Arcane Guardian",
+      "Dolorous Quality Damage (Legendary)",
+      "Legendary Undying Sapphire",
+      "Melancholic False Life (Legendary)",
+      "Miserable Sunder (Legendary)",
+      "Solar Gem of Tactical DCs (Legendary)"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Lamordian Nimble Cloak",
+     "support": "1/1",
+     "augments": [
+      "+2 Festive Constitution",
+      "Arcane Guardian",
+      "Dolorous Quality Combat Mastery (Legendary)",
+      "Melancholic Constitution (Legendary)",
+      "Solar Gem of Doubleshot (Legendary)"
+     ]
+    },
+    "Belt": {
+     "item": "Ophael's Cincture",
+     "support": "1/1",
+     "augments": [
+      "Essence of The Masque",
+      "Insightful Constitution +7",
+      "Lunar Gem of Ranged Power (Legendary)",
+      "Tough Shields"
+     ]
+    },
+    "Goggles": {
+     "item": "Legendary Mining Lenses",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Quality Accuracy (Legendary)",
+      "Imbued Infusion",
+      "Melancholic Dexterity (Legendary)",
+      "Sapphire of Resistance",
+      "Solar Gem of Ranged Power (Legendary)"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Grick-skin Gauntlets",
+     "support": "1/1",
+     "augments": [
+      "Dolorous Positive Spell Critical Damage (Legendary)",
+      "Lunar Gem of Weapon Damage (Legendary)",
+      "Melancholic Wisdom (Legendary)",
+      "Tough Shields"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "1/1",
+     "augments": [
+      "Lunar Gem of Magical Protection (Legendary)",
+      "Topaz of Fear Immunity",
+      "Wild Fortitude"
+     ]
+    },
+    "Bracers": {
+     "item": "Bracers of the Battlerager",
+     "support": "1/1",
+     "augments": [
+      "Insightful Wisdom +7",
+      "Legendary Moment to Legendary Moment",
+      "Lunar Gem of Physical Protection (Legendary)",
+      "Wild Fortitude"
+     ]
+    }
+   },
+   "filigrees": [
+    "Deadly Rain: +1 Attack and Damage",
+    "Deadly Rain: +3 Ranged Power",
+    "Dreadbringer: +1 Tactics DC",
+    "Dreadbringer: +3 PRR",
+    "Dreadbringer: +3 Ranged Power",
+    "Eye of the Beholder/The Inevitable Grave +2 Intelligence",
+    "Spines of the Manticore/The Wreath of Flame +6 Ranged Power",
+    "Spines of the Manticore: +1 Attack and Damage",
+    "Spines of the Manticore: +3 Ranged Power",
+    "Zarigan's Arcane Enlightenment/Voltaic Experiment +2 Intelligence"
+   ],
+   "artifact_filigrees": [
+    "Deadly Rain: +3 Ranged Power",
+    "Dreadbringer: +3 Ranged Power",
+    "Eye of the Beholder/The Inevitable Grave +2 Intelligence",
+    "Spines of the Manticore/The Wreath of Flame +6 Ranged Power",
+    "Zarigan's Arcane Enlightenment/Voltaic Experiment +2 Intelligence"
+   ]
+  },
+  "tank": {
+   "pool": 2,
+   "builds": [
+    "1373b34c",
+    "86e68234"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Legendary Calamitous Warhammer",
+     "support": "1/2",
+     "augments": [
+      "Dolorous Sparks (Legendary)",
+      "Feareater",
+      "Melancholic Sparks (Legendary)",
+      "Miserable Acid (Legendary)",
+      "Woeful Dimlight (Legendary)"
+     ]
+    },
+    "Weapon2": {
+     "item": "Legendary Demon's Door",
+     "support": "1/2",
+     "augments": [
+      "Ruby of Positive Spell Power"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary Gravekeeper's Gambeson",
+     "support": "1/2",
+     "augments": [
+      "Dolorous Voidwheel (Legendary)",
+      "Melancholic Booster (Legendary)",
+      "Miserable Sunder (Legendary)",
+      "Sapphire of Defense",
+      "Solar Gem of Physical Resistance Rating (Legendary)"
+     ]
+    },
+    "Ring1": {
+     "item": "Legendary Wormwrithe Ring",
+     "support": "1/2",
+     "augments": [
+      "+62 Enhancement Healing Amplification",
+      "Curse of Unending Song",
+      "Legendary Moment to Legendary Moment",
+      "Tough Shields"
+     ]
+    },
+    "Ring2": {
+     "item": "Legendary Band of the Imprisoned One",
+     "support": "1/2",
+     "augments": [
+      "+16 Dexterity (Catalyst Crafting)",
+      "Curse of Minor Will",
+      "Essence of the Champion of the Twins",
+      "Mythic Power Boost"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Shaped Duergarcraft Helm",
+     "support": "1/2",
+     "augments": [
+      "+16 Intelligence (Catalyst Crafting)",
+      "+2 Festive Constitution",
+      "Curse of Major Perception",
+      "Mythic Shield Boost",
+      "Sapphire of Greater Heroism",
+      "Solar Gem of Dodge Cap (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "Breath of Vitality",
+     "support": "1/2",
+     "augments": [
+      "Constitution +15",
+      "Diamond of Intimidate",
+      "Emerald of Greater Rage",
+      "Legendary Undying Sapphire",
+      "Lunar Gem of Healing Amplification (Legendary)"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Heartshard",
+     "support": "1/2",
+     "augments": [
+      "Curse of Minor Breath",
+      "Diamond of Charisma",
+      "Dolorous Quality Strength (Legendary)",
+      "Melancholic Strength (Legendary)",
+      "Miserable Force Absorption (Legendary)",
+      "Sapphire of Resistance",
+      "Solar Gem of Elemental Absorption (Legendary)"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Duergarcraft Cloak",
+     "support": "1/2",
+     "augments": [
+      "+7 Insightful Constitution",
+      "Curse of Major Fortitude",
+      "Mythic Shield Boost",
+      "Solar Gem of Armor Layers (Legendary)",
+      "Topaz of Swiftness"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary The Baron's Bandolier",
+     "support": "1/2",
+     "augments": [
+      "Curse of Charming Presence",
+      "Dolorous Quality Dexterity (Legendary)",
+      "Lunar Gem of Physical Protection (Legendary)",
+      "Melancholic Positive Spell Critical Damage (Legendary)",
+      "Sapphire of Dodge",
+      "Tough Shields"
+     ]
+    },
+    "Goggles": {
+     "item": "Graz'zt's Reign",
+     "support": "1/2",
+     "augments": [
+      "Curse of Anger's Heart",
+      "Sapphire of Protection",
+      "Solar Gem of Constitution (Legendary)",
+      "Topaz of Melee Power"
+     ]
+    },
+    "Gloves": {
+     "item": "The Cruel Hands of Fate",
+     "support": "1/2",
+     "augments": [
+      "Crystallized Unicorn Tear",
+      "Curse of Minor Masterworks",
+      "Dolorous Quality Intelligence (Legendary)",
+      "Essence of Nullscale Armor",
+      "Lunar Gem of Magical Protection (Legendary)",
+      "Melancholic Wisdom (Legendary)",
+      "Miserable Physical Resistance Rating (Legendary)",
+      "Mythic Power Boost",
+      "Woeful Enhanced Ghostly (Legendary)"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "2/2",
+     "augments": [
+      "+5 Reaper Bonus to PRR/MRR",
+      "Legendary Swordcrossed Topaz",
+      "Lunar Gem of Constitution (Legendary)",
+      "Mythic Shield Boost",
+      "Tough Shields"
+     ]
+    },
+    "Bracers": {
+     "item": "Legendary Goristro-Hide Bracers",
+     "support": "1/2",
+     "augments": [
+      "+3 Quality Constitution",
+      "Curse of Minor Mechanics",
+      "Essence of the Dethek Runestone",
+      "Essence of the Epic Litany of the Dead",
+      "Lunar Gem of Healing Amplification (Legendary)"
+     ]
+    }
+   },
+   "filigrees": [
+    "Purity/Touch of Grace +20 Healing Amplification",
+    "Snake Bite/Grandfather's Shield +2 Constitution",
+    "Bravery Throughout/Shattered Device +6 PRR",
+    "Grandfather's Shield: +1 Constitution",
+    "Nystul's Mystical Defense/Electrocution +6 MRR",
+    "Nystul's Mystical Defense: +1 Constitution",
+    "Nystul's Mystical Defense: +3 MRR",
+    "Soulweaver/Splendid Cacophony +2 Constitution",
+    "Technomage/Unbreakable +2 Constitution",
+    "The Blood Feast/Frozen Wanderer +6 PRR",
+    "The Blood Feast: +1 Constitution",
+    "Touch of Grace: +10 Healing Amplification",
+    "Unbreakable: +1 Constitution",
+    "Unbreakable: +3 MRR",
+    "Unbreakable: +3 PRR"
+   ],
+   "artifact_filigrees": [
+    "Purity/Touch of Grace +20 Healing Amplification",
+    "Snake Bite/Grandfather's Shield +2 Constitution",
+    "Nystul's Mystical Defense/Electrocution +6 MRR",
+    "Purity: +1 Constitution",
+    "Purity: +10 Healing Amplification"
+   ]
+  },
+  "thrower": {
+   "pool": 2,
+   "builds": [
+    "071001ae",
+    "2d9797bb"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Legendary Calamitous Throwing Dagger",
+     "support": "1/2",
+     "augments": [
+      "Dolorous Acid (Legendary)",
+      "Melancholic Acid (Legendary)",
+      "Miserable Dimlight (Legendary)",
+      "Woeful Acid (Legendary)"
+     ]
+    },
+    "Weapon2": {
+     "item": "Clatter, the Blunted Edge",
+     "support": "1/1",
+     "augments": [
+      "Legendary Dust"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary The Shadow King's Cruelty",
+     "support": "1/2",
+     "augments": [
+      "+16 Constitution (Catalyst Crafting)",
+      "Solar Gem of Doubleshot (Legendary)"
+     ]
+    },
+    "Ring1": {
+     "item": "Cannith Crafted Ring",
+     "support": "1/2",
+     "augments": [
+      "Adds a Blue augment slot",
+      "Adds a Green augment slot",
+      "Constitution",
+      "Diamond of Insightful Constitution",
+      "Insightful Physical Sheltering",
+      "Sapphire of Armored Agility",
+      "Sheltering"
+     ]
+    },
+    "Ring2": {
+     "item": "Baphomet's Reign",
+     "support": "1/2",
+     "augments": [
+      "Sapphire of Dodge",
+      "Sapphire of False Life",
+      "Topaz of Ranged Power"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Shaped Great Forge Helm",
+     "support": "1/2",
+     "augments": [
+      "+16 Intelligence (Catalyst Crafting)",
+      "+2 Festive Constitution",
+      "Sapphire of Shatter",
+      "Solar Gem of Physical Resistance Rating (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "Dracolich's Eye",
+     "support": "1/2",
+     "augments": [
+      "Emerald of Arcane Empowerment",
+      "Insightful Dexterity +7",
+      "Lunar Gem of Physical Protection (Legendary)",
+      "Topaz of Deathblock"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Tail of the Demogorgon",
+     "support": "2/2",
+     "augments": [
+      "Ravil's Book of Legendary Recipes",
+      "Sapphire of Accuracy",
+      "Solar Gem of Doubleshot (Legendary)"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Toxic Sash of Drysvalya",
+     "support": "1/2",
+     "augments": [
+      "Globe of True Imperial Blood",
+      "Sapphire of Healing Amplification",
+      "Solar Gem of Ranged Power (Legendary)"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary Belt of the Burrower",
+     "support": "1/2",
+     "augments": [
+      "+3 Quality Dexterity",
+      "Diamond of Insightful Intelligence",
+      "Lunar Gem of Ranged Power (Legendary)",
+      "Sapphire of Fortification"
+     ]
+    },
+    "Goggles": {
+     "item": "Legendary Drider's Vision",
+     "support": "1/2",
+     "augments": [
+      "+2 Festive Dexterity",
+      "Essence of Dark Diversion",
+      "Intelligence Skills - Exceptional Bonus +11",
+      "Solar Gem of Dexterity (Legendary)"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Burrowing Claws",
+     "support": "1/2",
+     "augments": [
+      "+16 Dexterity (Catalyst Crafting)",
+      "Lunar Gem of Accuracy (Legendary)",
+      "Topaz of Swiftness"
+     ]
+    },
+    "Boots": {
+     "item": "Legendary Greaves of Seasons' Warding",
+     "support": "2/2",
+     "augments": [
+      "Lunar Gem of Intelligence (Legendary)"
+     ]
+    },
+    "Bracers": {
+     "item": "Legendary Bodysnatcher's Bracers",
+     "support": "1/2",
+     "augments": [
+      "Dolorous Quality Accuracy (Legendary)",
+      "Lunar Gem of Weapon Damage (Legendary)",
+      "Melancholic False Life (Legendary)",
+      "The Art of Sabotage, Vol. 3"
+     ]
+    }
+   },
+   "filigrees": [
+    "Crackshot Negotiator: +1 Attack and Damage",
+    "Crackshot Negotiator: +3 Ranged Power",
+    "Celerity: +1 Intelligence",
+    "Crackshot Negotiator: +2 Reflex Saves",
+    "Dance of the Wind/Next Fall +2 Dexterity",
+    "Shadowstrike/Bend Fate +2 Dexterity",
+    "Spines of the Manticore/The Wreath of Flame +6 Ranged Power",
+    "Spines of the Manticore: +1 Dexterity",
+    "Spines of the Manticore: +3 Ranged Power",
+    "Treachery/Twilight's Cloak +2 Dexterity",
+    "Treachery: +1 Dexterity",
+    "Twilight's Cloak: +1 Dexterity",
+    "Voltaic Experiment: +1 Intelligence",
+    "Voltaic Experiment: +1% Doubleshot",
+    "Wildhunter: +1 Attack and Damage"
+   ],
+   "artifact_filigrees": [
+    "Crackshot Negotiator: +3 Ranged Power",
+    "Celerity: +1 Intelligence",
+    "Dance of the Wind/Next Fall +2 Dexterity",
+    "Shadowstrike/Bend Fate +2 Dexterity",
+    "Spines of the Manticore/The Wreath of Flame +6 Ranged Power"
+   ]
+  },
+  "warlock-eb": {
+   "pool": 3,
+   "builds": [
+    "053fdb9a",
+    "b8f11c19",
+    "e8167fa8"
+   ],
+   "slots": {
+    "Weapon1": {
+     "item": "Legendary Calamitous Sceptre",
+     "support": "1/3",
+     "augments": [
+      "Melancholic Shadows (Legendary)",
+      "Meridian Fragment",
+      "Miserable Acid (Legendary)",
+      "The Blackstone Liturgy",
+      "Woeful Flames (Legendary)"
+     ]
+    },
+    "Weapon2": {
+     "item": "Toven's Prototype",
+     "support": "1/3",
+     "augments": [
+      "Crystal",
+      "Fire I: Radiance",
+      "Legendary Wraithborn Emerald"
+     ]
+    },
+    "Armor": {
+     "item": "Legendary Gravekeeper's Vest",
+     "support": "1/3",
+     "augments": [
+      "Alluring Elocution",
+      "Dolorous Voidwheel (Legendary)",
+      "Melancholic Booster (Legendary)",
+      "Miserable Light Spell Critical Damage (Legendary)",
+      "Sapphire of Dodge",
+      "Solar Gem of Spell Critical Chance (Legendary)"
+     ]
+    },
+    "Ring1": {
+     "item": "Cannith Crafted Ring",
+     "support": "1/3",
+     "augments": [
+      "Adds a Blue augment slot",
+      "Adds a Green augment slot",
+      "Essence of the Epic Litany of the Dead",
+      "Fire Absorption",
+      "Fire Resistance",
+      "Insightful Magical Sheltering",
+      "Tough Shields"
+     ]
+    },
+    "Ring2": {
+     "item": "Legendary Ring of the Green Abishai",
+     "support": "1/3",
+     "augments": [
+      "+2 Festive Constitution",
+      "Essence of Pomura's Memento"
+     ]
+    },
+    "Helmet": {
+     "item": "Legendary Lamordian Cowl",
+     "support": "1/3",
+     "augments": [
+      "+2 Festive Charisma",
+      "Diamond of Exceptional Charisma",
+      "Dolorous Quality Charisma (Legendary)",
+      "Melancholic Charisma (Legendary)",
+      "Solar Gem of Charisma (Legendary)"
+     ]
+    },
+    "Necklace": {
+     "item": "Legendary Baron Aubrecker's Family Amulet",
+     "support": "1/3",
+     "augments": [
+      "Arcane Guardian",
+      "Dolorous Quality Constitution (Legendary)",
+      "Lunar Gem of Constitution (Legendary)",
+      "Melancholic Constitution (Legendary)",
+      "Ravil's Book of Legendary Recipes"
+     ]
+    },
+    "Trinket": {
+     "item": "Legendary Selune's Light",
+     "support": "2/3",
+     "augments": [
+      "+2 Festive Charisma",
+      "Alluring Elocution",
+      "Solar Gem of Pact Dice (Legendary)"
+     ]
+    },
+    "Cloak": {
+     "item": "Legendary Gravekeeper's Elegant Cloak",
+     "support": "1/3",
+     "augments": [
+      "Dolorous Quality Charisma (Legendary)",
+      "Esoterica",
+      "Melancholic Light Spell Critical Damage (Legendary)",
+      "Sapphire of Negative Healing Amplification",
+      "Solar Gem of Spellpower (Legendary)"
+     ]
+    },
+    "Belt": {
+     "item": "Legendary The Baron's Bandolier",
+     "support": "1/3",
+     "augments": [
+      "Dolorous Negative Spell Critical Damage (Legendary)",
+      "Esoterica",
+      "Legendary Sapphire of Riposte",
+      "Lunar Gem of Magical Protection (Legendary)",
+      "Melancholic Negative Spell Critical Damage (Legendary)"
+     ]
+    },
+    "Goggles": {
+     "item": "Legendary Mining Sights",
+     "support": "1/3",
+     "augments": [
+      "Arcane Guardian",
+      "Dolorous Quality Charisma (Legendary)",
+      "Melancholic Charisma (Legendary)",
+      "Sapphire of Negative Healing Amplification",
+      "Solar Gem of Charisma (Legendary)"
+     ]
+    },
+    "Gloves": {
+     "item": "Legendary Darstil's Gloves",
+     "support": "2/3",
+     "augments": [
+      "Emerald of Vile Empowerment",
+      "Lunar Gem of Evocation (Legendary)",
+      "Touch of Power"
+     ]
+    },
+    "Boots": {
+     "item": "Footfalls of the Dracolich",
+     "support": "2/3",
+     "augments": [
+      "Insightful Constitution +7",
+      "Diamond of Insightful Charisma",
+      "Diamond of Insightful Intelligence",
+      "Diamond of Intelligence",
+      "Lunar Gem of Evocation (Legendary)"
+     ]
+    },
+    "Bracers": {
+     "item": "Legendary Auspicious Bracers",
+     "support": "1/3",
+     "augments": [
+      "Dolorous Light Spell Critical Damage (Legendary)",
+      "Lunar Gem of Spellpower (Legendary)",
+      "Melancholic Light Spell Critical Damage (Legendary)",
+      "Sapphire of Resistance",
+      "Touch of Power"
+     ]
+    }
+   },
+   "filigrees": [
+    "Embraced by Light: +1 Charisma",
+    "Keeper of the Curse/Angelic Wings +2 Charisma",
+    "Keeper of the Curse: +1 Charisma",
+    "Keeper of the Curse: +9 Light Spell Power",
+    "Sanctified Fervor/Reverberation +2 Charisma",
+    "To Hell and Back/Embraced by Light +2 Charisma",
+    "Darkhallow: +1 Constitution",
+    "Darkhallow: +20 Negative Amplification",
+    "Keeper of the Curse: +20 Negative Amplification",
+    "Nystul's Mystical Defense/Electrocution +6 MRR",
+    "Nystul's Mystical Defense: +1 Constitution",
+    "Nystul's Mystical Defense: +3 MRR",
+    "Otto's Irrevocable Power: +1 Charisma",
+    "Otto's Irrevocable Power: +3 PRR",
+    "Otto's Irrevocable Power: +6 Universal Spell Power"
+   ],
+   "artifact_filigrees": [
+    "Keeper of the Curse/Angelic Wings +2 Charisma",
+    "Keeper of the Curse: +1 Charisma",
+    "Sanctified Fervor/Reverberation +2 Charisma",
+    "To Hell and Back/Embraced by Light +2 Charisma",
+    "Angelic Wings: +1 Charisma"
+   ]
+  }
+ }
+}

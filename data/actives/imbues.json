@@ -1,0 +1,445 @@
+{
+ "version": 1,
+ "source": "ddowiki Imbue page, table 'List of Imbues' (Wayback 2026, fetched 2026-11-06 by the physical-model wave); evidence M (wiki table; the item-name match is ours)",
+ "notes": [
+  "Only one imbue is active at a time (wiki Imbue, 'Imbues are toggles'): damage.py takes the owned imbue with the highest per-hit value (level D choice).",
+  "scaling: 'sp' = pct % of the Spell Power of the best allowed element; 'power' = pct % of Melee Power (melee engines) or Ranged Power (ranged engines); 'mp' / 'rp' = that stat only.",
+  "Imbue dice: a character has 1 base die and the sheet's imbue_dice bonus dice are added (wiki Imbue: '10 bonus dice deals 11d6').",
+  "Imbues that need a form (Biting, Fire/Water Elemental, Thorn) or a feat (Warlock Dilettante) are not listed."
+ ],
+ "rows": [
+  {
+   "id": "apostates_curse",
+   "item": "Apostate's Curse",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Evil"
+   ],
+   "scaling": "sp",
+   "pct": 100,
+   "applies": "both"
+  },
+  {
+   "id": "draconic_arms",
+   "item": "Draconic Arms",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Acid",
+    "Cold",
+    "Electric",
+    "Fire",
+    "Poison"
+   ],
+   "scaling": "power",
+   "pct": 200,
+   "applies": "both"
+  },
+  {
+   "id": "elemental_arrows",
+   "item": "Elemental Arrows I",
+   "die": [
+    1,
+    8
+   ],
+   "elements": [
+    "Acid",
+    "Cold",
+    "Electric",
+    "Fire"
+   ],
+   "scaling": "sp",
+   "pct": 75,
+   "applies": "bow",
+   "alt_items": [
+    "Elemental Arrows II",
+    "Elemental Arrows III",
+    "Elemental Arrows IV"
+   ],
+   "level": "E",
+   "source": "Elf_ArcaneArcher.tree.xml:489-492,609-614 (Builder XML, E): 1d8 on hit, scaling with 75% of Spell Power; replaces the wiki Imbue table's 1d6 at 100% (Wayback 2026-11), 2026-12-06",
+   "on_crit_unsourced": {
+    "dice": [
+     1,
+     10
+    ],
+    "up_to": [
+     3,
+     10
+    ],
+    "level": "D",
+    "text": "Force Arrows: 'Force Burst (On Critical: 1d10 to 3d10 force damage based on weapon critical multiplier)'; Improved Elemental Arrows: 'On Critical: 1d10-3d10 elemental damage based on critical multiplier'",
+    "note": "NOT read by damage/: the existing on_crit_die field multiplies by the imbue dice (the wiki's 'per Imbue die' reading, unverified for the XML text). Interval: 0 (flat burst, under 1 % of DPS) .. per-die reading (about +8 % on e2caaad4). See engine_requests."
+   }
+  },
+  {
+   "id": "force_arrows",
+   "item": "Force Arrows",
+   "die": [
+    1,
+    8
+   ],
+   "elements": [
+    "Force"
+   ],
+   "scaling": "sp",
+   "pct": 75,
+   "applies": "bow",
+   "level": "E",
+   "source": "Elf_ArcaneArcher.tree.xml:489-492,609-614 (Builder XML, E): 1d8 on hit, scaling with 75% of Spell Power; replaces the wiki Imbue table's 1d6 at 100% (Wayback 2026-11), 2026-12-06",
+   "on_crit_unsourced": {
+    "dice": [
+     1,
+     10
+    ],
+    "up_to": [
+     3,
+     10
+    ],
+    "level": "D",
+    "text": "Force Arrows: 'Force Burst (On Critical: 1d10 to 3d10 force damage based on weapon critical multiplier)'; Improved Elemental Arrows: 'On Critical: 1d10-3d10 elemental damage based on critical multiplier'",
+    "note": "NOT read by damage/: the existing on_crit_die field multiplies by the imbue dice (the wiki's 'per Imbue die' reading, unverified for the XML text). Interval: 0 (flat burst, under 1 % of DPS) .. per-die reading (about +8 % on e2caaad4). See engine_requests."
+   }
+  },
+  {
+   "id": "elemental_soul",
+   "item": "Elemental Soul",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Acid",
+    "Cold",
+    "Electric",
+    "Fire"
+   ],
+   "scaling": "power",
+   "pct": 150,
+   "applies": "both",
+   "on_crit_die": [
+    1,
+    6
+   ],
+   "note": "1d6 on hit and 1d6 more on a critical hit (elemental portion only)"
+  },
+  {
+   "id": "fires_of_fury",
+   "item": "Fires of Fury",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Fire",
+    "Light"
+   ],
+   "scaling": "sp",
+   "pct": 100,
+   "applies": "both"
+  },
+  {
+   "id": "frenzy",
+   "item": "Frenzy",
+   "die": [
+    1,
+    8
+   ],
+   "elements": [
+    "Bane"
+   ],
+   "scaling": "mp",
+   "pct": 100,
+   "applies": "melee"
+  },
+  {
+   "id": "iced_edges",
+   "item": "Iced Edges",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Cold"
+   ],
+   "scaling": "sp",
+   "pct": 100,
+   "applies": "both"
+  },
+  {
+   "id": "law_on_your_side",
+   "item": "Law on your side",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Lawful",
+    "Chaotic"
+   ],
+   "scaling": "rp",
+   "pct": 200,
+   "applies": "crossbow",
+   "note": "1d10 against chaotic targets or with the Vigilante path (not assumed); non-repeating crossbow only"
+  },
+  {
+   "id": "poisoned_coating",
+   "item": "Poisoned Coating",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Poison"
+   ],
+   "scaling": "sp",
+   "pct": 100,
+   "applies": "both"
+  },
+  {
+   "id": "power_in_practice",
+   "item": "Power in Practice",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Acid",
+    "Cold",
+    "Electric",
+    "Fire",
+    "Poison"
+   ],
+   "scaling": "sp",
+   "pct": 100,
+   "applies": "both"
+  },
+  {
+   "id": "resonant_arms",
+   "item": "Resonant Arms",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Sonic"
+   ],
+   "scaling": "sp",
+   "pct": 100,
+   "applies": "both"
+  },
+  {
+   "id": "sacred_flame",
+   "item": "Sacred Flame",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Fire",
+    "Light"
+   ],
+   "scaling": "mp",
+   "pct": 200,
+   "applies": "melee"
+  },
+  {
+   "id": "slayer_of_evil",
+   "item": "Slayer of Evil I",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Light"
+   ],
+   "scaling": "power",
+   "pct": 200,
+   "applies": "both"
+  },
+  {
+   "id": "spellsword",
+   "item": "Spellsword",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Acid",
+    "Cold",
+    "Electric",
+    "Fire"
+   ],
+   "scaling": "sp",
+   "pct": 100,
+   "applies": "both"
+  },
+  {
+   "id": "spiritual_retribution",
+   "item": "Spiritual Retribution",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Light"
+   ],
+   "scaling": "sp",
+   "pct": 100,
+   "applies": "both"
+  },
+  {
+   "id": "sting_of_the_ninja",
+   "item": "Sting of the Ninja",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Poison"
+   ],
+   "scaling": "power",
+   "pct": 150,
+   "applies": "both"
+  },
+  {
+   "id": "storm_dancer",
+   "item": "Storm Dancer",
+   "die": [
+    1,
+    8
+   ],
+   "elements": [
+    "Electric"
+   ],
+   "scaling": "mp",
+   "pct": 100,
+   "applies": "melee"
+  },
+  {
+   "id": "thundershock",
+   "item": "Thundershock Imbue",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Electric"
+   ],
+   "scaling": "sp",
+   "pct": 100,
+   "applies": "both"
+  },
+  {
+   "id": "venomed_blades",
+   "item": "Venomed Blades",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Poison"
+   ],
+   "scaling": "power",
+   "pct": 200,
+   "applies": "both",
+   "die_by_rank": {
+    "1": [
+     1,
+     4
+    ],
+    "2": [
+     1,
+     6
+    ],
+    "3": [
+     1,
+     8
+    ]
+   }
+  },
+  {
+   "id": "winter_favored",
+   "item": "Winter Favored",
+   "die": [
+    1,
+    12
+   ],
+   "elements": [
+    "Cold"
+   ],
+   "scaling": "power",
+   "pct": 100,
+   "applies": "both",
+   "condition": "sneak",
+   "note": "only while sneak attacking: weighted by the sneak uptime"
+  },
+  {
+   "id": "bloodhunt",
+   "item": "Bloodhunt I",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Fire"
+   ],
+   "scaling": "sp",
+   "pct": 100,
+   "applies": "both",
+   "condition": "low_hp",
+   "die_by_rank": {
+    "1": [
+     1,
+     4
+    ],
+    "2": [
+     1,
+     6
+    ],
+    "3": [
+     1,
+     8
+    ]
+   },
+   "note": "target below 75/50/25 % HP: excluded"
+  },
+  {
+   "id": "bloodsong",
+   "item": "Bloodsong I",
+   "die": [
+    1,
+    6
+   ],
+   "elements": [
+    "Sonic"
+   ],
+   "scaling": "sp",
+   "pct": 100,
+   "applies": "both",
+   "condition": "low_hp",
+   "note": "target below 75/50/25 % HP: excluded"
+  },
+  {
+   "id": "bleed_the_weak",
+   "item": "Bleed the Weak",
+   "die": [
+    1,
+    8
+   ],
+   "elements": [
+    "Bleed"
+   ],
+   "scaling": "power",
+   "pct": 100,
+   "applies": "both",
+   "condition": "low_hp",
+   "note": "target below 100/50/25 % HP: excluded"
+  }
+ ]
+}
