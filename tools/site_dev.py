@@ -88,6 +88,16 @@ def resolve(path: str, web: Path = WEB) -> tuple[Path, int]:
     return base / "404.html", 404
 
 
+def html_redirect(path: str, web: Path = WEB) -> str | None:
+    """The clean address Cloudflare Pages sends the visitor to (308) when a path, or the target of a 200 rule, names an .html file. It does so before it
+    serves anything: a rule "/kb /kb.html 200" loops for ever on the live site, so it must loop here too."""
+    for pattern, target, status in redirects((web / "_redirects").read_text(encoding="utf-8")) if (web / "_redirects").is_file() else ():
+        if status == 200 and match(pattern, path):
+            path = target
+            break
+    return (re.sub(r"(^|/)index\.html$", r"\1", path) if path.endswith("/index.html") else path[:-5]) if path.endswith(".html") else None
+
+
 def make_handler(gateway_port: int, port: int):
     """Request handler bound to one gateway."""
     class Handler(http.server.BaseHTTPRequestHandler):
@@ -122,6 +132,13 @@ def make_handler(gateway_port: int, port: int):
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     return
+            clean = html_redirect(path)
+            if clean is not None:
+                self.send_response(308)
+                self.send_header("Location", clean)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             if path == "/config/site.json":
                 site = json.loads((WEB / "config" / "site.json").read_text(encoding="utf-8"))
                 site.update(apiBase=f"http://127.0.0.1:{port}", turnstileSiteKey="off", stagingToken=DEV_TOKEN)

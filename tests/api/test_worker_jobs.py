@@ -146,7 +146,7 @@ class TimeoutAndRecycle(unittest.TestCase):
         cls.root = release_tree()
 
     def test_job_timeout_returns_job_timeout_and_the_worker_survives(self):
-        w = WorkerProc(self.root, "--job-timeout", "0.25", "--watchdog", "60")
+        w = WorkerProc(self.root, "--job-timeout", "0.02", "--watchdog", "60")
         self.addCleanup(w.close)
         self.assertTrue(w.wait_ready(), w.log_text())
         res = w.run("report", fixture_bytes("synthetic-fullgear.DDOBuild"))
@@ -159,7 +159,7 @@ class TimeoutAndRecycle(unittest.TestCase):
 
     def test_env_worker_alarm_sets_the_job_timeout(self):
         """Engine loop 129: HEARTHGAUGE_LIMIT_WORKER_ALARM_S reaches the worker (before: ignored, 30 s)."""
-        with mock.patch.dict(os.environ, {"HEARTHGAUGE_LIMIT_WORKER_ALARM_S": "0.25"}):
+        with mock.patch.dict(os.environ, {"HEARTHGAUGE_LIMIT_WORKER_ALARM_S": "0.02"}):
             w = WorkerProc(self.root, "--watchdog", "60")
         self.addCleanup(w.close)
         self.assertTrue(w.wait_ready(), w.log_text())

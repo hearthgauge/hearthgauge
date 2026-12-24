@@ -94,6 +94,15 @@ class SiteDev(unittest.TestCase):
         self.get("/v1/meta", f"localhost:{self.port}", {"X-Staging-Token": "forged"})
         self.assertEqual(Recorder.seen[-1].get("x-staging-token"), site_dev.DEV_TOKEN)       # /improve reads /v1/meta without a token: the answers route stays open in dev
 
+    def test_every_page_address_answers_at_once_as_on_the_live_site(self):
+        host = f"localhost:{self.port}"
+        for path in ("/", "/kb", "/improve", "/method", "/r/abc123", "/s/abc123", "/build/1a4666eb", "/build?id=1a4666eb"):
+            self.assertEqual(self.get(path, host)[0], 200, path)
+        self.assertEqual(self.get("/method.html", host)[0], 308)                             # Cloudflare Pages sends every .html address to its clean one
+        self.assertEqual(site_dev.html_redirect("/kb.html"), "/kb")
+        self.assertEqual(site_dev.html_redirect("/index.html"), "/")
+        self.assertIsNone(site_dev.html_redirect("/kb"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -363,6 +363,10 @@ class Overload(Base):
         for _ in range(5):
             status, h, b = self.gw.json("POST", "/v1/report", fixture_bytes() + b"<!-- %d -->" % len(codes), OCT)   # distinct keys: no single-flight
             codes.append(status)
+            if len(codes) == 1:                              # the hanging worker must hold the first job before the queue is filled (a fast client gets ahead of it)
+                end = time.monotonic() + 5
+                while self.gw.app.spool.queue_depth() and time.monotonic() < end:
+                    time.sleep(0.02)
             if status == 503:
                 self.assertEqual(b["error"]["code"], "busy")
                 self.assertEqual(b["error"]["reason"], "queue")

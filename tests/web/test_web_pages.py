@@ -106,8 +106,11 @@ class GeneratedPages(unittest.TestCase):
         self.assertIn('href="/src/kb.css"', kb)
         self.assertIn('aria-current="page"', kb)                       # Browse is the current footer entry on /kb
         redirects = read(WEB / "_redirects")
-        self.assertRegex(redirects, r"(?m)^/build/\*\s+/build\.html\s+200$")
-        self.assertRegex(redirects, r"(?m)^/kb\s+/kb\.html\s+200$")
+        self.assertRegex(redirects, r"(?m)^/build/\*\s+/build\s+200$")
+        for line in redirects.splitlines():                             # Pages answers 308 to every .html address: such a target loops or loses the id (live, 2026-12-24)
+            if line.strip() and not line.startswith("#"):
+                self.assertFalse(line.split()[1].endswith(".html"), line)
+        self.assertNotRegex(redirects, r"(?m)^/(kb|improve)/?\s")       # Pages serves kb.html and improve.html there by itself
         self.assertNotRegex(redirects, r"(?m)^/kb/\*")                  # /kb/* is the static export, never rewritten
 
     def test_dictionary_merge_refuses_a_key_in_two_files(self):
@@ -378,7 +381,7 @@ class Headers(unittest.TestCase):
         self.assertEqual(blocks["/r/*"]["X-Robots-Tag"], "noindex")
         self.assertEqual(blocks["/s/*"]["X-Robots-Tag"], "noindex")
         redirects = [l.split() for l in read(WEB / "_redirects").splitlines() if l.strip() and not l.startswith("#")]
-        self.assertIn(["/r/*", "/r.html", "200"], redirects)
+        self.assertIn(["/r/*", "/r", "200"], redirects)
         self.assertIn("noindex", read(WEB / "r.html"))
 
 

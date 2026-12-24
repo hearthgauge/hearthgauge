@@ -354,7 +354,7 @@ class AnswersStore:
         self._report_cap = report_cap               # reports have a smaller share of the day, so a flood of reports cannot close the answers
         self.network_cap = network_cap              # submissions of one visitor tag a day (answers, reports, replacements; a deletion does not give room back)
         self._local = threading.local()
-        self._init_lock = threading.Lock()
+        self._init_lock = threading.RLock()
         self.fault_at: Optional[float] = None       # monotonic time of the last fault of the file: the route stays closed for FAULT_PAUSE_S after it
 
     # ---- connections
@@ -365,14 +365,15 @@ class AnswersStore:
         self._ensure_dir()
         c = sqlite3.connect(self.path, timeout=5.0, isolation_level=None)
         try:
-            c.execute("PRAGMA journal_mode=WAL")
-            c.execute("PRAGMA synchronous=NORMAL")
-            c.execute("PRAGMA busy_timeout=5000")
-            c.execute("PRAGMA secure_delete=ON")             # an erased answer is overwritten in the file
-            page = c.execute("PRAGMA page_size").fetchone()[0]
-            c.execute(f"PRAGMA max_page_count={max(16, self.max_bytes // page)}")      # the file cannot grow past the size cap
-            self._migrate(c)
-            c.execute("CREATE TABLE IF NOT EXISTS net_day (day TEXT NOT NULL, tag TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day, tag)) WITHOUT ROWID")
+            with self._init_lock:           # one thread at a time: on a new file SQLite refuses a second switch to WAL at once, whatever the busy timeout
+                c.execute("PRAGMA busy_timeout=5000")
+                c.execute("PRAGMA journal_mode=WAL")
+                c.execute("PRAGMA synchronous=NORMAL")
+                c.execute("PRAGMA secure_delete=ON")             # an erased answer is overwritten in the file
+                page = c.execute("PRAGMA page_size").fetchone()[0]
+                c.execute(f"PRAGMA max_page_count={max(16, self.max_bytes // page)}")      # the file cannot grow past the size cap
+                self._migrate(c)
+                c.execute("CREATE TABLE IF NOT EXISTS net_day (day TEXT NOT NULL, tag TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day, tag)) WITHOUT ROWID")
         except BaseException:
             c.close()
             raise
