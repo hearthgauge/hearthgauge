@@ -100,7 +100,7 @@ class ReleaseJson(unittest.TestCase):
         meta = r.meta(Config(access_mode="public"), "normal")
         self.assertEqual((meta["release_id"], meta["skull_tolerance"], meta["mode"]), ("rel-test", 2, "normal"))
         self.assertNotIn("unknown_key", meta)
-        self.assertEqual(meta["limits"], {"max_body_bytes": 4194304, "pass_ttl_s": 600})
+        self.assertEqual(meta["limits"], {"max_body_bytes": 4194304, "pass_ttl_s": 600, "leveling_per_hour": 6, "leveling_per_day": 24})
 
     def test_missing_or_broken_release_fails_with_fix(self):
         d = tmpdir()

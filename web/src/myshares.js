@@ -5,6 +5,7 @@ import { t } from './i18n.js';
 import { load, forgetShare } from './storage.js';
 import { deleteResult, ApiError } from './api.js';
 import { errorView } from './errors.js';
+import { dayText } from './dates.js';
 
 const SHARE_ID = /^[a-z2-7]{12}$/;
 
@@ -21,7 +22,7 @@ export function renderMyShares(root, { apiBase = '', store, fetchImpl } = {}) {
     root.replaceChildren(toDOM(h('div', null,
       h('h2', { id: 'my-shares-title' }, t('mine.title')),
       h('ul', { class: 'my-shares-list' }, list.map((s) => h('li', null,
-        h('a', { href: '/r/' + s.share_id }, t('mine.open', { id: s.share_id })), ' ', s.created ? h('span', { class: 'note' }, s.created) : null, ' ',
+        h('a', { href: '/r/' + s.share_id }, t('mine.open', { id: s.share_id })), ' ', s.created ? h('span', { class: 'note' }, dayText(s.created)) : null, ' ',
         // the visible words start the accessible name (WCAG 2.5.3); the id says which result
         h('button', { type: 'button', class: 'btn', 'data-id': s.share_id }, t('delete.button'), h('span', { class: 'visually-hidden' }, ' ' + s.share_id))))),
       h('p', { class: 'note', role: 'status', id: 'my-shares-status' }, note || ''))));

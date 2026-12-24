@@ -3,6 +3,8 @@
 import { h } from './vdom.js';
 import { t } from './i18n.js';
 import { fig, badge, badgeWord, fmtIndex, fmtSkull, legendText, evidenceWord, LETTERS } from './evidence.js';
+import { REAPER_MIN, REAPER_MAX, coarse, bandText } from './bands.js';
+export { REAPER_MIN, REAPER_MAX, coarse, bandText };
 import { msgNode } from './messages.js';
 import { freshnessAt } from './adapter.js';
 import { bandBadgeState, bandMaxWidth, survivabilityState } from './claims.js';
@@ -10,14 +12,10 @@ import { lookup } from './catalogue.js';
 import { authorNodes } from './provenance.js';
 import { hitSection, ruleSection, levelSection, lower1 } from './answers.js';
 
-export const REAPER_MIN = 1;
-export const REAPER_MAX = 10;
 export const STALE_DAYS = 30;
 
 // Band logic (D6). mode: 'band' (C, narrow enough to headline), 'wide' (C but wider than the
 // registry limit: the band moves under the index), 'around' (any other letter), 'none'.
-// A role whose skulls were never compared with player reports: low, middle or high part of the scale, because one skull would claim more than that.
-export const coarse = (v) => (v < REAPER_MIN ? { lo: 0, hi: 0 } : v < 3.5 ? { lo: 1, hi: 3 } : v < 6.5 ? { lo: 4, hi: 6 } : { lo: 7, hi: 10 });
 
 export function bandView(vm, { tolerance, claims }) {
   const s = vm.skull;
@@ -31,13 +29,6 @@ export function bandView(vm, { tolerance, claims }) {
   const wide = hi - lo + 1 > bandMaxWidth(claims);      // R2 to R8 counts 7 skulls
   // A value under R1 keeps its tolerance band but prints "Below R1" (bandText), never "R1 to R3".
   return { mode: wide ? 'wide' : 'band', lo, hi, value, state, tolerance, experimental: false, below: value < REAPER_MIN };
-}
-
-export function bandText(b) {
-  if (b.mode === 'one') return fmtSkull(b.value);
-  if ((b.mode === 'around' || b.below) && b.value < REAPER_MIN) return t('band.below', { min: fmtSkull(REAPER_MIN) });
-  if (b.mode === 'around') return b.hi === REAPER_MAX ? t('band.from', { lo: fmtSkull(b.lo) }) : t('band.range', { lo: fmtSkull(b.lo), hi: fmtSkull(b.hi) });
-  return t('band.range', { lo: fmtSkull(b.lo), hi: fmtSkull(b.hi) });
 }
 
 // Whole days between an ISO date (YYYY-MM-DD) and today; null when the date is unreadable.

@@ -1,11 +1,11 @@
 """Build the static pages of the site and its security headers (LEGAL-3, FRONTEND-14, FRONTEND-16).
 
   policy/legal/*.md                  -> web/privacy.html, terms.html, takedown.html, credits.html
-  validation/claims.json, validation/public/validation.json, validation/public/validation.en.md
-                                     -> web/method.html
+  validation/public/validation.json
+                                     -> web/model.html (the short answer on how far the figures were checked)
   web/config/site.json               -> web/_headers (CSP connect-src names the API origin), web/robots.txt, web/sitemap.xml
   web/{index,r,build,kb}.html        -> the hand-written shells, with their dictionary text and footer navigation written in
-  policy/legal/{sources,calibration}.md -> web/sources.html, calibration.html
+  policy/legal/{sources,calibration}.md, web/data/model-{checks,formulas}.json -> parts of web/model.html
 
 The UI dictionary is the merge of src/i18n/en.json, en.build.json and en.kb.json (a key in two files is an error; the last
 two may be missing or empty).
@@ -17,6 +17,7 @@ web/config/site.json, else from policy/policy.json, and stay as written while th
 The output is committed (a static host needs no build step); a test rebuilds it in memory and compares.
 Run from the repo root:  python3 web/scripts/build_pages.py          (write)
                          python3 web/scripts/build_pages.py --check  (exit 1 when a file is out of date)
+                         .venv/bin/python web/scripts/build_pages.py --examples   (the example figures of /model; after a model change)
                          python3 web/scripts/build_pages.py --site FILE --out DIR
 The last form writes the pages and config/site.json of ONE deployed site into DIR (an assembled copy of web/): FILE is a JSON object whose keys replace
 those of web/config/site.json (apiBase, repoUrl, turnstileSiteKey). The repository keeps these values empty.
@@ -34,10 +35,9 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
 PH = re.compile(r"\{\{([A-Z_]+)\}\}")
-LEGAL_PAGES = {"privacy": "Privacy", "terms": "Terms", "takedown": "Takedown", "credits": "Credits",
-               "sources": "Sources", "calibration": "Calibration"}
-DICTIONARY_FILES = ("en.json", "en.build.json", "en.kb.json", "en.improve.json")
-SHELLS = {"index.html": "", "r.html": "", "build.html": "", "kb.html": "/kb", "improve.html": "/improve"}      # shell -> footer path marked current
+LEGAL_PAGES = {"privacy": "Privacy", "terms": "Terms", "takedown": "Takedown", "credits": "Credits"}
+DICTIONARY_FILES = ("en.json", "en.build.json", "en.kb.json", "en.improve.json", "en.bench.json", "en.data.json")
+SHELLS = {"index.html": "", "r.html": "", "build.html": "", "kb.html": "/kb", "improve.html": "/improve", "bench.html": "/bench", "data.html": "/data", "model.html": "/model"}      # shell -> footer path marked current
 SAFE_HREF = re.compile(r"^(https?://|/|#|mailto:)", re.I)
 CSP_SCRIPT_HOST = "https://challenges.cloudflare.com"
 
@@ -206,23 +206,24 @@ def markdown(src: str) -> str:
 
 # ---------------------------------------------------------------- page shell
 
-BRAND_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">'
-             '<path d="M4 3h16v9c0 5-3.6 8-8 9.5C7.6 20 4 17 4 12z"/><path d="M12 7.5c1.6 1.8 3 3.4 3 5.4a3 3 0 0 1-6 0c0-1.3.7-2.2 1.5-3 '
-             '.1 1 .6 1.6 1.2 1.9-.3-1.6-.3-2.8.3-4.3z" fill="currentColor" stroke-width="1"/></svg>')
+BRAND_SVG = ('<svg viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 20a13 13 0 0 1 26 0"/>'
+             '<path d="M1 21h30"/><path class="n" d="M16 20 23 9"/></svg>')
+#: The five places of the header, the same on every page.
+PLACES = (("/bench", "nav.bench"), ("/kb", "nav.library"), ("/data", "nav.data"), ("/model", "nav.model"), ("/improve", "nav.improve"))
 
 
 def header_html(en: dict, name: str, path: str) -> str:
-    items = "".join(f'<a href="{h}"{CURRENT if h == path else ""} data-i18n="{k}">{html.escape(en[k])}</a>' for h, k in (("/", "nav.check"), ("/kb", "nav.library"), ("/improve", "nav.improve")))
-    return (f'<header class="site">\n  <p class="brand"><a href="/" aria-label="{html.escape(name)}, start page">{BRAND_SVG}'
+    items = "".join(f'<a href="{h}"{CURRENT if h == path else ""} data-i18n="{k}">{html.escape(en[k])}</a>' for h, k in PLACES)
+    return (f'<header class="top" data-shell>\n  <p class="brand"><a href="/" aria-label="{html.escape(name)}, start page">{BRAND_SVG}'
             f'<span id="site-name">{html.escape(name)}</span></a></p>\n'
-            f'  <nav class="top-nav" aria-label="Main" data-i18n-aria="nav.main">{items}</nav>\n</header>')
+            f'  <nav class="places" aria-label="Main" data-i18n-aria="nav.main">{items}</nav>\n</header>')
 
 
 CURRENT = ' aria-current="page"'
 
 
 def nav_html(en: dict, path: str = "", pretty: bool = False) -> str:
-    items = [("/method", "nav.method"), ("/sources", "nav.sources"), ("/calibration", "nav.calibration"),
+    items = [("/model", "nav.model"),
              ("/privacy", "nav.privacy"), ("/terms", "nav.terms"), ("/takedown", "nav.takedown"),
              ("/credits", "nav.credits")]
     cur = ' aria-current="page"'
@@ -233,7 +234,7 @@ def nav_html(en: dict, path: str = "", pretty: bool = False) -> str:
     return f'<nav aria-label="Site" data-i18n-aria="nav.label"><ul class="foot-nav">{li}</ul></nav>'
 
 
-SHARE_IMAGE_ALT = "A build result on Hearthgauge: damage, solo leveling, Reaper reach and rule check"
+SHARE_IMAGE_ALT = "The Hearthgauge workbench: a DDO build, its Estimated DPS on a gauge and one strip per gear slot"
 UNINDEXED = {"r.html", "build.html", "404.html"}       # a shell that serves many addresses has no single canonical one; 404 and shared results are noindex
 ADDRESS_META = re.compile(r'(?:<link rel="canonical"[^>]*>|<meta property="og:(?:url|image|image:width|image:height|image:alt)"[^>]*>'
                           r'|<meta name="twitter:card"[^>]*>|<link rel="apple-touch-icon"[^>]*>)\n')
@@ -271,16 +272,13 @@ def page(title: str, description: str, body: str, ctx: dict, path: str) -> str:
 <meta name="description" content="{d}">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#e9e2cf" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10131a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#c9cfd1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{d}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/src/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/src/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/src/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/src/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/src/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/src/styles.css">
 <script type="module" src="/src/page.js"></script>
 </head>
@@ -340,254 +338,50 @@ def source(*refs: str) -> str:
     return '<p class="note source">Source: ' + ", ".join(html.escape(r) for r in refs) + "</p>"
 
 
-# Internal wording in validation.en.md (task ids, gate names, raw status words) rewritten for readers.
-_SCRUB = [
-    (r"mutation test \(VALIDATION-9\)", "a rule-check test not yet run"),
-    (r"VALIDATION-17 bar", "a larger sheet comparison not yet done"),
-    (r"M1 \(rank agreement\)", "test of the skull order against player claims"),
-    (r"M2 \(after launch, fresh builds only\)", "test on fresh builds after launch"),
-    (r"M3 \(after launch\)", "compare test after launch"),
-    (r"Swap record not regenerated \(capture file not found\)", "Direction of the compare not measured yet"),
-    (r"rank_agreement\.band_coverage", "the coverage figure in the numbers section"),
-    (r"survivability_match", "the sheet match figures in the numbers section"),
-    (r"C-[A-Z-]+ stays not allowed until its numbers are filled", "that claim stays off until its numbers exist"),
-    (r"C-SURV stays not allowed", "no accuracy claim is made"),
-    (r"\bnot_run\b", "not run yet"),
-    (r"\bsource_missing\b", "source missing"),
-    (r"\bAUC\b", "ranking score"),
-    (r"\bSpearman\b", "rank correlation"),
-    (r"one MAD", "one typical spread"),
-    (r"\(in-sample\)", "(also used to fit the model)"),
-    (r"\bgear rho\b", "gear correlation"),
-    (r"\bviability labels\b", "skull labels"),
-    (r"\bProvenance stamp\b", "Data stamp"),
-    (r"DDO Builder \{version\}", "DDO Builder"),
-    (r"guard live on four engines", "guard live on four model types"),
-    (r"\bReaper solo band\b", "Reaper solo range"),
-    (r"\bHidden in v1\b", "Not shown"),
-    (r"mutation test runs", "test on deliberately broken builds is run"),
-    (r"a rule-check test not yet run", "a test on deliberately broken builds, not yet run"),
-    (r"false alarm rate unmeasured", "false alarm rate not measured"),
-    (r"\| Gate to upgrade \|", "| What would raise the badge |"),
-    (r"\| What the evidence says \|", "| What the checks found |"),
-    (r"\| What we can claim \|", "| What the site says |"),
-    (r"\| Provenance stamp \|", "| Data origin lines |"),
-    (r"\| Data stamp \|", "| Data origin lines |"),
-    (r"Verdict: relative index", "Relative index"),
-    (r"Overlap wording; ", "Only the overlap sentence is used; "),
-    (r"overlap wording only", "only the overlap sentence is used"),
-    (r"\| none \|\n", "| none |\n"),
-]
-
-_LEVEL_EDITS = [
-    ("| Test | What it checks | Verdict | Result |", "| Check | What it checks | Outcome | Result |"),
-    ("Rank and sign of the Comfort index, positives against negatives", "Whether the leveling comfort score ranks good builds above bad ones"),
-    ("on 6 positives and 3 negatives", "on 6 good and 3 bad builds"),
-    ("no threshold", "no pass mark"),
-    ("3 of 3 concordant", "3 of 3 in the same order"),
-    ("Agreement with one author's power rank", "Agreement with one author's power ranking"),
-    ("Mechanics against the multi-snapshot file", "Game rules against a file of builds saved at several levels"),
-    ("Milestone ledger against community spike levels", "Power-spike levels against what players report"),
-    ("Negative control against random legal builds", "Comparison with random legal builds"),
-    ("Reaper-negative, community-positive builds", "Builds players like but Reaper treats badly"),
-    ("above the pool median plus one typical spread", "above the median of the pool plus a typical spread"),
-    ("Robustness to gear policy and AP order", "Does the result hold when gear choices or the order of ability points change"),
-    ("gear correlation 0.964 on 63; order not testable", "gear correlation 0.964 on 63 builds; the ability point order could not be tested"),
-    ("Prospective labels after update 81.4", "Skull labels made after update 81.4"),
-    ("Adversarial injection of token AoE and token self-heal", "Deliberately adding fake area damage and fake self-healing"),
-    ("one injection reaches ok, one is vacuous", "one fake passed as fine, one test was empty"),
-    ("Dispersion threshold and the guard", "Spread limit and its safety check"),
-    ("guard live on four model types", "safety check active on four model types"),
-    ("Rank agreement with timed anchors", "Ranking against timed runs"),
-    ("Comfort index", "leveling comfort score"),
-]
-_LEVEL_WORDS = {"underpowered": "not enough data", "pass": "passed", "fail": "failed", "report-only": "for information", "partial": "partly done", "not-run": "not run yet"}
-
-
-def level_scrub(text: str) -> str:
-    text = scrub(text)
-    for quote, rewrite in _LEVEL_EDITS:
-        if quote in text and _numbers(rewrite) <= _numbers(quote):
-            text = text.replace(quote, rewrite)
-    def row(m):
-        return f"| {m.group(1)} | {m.group(2)} | {_LEVEL_WORDS.get(m.group(3), m.group(3))} |"
-    text = re.sub(r"(?m)^\| V(\d+) \| ([^|]*) \| ([a-z-]+) \|", row, text)
-    text = text.replace("Two of them, V2 and V6, are used only as examples for the rule check, on arrival and spike levels.",
-                        "Two of them, the arrival level and the spike level checks, are used only as examples for the rule check.")
-    return text
-
-
-# Copy-review rewrites: (text the generator renders, plain rewrite). A rewrite may only reuse numbers its quote already has,
-# so every figure still comes from the validation data; a quote that no longer matches is skipped, never forced.
-_COPY_EDITS = [
-    ("Spell family rank correlation 0.89 on 6 characters; all families 0.24 on 8; physical engines 6x to 40x low; skull labels fitted on 33 builds, test half inspected",
-     "For spell builds, the ordering matched player reports on 6 characters (correlation 0.89), too few to rely on. Across all build types on 8 characters it was only 0.24. For non-spell (physical) builds the index came out 6x to 40x low. The skull labels were fitted on 33 builds, so the test half is no longer a fresh check."),
-    ("Legacy path 9 of 11 within one band but 7 rows in-sample; absolute path leave-one-unit-out 3 of 9 within one, mean error 2.44; coverage of the displayed band on the clean units is in the coverage figure in the numbers section",
-     "Older method: 9 of 11 builds within one skull step of player reports, but 7 of those were also used to fit it. Current method, tested by leaving each build out in turn: 3 of 9 within one step, with an average miss of 2.44 skulls. Coverage of the displayed range is in the numbers section."),
-    ("Relative index, not DPS. Not validated against in-game sheets. No cross-engine ordering.",
-     "Relative index, not DPS. Not yet validated against in-game sheets. Do not rank builds rated with different model types against each other."),
-    ("Checks N listed rules; no accuracy claim",
-     "Checks a fixed list of rules. It does not claim to catch every problem."),
-    ("Estimate badge; no accuracy claim is made",
-     "Estimate badge. We do not claim these figures match the in-game sheet."),
-    ("Provenance only; the model was fitted before update 81.4",
-     "Only says where the data comes from. The model was fitted on player reports from before update 81.4."),
-    ("These tests check the leveling comfort index, which is hidden in v1. None of them supports the verdict, the Reaper band, the compare or the rule check.",
-     "These tests check the leveling estimate shown on a result. Some of them fail and one has too little data, so it stays a Rough guess. None of them supports the relative index, the Reaper range, the what if comparison or the rule check."),
-    ("Rough guess for every engine family until the registry reaches S1",
-     "Rough guess for every kind of build until more checks have been done"),
-    ("V2 and V6 are shown only as rule-check exhibits on arrival and spike levels.",
-     "Two of them, V2 and V6, are used only as examples for the rule check, on arrival and spike levels."),
-]
-
-
-def _numbers(s: str) -> set:
-    return set(re.findall(r"\d+(?:\.\d+)?", s))
-
-
-def scrub(text: str) -> str:
-    for pat, rep in _SCRUB:
-        text = re.sub(pat, rep, text)
-    for quote, rewrite in _COPY_EDITS:
-        if quote in text and _numbers(rewrite) <= _numbers(quote):
-            text = text.replace(quote, rewrite)
-    text = re.sub(r"\{\w+\}", "a number", text)
-    return re.sub(r"\bsrc#[\w-]+", "", text)
-
-
-_PLACEHOLDER_WORDS = {"builder_version": "a version", "date": "a date", "calibrated_on": "a number", "list_link": "the list of rules",
-                      "b": "the first build", "n": "a number", "k": "a number", "m": "a number", "d": "a number", "f": "a number", "u": "a number", "a": "a number",
-                      "t": "a number", "y": "a number", "units": "a number"}
-
-
-def plain_placeholders(text: str) -> str:
-    return re.sub(r"\{(\w+)\}", lambda m: _PLACEHOLDER_WORDS.get(m.group(1), "a number"), text)
-
-
 def _details(summary: str, inner: str) -> str:
     return f"<details><summary>{html.escape(summary)}</summary>{inner}</details>"
-
-
-def _table_html(md_block: str) -> str:
-    return markdown(md_block)
-
-
-def _status(s: str) -> str:
-    if s == "source_missing":
-        return "Not measured yet"
-    t = s.replace("_", " ")
-    return t[:1].upper() + t[1:] + (" yet" if s == "not_run" else "")
-
-
-#: Claims whose sentence is no longer true of the site, still "allowed" in validation/claims.json. The registry says a claim changes only in an
-#: owner-approved commit (field approved_ref), so this script does not flip them: the method page does not print their row until the owner rules.
-#: C-PROVENANCE: "the date we copied its facts" (the build page no longer shows the copy date). C-GROUPS: "builds whose estimated ranges overlap share a
-#: group" (the library has no groups any more).
-STALE_CLAIM_ROWS = frozenset({"C-PROVENANCE", "C-GROUPS"})
 
 
 #: The one sentence every page uses for a wrong number (the legal texts carry the same words in policy/legal/*.md).
 WRONG_NUMBER_HTML = ('To report a wrong number, use the "Something looks wrong?" form on the <a href="/improve">Improve page</a>; '
                      'if you cannot, send a direct message to {{TAKEDOWN_CONTACT}} starting with "Wrong number".')
 
-#: What a claim row says while the claim is off, when "Not shown on this site." would be untrue of the figure it sits next to.
-NOT_USED_NOTE = {"C-SURV": "The sentence about matching in-game sheets is not used. Effective hit points are shown under All the figures on a result, "
-                           "with the Estimate badge and without this sentence."}
-
-
 def method_body(ctx: dict) -> str:
-    claims, val, cat = ctx["claims"], ctx["validation"], ctx["catalogue"]
-    state = claims["state"]
-    st = claims["states"][state]
-    ra, rc, sv = val["rank_agreement"], val["rule_check"], val["survivability_match"]
-    swap = val["swap_record"]
-    cov = ra["band_coverage"]["clean_units"]
-    ov, grp = sv["overall"], sv["groups"]
-    badge_now = claims["band_badge"][state]
-    parts = ['<h1 id="method">Method</h1>']
-    parts.append("<p>How far to trust a result, and what it is based on.</p>")
-
-    # (1) short answer, every figure read from the data
-    untested = [name for name, status in (("The rule check", rc["status"]), ("the compare direction", swap["status"])) if status in ("not_run", "source_missing")]
-    untested_txt = (" and ".join(untested) + (" have" if len(untested) > 1 else " has") + " not been tested yet.") if untested else ""
-    parts.append('<h2 id="verdict">The short answer</h2>')
-    parts.append(f"<p>The Reaper range is a <strong>{html.escape(badge_now)}</strong> today. "
-                 f"The sheet match is {ov['k']} of {ov['m']} rows (hit points, armor class, saves). {html.escape(untested_txt)} "
-                 "Read a figure like this: the badge says how much to trust it, and the word beside it (exact, modelled, estimate or rough) says what it rests on.</p>")
-    parts.append(source("the site's list of allowed claims and the published validation results"))
+    """The text parts of /model that come from the validation data and the policy: the short answer on trust, how to use a result, where the data comes from."""
+    val = ctx["validation"]
+    rc, sv, swap = val["rule_check"], val["survivability_match"], val["swap_record"]
+    cov = val["rank_agreement"]["band_coverage"]
+    ov = sv["overall"]
+    untested = ("not_run", "source_missing")
+    parts = ['<h2 id="verdict">The short answer</h2>']
+    short = ["The Reaper figure is rough: it was checked against very few players.",
+             f"The sheet was compared with character sheets from videos and matched {ov['k']} of {ov['m']} values."]
+    if rc["status"] in untested:
+        short.append("The rule check has not been tested on builds broken on purpose.")
+    if swap["status"] in untested:
+        short.append("Comparing two versions of a build has not been tested against the game.")
+    parts.append("<p>" + " ".join(html.escape(x) for x in short) + "</p>")
+    parts.append(source("the published validation results"))
 
     parts.append('<h2 id="what-it-does">What the tool does and does not do</h2>')
-    parts.append("<p>It reads a .DDOBuild file and answers four questions: how hard the build hits, whether it follows the rules, how it levels and how far it solos in Reaper. "
-                 "It can also compare two builds. How hard it hits is a relative index, placed among the library builds of the same style: the lower, middle or upper third, "
-                 "with the hatched part showing how unsure we are, and never a position number. A style with only two to four library builds is drawn without a verdict, and one with fewer gets no placement. "
-                 "How it levels is an estimate, evidence word rough (letter D): it reads every level as one player alone on Reaper 1, never on Elite or below. "
+    parts.append("<p>It reads a .DDOBuild file and opens it on the workbench, where you change the gear and the conditions, keep versions and compare them. The Overview answers four questions: how hard the build hits, whether it follows the rules, how it levels and how far it solos in Reaper. "
+                 "The workbench writes the damage figure as an Estimated DPS, made to compare versions of one build. In the library and on a shared result, how hard it hits is a relative index, placed among the library builds of the same style: the lower, middle or upper third, "
+                 "with the hatched part showing how unsure we are, and never a position number. A style with only two to four library builds is drawn without a verdict, and one with fewer gets no placement. Tank and healer builds are not rated. "
+                 "How it levels is a rough estimate: it reads every level as one player alone on Reaper 1, never on Elite or below. "
                  "For a kind of build the model was never compared with player reports for, the Reaper answer is a step of the scale (R1 to R3, R4 to R6, R7 or more), not one skull.</p>")
-    parts.append("<p>" + inline(st["caveat"]) + "</p>")
-    parts.append(source("the site's list of allowed claims"))
-
-    parts.append('<h2 id="badges">How to read the badges and words</h2>')
-    parts.append(f"<p>{html.escape(ctx['en']['detail.legend.how'])} The letters stay in the service, in the local tool and in the legend of each result.</p><ul>")
-    for letter in "EMCD":
-        word = claims["badge_map"][letter]
-        parts.append(f"<li><strong>{html.escape(ctx['en'][f'evidence.word.{letter}'])}</strong> = {html.escape(cat[f'evidence.legend.{letter}'])} Badge: {html.escape(word)}.</li>")
-    parts.append("</ul>")
-    small = " This is deliberate: the checks done so far are too small to justify a stronger badge." if badge_now == "rough guess" else ""
-    parts.append(f"<p>The Reaper range badge is {html.escape(badge_now.capitalize())} today, even when its evidence word is estimate (letter C).{small}</p>")
-    parts.append(source("the site's list of allowed claims (badges)"))
 
     parts.append('<h2 id="how-to-export">How to export a build from DDO Builder</h2><ol>'
                  + "".join(f"<li>{html.escape(s)}</li>" for s in export_steps(ctx["policy"]["retention"]["upload_cap_mb"])) + "</ol>")
     parts.append("<p>If a file is refused as unreadable, export it again from DDO Builder and retry. "
-                 "The sample builds on the start page show what a result looks like without a file.</p>")
-    parts.append(source("the upload limit in the site policy"))
+                 "The examples on the start page open on the workbench without a file.</p>")
 
-    # numbers: the single home of every figure
-    parts.append('<h2 id="numbers">Current numbers</h2>')
-    rows = [
-        ("Skull range against player claims", f"{_status(ra['status'])}: {ra['manifest']['primary_units']} clean builds and {ra['manifest']['qualifying_pairs']} qualifying pairs so far; "
-                                              f"it needs {ra['constants']['min_clean_units']} builds and {ra['constants']['min_pairs']} pairs"),
-        ("Range coverage on clean builds", f"{cov['inside_band']} of {cov['units']} inside give or take {ra['band_coverage']['tolerance_skulls']} skulls"),
-        ("Sheet match, HP, AC and saves", f"{ov['k']} of {ov['m']} comparable rows within tolerance"),
-        ("Rule check test on deliberately broken builds", _status(rc["status"])),
-        ("Compare direction (stat swaps)", _status(swap["status"])),
-    ]
-    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Table: Check, Result"><table><thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead><tbody>'
-                 + "".join(f"<tr><td>{html.escape(a)}</td><td>{html.escape(b)}</td></tr>" for a, b in rows) + "</tbody></table></div>")
-    parts.append(f"<p>We compared hit points, armor class and saves with in-game sheets on {ov['m']} rows from player videos. "
-                 f"Only {ov['k']} matched (hit points {grp['hp']['k']} of {grp['hp']['m']}, armor class {grp['ac']['k']} of {grp['ac']['m']}, "
-                 f"saves {grp['saves']['k']} of {grp['saves']['m']}), partly because many of those builds lack their real gear. Read survivability as a rough guide.</p>")
-    parts.append(f"<p>A range of give or take {ra['band_coverage']['tolerance_skulls']} skulls covers most of the 10-skull scale, so holding the author's claim for "
-                 f"{cov['inside_band']} of {cov['units']} clean builds is a weak check.</p>")
-    parts.append(source("the published validation results"))
-
-    # what was checked, per screen (validation.en.md through the scrub layer)
-    parts.append('<h2 id="what-was-checked">What was checked, per screen</h2>')
-    md = (ROOT / "validation/public/validation.en.md").read_text(encoding="utf-8")
-    md = re.sub(r"^## What was tested and what was not, per screen\n", "", md, flags=re.M)
-    md = re.sub(r"^<!--.*?-->\n", "", md, flags=re.M)
-    blocks = re.split(r"(?m)^### ", md)
-    screens = blocks[0]
-    leveling = next((b for b in blocks[1:] if b.startswith("Leveling tests")), "")
-    hidden = [l for l in screens.splitlines() if l.startswith("| Hidden in v1")]
-    screens = "\n".join(l for l in screens.splitlines() if not l.startswith("| Hidden in v1"))
-    parts.append(_details("The per-screen table, one row each", markdown(scrub(screens))))
-    if hidden:
-        parts.append("<p>Not shown on this site: Top Gear, group skull, per-source units, a 25-cell matrix and the build-choice questionnaire "
-                     "(the one that picks builds for you). None of them backs any figure on a result. The questions on the "
-                     '<a href="/improve">Improve</a> page are a different thing: they ask players what they see in game, and they choose no build for you.</p>')
-    parts.append(source("the published validation summary"))
-
-    # (5) FAQ
     parts.append('<h2 id="faq">Questions</h2>')
     privacy = ctx["strings"].get("upload_notice", "")
     faq = [
         ("Why a range and not one number?",
-         f"The Reaper range carries a tolerance of give or take {ra['band_coverage']['tolerance_skulls']} skulls on melee builds, so the tool shows a range."),
-        (f"Why is the Reaper range only {'an' if badge_now[:1].lower() in 'aeiou' else 'a'} {badge_now.capitalize()}?",
-         f"The checks so far are small: the skull range was tested on {ra['manifest']['primary_units']} clean builds and the test needs {ra['constants']['min_clean_units']}. "
-         "A badge improves only when new checks have been done."),
+         f"The Reaper range carries a tolerance of give or take {cov['tolerance_skulls']} skulls on melee builds, so the tool shows a range."),
         ("Where does the placement among library builds come from?",
-         "Every library build is run through the same code that answers an upload, with the same version of the model. If the model has changed since the library was computed, "
+         "Every library build is run through the same code that reads an uploaded file, with the same version of the model. If the model has changed since the library was computed, "
          "the page says how your build compares with our reference build of its style and does not place it."),
         ("What happens to my file?",
          (html.escape(privacy) + " " if privacy else "") + 'Details: <a href="/privacy">Privacy</a>.'),
@@ -597,50 +391,347 @@ def method_body(ctx: dict) -> str:
     for q, a in faq:
         a_html = a if "<a " in a else html.escape(a)
         parts.append(_details(q, f"<p>{a_html}</p>"))
-    parts.append(source("the site's list of allowed claims and the privacy page"))
-
-    # (3)(4) claims registry in a closed details, every row kept
-    parts.append('<h2 id="claims">What the page may claim</h2>')
-    parts.append(f"<p>Right now every Reaper range carries the {html.escape(badge_now.capitalize())} badge. The site uses one fixed list of sentences and badges, "
-                 "and a badge only improves when new checks have been done. Claims marked Not used yet stay off until their evidence exists.</p>")
-    parts.append("<p>The first column is the internal id of each sentence, kept so every row can be traced.</p>")
-    reg = ['<div class="scroll" tabindex="0" role="region" aria-label="Table: Claim, Status, Sentence"><table><thead><tr><th scope="col">Claim id</th><th scope="col">Status</th><th scope="col">Sentence</th></tr></thead><tbody>']
-    for cid, c in claims["claims"].items():
-        if cid in STALE_CLAIM_ROWS:
-            continue
-        if c.get("allowed"):
-            status, text = "May be shown", plain_placeholders(c.get("text") or c.get("text_template") or "")
-        else:
-            status, text = "Not used yet", NOT_USED_NOTE.get(cid, "Not shown on this site.")
-        reg.append(f"<tr><td>{html.escape(cid)}</td><td>{status}</td><td>{html.escape(text)}</td></tr>")
-    reg.append("</tbody></table></div>")
-    parts.append(_details("Every sentence this site may show, one row each", "".join(reg)))
-    if leveling:
-        lev_md = level_scrub("### " + leveling)
-        lev_md = re.sub(r"^### .*\n", "", lev_md, count=1)
-        intro, _, table = lev_md.partition("\n| Check")
-        parts.append("<h3>Leveling tests</h3>")
-        parts.append(markdown(intro.strip()))
-        parts.append(_details("The leveling checks, one row each", markdown("| Check" + table)))
-    parts.append(source("the site's list of allowed claims"))
 
     parts.append('<h2 id="data">Where the data comes from</h2>')
     parts.append("<p>Rules data comes from the data files of DDO Builder by Maetrim. This is a credit, not an endorsement: the author of DDO Builder "
                  'has no part in this project. See <a href="/credits">Credits</a> for the full list.</p>')
-    parts.append("<p>Each result ends with two lines. They say which DDO Builder version and game update the rules data comes from, when it was refreshed, "
-                 "and which game update the Reaper fit is based on. They only say where the data comes from. They do not mean the numbers match in-game sheets.</p>")
-    parts.append(source("the credits page and the site's list of allowed claims"))
+    parts.append("<p>The workbench gives the game update and the date of the data under What these answers rest on, on the Overview tab. "
+                 "They only say where the data comes from. They do not mean the numbers match in-game sheets.</p>")
+    parts.append(source("the credits page"))
 
     parts.append('<h2 id="wrong-number">Report a wrong number</h2>')
-    parts.append(f"<p>If a number does not match the game or your own record: {WRONG_NUMBER_HTML} State the number, the letter next to it, and where you read the in-game value.</p>")
+    parts.append(f"<p>If a number does not match the game or your own record: {WRONG_NUMBER_HTML} State the number, the word next to it, and where you read the in-game value.</p>")
     parts.append(source("the Improve page and the takedown page"))
     # the parts above are already escaped HTML: escape the identity values too (quote=True, a placeholder may land in an attribute)
     return fill_identity("\n".join(parts), {k: html.escape(v, quote=True) for k, v in ctx["values"].items()})
 
 
-def method_page(ctx: dict) -> dict:
-    body = method_body(ctx)
-    return {"method.html": page("Method", "What the numbers on a result are based on, how far they were checked, and what they do not tell you.", body, ctx, "/method")}
+# ---------------------------------------------------------------- How it works (/model): the text parts, written into the shell
+
+#: Formulas of the Estimated DPS walk, in reading order; the others go with Reaper, survival and leveling.
+WALK = ("weapon_hit", "attack_rate", "doublestrike", "weapon_dps", "sneak", "imbue", "spell_cast")
+#: Symbol and step names of the formula file that read badly on a page, and the word shown instead.
+_RENAMED = {("sneak", "gate"): "passes", ("leveling_score", "gate"): "safety", ("leveling_score", "gate_ref"): "safety_full"}
+_STEP_WORDS = {("leveling_score", "gate"): "Survival factor"}
+#: This page has no target picker: its sample figures are all on the training dummy.
+_FROM = {"the situation you picked (the target)": "the target, here the training dummy (Fortification 100, nothing else)"}
+_TOKEN = re.compile(r"[A-Za-z_]\w*|\d+(?:\.\d+)?|\*\*|\S")
+_OPS = {"*": "×", "/": "÷", "**": "^", "-": "−"}
+
+
+def _expr_html(formula: str, expr: str, symbols: dict, outs: set) -> str:
+    out = []
+    for tok in _TOKEN.findall(expr):
+        name = html.escape(_RENAMED.get((formula, tok), tok))
+        if tok in symbols:
+            out.append(f'<a class="sym" href="#s-{formula}-{tok}" data-f="{formula}" data-sym="{tok}">{name}</a>')
+        elif tok in outs:
+            out.append(f'<var class="res" data-res="{tok}">{name}</var>')
+        else:
+            out.append(html.escape(_OPS.get(tok, tok)))
+    text = " ".join(out)
+    return text.replace("( ", "(").replace(" )", ")").replace(" ,", ",").replace("min (", "min(").replace("max (", "max(")
+
+
+def formula_html(f: dict) -> str:
+    key, symbols = f["key"], f["symbols"]
+    outs = {s["out"] for s in f["steps"]}
+    steps = "".join(
+        f'<li data-out="{s["out"]}"><p class="fx-t"><span>{html.escape(_STEP_WORDS.get((key, s["out"]), s["text"]))}</span> <b class="fx-v"></b></p>'
+        f'<p class="fx-e"><var class="res" data-res="{s["out"]}">{html.escape(_RENAMED.get((key, s["out"]), s["out"]))}</var> = {_expr_html(key, s["expr"], symbols, outs)}</p></li>'
+        for s in f["steps"])
+    words = []
+    for name, sym in symbols.items():
+        more = []
+        if sym.get("from"):
+            more.append(f'from {html.escape(_FROM.get(sym["from"], sym["from"]))}')
+        if sym.get("stat"):
+            more.append("a statistic of the build")
+        for field, lead in (("param", "the parameter"), ("depends", "shaped by the parameter")):
+            if sym.get(field):
+                more.append(f'{lead} <a class="link par" href="#parameters" data-param="{html.escape(sym[field])}">{html.escape(sym[field])}</a>')
+        tail = f'<span>, {"; ".join(more)}</span>' if more else ""
+        words.append(f'<div id="s-{key}-{name}"><dt>{html.escape(_RENAMED.get((key, name), name))}</dt><dd>{html.escape(sym["label"])}{tail}</dd></div>')
+    return (f'<article class="fx" id="f-{key}" data-f="{key}"><h3>{html.escape(f["title"])}</h3><p class="fx-about">{html.escape(f["about"])}</p>'
+            f'<ol class="fx-steps">{steps}</ol><p class="fx-then" hidden></p>'
+            f'<details class="fx-key"><summary>What each letter is</summary><dl>{"".join(words)}</dl></details></article>')
+
+
+def _demote(block: str) -> str:
+    """Headings one level down (h2 to h3, h3 to h4), ids kept."""
+    block = re.sub(r"<(/?)h3\b", r"<\1h4", block)
+    return re.sub(r"<(/?)h2\b", r"<\1h3", block)
+
+
+def _legal_text(ctx: dict, stem: str) -> str:
+    """One text of policy/legal as part of the page: its title becomes the anchor, its headings one level down."""
+    src = (ROOT / "policy/legal" / f"{stem}.md").read_text(encoding="utf-8")
+    text = fill_identity(ctx["mod"].render(src, ctx["policy"], ctx["strings"]), ctx["values"])
+    return "<div>" + _demote(re.sub(r'<h1 id="[\w-]+">.*?</h1>\n?', "", markdown(text))) + "</div>"
+
+
+def _checks_data(path: Path) -> str:
+    """web/data/model-checks.json as text and tables, weak results included."""
+    verdicts = {"weak": "Weak", "limited": "Limited", "mixed": "Mixed", "not done": "Not done"}
+    out = []
+    for s in jload(path)["sections"]:
+        out.append(f'<h3 id="check-{html.escape(s["key"])}">{html.escape(s["title"])} <span class="verdict v-{html.escape(s["verdict"].split()[0])}">'
+                   f'{html.escape(verdicts.get(s["verdict"], s["verdict"]))}</span></h3>')
+        out += [f"<p>{html.escape(p)}</p>" for p in s["text"]]
+        for key in ("table", "table2"):
+            t = s.get(key)
+            if not t:
+                continue
+            out.append(f'<div class="scroll" tabindex="0" role="region" aria-label="{html.escape(scroll_label(t["head"]))}"><table><thead><tr>'
+                       + "".join(f'<th scope="col">{html.escape(c)}</th>' for c in t["head"]) + "</tr></thead><tbody>"
+                       + "".join("<tr>" + "".join(f"<td>{html.escape(str(c))}</td>" for c in r) + "</tr>" for r in t["rows"]) + "</tbody></table></div>")
+    return "\n".join(out)
+
+
+def model_blocks(ctx: dict) -> dict:
+    """``{marker: html}`` for web/model.html. The parts that come from web/data (not in the public repository) are left as committed when it is absent."""
+    method = {m.group(1): part.strip() for part in re.split(r'(?=<h2 id=")', method_body(ctx)) if (m := re.match(r'<h2 id="([\w-]+)"', part))}
+    part = lambda *keys: _demote("\n".join(method[k] for k in keys))
+    blocks = {
+        "sources": _legal_text(ctx, "sources") + "\n" + part("data"),
+        "report": part("wrong-number"),
+    }
+    checks = WEB / "data/model-checks.json"
+    if checks.is_file():
+        earlier = _legal_text(ctx, "calibration")
+        blocks["checks"] = "\n".join([
+            _checks_data(checks),
+            '<h3 id="library-and-posts">Library builds and posted parses</h3>',
+            "<details><summary>An earlier comparison, and how to read a build's place in the library</summary>" + earlier + "</details>",
+            '<h3 id="using">Using a result</h3>',
+            _demote(part("verdict", "what-it-does", "how-to-export", "faq")),
+        ])
+    formulas = WEB / "data/model-formulas.json"
+    if formulas.is_file():
+        rows = jload(formulas)["formulas"]
+        order = {k: i for i, k in enumerate(WALK)}
+        blocks["formulas"] = "\n".join(formula_html(f) for f in sorted((f for f in rows if f["key"] in order), key=lambda f: order[f["key"]]))
+        blocks["formulas-other"] = "\n".join(formula_html(f) for f in rows if f["key"] not in order)
+    return blocks
+
+
+def fill_model(text: str, ctx: dict) -> str:
+    for name, block in model_blocks(ctx).items():
+        text = re.sub(rf"(<!-- model:{name} -->\n).*?(<!-- /model:{name} -->)", lambda m, block=block: m.group(1) + block + "\n" + m.group(2), text, flags=re.S)
+    return text
+
+
+# ---------------------------------------------------------------- How it works: the example builds (--examples, needs the engine and its data)
+
+MODEL_DIR = WEB / "src/model"
+EXAMPLES = (("two-hander", "sample-1", "Two-handed barbarian"), ("caster", "sample-3", "Sorcerer"), ("monk", "sample-2", "Handwraps monk"))
+_LEDGER_ROWS = 14
+_SPELL_STAT = {"spell_power.Fire": "spell_power.", "spell_crit.Fire": "spell_crit.", "spell_crit_damage.Fire": "spell_crit_damage."}
+
+
+def _r(x):
+    return round(float(x), 6)
+
+
+def _ledger(stat: dict) -> dict:
+    """One statistic of the workbench document, cut to what the page shows."""
+    rows = sorted(stat["rows"], key=lambda r: ({"counted": 0, "beaten": 1}.get(r["state"], 2), -abs(r.get("points") or 0)))
+    keep = [{k: r[k] for k in ("source", "type", "amount", "points", "state", "by") if r.get(k) not in (None, "")} for r in rows[:_LEDGER_ROWS]]
+    rest = rows[_LEDGER_ROWS:]
+    return {"label": stat["label"], "value": stat["value"], "unit": stat.get("unit", ""), "evidence": stat["evidence"], "steps": stat.get("steps", []),
+            "rows": keep, "more": len(rest), "more_points": _r(sum(r.get("points") or 0 for r in rest if r["state"] == "counted"))}
+
+
+def _steps(formula: dict, values: dict) -> dict:
+    """Every step of a formula of web/data/model-formulas.json, evaluated on ``values`` (our own expressions, as tests/test_model_data.py does)."""
+    env, out = dict(values), {}
+    for step in formula["steps"]:
+        out[step["out"]] = env[step["out"]] = _r(eval(step["expr"], {"__builtins__": {}, "min": min, "max": max}, env))  # noqa: S307
+    return out
+
+
+def _same(what: str, a: float, b: float) -> None:
+    if abs(a - b) > 2e-4 * max(1.0, abs(b)):
+        raise ValueError(f"{what}: the formula gives {a}, the engine {b}. Fix: update the values of web/scripts/build_pages.py examples().")
+
+
+def _bridge(sym: str, value: float, stat: float, values: dict) -> str:
+    """Why a letter's number is not the number of the statistic it opens. Every figure said is checked here."""
+    n = lambda x: f"{x:,.4g}"
+    if sym in ("bonus", "crit_bonus"):
+        _same(f"{sym} bridge", value + values["bd"], stat)
+        where = "added after the multiplier" if sym == "bonus" else "added on a critical hit"
+        return f"{n(stat)} on the sheet = {n(value)} {where} + {n(values['bd'])} counted inside the dice (bd)."
+    if sym == "confirm":
+        _same("confirm bridge", value, 1.0)
+        return f"1 = every threat is confirmed. The training dummy has no Armor Class, so the attack bonus of {n(stat)} does not change it."
+    if sym == "plain_hits":
+        _same("plain_hits bridge", value, 19.0)
+        return (f"19 = every face but the natural 1 hits. The training dummy has no Armor Class, so the attack bonus of {n(stat)} does not change it. "
+                "The threat faces are then taken out of the 19.")
+    if sym == "fort_pass":
+        _same("fort_pass bridge", value, stat / 100)
+        return (f"{n(value)} = {n(stat)} in 100. The training dummy has Fortification 100 and the sheet removes {n(stat)} of it, "
+                f"so {n(stat)} critical threats in 100 get through.")
+    if sym == "resist":
+        _same("resist bridge", value, 1.0)
+        return f"1 = no cast is resisted. The training dummy has no Spell Resistance, so the spell penetration of {n(stat)} does not change it."
+    raise ValueError(f"{sym}: the formula has {value}, the sheet {stat}. Fix: say why in web/scripts/build_pages.py _bridge().")
+
+
+def _example(sample: str, key: str, title: str, formulas: dict) -> tuple:
+    """``(example, run)`` for one synthetic sample build."""
+    from ddoengine import damage
+    from ddoengine.damage import core, weapons
+    from service.bench import bench, conditions, source, state
+    raw = (WEB / "src/samples" / f"{sample}.DDOBuild").read_bytes()
+    request = {"v": 1, "view": "state", "build": {"kind": "example", "id": sample}, "gear": None, "conditions": {}}
+    doc = bench(raw, request)
+    with damage.stance_memo(), damage.rotation_memo():
+        run = state.run(source.load(raw, request["build"]), conditions.normalise({}), None, frozenset())
+    trace, ev = run.trace, run.ev
+    vals, tgt, P = trace["vals"], trace["target"], trace["params"]
+    total = doc["damage"]["total"]
+    _same(f"{sample} total", ev["dps_total"], total["value"])
+    used, element = [], ""
+
+    def use(name, values, **extra):
+        out = _steps(formulas[name], values)
+        used.append({"key": name, "values": {k: (_r(v)) for k, v in values.items()}, "out": out, **extra})
+        return out
+
+    w = trace.get("weapon")
+    if w:
+        m = w["main"]
+        roll = core.hit_rolls(m, tgt["ac"], P, confirm_bonus=float(vals.get("crit_confirm_bonus") or 0), mode={"const": "const", "ac": "ac"}.get(tgt.get("p_hit_mode")))
+        ac = roll["mode"] == "ac"
+        hit = use("weapon_hit", dict(n=m["n"], s=m["s"], bd=m["bd"], W=m["w"], bonus=m["bonus"], crit_bonus=m["bonus"] if m["cb"] is None else m["cb"], power=w["power"],
+                                     phys=w["pct_phys"], seeker=w["seeker"], faces=max(0.0, min(19.0, m["F"])), mult=m["mult"], mult_top=m["m1920"],
+                                     plain_hits=roll["n_nt_hit"] if ac else 19, confirm=roll["p_confirm"] if ac else P["p_confirm"], fort_pass=tgt["p_fort"]))
+        _same(f"{sample} swing", hit["hit"], w["hit"])
+        speed = core._alacrity(vals, P, damage.ENGINES[run.engine]["style"], [])
+        _same(f"{sample} attacks", use("attack_rate", dict(base_rate=w["apm_base"], speed=speed))["apm"], w["apm"])
+        _same(f"{sample} hits", use("doublestrike", dict(rating=float(vals["doublestrike"]), apm=w["apm"], shots=w["shots"]))["hits"], w["hits_min"])
+        dps = use("weapon_dps", dict(hits=w["hits_min"], hit=w["hit"], off_hits=w["hits_off_min"], off_hit=w["hit_off"], kept=w["k_weapon"], chain=w["cycle"], bash=w["bash_dps"]))
+        _same(f"{sample} weapon", dps["dps"], w["weapon_dps"] + w["bash_dps"])
+        if ev["terms"]["sneak"]:
+            sneak = use("sneak", dict(dice=vals["sneak_dice"], die=P["sneak_die"], flat=vals["sneak_damage"], mp=float(vals.get("melee_power") or 0),
+                                      rp=float(vals.get("ranged_power") or 0), active=tgt["sneak_frac"], gate=tgt.get("p_sneak", 1.0),
+                                      kept=tgt["glob"] * tgt["prr_f"] * core._dr_factor(tgt, P, "sneak"), total_hits=w["hits_min"] + w["hits_off_min"],
+                                      chain=w["cycle"], landed=w["p_hit"]))
+            _same(f"{sample} sneak", sneak["dps"], ev["terms"]["sneak"])
+        imbues = vals.get("_imbue_candidates") or []
+        if ev["terms"]["imbue"] and len(imbues) == 1:
+            im = imbues[0]
+            per = use("imbue", dict(n=im["n"], s=im["s"], flat=im.get("b") or 0.0, dice=float(vals.get("imbue_dice") or 0), pct=float(im.get("pct") or 100),
+                                    power=w["power"], weight=float(im.get("weight") or 1.0)))["per_hit"]
+            _same(f"{sample} imbue hit", per, weapons._imbue_hit(im, vals, w["power"]))
+            hits, chain, landed = w["hits_min"] + w["hits_off_min"], w["cycle"], w["p_hit"]
+            _same(f"{sample} imbue", per * hits * chain * landed / 60, ev["terms"]["imbue"])
+            used[-1]["then"] = f"{per:,.2f} per hit × {hits:,.1f} hits a minute × {chain:g} attack chain × {landed:g} of swings land ÷ 60 = {ev['terms']['imbue']:,.0f} a second"
+    else:
+        rows = [r for r in doc["damage"]["rows"] if r["kind"] == "spell"]
+        top = max(rows, key=lambda r: r["value"])
+        element = top["element"]
+        f = {x["label"]: x["value"] for x in top["factors"]}
+        chance, bonus = top["crit_chance"] * 100, (top["crit_mult"] - 2.0) * 100
+        save = next((v for k, v in f.items() if "saving throw" in k), 1.0)
+        world = next((v for k, v in f.items() if "vulnerable" in k), 1.0)
+        out = use("spell_cast", dict(base=f["Base damage per projectile"], hits=f.get("Projectiles per cast", 1.0), sp=f["Spell Power"],
+                                     meta=f.get("Spell Power from metamagics", 0.0), chance=chance, bonus=bonus, fort_pass=1.0, defence=tgt["mrr_f"],
+                                     world=world, debuff=1.0, save=save, touch=1.0, resist=1.0, extra=1.0),
+                  spell=top["name"], then=f"{top['per_use']:,.0f} a cast × {top['per_min']:g} casts a minute ÷ 60 = {top['value']:,.0f} a second")
+        _same(f"{sample} cast", out["damage"], top["per_use"])
+
+    stats = {}
+    for item in used:
+        for name, symbol in formulas[item["key"]]["symbols"].items():
+            stat = symbol.get("stat")
+            if stat and stat in _SPELL_STAT:
+                stat = _SPELL_STAT[stat] + element
+            if stat and stat in doc["stats"] and name in item["values"]:
+                item.setdefault("stats", {})[name] = stat
+                stats[stat] = _ledger(doc["stats"][stat])
+                value, sheet = item["values"][name], stats[stat]["value"]
+                if abs(value - sheet) > 1e-6:
+                    item.setdefault("bridge", {})[name] = _bridge(name, value, sheet, item["values"])
+    other = {}                  # statistics of the survival formulas: no worked example, but each letter still opens its ledger
+    for name in ("chance_to_be_hit", "effective_hp"):
+        for sym, symbol in formulas[name]["symbols"].items():
+            if symbol.get("stat") in doc["stats"]:
+                other.setdefault(name, {})[sym] = symbol["stat"]
+                stats[symbol["stat"]] = _ledger(doc["stats"][symbol["stat"]])
+    build = doc["build"]
+    terms = {k: _r(v) for k, v in ev["terms"].items() if v}
+    slots = doc["gear"]["value"]["slots"]
+    weapon = " and ".join(slots[s]["item"] for s in ("Weapon1", "Weapon2") if (slots.get(s) or {}).get("item"))
+    example = {"key": key, "title": title, "sample": sample, "weapon": weapon, "level": build["level"], "race": build["race"],
+               "classes": " / ".join(f"{c['name']} {c['levels']}" for c in build["classes"]),
+               "dps": {k: total[k] for k in ("value", "lo", "hi", "evidence")}, "terms": terms, "formulas": used, "stats": stats, "other": other,
+               "rows": [{k: r[k] for k in ("name", "kind", "value", "per_min", "per_use", "evidence")} for r in doc["damage"]["rows"]]}
+    _same(f"{sample} terms", sum(terms.values()), total["value"])
+    return example, run
+
+
+def _effects(runs: list) -> dict:
+    """``{parameter: {pct, by}}``: how far the two ends of a parameter's range move the Estimated DPS of each example build, the rest unchanged.
+    The engine's own table of the parameter is changed for one damage evaluation, then put back. Ranges are the engine's (``tools/model_data.py``)."""
+    from ddoengine import actives, damage, procs, timeline
+    from ddoengine.spells import params as spell_params
+    from tools import model_data
+    tables = {"damage": damage.PARAMS, "spells": spell_params.PARAMS, "procs": procs.PARAMS, "timeline": timeline.PARAMS, "actives": actives.DEFAULT_PARAMS}
+
+    def price(run) -> float:
+        sheet, sc, extra = run.priced
+        with damage.stance_memo(), damage.rotation_memo():
+            return damage.evaluate(sheet, run.engine, sc, params=dict(extra), build=run.build)["dps_total"]
+
+    base = {key: price(run) for key, run in runs}
+    out, refused = {}, []
+    for group, rows in model_data._engine_params().items():
+        table = tables.get(group)
+        for name, (_, _, _, ends) in rows.items():
+            if table is None or name not in table or not ends:
+                continue
+            old = table[name]
+            tupled = isinstance(old, tuple) and len(old) == 3 and isinstance(old[1], str)
+            current = old[0] if tupled else old
+            by: dict = {}
+            for end in ends:
+                if end == current:
+                    continue
+                table[name] = (end, old[1], old[2]) if tupled else end
+                try:
+                    for key, run in runs:
+                        pct = (price(run) / base[key] - 1) * 100
+                        if abs(pct) > abs(by.get(key, 0.0)):
+                            by[key] = round(pct, 1)
+                except Exception as exc:  # noqa: BLE001 - a value the engine refuses is reported, the parameter keeps no figure for that end
+                    refused.append(f"{group}.{name} = {end!r}: {type(exc).__name__}")
+                finally:
+                    table[name] = old
+            by = {k: v for k, v in by.items() if abs(v) >= 0.1}
+            if by:
+                out[f"{group}.{name}"] = {"pct": max(abs(v) for v in by.values()), "by": by}
+    if refused:
+        print("not priced: " + "; ".join(refused), file=sys.stderr)
+    return out
+
+
+def write_examples() -> int:
+    """web/src/model/examples.json and effects.json: stored figures of the three example builds, for the How it works page."""
+    sys.path.insert(0, str(ROOT))
+    formulas = {f["key"]: f for f in jload(WEB / "data/model-formulas.json")["formulas"]}
+    built = [(key, *_example(sample, key, title, formulas)) for key, sample, title in EXAMPLES]
+    dump = lambda doc: json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
+    MODEL_DIR.mkdir(exist_ok=True)
+    (MODEL_DIR / "examples.json").write_text(dump({"examples": [e for _, e, _ in built]}), encoding="utf-8")
+    listed = jload(WEB / "data/model-params.json")                            # the parameters the page can show
+    keys = {r["k"] for d in [listed, *(jload(WEB / "data" / n) for n in listed.get("parts", ()))] for r in d["rows"]}
+    effects = {k: v for k, v in _effects([(key, run) for key, _, run in built]).items() if k in keys}
+    (MODEL_DIR / "effects.json").write_text(dump({"effects": effects}), encoding="utf-8")
+    print("wrote web/src/model/examples.json and effects.json")
+    return 0
 
 
 # ---------------------------------------------------------------- headers
@@ -709,14 +800,14 @@ def context(overlay: dict | None = None) -> dict:
     site = {**jload(WEB / "config/site.json"), **(overlay or {})}
     return {
         "mod": policy_module(), "policy": pol, "strings": strings, "site": site, "values": identity_values(site, pol),
-        "en": load_dictionary(), "catalogue": jload(WEB / "src/i18n/catalogue.en.json")["messages"],
-        "claims": jload(ROOT / "validation/claims.json"), "validation": jload(ROOT / "validation/public/validation.json"),
+        "en": load_dictionary(),
+        "validation": jload(ROOT / "validation/public/validation.json"),
     }
 
 
 def not_found_page(ctx: dict) -> dict:
     en = ctx["en"]
-    body = (f'<div class="nf"><p class="cap">{html.escape(en["nf.code"])}</p>'
+    body = (f'<div class="nf">'
             f'<h1>{html.escape(en["nf.title"])}</h1>'
             f'<p class="lead">{html.escape(en["nf.text"])}</p>'
             f'<p><a class="btn btn-primary" href="/">{html.escape(en["nf.back"])}</a></p></div>')
@@ -732,6 +823,7 @@ def not_found_page(ctx: dict) -> dict:
 I18N_TEXT = re.compile(r'(<(\w+)\b[^>]*\sdata-i18n="([\w.]+)"[^>]*>)([^<]*)(</\2>)')
 
 
+HEADER = re.compile(r'<header class="top" data-shell>.*?</header>', re.S)
 FOOT_NAV = re.compile(r'<nav aria-label="Site" data-i18n-aria="nav\.label">.*?</nav>', re.S)
 
 
@@ -745,6 +837,7 @@ def fill_shell(text: str, ctx: dict, path: str = "") -> str:
         return m.group(1) + html.escape(en[key], quote=False) + m.group(5) if key in en else m.group(0)
 
     text = I18N_TEXT.sub(i18n, text)
+    text = HEADER.sub(lambda m: header_html(en, ctx["values"].get("NAME", "{{NAME}}"), path), text)     # one header for every page that asks for it
     text = FOOT_NAV.sub(lambda m: nav_html(en, path, pretty=True), text)      # one footer navigation for every page, from nav_html
     lines = {"privacy-line": "upload_notice", "footer-line": "footer_line"}
     for el_id, key in lines.items():
@@ -780,15 +873,30 @@ def crawl_files(site: dict, paths: list) -> tuple:
     return robots, f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
 
 
+# The pages are written in American English; texts taken from policy/ and from the stored data are respelled in the
+# text between tags only, so that no identifier in an attribute changes (the same words as src/spelling.js).
+_AMERICAN = [(r"\b([Dd])efence", r"\1efense"), (r"\b([Aa])rmour", r"\1rmor"), (r"\b([Cc])olour", r"\1olor"), (r"\b([Nn])eighbour", r"\1eighbor"),
+             (r"\b([Jj])udgement", r"\1udgment"), (r"\b([Mm])odell(ed|ing)", r"\1odel\2"), (r"\b([Ll])icence\b", r"\1icense"), (r"\b([Hh])onoured", r"\1onored")]
+
+
+def american_text(page: str) -> str:
+    parts = re.split(r"(<[^>]*>)", page)
+    for i in range(0, len(parts), 2):
+        for pattern, repl in _AMERICAN:
+            parts[i] = re.sub(pattern, repl, parts[i])
+    return "".join(parts)
+
+
 def render_all(overlay: dict | None = None) -> dict:
     """{relative path under web/: text}"""
     ctx = context(overlay)
     files = {}
     files.update(shell_pages(ctx))
     files.update(legal_pages(ctx))
-    files.update(method_page(ctx))
+    files["model.html"] = fill_model(files["model.html"], ctx)
     files.update(not_found_page(ctx))
     files = {rel: fill_address(text, ctx["site"], rel, page_path(rel)) for rel, text in files.items()}
+    files = {rel: american_text(text) if rel.endswith(".html") else text for rel, text in files.items()}
     files["_headers"] = headers_file(ctx["site"])
     files["robots.txt"], files["sitemap.xml"] = crawl_files(ctx["site"], sorted(page_path(r) for r in files if r.endswith(".html") and r not in UNINDEXED))
     return files
@@ -820,8 +928,10 @@ def main(argv: list[str]) -> int:
         except (ValueError, OSError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2
+    if argv == ["--examples"]:                  # the stored figures of the How it works page; needs the engine (.venv) and web/data
+        return write_examples()
     if set(argv) - {"--check"}:                 # an unknown word must not rewrite the pages
-        print("usage: build_pages.py [--check] | --site FILE --out DIR", file=sys.stderr)
+        print("usage: build_pages.py [--check] | --examples | --site FILE --out DIR", file=sys.stderr)
         return 2
     try:
         files = render_all()

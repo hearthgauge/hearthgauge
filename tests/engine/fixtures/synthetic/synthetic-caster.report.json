@@ -693,7 +693,7 @@
   "status": "proposed",
   "value": "caster"
  },
- "engine_version": "0e344db9e0424edd",
+ "engine_version": "934fd3e7abbb251f",
  "evidence_legend": {
   "C": "Fitted to a few player reports. Read it with the stated tolerance.",
   "D": "Default guess of the model, not checked against in-game sheets.",

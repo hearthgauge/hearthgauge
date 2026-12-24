@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { setup, en } from './helpers.mjs';
 import { textOf, toHTML, walk } from '../../web/src/vdom.js';
-import { TABS, PAGE, restoreState, readState, writeState, queryOf, pageOf, styleAxes, miniNode, buildRow, reaperText, threadRow, documentRow, resultsView, filtersView, tabsView } from '../../web/src/kb.js';
+import { TABS, PAGE, restoreState, readState, writeState, queryOf, pageOf, miniNode, buildRow, reaperText, threadRow, documentRow, resultsView, filtersView, tabsView } from '../../web/src/kb.js';
 import { createIndex, search, facets } from '../../web/src/library_search.js';
+import { placeBuild, thirdsKey } from '../../web/src/placement.js';
 
 setup();
 const blank = { q: '', tab: 'builds', style: '', cls: '', race: '', kind: '', good: '', now: false, sort: '' };
@@ -129,62 +130,64 @@ test('pageOf: the total stays the whole count and the page is cut at the limit',
   assert.equal(pageOf(found, state(), 500).rows.length, 95);
 });
 
-// ---- the rows
-test('styleAxes: placeable styles only, with the ends of their own builds on a log scale', () => {
-  const axes = styleAxes(styles());
-  assert.deepEqual(Object.keys(axes), ['melee-thf']);
-  assert.equal(axes['melee-thf'].n, 6);
-  assert.ok(axes['melee-thf'].min < axes['melee-thf'].max);
-  assert.deepEqual(styleAxes(null), {});
-  assert.deepEqual(styleAxes({ styles: { a: { placeable: true, builds: [{ value: 3 }, { value: 3 }] } } }), {});        // no spread, no axis
-  assert.deepEqual(styleAxes({ styles: { a: { placeable: true, builds: [{ value: 0 }, { value: -1 }] } } }), {});       // zero and negative values are not on a log scale
+test('a filter the tab does not offer is dropped from the address', () => {
+  assert.equal(readState('?tab=threads&race=Warforged&good=reaper').race, '');
+  assert.equal(readState('?tab=threads&race=Warforged&good=reaper').good, '');
+  assert.equal(readState('?tab=documents&style=caster&now=1').style, '');
+  assert.equal(readState('?tab=documents&style=caster&now=1').now, false);
 });
 
-test('miniNode: a build is a mark and a range on its style, in words for screen readers; too few builds says so', () => {
-  const axes = styleAxes(styles());
-  const low = row('l', 'L', { figures: { damage: fig(0.4) } }), high = row('h', 'H', { figures: { damage: fig(4) } }), mid = row('m', 'M', { figures: { damage: fig(1.2) } });
-  assert.match(toHTML(miniNode(low, axes)), /aria-label="Lower part of its style"/);
-  assert.match(toHTML(miniNode(mid, axes)), /aria-label="Middle of its style"/);
-  assert.match(toHTML(miniNode(high, axes)), /aria-label="Upper part of its style"/);
-  assert.match(toHTML(miniNode(mid, axes)), /mini-range[\s\S]*mini-mark/);
-  const x = (r) => +toHTML(miniNode(r, axes)).match(/mini-mark" x1="([\d.]+)"/)[1];
-  assert.ok(x(low) < x(mid) && x(mid) < x(high));
-  for (const r of [low, high]) assert.ok(x(r) >= 2 && x(r) <= 98);
-  const out = row('o', 'O', { figures: { damage: fig(1000) } });             // above its style: clamped, never off the drawing
-  assert.equal(x(out), 98);
-  assert.equal(textOf(miniNode(row('a', 'A', { style: 'bow', figures: { damage: fig(5) } }), axes)), 'too few to compare');
-  assert.equal(textOf(miniNode(row('n', 'N', { figures: undefined }), axes)), '');             // no figures: the style cell says why, this one stays empty
-  assert.equal(textOf(miniNode(row('z', 'Z', { figures: { damage: fig(0) } }), axes)), 'too few to compare');
-  assert.equal(textOf(miniNode(low, {})), 'too few to compare');
+// ---- the rows
+test('miniNode: the third is written next to the mark, the same reading as the build page; too few builds says so', () => {
+  const st = styles();
+  const at = (value) => row('m', 'M', { figures: { engine_version: 'e', damage: fig(value) } });
+  for (const value of [0.4, 1.2, 4, 1.6]) {
+    const p = placeBuild(st, 'melee-thf', fig(value), 'e');
+    assert.equal(textOf(miniNode(at(value), st)), en[thirdsKey(p.thirds)]);
+  }
+  assert.equal(textOf(miniNode(at(0.4), st)), 'Lower third');
+  assert.equal(textOf(miniNode(at(4), st)), 'Upper third');
+  assert.match(toHTML(miniNode(at(1.2), st)), /aria-hidden="true"[\s\S]*mini-range[\s\S]*mini-mark[\s\S]*mini-word/);
+  const x = (value) => +toHTML(miniNode(at(value), st)).match(/mini-mark" x1="([\d.]+)"/)[1];
+  assert.ok(x(0.4) < x(1.2) && x(1.2) < x(4));
+  assert.equal(textOf(miniNode(row('a', 'A', { style: 'bow', figures: { damage: fig(5) } }), st)), 'too few to compare');
+  assert.equal(textOf(miniNode(row('n', 'N', { figures: undefined }), st)), '');             // no figures: the style cell says why, this one stays empty
+  assert.equal(textOf(miniNode(row('z', 'Z', { figures: { damage: fig(0) } }), st)), 'not compared');
+  assert.equal(textOf(miniNode(at(1), null)), 'not compared');
   // No figure at all says why, in words, instead of an empty cell: a build of a style that is not read, a text without a file, a role the model does not score.
-  assert.equal(textOf(miniNode(row('r', 'R', { style: 'bow', figures: {} }), axes)), 'not scored for this role');
-  assert.equal(textOf(miniNode(row('s', 'S', { style: 'bow', figures: { scored: false } }), axes)), 'not scored for this role');
-  assert.equal(textOf(miniNode(row('t', 'T', { style: null, figures: undefined }), axes)), '');
+  assert.equal(textOf(miniNode(row('r', 'R', { style: 'bow', figures: {} }), st)), 'not scored for this role');
+  assert.equal(textOf(miniNode(row('s', 'S', { style: 'bow', figures: { scored: false } }), st)), 'not scored for this role');
+  assert.equal(textOf(miniNode(row('t', 'T', { style: null, figures: undefined }), st)), '');
 });
 
 test('a build row: name as a link to its page, what it is, where it stands, how it levels, how far it solos, when, by whom', () => {
-  const axes = styleAxes(styles());
+  const axes = styles();
   const [, , high] = rows();
   const node = buildRow(high, axes);
   const html = toHTML(node);
   assert.match(html, /<a href="\/build\/00000003" class="nm">High Hitter<\/a>/);
   const t = textOf(node);
-  assert.match(t, /20 Barbarian, Human/);
+  assert.match(t, /Classes20 Barbarian/);
+  assert.match(t, /Human/);
   assert.match(t, /StyleTwo-handed melee/);
   assert.match(t, /LevelingU?\s*90|Leveling90/);
   assert.match(t, /Reaper solobelow R1/);                                 // a skull value under 1 reads "below R1", never R0
   assert.match(t, /WrittenU81\.4/);
   assert.match(t, /AuthorAuthor 00000003/);
+  assert.match(html, /<a class="key" href="\/bench\?build=00000003" aria-label="Open on the workbench: High Hitter">Open on the workbench<\/a>/);
+  assert.match(textOf(buildRow(row('g', 'G', { source_kind: 'gdoc' }), axes)), /a document, no build file$/);
+  assert.doesNotMatch(textOf(buildRow(high, axes, { '00000003': { level: 36 } })), /level 36/i);           // nearly every build: not worth a column
+  assert.match(textOf(buildRow(high, axes, { '00000003': { level: 34 } })), /level 34/);
   assert.doesNotMatch(t, /#\d|rank|\bbest\b|\bscore\b/i);
   assert.match(textOf(buildRow(rows()[1], axes)), /Reaper solo-/);          // no Reaper figure: a dash, not a number
   assert.match(textOf(buildRow(rows()[4], axes)), /Reaper solo-/);
 });
 
 test('a build row with no figures is marked and says so with dashes; an unknown update shows the month it was written, never an invented update', () => {
-  const axes = styleAxes(styles());
+  const axes = styles();
   const bare = buildRow(rows()[0], axes);
   assert.match(toHTML(bare), /class="row row-build row-bare"/);
-  assert.match(textOf(bare), /Written2025-01/);
+  assert.match(textOf(bare), /WrittenJan 2025/);
   assert.doesNotMatch(textOf(bare), /U\d/);
   assert.match(textOf(buildRow(row('q', 'Q', { written_for_update: null, created: '' }), axes)), /Written-/);
   assert.match(textOf(buildRow(row('q', 'Q', { style: undefined, style_label: undefined }), axes)), /Stylenot read yet/);
@@ -208,7 +211,7 @@ test('thread and document rows: our summary and a link; only https is a link, wi
   const thread = { id: 1, title: 'Pally tank', url: 'https://forums.ddo.com/index.php?threads/1/', date: '2026-11-01', kind: 'Build guide', replies: 40, balance: 'before', classes: ['Paladin'], styles: ['tank'], summary: 'A Paladin who holds the line.' };
   const t = toHTML(threadRow(thread, { tank: 'Tank' }));
   assert.match(t, /<a href="https:\/\/forums\.ddo\.com\/index\.php\?threads\/1\/" class="nm" rel="noopener noreferrer nofollow" target="_blank">Pally tank<\/a>/);
-  assert.match(textOf(threadRow(thread, { tank: 'Tank' })), /Build guide2026-1140 repliesbefore Update 81\.4PaladinTank/);
+  assert.match(textOf(threadRow(thread, { tank: 'Tank' })), /Build guideNov 202640 repliesbefore Update 81\.4PaladinTank/);
   assert.match(textOf(threadRow({ ...thread, replies: 1, balance: 'after' }, {})), /1 reply/);
   assert.doesNotMatch(textOf(threadRow({ ...thread, balance: 'after' }, {})), /before Update/);
   for (const url of ['javascript:alert(1)', 'JAVASCRIPT:alert(1)', 'data:text/html,x', 'http://insecure.example/x', '//x.example/y', 'https://a b', 'https://', '', null, undefined, 42, { href: 'https://x' }]) {
@@ -261,12 +264,11 @@ test('a longer list offers the next page, with the number it adds, and nothing w
   assert.equal(clicked, 1);
 });
 
-test('the column heads are hidden from screen readers (each cell carries its own label), only on the build tab', () => {
-  const head = (s) => { const out = []; walk(resultsView({ total: 1, rows: s.tab === 'builds' ? [rows()[0]] : [{ id: 1, title: 't', summary: '' }] }, s), (n) => { if ((n.attrs.class || '').includes('row-hd')) out.push(n); }); return out; };
-  assert.equal(head(state()).length, 1);
-  assert.equal(head(state())[0].attrs['aria-hidden'], 'true');
-  assert.equal(head(state({ tab: 'threads' })).length, 0);
-  assert.match(textOf(head(state())[0]), /BuildStyleDamage in its styleLevelingReaper soloWrittenAuthor/);
+test('the builds are a real table with one head per column, on the build tab only', () => {
+  const tree = (s) => resultsView({ total: 1, rows: s.tab === 'builds' ? [rows()[0]] : [{ id: 1, title: 't', summary: '' }] }, s);
+  const heads = []; walk(tree(state()), (n) => { if (n.tag === 'th' && n.attrs.scope === 'col') heads.push(textOf(n)); });
+  assert.deepEqual(heads, ['Build', 'Author', 'Style', 'Classes', 'Damage in its style', 'Leveling', 'Reaper solo', 'Written', 'Workbench']);
+  assert.doesNotMatch(toHTML(tree(state({ tab: 'threads' }))), /<table/);
   assert.match(toHTML(buildRow(rows()[2], {})), /class="c-l">Damage in its style</);
 });
 
@@ -305,18 +307,18 @@ test('filters report what changed, mark the chosen ones and press the switches',
   assert.match(spelled, /<option value="melee-thf">x<\/option>/);                                  // an alias in the address is a filter, but it is not one of the listed values
 });
 
-test('tabs: three links that keep the filters of the address but not the sort or kind, the current one marked', () => {
+test('tabs: three links; another list keeps the words searched for and no filter, the current one marked', () => {
   const links = [];
   const seen = [];
   const tree = tabsView(state({ q: 'pally', style: 'tank', sort: 'name', kind: 'Gear' }), { builds: 1500, threads: 30 }, (p) => seen.push(p));
   walk(tree, (n) => { if (n.tag === 'a') links.push(n); });
-  assert.deepEqual(links.map((a) => a.attrs.href), ['/kb?q=pally&style=tank', '/kb?tab=threads&q=pally&style=tank', '/kb?tab=documents&q=pally&style=tank']);
+  assert.deepEqual(links.map((a) => a.attrs.href), ['/kb?q=pally&style=tank&kind=Gear&sort=name', '/kb?tab=threads&q=pally', '/kb?tab=documents&q=pally']);
   assert.deepEqual(links.map((a) => a.attrs['aria-current']), ['page', null, null]);
   assert.match(textOf(tree), /Builds 1,500Forum threads 30Documents/);
   let prevented = 0;
   links[1].attrs.onclick({ preventDefault: () => { prevented++; } });
   assert.equal(prevented, 1);
-  assert.deepEqual(seen[0], { tab: 'threads', sort: '', kind: '' });
+  assert.deepEqual(seen[0], { q: 'pally', tab: 'threads', style: '', cls: '', race: '', kind: '', good: '', now: false, sort: '' });
   links[2].attrs.onclick({ metaKey: true, preventDefault: () => { prevented++; } });                 // a new-tab click is left to the browser
   assert.equal(prevented, 1);
   assert.equal(seen.length, 1);
@@ -331,7 +333,7 @@ test('no row, heading or filter of the library shows a position, a rank or a win
   const dict = Object.entries(en).filter(([k]) => k.startsWith('lib.') || k.startsWith('kb.'));
   assert.ok(dict.length > 30);
   for (const [k, v] of dict) assert.doesNotMatch(v, /\b(rank|ranked|ranking|best|top|winner|#\d)\b/i, k);
-  const full = toHTML(resultsView({ total: 6, rows: rows() }, state(), { axes: styleAxes(styles()) }));
+  const full = toHTML(resultsView({ total: 6, rows: rows() }, state(), { styles: styles() }));
   assert.doesNotMatch(full, /\brank|#\d|\bbest\b|tier list/i);
 });
 
@@ -358,12 +360,12 @@ test('tabsView: one link per list with its count, the current one marked, a plai
   const seen = [];
   const tree = tabsView(state({ q: 'pally', style: 'tank', sort: 'newest' }), { builds: 1234, threads: 0, documents: 7 }, (p) => seen.push(p));
   const links = []; walk(tree, (n) => { if (n.tag === 'a') links.push(n); });
-  assert.deepEqual(links.map((a) => a.attrs.href), ['/kb?q=pally&style=tank', '/kb?tab=threads&q=pally&style=tank', '/kb?tab=documents&q=pally&style=tank']);   // search and style stay, sort and kind do not
+  assert.deepEqual(links.map((a) => a.attrs.href), ['/kb?q=pally&style=tank&sort=newest', '/kb?tab=threads&q=pally', '/kb?tab=documents&q=pally']);   // the words searched for stay, no filter does
   assert.deepEqual(links.map((a) => a.attrs['aria-current']), ['page', null, null]);
   assert.equal(textOf(tree), 'Builds 1,234Forum threadsDocuments 7');
   let prevented = 0;
   links[1].attrs.onclick({ preventDefault: () => { prevented++; } });
-  assert.deepEqual(seen, [{ tab: 'threads', sort: '', kind: '' }]);
+  assert.deepEqual(seen, [{ q: 'pally', tab: 'threads', style: '', cls: '', race: '', kind: '', good: '', now: false, sort: '' }]);
   assert.equal(prevented, 1);
   for (const mod of ['metaKey', 'ctrlKey', 'shiftKey']) links[2].attrs.onclick({ [mod]: true, preventDefault: () => { prevented++; } });
   assert.equal(seen.length, 1);                                             // open in a new tab: the browser does it, we do nothing
@@ -424,7 +426,7 @@ test('reaperText: a calibrated role is one skull, any other is a step of the sca
   assert.equal(at(6.5, 'D'), 'R7 or more');
   assert.equal(at(10, 'D'), 'R7 or more');
   assert.doesNotMatch(at(7, 'D'), /^R7$/);                                 // never one skull for a role that was not compared with player reports
-  const axes = styleAxes(styles());
+  const axes = styles();
   assert.match(textOf(buildRow(row('d', 'D', { figures: { scored: true, damage: fig(1), reaper: { value: 5, lo: 5, hi: 5, evidence: 'D' } } }), axes)), /Reaper soloR4 to R6/);
   assert.match(textOf(buildRow(row('c', 'C', { figures: { scored: true, damage: fig(1), reaper: { value: 5, lo: 3, hi: 7, evidence: 'C' } } }), axes)), /Reaper soloR5/);
 });

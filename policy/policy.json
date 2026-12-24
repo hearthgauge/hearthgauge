@@ -35,7 +35,7 @@
   },
   "cookies_verified": false,
   "no_model_training_confirmed": false,
-  "local_storage": ["theme", "labs", "shares", "answers", "current result (this tab only)"],
+  "local_storage": ["theme", "labs", "shares", "answers", "the build you opened and your versions of it (this tab only)"],
   "forbidden_name_terms_file": "tools/naming/forbidden_terms.txt",
   "required_placeholders": ["{{NAME}}", "{{TAKEDOWN_CONTACT}}"],
   "banned_phrases": [

@@ -89,7 +89,7 @@ test('changes: empty, one with players only, one with a source', () => {
   assert.match(out, /30 became 36/);
   assert.match(out, /7 answers, no written source, players only\. Thanks to Bob\./);
   assert.match(out, /1 answer, confirmed by release notes 81\.4\./);
-  assert.match(out, /2 other answer sets/);
+  assert.match(out, /2 other sets of answers/);
 });
 test('every text key used by the page exists, and no key is left over', () => {
   const src = readFileSync(join(web, 'src/improve.js'), 'utf8') + readFileSync(join(web, 'improve.html'), 'utf8');

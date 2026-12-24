@@ -7,3 +7,7 @@
 /build/*  /build  200
 # Player answers. The Corrections page moved into it (2026-12).
 /corrections  /improve  301
+# Method, Calibration and Sources became one page, How it works (2026-12-24). A link with its own fragment keeps it on /method.
+/method       /model          301
+/calibration  /model#checks   301
+/sources      /model#sources  301

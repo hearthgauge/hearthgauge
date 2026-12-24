@@ -150,15 +150,12 @@ class TestReleaseZeroClaims(unittest.TestCase):
 
     def test_the_method_page_skips_the_two_claims_that_are_false_on_the_site(self):
         """C-PROVENANCE ('the date we copied its facts') and C-GROUPS (the library has no groups) are still allowed in the registry, which only the owner changes."""
-        import re
         self.assertTrue(REG["claims"]["C-PROVENANCE"]["allowed"] and REG["claims"]["C-GROUPS"]["allowed"])      # not flipped here
-        text = (ROOT / "web" / "method.html").read_text(encoding="utf-8")
+        text = (ROOT / "web" / "model.html").read_text(encoding="utf-8")
         for cid in ("C-PROVENANCE", "C-GROUPS"):
             self.assertNotIn(cid, text)
-        self.assertNotIn("the date we copied", text)
+        self.assertNotIn("data-claim", text)                            # the registry itself is no longer printed on the page
         self.assertNotIn("share a group", text)
-        rows = re.findall(r"<tr><td>(C-[A-Z-]+)</td>", text)
-        self.assertEqual(rows, [c for c in REG["claims"] if c not in ("C-PROVENANCE", "C-GROUPS")])
 
 
 class TestLintRender(unittest.TestCase):

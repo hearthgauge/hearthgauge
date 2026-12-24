@@ -1,15 +1,18 @@
-/* /build/<id>: a library build on the same sheet as a result. */
+/* /build/<id>: a library build on the same sheet as a shared result. */
 .about{padding:20px;border-bottom:1px solid var(--line)}
 .about:last-child{border-bottom:0}
-.about-text .points+.cap{margin-top:18px}
-.lead-s{margin:0 0 10px;font:400 1.1875rem/1.45 var(--serif);max-width:60ch}
-.points{margin:8px 0 0;padding-left:18px}
-.points li{margin:4px 0;line-height:1.45}
+.about-text .points+.cap{margin-top:16px}
+.lead-s{margin:0 0 10px;font-size:17px;line-height:1.45;max-width:66ch}
+.points{margin:6px 0 0;padding-left:18px}
+.points li{margin:4px 0}
 .build .answers:empty{display:none}
-.build blockquote{margin:10px 0 6px;font:italic 400 1.125rem/1.5 var(--serif);overflow-wrap:anywhere;max-width:60ch}
+.build blockquote{margin:10px 0 6px;font-style:italic;overflow-wrap:anywhere;max-width:66ch;border-left:3px solid var(--ink);padding-left:10px}
 .detail-sheet+.detail-claim{margin-top:20px}
+.gear-list{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gear-list li{background:var(--tape);color:#14181b;border:1px solid #14181b;border-radius:2px;padding:3px 8px;font-size:13.5px;font-weight:600;font-stretch:88%}
 .similar-list{list-style:none;margin:10px 0 0;padding:0}
 .similar-list li{border-top:1px solid var(--hair)}
 .similar-list a{display:block;padding:11px 0;overflow-wrap:anywhere;text-decoration-color:var(--hair)}
 @media (min-width:60rem){.about-text{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 40px}}
 @media (max-width:30rem){.about{padding:16px}}
+.build .kit-note{margin:0;padding:12px 20px 0}

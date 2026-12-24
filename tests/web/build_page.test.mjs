@@ -1,5 +1,7 @@
 // The page of one library build (/build/<id>, web/src/build_page.js): what it is, the same answers as an uploaded build, who it suits, the way to the
 // original (which stays the reference), similar builds. Our summary, a link, a short quote at most, and figures; every third-party string is text.
+import { dayText } from '../../web/src/dates.js';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setup, fixtureKb } from './helpers.mjs';
@@ -40,7 +42,7 @@ test('every fixture build shows its name, author, what it is, the date or update
     assert.ok(text.includes('Two-weapon melee'), id);
     assert.ok(html.includes(`href="${row.source_url}"`), id);
     assert.match(html, new RegExp(`rel="noopener noreferrer nofollow" target="_blank">Open on ${new URL(row.source_url).hostname.replace(/^www\./, '').replace(/\./g, '\\.')}<`));   // the button says where it leads
-    assert.ok(text.includes(row.written_for_update ? 'Written for update ' + row.written_for_update : 'Dated ' + (row.last_touched || row.created)), id);
+    assert.ok(text.includes(row.written_for_update ? 'Written for update ' + row.written_for_update : 'Dated ' + dayText(row.last_touched || row.created)), id);
     assert.doesNotMatch(text, /Copied on|Simulated|Claimed by the author|group/i, id);   // no copy date, no evidence kind words, no groups
   }
 });
@@ -75,7 +77,7 @@ test('the placement drawing is there, one tick per library build, and every figu
   assert.equal((html.match(/class="strip-build"/g) || []).length, 8);
   assert.match(html, /class="ev ev-D"[^>]*>rough</);                         // the words stand for the letters; the letters stay in the API
   assert.match(html, /class="ev ev-C"[^>]*>rough</);                          // the Reaper range: letter C, word rough (its badge is capped)
-  assert.match(html, /class="ev ev-E"[^>]*>exact</);                         // the rules answer
+  assert.doesNotMatch(html, /class="ev ev-E"/);                              // the rules answer says how it was checked, as the desk does
   assert.deepEqual(unlabelled(tree), []);
 });
 
@@ -164,7 +166,7 @@ test('the summary and who it suits come from the file, the strengths and weaknes
 test('a stale or unknown update is not invented: the page says the date it has', () => {
   const unknown = render('66666666', (d) => { d.build.written_for_update = null; d.build.update_unknown = true; });
   assert.doesNotMatch(unknown.text, /Written for update/);
-  assert.match(unknown.text, /Dated 20\d\d-\d\d-\d\d\./);
+  assert.match(unknown.text, /Dated \d{1,2} [A-Z][a-z]+ 20\d\d\./);
   const nothing = render('66666666', (d) => { d.build.written_for_update = null; d.build.last_touched = null; d.build.created = null; });
   assert.doesNotMatch(nothing.text, /Written for update|Dated/);
   assert.match(render('66666666').text, /Written for update/);
@@ -173,7 +175,7 @@ test('a stale or unknown update is not invented: the page says the date it has',
 test('similar builds: up to three links to /build/<id>, with author and date, no figure; with none, no block and no empty line', () => {
   const { html, text } = render('11111111');
   assert.match(html, /href="\/build\/22222222"/);
-  assert.match(text, /Builds like this oneSynthetic Melee Variant, by TestAuthorTwo, 2026-11-12/);
+  assert.match(text, /Builds like this oneSynthetic Melee Variant, by TestAuthorTwo, 12 November 2026/);
   assert.equal((html.match(/href="\/build\/[0-9a-f]{8}"/g) || []).length, 3);
   for (const none of [render('33333333'), render('11111111', null, { rows: [] })]) {
     assert.doesNotMatch(none.text, /Builds like this one|No similar build/);
@@ -236,11 +238,34 @@ test('a page that failed to read the index shows no similar builds and no error'
   assert.doesNotThrow(() => toHTML(renderBuild(v)));
 });
 
-test('the build page has a way to check one\'s own build, next to the way to the original, and none when there is no original', () => {
-  const { html, text } = render('11111111');
-  assert.match(html, /<a class="btn btn-quiet" href="\/">Analyse your own build<\/a>/);
-  assert.ok(html.indexOf('Open on') < html.indexOf('Analyse your own build'));
-  assert.match(text, /Analyse your own build/);
+test('the main action opens the build on the workbench, the original comes next; a build without a file says why', () => {
+  const { html } = render('11111111', (d) => { d.build.source_kind = 'ddobuildhub'; });
+  assert.match(html, /<a class="btn btn-primary" href="\/bench\?build=11111111">Open on the workbench<\/a><a class="btn" href="https:/);
+  const doc = render('11111111', (d) => { d.build.source_kind = 'gdoc'; });
+  assert.doesNotMatch(doc.html, /\/bench/);
+  assert.match(doc.text, /It cannot open on the workbench: a document, no build file\./);
+  assert.match(doc.html, /<a class="btn btn-primary" href="https:/);
   const none = render('11111111', (d) => { d.build.source_url = null; }, { rows: rows().map((r) => ({ ...r, source_url: null })) });
   assert.doesNotMatch(none.html, /href="https:/);
+});
+
+test('the gear of the file is listed by name when we hold it, as text', () => {
+  const { html, text } = render('11111111', null, { facts: { level: 36, items: ['Helm <b>', 'Ring'] } });
+  assert.match(text, /level 36/);
+  assert.match(html, /Gear in the file<\/h2><ul class="gear-list"><li data-plain>Helm &lt;b&gt;<\/li><li data-plain>Ring<\/li>/);
+  assert.doesNotMatch(render('11111111').text, /Gear in the file/);
+});
+
+test('a build rated with a reference kit says so, and the rules verdict is the one of the workbench', () => {
+  const kit = (patch) => (d) => { d.detail = { ...d.detail, gear_source: 'kit', ...patch }; };
+  assert.match(render('11111111', kit({ gear_lines: 14 })).text, /reference kit, not the gear listed here/);
+  assert.match(render('11111111', kit({ gear_lines: null })).text, /reference kit: this entry lists no gear/);
+});
+
+// web/data/ is the site's own data: a public copy has none until it is made
+const noData = !existsSync(new URL('../../web/data/library-builds.json', import.meta.url));
+test('the warnings of a build that opens on the workbench are counted in the verdict', { skip: noData }, () => {
+  const file = (p) => JSON.parse(readFileSync(new URL('../../web/' + p, import.meta.url), 'utf8'));
+  const rules = file('data/library-rules.json').builds;
+  for (const id of Object.keys(file('data/library-builds.json').builds).filter((x) => /^[0-9a-f]{8}$/.test(x))) assert.ok(id in rules, `${id}: run web/scripts/make_library_rules.py`);
 });

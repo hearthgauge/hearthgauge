@@ -154,7 +154,7 @@ class Gate(Flow):
         lim.update(report_per_hour=2, report_per_day=1000, leveling_per_hour=1)
         self.assertEqual(self.report()[0], 200)                                      # charge 1 of 2
         self.assertEqual(self.report(headers=LEV)[0], 200)                           # follow-up: leveling 1 of 1, no report charge
-        s, _h, b = self.report(headers=LEV)                                         # refused by the leveling hour
+        s, _h, b = self.report(build(2), headers=LEV)                               # a build not yet computed: refused by the leveling hour
         self.assertEqual((s, b["error"]["reason"]), (429, "leveling_hour"))
         self.assertEqual(self.report(build(1))[0], 200)                              # charge 2 of 2: the refused request charged no report bucket
 
@@ -199,7 +199,7 @@ class Gate(Flow):
         self.assertNotEqual(self.report(headers=LEV)[0], 200)                        # once per analysis: 1 of 2, a build that always times out does not run forever
         w.behavior = "ok"
         self.assertEqual(self.report(headers=LEV)[0], 200)                           # 2 of 2
-        self.assertEqual(self.report(headers=LEV)[2]["error"]["reason"], "leveling_hour")
+        self.assertEqual(self.report(build(3), headers=LEV)[2]["error"]["reason"], "leveling_hour")
 
     def test_default_inflight_is_two_and_names_its_reason(self):
         self.gw.worker.gate = __import__("threading").Event()

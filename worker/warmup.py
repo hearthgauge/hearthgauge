@@ -3,7 +3,8 @@
 What it does and does not do (measured on the 4-core ARM target, rb4 load, one worker core, other jobs on the machine). The worker has already reported the health fixture
 in its own process (the self-check of ``worker.main``), so data and tables are loaded; what a first job still pays is the first use of each engine path: a caster
 without the option 1.58 s cold, 1.11 s after the warm-up; a melee 1.09 s and a ranged 0.81 s, no gain (noise); with the option no gain either (a caster 12.6 s cold,
-11.1 s warmed; a melee 3.7 s both). The warm-up costs 5 to 6 s of one core and 37 MB (125 to 163 MB). The 20 s that a first caster analysis with the leveling option can
+11.1 s warmed; a melee 3.7 s both). One workbench state is then run per sample (the first state of a
+worker took 2.4 s against 0.3 s for the next one, development machine, 2026-12-24). The reports of the warm-up cost 5 to 6 s of one core and 37 MB (125 to 163 MB). The 20 s that a first caster analysis with the leveling option can
 take is NOT a start-up cost: it is the rotation solver of 36 levels, 10 to 22 s for each new caster build, and it is only faster for the very same input (the public
 sorcerer sample: 21.9 s then 5.9 s in one process, the solver memoises on its inputs). So the plan runs every sample WITHOUT the option (melee, caster, ranged, the
 health fixture), then WITH it for the samples that are not casters (melee, ranged), and leaves the caster with the option out: 20 s of start for nothing a visitor's
@@ -50,9 +51,10 @@ def sample_files(root: str, rel: dict) -> list:
 
 
 def warm_up(root: str, rel: dict, budget_s: float, *, alarm_exc: type, should_stop: Optional[Callable[[], bool]] = None,
-            clear: Optional[Callable[[], None]] = None, now: Callable[[], float] = time.monotonic) -> dict:
+            clear: Optional[Callable[[], None]] = None, between: Optional[Callable[[], float]] = None, now: Callable[[], float] = time.monotonic) -> dict:
     """Run the sample reports; returns ``{"runs": n, "skipped": n, "ms": int, "stopped": "done"|"budget"|"stop"}``.
-    ``alarm_exc`` is the exception the caller's SIGALRM handler raises (the worker's ``JobTimeout``); it must already be installed."""
+    ``alarm_exc`` is the exception the caller's SIGALRM handler raises (the worker's ``JobTimeout``); it must already be installed.
+    ``between`` is called before each run and serves the waiting jobs; the seconds it returns do not count against the budget."""
     import service
     from ddoengine._gc import relaxed_gc
     files = sample_files(root, rel)
@@ -60,9 +62,11 @@ def warm_up(root: str, rel: dict, budget_s: float, *, alarm_exc: type, should_st
     runs, planned, why = 0, len(files), "done"
     roles: dict = {}
 
-    def one(path: str, lev: bool) -> bool:
+    def one(path: str, lev: bool, workbench: bool = False) -> bool:
         """False = stop the warm-up (budget or stop request)."""
-        nonlocal runs, why
+        nonlocal runs, why, t0
+        if between is not None:
+            t0 += between()
         left = budget_s - (now() - t0)
         if should_stop is not None and should_stop():
             why = "stop"
@@ -79,11 +83,15 @@ def warm_up(root: str, rel: dict, budget_s: float, *, alarm_exc: type, should_st
             signal.setitimer(signal.ITIMER_REAL, left)
             try:
                 with relaxed_gc():
-                    rep = service.report(raw, leveling=lev)
+                    if workbench:
+                        from service.bench import bench
+                        rep = bench(raw, {"v": 1, "view": "state", "build": {"kind": "file"}})
+                    else:
+                        rep = service.report(raw, leveling=lev)
             finally:
                 signal.setitimer(signal.ITIMER_REAL, 0)
             runs += 1
-            if not lev:
+            if not lev and not workbench:
                 roles[path] = ((rep.get("role") or {}).get("value"))
         except alarm_exc:
             why = "budget"
@@ -100,8 +108,10 @@ def warm_up(root: str, rel: dict, budget_s: float, *, alarm_exc: type, should_st
             break
     else:
         lev_files = [p for p in files if roles.get(p) in ("melee", "ranged") and os.path.basename(p) != "fixture.DDOBuild"]
-        planned += len(lev_files)
-        for path in lev_files:
-            if not one(path, True):
+        # the workbench has its own code paths (gear view, explanations): one state per sample, before the longer leveling runs
+        bench_files = [p for p in files if os.path.basename(p) != "fixture.DDOBuild"]
+        planned += len(bench_files) + len(lev_files)
+        for path, lev, workbench in [(p, False, True) for p in bench_files] + [(p, True, False) for p in lev_files]:
+            if not one(path, lev, workbench):
                 break
     return {"runs": runs, "skipped": planned - runs, "ms": int((now() - t0) * 1000), "stopped": why}

@@ -1,18 +1,22 @@
 // Library (/kb, shell kb.html): the community builds, forum threads and documents we know, searchable in the browser.
 //   - three lists, one search box, filters that fit the list; the address holds the whole state, so a search can be bookmarked and shared;
-//   - a build row says what it is, where it stands among builds of its style (with the interval), how it levels and how far it solos: no position
-//     number, no "best"; sorting by damage is offered only inside one style, because an index means nothing across styles;
+//   - the builds are a table made for choosing one: what it is, where its damage stands among builds of its style (with the interval), how it levels,
+//     how far it solos, and "Open on the workbench" for those whose file we hold (else why not): no position number, no "best"; sorting by damage is
+//     offered only inside one style, because an index means nothing across styles;
 //   - a thread or a document is our own short summary and a link: the text stays on its site;
 //   - every string of the data is set as a text node by the vdom, never as markup, and only https links are followed.
 import { bootChrome } from './chrome.js';
 import { t } from './i18n.js';
 import { h, toDOM } from './vdom.js';
+import { dayText, monthText } from './dates.js';
 import { getKbIndex, getKbMeta, getKbStyles, getKbThreads, getKbDocuments } from './api.js';
 import { createIndex, search, facets } from './library_search.js';
-import { bandText, coarse } from './verdict.js';
+import { bandText, coarse } from './bands.js';
+import { miniNode, canOpen, benchHref, whyNot, loadFacts, dataDate } from './library_row.js';
 
 export const TABS = ['builds', 'threads', 'documents'];
 export const PAGE = 40;
+const FIRST = 12;              // rows drawn at once on a first visit; the others follow when the browser is free
 const SORTS = { builds: ['relevance', 'newest', 'leveling', 'reaper', 'damage', 'name'], threads: ['relevance', 'newest', 'replies'], documents: ['relevance', 'name'] };
 const safeHttps = (u) => (typeof u === 'string' && /^https:\/\/[^\s]+$/.test(u) ? u : '');
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -23,7 +27,11 @@ export function readState(qs) {
   const get = (k) => (p.get(k) || '').slice(0, 120).trim();
   const tab = TABS.includes(get('tab')) ? get('tab') : 'builds';
   const sort = SORTS[tab].includes(get('sort')) ? get('sort') : '';
-  return { q: get('q'), tab, style: get('style'), cls: get('class'), race: get('race'), kind: get('kind'), good: ['leveling', 'reaper'].includes(get('good')) ? get('good') : '', now: get('now') === '1', sort };
+  // a filter the tab does not offer is dropped: nothing narrows a list without showing it
+  const only = (tabs, v, off = '') => (tabs.includes(tab) ? v : off);
+  const listed = ['builds', 'threads'];
+  return { q: get('q'), tab, style: only(listed, get('style')), cls: only(listed, get('class')), race: only(['builds'], get('race')), kind: only(['threads'], get('kind')),
+    good: only(['builds'], ['leveling', 'reaper'].includes(get('good')) ? get('good') : ''), now: only(listed, get('now') === '1', false), sort };
 }
 export function writeState(s) {
   const p = new URLSearchParams();
@@ -54,48 +62,41 @@ export function restoreState(qs, saved) {
 }
 
 // ---- rows
-// The axis of each style, shared by every row of that style: the ends of its own library builds on a logarithmic scale.
-export function styleAxes(styles) {
-  const out = {};
-  for (const [key, s] of Object.entries((styles && styles.styles) || {})) {
-    if (!s.placeable) continue;
-    const v = s.builds.flatMap((b) => [b.lo ?? b.value, b.value, b.hi ?? b.value]).filter((x) => x > 0).map(Math.log);
-    if (v.length && Math.max(...v) > Math.min(...v)) out[key] = { min: Math.min(...v), max: Math.max(...v), n: s.builds.length };
-  }
-  return out;
-}
-export function miniNode(row, axes) {
-  const d = row.figures && row.figures.damage;
-  const a = axes[row.style];
-  if (!d || !a || !(d.value > 0)) return h('span', { class: 'mini mini-none' }, d ? t('lib.few') : row.style && row.figures ? t('lib.why.role') : '');
-  const at = (x) => Math.min(98, Math.max(2, 2 + 96 * (Math.log(x) - a.min) / (a.max - a.min)));
-  const lo = at(d.lo || d.value), hi = at(d.hi || d.value), x = at(d.value);
-  const third = ['lower', 'middle', 'upper'][Math.min(2, Math.floor((x - 2) / 32))];
-  return h('span', { class: 'mini' }, h('svg', { viewBox: '0 0 100 20', preserveAspectRatio: 'none', role: 'img', 'aria-label': t('lib.mini.' + third) },
-    h('rect', { class: 'mini-range', x: lo.toFixed(1), width: Math.max(1, hi - lo).toFixed(1), y: 8, height: 12 }),
-    h('line', { class: 'mini-mark', x1: x.toFixed(1), x2: x.toFixed(1), y1: 1, y2: 20 })));
-}
+export { miniNode };
 
 // Same words as the result: a skull when the role is calibrated, a step of the scale when it is not.
 export function reaperText(r) { return r.value < 1 ? t('lib.below') : bandText(r.evidence === 'C' ? { mode: 'one', lo: r.value, hi: r.value, value: r.value } : { mode: 'around', ...coarse(r.value), value: r.value }); }
 
-const cell = (cls, label, ...kids) => h('span', { class: 'c ' + cls }, h('span', { class: 'c-l' }, label), kids);
-export function buildRow(row, axes) {
+const COLS = ['build', 'author', 'style', 'classes', 'hit', 'level', 'reaper', 'update', 'open'];
+const cell = (cls, key, ...kids) => h('td', { class: 'c ' + cls, role: 'cell' }, h('span', { class: 'c-l' }, t('lib.col.' + key)), kids);
+export function buildRow(row, styles, facts = {}) {
   const f = row.figures || {};
-  return h('li', { class: 'row row-build' + (f.damage ? '' : ' row-bare'), 'data-id': row.id },
-    h('div', { class: 'c-name' }, h('a', { href: '/build/' + encodeURIComponent(row.id), class: 'nm' }, row.name),
-      h('span', { class: 'sub' }, [row.split, row.race].filter(Boolean).join(', ')),
+  const known = facts[row.id] || {};
+  return h('tr', { class: 'row row-build' + (f.damage ? '' : ' row-bare'), role: 'row', 'data-id': row.id },
+    h('th', { class: 'c-name', scope: 'row', role: 'rowheader' }, h('a', { href: '/build/' + encodeURIComponent(row.id), class: 'nm' }, row.name),
+      h('span', { class: 'sub' }, row.race),
       row.summary ? h('span', { class: 'sub sum' }, row.summary) : null),
-    cell('c-style', t('lib.col.style'), row.style_label || t(row.source_kind === 'ddobuildhub' ? 'lib.why.unread' : 'lib.why.text')),
-    cell('c-hit', t('lib.col.hit'), miniNode(row, axes)),
-    cell('c-num', t('lib.col.level'), f.leveling ? String(Math.round(f.leveling.value)) : '-'),
-    cell('c-num' + (f.reaper && f.reaper.value < 1 ? ' c-soft' : ''), t('lib.col.reaper'), f.reaper ? reaperText(f.reaper) : '-'),
-    cell('c-up', t('lib.col.update'), row.written_for_update ? 'U' + row.written_for_update : (row.created || '').slice(0, 7) || '-'),
-    cell('c-by', t('lib.col.author'), row.author));
+    cell('c-by', 'author', row.author),
+    cell('c-style', 'style', row.style_label || t(row.source_kind === 'ddobuildhub' ? 'lib.why.unread' : 'lib.why.text')),
+    // nearly every build is level 36: a level is written only where the file stops earlier
+    cell('c-cls', 'classes', row.split, known.level && known.level !== 36 ? h('span', { class: 'sub' }, t('start.level', { n: known.level })) : null),
+    cell('c-hit', 'hit', miniNode(row, styles)),
+    cell('c-num', 'level', f.leveling ? String(Math.round(f.leveling.value)) : '-'),
+    cell('c-num c-reaper' + (f.reaper && f.reaper.value < 1 ? ' c-soft' : ''), 'reaper', f.reaper ? reaperText(f.reaper) : '-'),
+    cell('c-up', 'update', row.written_for_update ? 'U' + row.written_for_update : monthText(row.created) || '-'),
+    h('td', { class: 'c c-open', role: 'cell' }, canOpen(row)
+      ? h('a', { class: 'key', href: benchHref(row), 'aria-label': t('lib.open.name', { name: row.name }) }, t('lib.open'))
+      : h('span', { class: 'why' }, whyNot(row))));
+}
+export function buildTable(rows, styles, facts) {
+  return h('table', { class: 'lib-table', role: 'table' },
+    h('caption', { class: 'visually-hidden' }, t('lib.caption')),
+    h('thead', { role: 'rowgroup' }, h('tr', { role: 'row' }, COLS.map((k) => h('th', { scope: 'col', role: 'columnheader', class: 'h-' + k }, t('lib.col.' + k))))),
+    h('tbody', { class: 'list', role: 'rowgroup' }, rows.map((r) => buildRow(r, styles, facts))));
 }
 export function threadRow(row, labels = {}) {
   const url = safeHttps(row.url);
-  const facts = [row.kind, (row.date || '').slice(0, 7), Number.isInteger(row.replies) ? t(row.replies === 1 ? 'lib.reply' : 'lib.replies', { n: row.replies }) : '', row.balance === 'before' ? t('lib.before') : ''];
+  const facts = [row.kind, monthText(row.date), Number.isInteger(row.replies) ? t(row.replies === 1 ? 'lib.reply' : 'lib.replies', { n: row.replies }) : '', row.balance === 'before' ? t('lib.before') : ''];
   return h('li', { class: 'row row-text' },
     h('p', { class: 'nm-line' }, url ? h('a', { href: url, class: 'nm', rel: 'noopener noreferrer nofollow', target: '_blank' }, row.title) : h('span', { class: 'nm' }, row.title)),
     h('p', { class: 'sum' }, row.summary || ''),
@@ -109,15 +110,15 @@ export function documentRow(row) {
     h('p', { class: 'facts' }, [row.updated, ...(row.covers || [])].filter(Boolean).map((x) => h('span', null, x))));
 }
 
-export function resultsView(found, s, { axes = {}, labels = {}, onMore = null, onClear = null } = {}) {
+export function resultsView(found, s, { styles = null, labels = {}, facts = {}, onMore = null, onClear = null, first = Infinity } = {}) {
   if (!found.total) return h('div', { class: 'none' }, h('p', { class: 'answer answer-s', role: 'status' }, t('lib.none')), h('p', { class: 'say' }, t('lib.none.help')),
     h('p', null, h('button', { type: 'button', class: 'btn', onclick: onClear }, t('lib.clear'))));
   const word = found.total === 1 ? 'lib.count.one.' : 'lib.count.many.';
-  const row = s.tab === 'builds' ? (r) => buildRow(r, axes) : s.tab === 'threads' ? (r) => threadRow(r, labels) : documentRow;
+  const row = s.tab === 'threads' ? (r) => threadRow(r, labels) : documentRow;
   return h('div', null,
     h('p', { class: 'count', role: 'status' }, t(word + s.tab, { n: found.total.toLocaleString('en-US') })),
-    s.tab === 'builds' ? h('div', { class: 'row row-build row-hd', 'aria-hidden': 'true' }, ['build', 'style', 'hit', 'level', 'reaper', 'update', 'author'].map((k) => h('span', null, t('lib.col.' + k)))) : null,
-    h('ul', { class: 'list' }, found.rows.map(row)),
+    s.tab === 'builds' ? h('p', { class: 'lib-key' }, t('lib.key')) : null,
+    s.tab === 'builds' ? buildTable(found.rows.slice(0, first), styles, facts) : h('ul', { class: 'list' }, found.rows.map(row)),
     found.rows.length < found.total ? h('p', { class: 'center' }, h('button', { type: 'button', class: 'btn', onclick: onMore }, t('lib.more', { n: Math.min(PAGE, found.total - found.rows.length) }))) : null);
 }
 
@@ -137,12 +138,24 @@ export function filtersView(s, opts, onChange) {
     h('label', { class: 'pick pick-sort' }, h('span', null, t('lib.sort')), h('select', { name: 'sort', onchange: (e) => onChange({ sort: e.target.value }) },
       sorts.map((k) => h('option', { value: k, selected: s.sort ? s.sort === k : k === (s.q ? 'relevance' : s.tab === 'documents' ? 'name' : s.tab === 'builds' && s.good ? s.good : 'newest') }, t('lib.sort.' + k)))))));
 }
+// Going to another list keeps the words searched for and nothing else.
+const otherTab = (s, tab) => (tab === s.tab ? s : { q: s.q, tab, style: '', cls: '', race: '', kind: '', good: '', now: false, sort: '' });
 export function tabsView(s, counts, onChange) {
-  return h('nav', { class: 'tabs', 'aria-label': t('lib.tabs') }, TABS.map((k) => h('a', { href: '/kb' + writeState({ ...s, tab: k, sort: '', kind: '' }), 'aria-current': s.tab === k ? 'page' : null,
-    onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onChange({ tab: k, sort: '', kind: '' }); } }, t('lib.tab.' + k), counts[k] ? h('span', null, ' ' + counts[k].toLocaleString('en-US')) : null)));
+  return h('nav', { class: 'tabs', 'aria-label': t('lib.tabs') }, TABS.map((k) => h('a', { href: '/kb' + writeState(otherTab(s, k)), 'aria-current': s.tab === k ? 'page' : null,
+    onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onChange(otherTab(s, k)); } }, t('lib.tab.' + k), counts[k] ? h('span', null, ' ' + counts[k].toLocaleString('en-US')) : null)));
 }
 
 // ---- page
+// The rows below the first screen, a few at a time, so that the page answers while they are drawn.
+function later(body, rows, node) {
+  const step = () => {
+    if (!body || !body.isConnected) return;
+    body.append(...rows.splice(0, FIRST).map(node));
+    if (rows.length) setTimeout(step, 0);
+  };
+  setTimeout(step, 0);
+}
+
 async function main() {
   const $ = (id) => document.getElementById(id);
   const boot = await bootChrome();
@@ -152,7 +165,11 @@ async function main() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let limit = before.limit;
   const lists = {};                                                    // tab -> {index, opts}
-  let styles = null, axes = {};
+  let styles = null;
+  const facts = loadFacts();
+  const meta = getKbMeta(base).catch(() => null);
+  let firstVisit = true;
+  let known = {};
   const counts = {};
   const mount = (id, node) => $(id).replaceChildren(toDOM(node));
   const fail = () => { $('status').textContent = ''; $('error-message').textContent = t('kb.error'); $('error').hidden = false; };
@@ -162,7 +179,7 @@ async function main() {
     if (lists[tab]) return lists[tab];
     if (tab === 'builds') {
       const [doc, st] = await Promise.all([getKbIndex(base), getKbStyles(base).catch(() => null)]);
-      styles = st; axes = styleAxes(st);
+      styles = st;
       const th = (st && st.thresholds) || {};
       const index = createIndex(doc.builds, { kind: 'builds', thresholds: { ...(th.leveling ? { leveling: th.leveling.min } : {}), ...(th.reaper ? { reaper: th.reaper.min } : {}) } });
       const label = {}; for (const r of doc.builds) if (r.style) label[r.style] = r.style_label;
@@ -179,7 +196,7 @@ async function main() {
   async function draw(what = 'all') {
     let L;
     if (!lists[s.tab]) $('status').textContent = t('kb.loading');
-    try { L = await load(s.tab); } catch (e) { return fail(); }
+    try { [L, known] = await Promise.all([load(s.tab), facts]); } catch (e) { return fail(); }
     $('status').textContent = '';
     const found = pageOf(search(L.index, queryOf(s, (L.opts.kinds || []).map((k) => k.value))), s, limit);
     if (what !== 'list') {
@@ -192,7 +209,10 @@ async function main() {
       const again = focus ? $('lib-filters').querySelector(`[name="${CSS.escape(focus)}"]`) : label ? [...$('lib-filters').querySelectorAll('.chip')].find((c) => c.textContent === label) : null;
       if (again) again.focus();
     }
-    mount('lib-list', resultsView(found, s, { axes, labels: L.labels, onClear: () => { input.value = ''; set({ q: '', style: '', cls: '', race: '', kind: '', good: '', now: false }).then(() => input.focus()); }, onMore: () => { const from = limit; limit += PAGE; draw('list').then(() => { const row = $('lib-list').querySelectorAll('.list > li')[from]; const a = row && row.querySelector('a'); if (a) a.focus(); }); } }));
+    const first = firstVisit && !before.y && s.tab === 'builds' ? FIRST : Infinity;
+    firstVisit = false;
+    mount('lib-list', resultsView(found, s, { styles, facts: known, labels: L.labels, first, onClear: () => { input.value = ''; set({ q: '', style: '', cls: '', race: '', kind: '', good: '', now: false }).then(() => input.focus()); }, onMore: () => { const from = limit; limit += PAGE; draw('list').then(() => { const row = $('lib-list').querySelectorAll('.list > li, .list > tr')[from]; const a = row && row.querySelector('a'); if (a) a.focus(); }); } }));
+    if (found.rows.length > first) later($('lib-list').querySelector('tbody'), found.rows.slice(first), (r) => toDOM(buildRow(r, styles, known)));
   }
   const keep = () => history.replaceState({ limit, y: Math.round(scrollY) }, '', '/kb' + writeState(s));
   // A new tab is a new step for Back; a filter or a letter typed changes the step it is on.
@@ -215,8 +235,10 @@ async function main() {
   input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => set({ q: input.value.slice(0, 120).trim() }), 60); });
   $('lib-form').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); set({ q: input.value.slice(0, 120).trim() }); });
   await draw();
+  meta.then((d) => dataDate($('data-date'), d));
   if (before.y) scrollTo(0, before.y);
-  const c = await getKbMeta(base).then((m) => (m && m.counts) || {}).catch(() => ({}));       // the other tabs say how much they hold before they load
+  const m = await meta;
+  const c = (m && m.counts) || {};                                    // the other tabs say how much they hold before they load
   for (const tab of TABS) if (!counts[tab] && Number.isInteger(c[tab])) counts[tab] = c[tab];
   mount('lib-tabs', tabsView(s, counts, set));
 }

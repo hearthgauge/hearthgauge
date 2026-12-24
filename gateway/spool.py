@@ -2,8 +2,8 @@
 
 Layout under the spool root: ``tmp/ queue/ work/<worker id>/ out/``.
 
-* Job file ``queue/<19-digit ns timestamp>-<job id>.job`` (``...-<job id>.lvl.job`` for the leveling lane: the lane is readable from the name, so a
-  worker decides without opening the file): one JSON header line, ``\\n``, then the raw body bytes.
+* Job file ``queue/<19-digit ns timestamp>-<job id>.job`` (``.lvl.job`` for the leveling lane, ``.bch.job`` for a workbench state, ``.rnk.job``
+  for a workbench rank: the lane is readable from the name, so a worker decides without opening the file): one JSON header line, ``\\n``, then the raw body bytes.
   Written in ``tmp/`` with ``O_CREAT|O_EXCL`` mode 0660, then ``rename`` into ``queue/`` (atomic on one filesystem).
 * A worker claims a job with ``os.rename(queue/X, work/<id>/X)``, reads it, and EMPTIES the file at once (the build bytes leave the disk;
   the empty file stays as the "running" marker the gateway looks for until the result exists).
@@ -13,6 +13,7 @@ Nothing here logs or keeps job bodies.
 from __future__ import annotations
 
 import base64
+import fcntl
 import json
 import os
 import re
@@ -22,10 +23,19 @@ import contextlib
 
 SUBDIRS = ("tmp", "queue", "work", "out")
 HEADER_MAX = 4096
-KINDS = ("report", "compare", "health")
+KINDS = ("report", "compare", "health", "bench")
 JOB_RE = re.compile(r"^j_[a-z2-7]{26}$")
-NAME_RE = re.compile(r"^(\d{19})-(j_[a-z2-7]{26})(\.lvl)?\.job$")      # group 3 = the leveling lane (a long job), see ``Spool.claim``
-LANES = ("fast", "leveling")
+NAME_RE = re.compile(r"^(\d{19})-(j_[a-z2-7]{26})(\.lvl|\.bch|\.rnk)?\.job$")      # group 3 = the lane, see ``Spool.claim``
+LANE_SUFFIX = {"fast": "", "leveling": ".lvl", "bench": ".bch", "rank": ".rnk"}
+LANES = tuple(LANE_SUFFIX)
+SLOW_SUFFIXES = (".lvl", ".rnk")    # long jobs (4 to 30 s)
+BENCH_SUFFIXES = (".bch", ".rnk")   # workbench jobs
+PLAIN_PATIENCE_S = 5.0     # workbench states go first, except before a job that has already waited this long
+RANK_PATIENCE_S = 5.0      # a rank that has waited this long keeps the free worker from starting a younger leveling job
+#: a rank stops itself on a CPU budget (17 s), so on a loaded machine its wall time is longer than a report's: the worker's alarm and
+#: the gateway's wall limit of the rank lane are this many times the usual ones
+RANK_WALL_FACTOR = 2.0
+LOCK_FILE = ".claim.lock"  # at the spool root: two workers cannot both decide to start a long job
 ALIVE_MAX_S = 10.0         # a work directory whose heartbeat is older than this is a dead worker: its marker does not count as a running job
 STALE_S = 120
 ORPHAN_OUT_S = 300
@@ -109,7 +119,7 @@ class Spool:
             raise SpoolError("job header larger than 4 KB")
         if lane not in LANES:
             raise SpoolError(f"unknown lane {lane!r}")
-        name = f"{time.time_ns():019d}-{job}{'.lvl' if lane == 'leveling' else ''}.job"
+        name = f"{time.time_ns():019d}-{job}{LANE_SUFFIX[lane]}.job"
         tmp_path = os.path.join(self.tmp, name)
         fd = os.open(tmp_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o660)
         try:
@@ -132,12 +142,23 @@ class Spool:
             return 0
 
     def queued_jobs(self) -> list:
-        """Job ids in the queue, oldest first (position = index)."""
+        """Job ids in the queue, in the order they are taken (position = index)."""
         try:
-            names = sorted(e.name for e in os.scandir(self.queue))
+            names = self._claim_order(e.name for e in os.scandir(self.queue))
         except FileNotFoundError:
             return []
         return [m.group(2) for m in map(NAME_RE.match, names) if m]
+
+    @staticmethod
+    def _claim_order(names) -> list:
+        """Oldest first, with the workbench states ahead of every job that has waited less than ``PLAIN_PATIENCE_S``."""
+        names = sorted(n for n in names if NAME_RE.match(n))
+        states = [n for n in names if NAME_RE.match(n).group(3) == ".bch"]
+        if not states:
+            return names
+        limit = time.time_ns() - int(PLAIN_PATIENCE_S * 1e9)
+        rest = [n for n in names if NAME_RE.match(n).group(3) != ".bch"]
+        return [n for n in rest if int(n[:19]) < limit] + states + [n for n in rest if int(n[:19]) >= limit]
 
     def running_jobs(self) -> set:
         """Jobs whose file left ``queue/`` and sits in a worker's ``work/<id>/`` and has no result yet."""
@@ -250,7 +271,11 @@ class Spool:
             pass
 
     def _leveling_running_elsewhere(self, worker_id: str) -> bool:
-        """True when another LIVE worker holds a leveling job (its work marker keeps the ``.lvl`` name until the result is written)."""
+        """True when another LIVE worker holds a long job, leveling or rank (its work marker keeps the lane in its name until the result is written)."""
+        return self._running_elsewhere(worker_id, SLOW_SUFFIXES)
+
+    def _running_elsewhere(self, worker_id: str, suffixes: tuple) -> bool:
+        """True when another live worker holds a job of one of these lanes."""
         now = time.time()
         try:
             for w in list(os.scandir(self.work)):
@@ -259,7 +284,7 @@ class Spool:
                 try:
                     if now - os.stat(os.path.join(w.path, ALIVE_FILE)).st_mtime > ALIVE_MAX_S:
                         continue
-                    if any((m := NAME_RE.match(n)) and m.group(3) for n in os.listdir(w.path)):
+                    if any((m := NAME_RE.match(n)) and m.group(3) in suffixes for n in os.listdir(w.path)):
                         return True
                 except OSError:
                     continue
@@ -269,46 +294,68 @@ class Spool:
 
     def _plain_waiting(self) -> bool:
         try:
-            return any((m := NAME_RE.match(n)) and not m.group(3) for n in os.listdir(self.queue))
+            return any((m := NAME_RE.match(n)) and m.group(3) not in SLOW_SUFFIXES for n in os.listdir(self.queue))
         except FileNotFoundError:
             return False
 
-    def claim(self, worker_id: str) -> Optional[Claimed]:
-        """Claim the oldest job. ``FileNotFoundError`` on the rename means another worker won: try the next one.
+    def _report_waiting(self) -> bool:
+        """An upload, comparison or health job is queued (the plain lane, which every worker may take)."""
+        try:
+            return any((m := NAME_RE.match(n)) and m.group(3) is None for n in os.listdir(self.queue))
+        except FileNotFoundError:
+            return False
 
-        Lane rule: a leveling job is long (4 to 30 s against about 1 s), so at most one worker takes one while a plain job waits. A worker
-        skips a queued leveling job only when (a) another live worker is running a leveling job and (b) a plain job is waiting; otherwise the
-        order is plain FIFO, so a leveling job is never starved (the oldest job is always taken by the first free worker, and a running leveling
-        job ends within the worker alarm). Two workers that claim a leveling job at the same instant both re-check after the rename: the one
-        that sees the other's marker puts its job back untouched (before reading it)."""
+    @contextlib.contextmanager
+    def _long_job_lock(self):
+        fd = os.open(os.path.join(self.root, LOCK_FILE), os.O_CREAT | os.O_RDWR, 0o660)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            os.close(fd)             # closing releases the lock
+
+    def claim(self, worker_id: str) -> Optional[Claimed]:
+        """Claim the next job. ``FileNotFoundError`` on the rename means another worker won: try the next one.
+
+        Order: ``_claim_order`` (workbench states first). While another live worker runs a workbench job, this one takes no second one as
+        long as an upload is waiting: a visitor's heavy gear cannot hold every worker. Long jobs: a leveling job is skipped only when (a) another live worker is
+        running a long job and (b) a short job is waiting, so it is never starved. A rank is skipped whenever another live worker is
+        running a long job: one rank at a time on the server, and the other worker stays free for short jobs. Once a skipped rank has
+        waited ``RANK_PATIENCE_S``, younger leveling jobs are skipped too, so the next long slot goes to the rank. The check and the rename
+        of a long job are done under one lock."""
         wdir = self.worker_dir(worker_id)
         try:
-            names = sorted(e.name for e in os.scandir(self.queue))
+            names = self._claim_order(e.name for e in os.scandir(self.queue))
         except FileNotFoundError:
             return None
         skip_leveling = None                                 # computed once, only when a leveling job is met
+        rank_due = False                                     # an older rank is waiting for the running long job to end
         for name in names:
             m = NAME_RE.match(name)
-            if not m:
-                continue
-            leveling = bool(m.group(3))
-            if leveling:
-                if skip_leveling is None:
-                    skip_leveling = self._leveling_running_elsewhere(worker_id) and self._plain_waiting()
-                if skip_leveling:
-                    continue
+            suffix = m.group(3)
             dst = os.path.join(wdir, name)
-            try:
-                os.rename(os.path.join(self.queue, name), dst)
-            except FileNotFoundError:
+            if suffix in BENCH_SUFFIXES and self._running_elsewhere(worker_id, BENCH_SUFFIXES) and self._report_waiting():
                 continue
-            if leveling and self._leveling_running_elsewhere(worker_id) and self._plain_waiting():
-                try:
-                    os.rename(dst, os.path.join(self.queue, name))     # lost the race: give the job back, nothing was read or emptied
-                    skip_leveling = True
+            with (self._long_job_lock() if suffix in SLOW_SUFFIXES else contextlib.nullcontext()):
+                if suffix == ".lvl":
+                    if skip_leveling is None:
+                        skip_leveling = self._leveling_running_elsewhere(worker_id) and self._plain_waiting()
+                    if skip_leveling or (rank_due and self._leveling_running_elsewhere(worker_id)):
+                        continue
+                elif suffix == ".rnk" and self._leveling_running_elsewhere(worker_id):
+                    rank_due = rank_due or int(name[:19]) < time.time_ns() - int(RANK_PATIENCE_S * 1e9)
                     continue
-                except OSError:
-                    pass                                              # cannot give it back: run it
+                try:
+                    os.rename(os.path.join(self.queue, name), dst)
+                except FileNotFoundError:
+                    continue
+                if suffix == ".lvl" and self._leveling_running_elsewhere(worker_id) and self._plain_waiting():
+                    try:
+                        os.rename(dst, os.path.join(self.queue, name))     # lost the race: give the job back, nothing was read or emptied
+                        skip_leveling = True
+                        continue
+                    except OSError:
+                        pass                                              # cannot give it back: run it
             raw = b""
             try:
                 with open(dst, "rb") as fh:

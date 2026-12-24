@@ -22,6 +22,7 @@ Logs: JSON lines on stdout; never a body, a name, or exception text derived from
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -38,6 +39,8 @@ EX_CONFIG = 78
 EX_WATCHDOG = 75
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 OPTION_KEYS = ("scenario", "engine", "role", "leveling")
+#: what one workbench state counts towards ``max_jobs``: the page sends hundreds of short ones, and a recycle costs seconds (memory has its own limit)
+BENCH_STATE_WEIGHT = 0.1
 #: set by the gateway, never by a client: the UTC date (ISO) the freshness state of the report is computed for
 GATEWAY_OPTION_KEYS = ("today",)
 _WFLAGS = os.O_WRONLY | os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_TRUNC
@@ -132,6 +135,27 @@ def install_rebuild_guard(cache_mod):
     return guarded
 
 
+def install_suggest_memo(gear_mod, keep: int = 512):
+    """The closest names of a gear name the game data does not know cost about 0.2 s, and one request asks for the same ones several
+    times over (a file with 13 such items: 98 calls, 22 s). The answer depends on the index and the text only, so it is kept."""
+    real = gear_mod._NameIndex.suggest
+    if getattr(real, "_hearthgauge_memo", False):
+        return real
+    kept: dict = {}
+
+    def suggest(self, text: str, limit: int = 3):
+        key = (self, text, limit)
+        if key not in kept:
+            if len(kept) >= keep:
+                kept.clear()
+            kept[key] = real(self, text, limit)
+        return [dict(row) for row in kept[key]]
+
+    suggest._hearthgauge_memo, suggest.forget = True, kept.clear
+    gear_mod._NameIndex.suggest = suggest
+    return suggest
+
+
 # ------------------------------------------------------------------------------------------- release and self-check
 def read_release(root: str) -> dict:
     path = os.path.join(root, "RELEASE.json")
@@ -166,6 +190,8 @@ def selfcheck(root: str, rel: dict) -> dict:
     if os.path.lexists(os.path.join(root, "data", "ddobuilder")):
         raise SelfCheckError("data/ddobuilder exists in the release tree", "Remove it: the artifact ships data/cache only (a rebuild could overwrite the cache).")
     install_rebuild_guard(cache)
+    from ddoengine import gear
+    install_suggest_memo(gear)
     from service import ServiceError
     try:
         cache.load()
@@ -225,6 +251,9 @@ def run_job(kind: str, body: bytes, options: dict, root: str, rel: dict) -> dict
                 kwargs["today"] = datetime.date.fromisoformat(str(options["today"]))
             except ValueError:
                 raise ServiceError("bad_request", "Option not available in this version.", "Remove the option.") from None
+        from service.bench.weight import check_gear_weight
+        from service.importer import check_bytes
+        check_gear_weight(check_bytes(body))
         rep = service.report(body, **kwargs)
         return {"ok": True, "kind": "report", "report": rep, "engine_version": rep["engine_version"],
                 "data_version": rep["data_version"], "schema_version": rep["schema_version"]}
@@ -239,6 +268,21 @@ def run_job(kind: str, body: bytes, options: dict, root: str, rel: dict) -> dict
         comp = service.compare(data["a"], data["b"])
         return {"ok": True, "kind": "compare", "comparison": comp, "engine_version": comp["engine_version"],
                 "data_version": comp["data_version"], "schema_version": comp["schema_version"]}
+    if kind == "bench":
+        line, _sep, raw = body.partition(b"\n")
+        try:
+            request = json.loads(line.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            raise ServiceError("bad_request", "The request line is not valid JSON.", "Send the request as the API reference describes it.") from None
+        if isinstance(request, dict) and request.get("view") == "ddobuild":
+            from service.bench.exportview import ddobuild, file_name
+            out = ddobuild(raw, request)
+            return {"ok": True, "kind": "bench", "bench_file": base64.b64encode(out).decode("ascii"), "file_name": file_name(raw)}
+        from service.bench import bench
+        doc = bench(raw, request)
+        # sent as one string: the gateway passes the text on without parsing the document; NaN would not be JSON for a browser
+        return {"ok": True, "kind": "bench", "bench_json": json.dumps(doc, separators=(",", ":"), ensure_ascii=False, allow_nan=False),
+                "engine_version": doc.get("engine_version")}
     if kind == "health":
         with open(os.path.join(root, rel.get("health_fixture") or "health/fixture.DDOBuild"), "rb") as fh:
             raw = fh.read()
@@ -247,7 +291,13 @@ def run_job(kind: str, body: bytes, options: dict, root: str, rel: dict) -> dict
         return {"ok": True, "kind": "health", "digest": hashlib.sha256(canonical(rep)).hexdigest(),
                 "engine_version": rep["engine_version"], "data_version": rep["data_version"], "schema_version": rep["schema_version"],
                 "report_ms": int((time.perf_counter() - t0) * 1000)}
-    raise ServiceError("bad_request", "Unknown job kind.", "Use report, compare or health.")
+    raise ServiceError("bad_request", "Unknown job kind.", "Use report, compare, bench or health.")
+
+
+def _sentence(text: str) -> str:
+    """``text`` with a capital and a final stop."""
+    text = str(text).strip()
+    return text[:1].upper() + text[1:] + ("" if not text or text.endswith((".", "?", "!")) else ".")
 
 
 def _frames(exc: BaseException) -> list:
@@ -265,6 +315,7 @@ class Worker:
         self.rel = rel if rel is not None else read_release(root)
         self.warmup_s = warmup_s
         self.jobs_done = 0
+        self.wear = 0.0                              # what counts towards max_jobs
         self.started = time.time()
         self.stop = False
 
@@ -279,13 +330,15 @@ class Worker:
         elif header.get("release_id") != self.rel["release_id"]:
             result = _error_result(job, kind, "release_changed", "The release changed while the job waited.", "Retry the request.")
         else:
-            timer = threading.Timer(self.watchdog, lambda: os._exit(EX_WATCHDOG))
+            from gateway.spool import RANK_WALL_FACTOR
+            wall = RANK_WALL_FACTOR if header.get("lane") == "rank" else 1.0
+            timer = threading.Timer(self.watchdog * wall, lambda: os._exit(EX_WATCHDOG))
             timer.daemon = True
             timer.start()
             old = signal.signal(signal.SIGALRM, self._on_alarm)
             try:
                 try:
-                    signal.setitimer(signal.ITIMER_REAL, self.job_timeout)
+                    signal.setitimer(signal.ITIMER_REAL, self.job_timeout * wall)
                     from ddoengine._gc import relaxed_gc      # engine loop 46: one context per job, the thresholds are back before the next one
                     with relaxed_gc():
                         result = run_job(kind, claimed.body, header.get("options") or {}, self.root, self.rel)
@@ -293,7 +346,10 @@ class Worker:
                 finally:
                     signal.setitimer(signal.ITIMER_REAL, 0)   # engine loop 118: disarmed before any handler body runs; an alarm landing here still reaches the outer JobTimeout clause
             except ServiceError as exc:
-                result = {"ok": False, "job": job, "kind": kind, "error": exc.public()}
+                error = exc.public()
+                if kind == "bench":             # the workbench shows message and fix one after the other
+                    error = dict(error, message=_sentence(error["message"]), fix=_sentence(error["fix"]))
+                result = {"ok": False, "job": job, "kind": kind, "error": error}
             except JobTimeout:
                 result = _error_result(job, kind, "job_timeout", "The calculation took too long and was stopped.",
                                        "Try again; if it repeats, report the request id.")
@@ -323,9 +379,11 @@ class Worker:
                 cache.clear()
         except Exception:  # noqa: BLE001, S110 - best-effort cache clear between jobs
             pass
+        from ddoengine import gear
+        getattr(gear._NameIndex.suggest, "forget", lambda: None)()        # it holds the indexes of the last file
 
     def should_recycle(self) -> str | None:
-        if self.jobs_done >= self.max_jobs:
+        if self.wear >= self.max_jobs - 1e-9:
             return "max_jobs"
         if rss_mb() > self.max_rss_mb:
             return "rss"
@@ -374,12 +432,29 @@ class Worker:
             return None
         from worker import warmup
         rss0 = rss_mb()
-        timer = threading.Timer(self.warmup_s + 15.0, lambda: os._exit(EX_WATCHDOG))
-        timer.daemon = True
-        timer.start()
+
+        def watch() -> threading.Timer:
+            t = threading.Timer(self.warmup_s + 15.0, lambda: os._exit(EX_WATCHDOG))
+            t.daemon = True
+            t.start()
+            return t
+        timer = watch()
+
+        def between() -> float:
+            """Serve what is waiting before the next sample, so that a restart never makes a visitor wait for the warm-up. Returns the seconds spent."""
+            nonlocal timer
+            t0 = time.monotonic()
+            while not self.stop:
+                claimed = self.spool.claim(self.id)
+                if claimed is None:
+                    break
+                timer.cancel()                       # the job has its own watchdog
+                self._serve(claimed)
+                timer = watch()
+            return time.monotonic() - t0
         old = signal.signal(signal.SIGALRM, self._on_alarm)
         try:
-            facts = warmup.warm_up(self.root, self.rel, self.warmup_s, alarm_exc=JobTimeout, should_stop=lambda: self.stop, clear=self.after_job)
+            facts = warmup.warm_up(self.root, self.rel, self.warmup_s, alarm_exc=JobTimeout, should_stop=lambda: self.stop, clear=self.after_job, between=between)
         except BaseException as exc:                         # never block the worker on its own warm-up
             if isinstance(exc, (KeyboardInterrupt, SystemExit)):
                 raise
@@ -409,6 +484,17 @@ class Worker:
             log(event="result_write_failed", job=claimed.job, exc=exc.__class__.__name__, retry=True)
             return False
 
+    def _serve(self, claimed) -> None:
+        result = self.handle(claimed)
+        if self._publish(claimed, result):
+            self.spool.finish(claimed)
+        self.after_job()
+        self.jobs_done += 1
+        self.wear += BENCH_STATE_WEIGHT if claimed.header.get("lane") == "bench" else 1.0
+        err = result.get("error") or {}
+        log(event="job", job=claimed.job, kind=result.get("kind"), ok=result["ok"], code=err.get("code"), wall_ms=result["wall_ms"],
+            cpu_ms=result["cpu_ms"], rss_mb=round(rss_mb(), 1), release_id=self.rel["release_id"])
+
     def _loop(self) -> int:
         log(event="worker_start", worker=self.id, release_id=self.rel["release_id"], pid=os.getpid())
         while not self.stop:
@@ -420,14 +506,7 @@ class Worker:
                     return 0
                 time.sleep(self.poll_s)
                 continue
-            result = self.handle(claimed)
-            if self._publish(claimed, result):
-                self.spool.finish(claimed)
-            self.after_job()
-            self.jobs_done += 1
-            err = result.get("error") or {}
-            log(event="job", job=claimed.job, kind=result.get("kind"), ok=result["ok"], code=err.get("code"), wall_ms=result["wall_ms"],
-                cpu_ms=result["cpu_ms"], rss_mb=round(rss_mb(), 1), release_id=self.rel["release_id"])
+            self._serve(claimed)
             why = self.should_recycle()
             if why:
                 log(event="worker_recycle", worker=self.id, why=why, jobs=self.jobs_done)

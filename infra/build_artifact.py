@@ -116,6 +116,8 @@ def load_manifest(path: Path = MANIFEST, profile: str = "release") -> dict:
         raise BuildError(f"unknown profile {profile!r}", "use --profile release or --profile expert")
     m = dict(m, profile=profile, archive_prefix="hearthgauge-", tree_dirs=[], profile_code_dirs=[], code_ignore=[])
     m["tree_files"] = list(m.get("tree_files", []))        # single repo files copied as they are (the public question file of player answers)
+    for key in ("optional_data_files", "optional_data_dirs", "optional_tree_dirs"):   # copied when present, a warning otherwise (what the workbench shows)
+        m[key] = list(m.get(key, []))
     if profile != "release":
         extra = (m.get("profiles") or {}).get(profile)
         if not extra:
@@ -133,7 +135,10 @@ def plan(repo: Path, manifest: dict) -> list:
     out = []
     items = ([("code", d + "/") for d in manifest["code_dirs"] + manifest["profile_code_dirs"]] + [("code", f) for f in manifest["code_files"]]
              + [("data", f"data/{f}") for f in manifest["data_files"]] + [("data", f"data/{d}/") for d in manifest["data_dirs"]]
-             + [("tree", d + "/") for d in manifest["tree_dirs"]] + [("tree", f) for f in manifest.get("tree_files", [])])
+             + [("tree", d + "/") for d in manifest["tree_dirs"]] + [("tree", f) for f in manifest.get("tree_files", [])]
+             + [("data", f"data/{f}") for f in manifest.get("optional_data_files", [])]
+             + [("data", f"data/{d}/") for d in manifest.get("optional_data_dirs", [])]
+             + [("tree", d + "/") for d in manifest.get("optional_tree_dirs", [])])
     for kind, rel in items:
         src = repo / rel
         if src.is_dir():
@@ -191,6 +196,17 @@ def assemble(repo: Path, dest: Path, manifest: dict, cache_dir: Path, fixture: P
         shutil.copy2(repo / "data" / f, dest / "data" / f)
     for d in manifest["data_dirs"]:
         shutil.copytree(repo / "data" / d, dest / "data" / d, ignore=CODE_IGNORE)
+    for f in manifest.get("optional_data_files", []):
+        if (repo / "data" / f).is_file():
+            shutil.copy2(repo / "data" / f, dest / "data" / f)
+        else:
+            sys.stderr.write(f"warning data/{f} is not in {repo}; the workbench of this artifact cannot say which pack an item is from\n"
+                             "Fix: add the file, then build again.\n")
+    for rel in [f"data/{d}" for d in manifest.get("optional_data_dirs", [])] + list(manifest.get("optional_tree_dirs", [])):
+        if (repo / rel).is_dir():
+            shutil.copytree(repo / rel, dest / rel, ignore=CODE_IGNORE, symlinks=True)     # as for tree_dirs: a link is refused when packing
+        else:
+            sys.stderr.write(f"warning {rel} is not in {repo}; the workbench of this artifact opens no build from it\nFix: add the folder, then build again.\n")
     if not fixture.is_file():
         raise BuildError(f"health fixture {fixture} not found", "restore infra/health/fixture.DDOBuild or pass --fixture <path of the synthetic health build>")
     target = dest / manifest["health_fixture"]
@@ -323,6 +339,35 @@ def fetch_ddobuilder(repo: Path, dest: Path) -> None:
         raise BuildError("fetching the upstream XML failed: " + r.stderr.strip()[-200:], "check network access and tools/ddobuilder.sha")
 
 
+def pack_item_elements(repo: Path, tree: Path, manifest: dict, cache_dir: Path, ddobuilder_dir: Path | None, python: str) -> str:
+    """Put the manifest's item-element file in the assembled ``tree``: made from the DDO Builder item files when a checkout is at hand,
+    else copied from next to the cache. Returns "built", "copied" or "" (neither: a warning, the artifact cannot write such a file)."""
+    rel = manifest.get("item_elements")
+    if not rel:
+        return ""
+    target = tree / rel
+    for root in (ddobuilder_dir, repo / "data" / "ddobuilder"):
+        items = root / "Output" / "DataFiles" / "Items" if root else None
+        if items and items.is_dir():
+            code = ("import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); from ddoengine import cache; "
+                    "from service.bench import itemfiles; "
+                    "names = {n: i.get('file') or n for n, i in cache.load().items.items()}; "
+                    "print(itemfiles.write(Path(sys.argv[2]), names, Path(sys.argv[3])))")
+            r = subprocess.run([python, "-B", "-I", "-c", code, str(tree), str(items.resolve()), str(target)],
+                               capture_output=True, text=True, timeout=1800)
+            if r.returncode != 0 or r.stdout.strip() in ("", "0"):
+                raise BuildError(f"{rel} could not be made from {items}: " + (r.stdout + r.stderr).strip()[-300:],
+                                 "check that the DDO Builder checkout is the one the cache was built from")
+            return "built"
+    ready = cache_dir / Path(rel).name
+    if ready.is_file():
+        shutil.copy2(ready, target)
+        return "copied"
+    sys.stderr.write(f"warning {rel} cannot be made: no DDO Builder checkout and none next to the cache; the downloaded .DDOBuild of this artifact "
+                     "cannot hold an item the upload does not have\nFix: pass --ddobuilder-dir, then build again.\n")
+    return ""
+
+
 # ------------------------------------------------------------------------------------------------ packaging
 def write_tarball(tree: Path, out_file: Path, top: str) -> str:
     """Deterministic ``.tar.gz`` (sorted entries, zero mtime and ids, fixed modes). Returns its sha256."""
@@ -400,6 +445,7 @@ def build(args) -> Path:
             cache_dir = build_cache_in_scratch(repo, Path(args.ddobuilder_dir), work / "cache-scratch", args.python)
         tree = work / "tree"
         names = assemble(repo, tree, manifest, cache_dir, fixture)
+        pack_item_elements(repo, tree, manifest, cache_dir, Path(args.ddobuilder_dir) if args.ddobuilder_dir else None, args.python)
         # hash-based pycs with a fixed co_filename prefix: independent of mtimes and of the scratch path, so two builds of the same inputs are byte-identical
         compileall.compile_dir(str(tree), ddir="/srv/hearthgauge/current", quiet=2, force=True, invalidation_mode=py_compile.PycInvalidationMode.CHECKED_HASH)
         describe = describe_tree(tree, args.python)

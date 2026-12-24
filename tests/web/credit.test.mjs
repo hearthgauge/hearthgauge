@@ -11,11 +11,11 @@ test('credit block: DDO Builder by its author with a link, takedown contact, ref
   const n = creditNodes(site, '2026-11-18');
   const credit = n.credit.map(toHTML).join('');
   assert.match(credit, /<a href="https:\/\/ddobuilder\.com\/" rel="noopener noreferrer">DDO Builder<\/a> by Maetrim/);
-  assert.match(credit, /not affiliated/);
+  assert.match(credit, /Library builds come from ddobuildhub/);
   const td = n.takedown.map(toHTML).join('');
   assert.match(td, /Kmilo06 on Discord/);
   assert.doesNotMatch(td, /<a |mailto:/);              // Discord: plain text, no fake link
-  assert.equal(n.stamp, 'Data last refreshed on 2026-11-18.');
+  assert.equal(n.stamp, 'Data last refreshed on 18 November 2026.');
   assert.equal(creditNodes(site, '').stamp, '');
 });
 

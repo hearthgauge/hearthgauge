@@ -12,7 +12,7 @@ If you wrote builds that appear on this site, you can ask for all of them to go 
 
 - We add the name to the removal list kept with the project's data (the file is data/author-removals.json). The next export of the library leaves out every build by that author, and their build pages stop being served. We do this within {{REMOVAL_HOURS}} hours of your request, then write back.
 - You can also ask for a single build, or for your name to be shown differently.
-- Before a build list is made public, we tell the authors of the builds that place in the upper third of their style, so they can ask for removal beforehand.
+- If your build places in the upper third of its style and you want it removed, message us: we do it within {{REMOVAL_HOURS}} hours.
 - You have a right of reply: if you think a figure about your build is wrong or unfair, say so, and we log your answer with its date, next to the change if there is one.
 - Removal is never a condition for anything. Asking costs you nothing and needs no reason.
 

@@ -3,7 +3,7 @@
 The service returns two documents, both validated by a JSON schema in `service/`: `report.schema.json` (kind `report`) and
 `compare.schema.json` (kind `comparison`). `schema_version` is `"1.4"`; both schemas still accept `"1.3"`, so stored shares and 1.3 fixtures keep validating. Every figure is a Number object
 `{value, [lo, hi], evidence, absolute_reliable: false, unit}`; `evidence` is one of E, M, C, D. There is no absolute DPS, no
-percentage and no percentile.
+percentage and no percentile. The workbench (`POST /v1/bench`, below) answers with its own documents and shows an estimated DPS (`docs/bench.md`).
 
 ## What changed from 1.3 (schema 1.4, as-played headline)
 
@@ -98,8 +98,9 @@ for 15 minutes, that this visitor paid for this upload with these options (`gate
 upload and the same options takes that mark and is not charged again (counter `report_leveling_followup`). A second leveling request, another upload,
 other options, another visitor, or a leveling request with no first request in the last 15 minutes is charged like a report. The in-flight limit
 (`inflight_reports_per_ip`) and the daily CPU breaker apply to both requests. The two answers are two cache entries (the option is part of the key).
-Since 2026-12-23 every leveling request, the free follow-up included, is also charged to its own hourly and daily buckets (see "Limits, reasons and the
-leveling lane" below): the follow-up is free of the report buckets only.
+Since 2026-12-23 every leveling request that needs computing, the free follow-up included, is also charged to its own hourly and daily buckets (see "Limits,
+reasons and the leveling lane" below): the follow-up is free of the report buckets only. A leveling answer already in the cache costs no leveling charge
+(2026-12-24). `GET /v1/meta` gives `limits.leveling_per_hour` and `limits.leveling_per_day`, so that the page can say the limit before it is reached.
 
 ## Uploads
 
@@ -184,7 +185,7 @@ address kept); the salt changes at 00:00 UTC, so a "day" window also ends then. 
 | `inflight_reports_per_ip` | 2 (was 4) | report jobs of one visitor queued or running; the next answers `429 rate_limited`, reason `inflight`, `Retry-After: 2` |
 | `report_per_hour` / `report_per_hour_degraded` | 20 / 5 | unchanged; charged to every request that is not a free leveling follow-up, cache hits included |
 | `report_per_day` | 100 (new) | same charges, 24 h window |
-| `leveling_per_hour` | 6 (new) | every request with `X-Options` `leveling`, free follow-up included, cache hits included |
+| `leveling_per_hour` | 6 (new) | every request with `X-Options` `leveling` that needs computing, free follow-up included; a cache hit is not charged here (it still is to `report`) |
 | `leveling_per_day` | 24 (new) | same, 24 h window |
 | `daily_cpu_s` | 60000 | CPU of cache misses per UTC day, both lanes |
 | `daily_cpu_leveling_s` | 30000 (new) | the leveling share of `daily_cpu_s`; the rest (30000) is the plain share (if only `daily_cpu_s` is set, half of it) |
@@ -222,6 +223,69 @@ request is refused. The texts are in `web/src/i18n/en.json`, chosen by `web/src/
 `reason` is a plain string on `error`; `fix` already holds a ready sentence with the wait in seconds. For `leveling_day`, `day` and `daily_cap*` the wait is hours: show it as
 "tomorrow" when `Retry-After` is above 3600. `inflight` never needs a countdown. The `GET /v1/jobs/<job>` poll carries the same error object (status 200, `state: "error"`).
 `gateway/api-errors.json` lists every code, `busy_reasons` and, new, `rate_limited_reasons`, each with its message and fix.
+
+## The workbench: `POST /v1/bench`
+
+The contract of the request and of the answers is `docs/bench.md`. This section says what the gateway adds.
+
+**Request.** `Content-Type: application/octet-stream`, `Content-Length` required, header `X-Pass` (checked before the body is read, as for a report).
+The body is one line of JSON (at most 64 KB), a line break, then the file (at most 4 MB). A `file` build needs the file; a `library` or `example`
+build takes none. The file part passes the same checks as a report upload (`check_upload`). The worker then refuses (`422 input_rejected`), for a report
+and for the workbench alike, a file with an item of more than 100 effects or 30 sockets, or a gear set of more than 600 effects (`service/bench/weight.py`).
+
+| Field of the request line | Accepted |
+|---|---|
+| top level | `v` (the number 1), `view` (`state`, `rank`, `slots`, `fight`, `survival`, `export`, `ddobuild`), `build`, `gear`, `conditions`, `rank`, `engine`, `cursor`; no other key, no key twice |
+| `cursor` | views `rank` and `slots`: the `cursor` of an answer that stopped at its budget, or of a complete ranking that left candidates out, at most 40000 characters |
+| `build` | `kind` (`file`, `library`, `example`), `id` (letters, digits, `_`, `-`, at most 64) |
+| `engine` | optional text: a value of `build.engine.choices` of a state |
+| `gear` | `null`, or `slots` (at most 24; each `null` or `item` with at most 24 `augments` of `name`, `level` 0 to 60, `socket`), `weapon_filigrees` and `artifact_filigrees` (at most 24 each, `name`, `rare`) |
+| `conditions` | `null`, or any of `target`, `skull`, `fortification`, `targets`, `fight_s`, `helpless`, `toggles` (at most 60 names to true or false); the engine side checks the ranges again |
+| `rank` | required with view `rank`: `slot`, `what` (`item`, `augment`, `filigree`), optionally `index`, `types` (at most 64), `min_level`, `no_raid`, `bare`, `limit` (1 to 50), `only`, `skip` |
+
+Texts are at most 200 characters (64 for slot names, sockets, targets and types) and hold no control or formatting character. A refusal is
+`400 bad_request` and names the field, never the text that was sent. Names are matched against the game data by the worker: an unknown name is
+`400 bad_request` with a message that names it.
+
+**Views.** `state`, `fight`, `survival` and `export` are short jobs of the fast lane, each charged like a state. `rank`, `slots` and `ddobuild` are
+long jobs of the slow lane and share one hourly budget. `rank` and `slots` need the ranking part of the engine side (`service/bench/rank.py` in the
+release). A release without it answers `400 bad_request` ("Rankings of a slot are not available yet."): no job is queued and nothing is counted
+against the visitor.
+
+**Download.** View `ddobuild` (build kind `file` only) answers `200` with the changed build file itself, `Content-Type: application/octet-stream` and
+`Content-Disposition: attachment; filename="<build name>-workbench.DDOBuild"` (ASCII letters, digits and dashes). After a `202`, `GET /v1/jobs/<job>`
+gives the same bytes and headers once the job is done, without a JSON envelope; an error is the usual JSON. The file is written in memory, sent once and
+not stored (at most 4 finished files are held).
+
+**Answer.** `200` with the document itself (`kind` `bench` or `bench-<view>`), not wrapped and without an id, when it is ready within `wait_s`;
+otherwise `202 {job, state, position, poll_after_ms}` as for a report, and `GET /v1/jobs/<job>` gives the document with `state: "done"` added.
+Nothing is cached, stored or shareable. A result leaves the gateway's memory when it is sent in the first answer, 10 seconds after a poll fetched
+it, or after 60 seconds if nobody does (at most 32 are held); a later poll answers `404 not_found`, and the page sends the request again.
+
+**Limits** (`HEARTHGAUGE_LIMIT_<NAME>`, per visitor unless said otherwise):
+
+| Limit | Default | Over it |
+|---|---|---|
+| `bench_per_hour`, `bench_per_day` | 600, 2000 | states: `429 rate_limited`, reason `hour` or `day`, with `Retry-After` |
+| `rank_per_hour` | 90 | ranks, slot scans and downloads together: `429 rate_limited`, reason `hour` |
+| `bench_inflight_per_ip` | 1 | state jobs, and apart from them rank jobs, queued or running. There is no queue: the request waits up to 1 second for the earlier one, then `429 rate_limited`, reason `inflight`, `Retry-After: 1`. A visitor has at most one request waiting per kind of job |
+| `bench_bodies_total` | 4 | workbench bodies being read and checked at once, everybody together: `503 busy`, reason `queue`. `report_bodies_per_caller` (2) caps one visitor: `429 rate_limited`, reason `inflight` |
+| `bench_waiting` | 8 | requests waiting for the visitor's earlier one, everybody together: the next answers `429 rate_limited`, reason `inflight`, without waiting |
+| `rank_waiting` | 4 | slow views (`rank`, `slots`, `ddobuild`) queued or running on the server, everybody together: `503 busy`, reason `queue` |
+| `bench_cpu_s_per_hour`, `bench_cpu_s_per_day` | 600, 3000 | CPU seconds the visitor's workbench jobs used, counted when they finish (0 = no cap): `429 rate_limited`, reason `hour` or `day`, with `Retry-After`. Memory only |
+| `daily_cpu_bench_s` | 30000 | CPU seconds of the workbench per UTC day, on top of `daily_cpu_s`: `503 busy`, reason `daily_cap`. Neither share can use the other. If only `daily_cpu_s` is set, this one is half of it |
+
+A refused request is not charged. The bodies of this route have slots of their own, so they never make a report upload wait; a slot is given back
+once the request is read and checked. The limit on refused uploads applies to this route too. The flag `cache_only` refuses it (`503 busy`, reason `queue`), since nothing of it is cached.
+
+**Order of the jobs.** A state goes ahead of every job that has waited less than 5 seconds. While one worker runs a workbench job, the other takes no second one as long as a report, a comparison or a health check waits. A rank, a slot scan or a download is a long job, like a level-by-level report:
+one rank runs at a time on the server, and a worker does not start one while the other worker runs a long job, so one worker stays free for
+short ones. A rank or a slot scan stops itself on a CPU budget and may answer `partial: true` with a `cursor` to go on from (each continuation is a request of its own, charged as one); its wall limits are twice those of a report (60 seconds in
+the worker, 80 at the gateway), after which the job ends with `job_timeout`. A rank that has waited 5 seconds goes before younger level-by-level reports: the free worker does not start them meanwhile.
+
+**Compression.** The gateway does not compress. Cloudflare already sends these JSON answers to the browser with `br` or `gzip` (seen on
+2026-12-24 on `api.hearthgauge.app`, including `Cache-Control: no-store` answers); compressing in the gateway would only shorten the tunnel, which
+is not the constraint, and would cost CPU in a unit limited to half a core.
 
 ## Player answers
 
@@ -324,8 +388,8 @@ These are operator facts, not public API. None of them is a public route.
 |---|---|---|
 | flag file `kill` | every route except `GET /healthz` answers 503 | `stopped` |
 | flag file `answers_closed` | `POST /v1/answers` alone answers 503 (`DELETE /v1/answers/<id>` still works) | `answers_closed` |
-| `HEARTHGAUGE_MODE=archived` or `readonly` | `POST /v1/report`, `/v1/compare`, `/v1/share`, `/v1/pass`, `/v1/answers` answer 503 | `unmaintained` |
-| flag file `read_only` | the same five POST routes answer 503 with `Retry-After: 600`; shared links, `/v1/meta` and `/healthz` still work | `read_only` |
+| `HEARTHGAUGE_MODE=archived` or `readonly` | `POST /v1/report`, `/v1/compare`, `/v1/share`, `/v1/pass`, `/v1/answers`, `/v1/bench` answer 503 | `unmaintained` |
+| flag file `read_only` | the same six POST routes answer 503 with `Retry-After: 600`; shared links, `/v1/meta` and `/healthz` still work | `read_only` |
 | flag file `cache_only` | cache hits are served, misses answer 503 | `busy`, reason `queue` |
 | `HEARTHGAUGE_MODE=paused` | only the banner value `paused` in `mode` | none |
 

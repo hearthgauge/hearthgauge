@@ -568,6 +568,12 @@ def _worth_keeping(row: dict) -> bool:
     return any(p.get("is_active") and p.get("kind") != "passive" for p in plist)
 
 
+def _load_cache():
+    """``cache.load()``, imported late."""
+    from . import cache
+    return cache.load()
+
+
 def build_tables(data=None, write: bool = True) -> dict:
     """Parse every tree item and selection of the cache; write ``data/actives/parsed_actives.json``; return rows and coverage.
 
@@ -575,8 +581,7 @@ def build_tables(data=None, write: bool = True) -> dict:
     spell_like, buff with numbers), those whose cooldown is readable, and those with a priced shape.
     """
     if data is None:
-        from . import cache
-        data = cache.load()
+        data = _load_cache()
     rows = [r for r in _flatten_tree_rows(data.trees) if _worth_keeping(r)]
     rows += [r for r in _feat_rows(data.feats) if _worth_keeping(r)]
     cov = coverage(rows, data)
@@ -819,6 +824,10 @@ def _vals_power(vals: dict, stat: str) -> float:
     return _f(sp)
 
 
+TIMED_BUFF_MAX_S = 30.0      # [D] same boundary as the stats PARAMS toggle_max_burst_s: a buff this short is a click, not a stance left on
+_TIMED_STANCE = re.compile(r"\bfor (?:the next |up to )?(\d+) seconds", re.I)      # as stats.stances._BURST_RX
+
+
 class _Ctx:
     """Everything the pricing needs from the baseline evaluation of damage.py (kept in one place)."""
 
@@ -880,6 +889,17 @@ class _Ctx:
                 self.applied_names.add(str(r.get("display") or ""))
                 if key in self.morale and str(r.get("bonus")).lower() == "morale":
                     self.morale[key] = max(self.morale[key], _f(r.get("points", r.get("amount"))))
+        # engine loop 148: the stances the values already carry (the sheet's own, plus those ``damage`` toggled on): their click buff is not added again
+        on = set((sheet.get("context") or {}).get("stances") or ()) | set(self.vals.get("toggled_stances") or ())
+        names = {r.get("name") for r in self.vals.get("stances_available") or [] if isinstance(r, dict)}
+        self.stances_on = {label for name in on & names for label in stance_labels(name)}
+        # the Action Boost alacrity the values already carry is the floor of a boost click's, whether the Action Boost stance was declared (the sheet's
+        # applied rows) or toggled by ``damage`` (``action_boost_alacrity_up``, on top of what the sheet had)
+        held = max((_f(r.get("points", r.get("amount"))) for r in (sheet.get("breakdowns") or {}).get("alacrity") or []
+                    if r.get("applied") and str(r.get("bonus")).lower() == "action boost"), default=0.0)
+        held += _f(self.vals.get("action_boost_alacrity_up"))
+        if held:
+            self.morale["alacrity"] = held
 
     # -- weapon-hit abilities ------------------------------------------------------------------
     def _hit_rule_inputs(self):
@@ -1477,7 +1497,7 @@ def _build_ability(entry: dict, ctx: _Ctx, level: int, n_targets: int) -> dict |
     if buffs and buffs.get("weapon_groups") and (ctx.vals.get("weapon_main") or {}).get("group") not in buffs["weapon_groups"]:
         ab["notes"].append(f"buff needs a weapon of group {buffs['weapon_groups']}: not priced")
         buffs = None
-    if buffs and row.get("skip_if_in_sheet") and row["item"] in ctx.applied_names:
+    if buffs and (_click_labels(row) & getattr(ctx, "stances_on", set()) or (row.get("skip_if_in_sheet") and row["item"] in ctx.applied_names)):
         ab["notes"].append("the sheet already applies this bonus (stance): not priced again")
         buffs = None
     gain, buff_use = ctx.timed_buffs(buffs, p.get("buff_durations_s"), dur, cd) if buffs else (0.0, 0.0)
@@ -1869,6 +1889,37 @@ def _apply_grants(owned: list) -> list:
             standalone.append(dict(m, standalone=True))
     out = [carriers[e["row"]["id"]] for e in owned if e["row"]["id"] in carriers]
     return out + standalone
+
+
+def stance_labels(name: str) -> set:
+    """The names under which a stance and the click that grants it are matched: the full name and the part after its ``Owner: `` prefix."""
+    return {name, name.split(": ")[-1]}
+
+
+def _click_labels(row: dict) -> set:
+    """:func:`stance_labels` of the ability an actives row clicks (its selection, else its item), without the words ``Action Boost``."""
+    name = re.sub(r"Action Boost:? ", "", str(row.get("selection") or row.get("item") or ""))
+    return stance_labels(name)
+
+
+def timed_click_labels(build, data=None) -> set:
+    """Stance labels ``damage``'s ``toggles: 'auto'`` never leaves on: the owned clicks whose buff lasts at most 30 s (the rotation prices it at its
+    real uptime) and the timed stances of the ``User`` group, the player's momentary states (Fey Step: 10 s, limited charges)."""
+    P = load_params()
+    out: set = set()
+    for e in _apply_grants(owned_actives(build, data)):
+        p = _params_of(e)
+        kind = p.get("kind", "utility")
+        dur = _cooldown_duration(p, kind, P)[2]
+        if _ability_buffs(p, kind) and dur and dur <= TIMED_BUFF_MAX_S:
+            out |= _click_labels(e["row"])
+    if data is None:
+        data = _load_cache()
+    for name, st in data.stances.items():
+        timed = _TIMED_STANCE.search(st.get("description") or "") if st.get("group") == "User" else None
+        if timed and float(timed.group(1)) <= TIMED_BUFF_MAX_S:
+            out |= stance_labels(name)
+    return out
 
 
 def _price_owned(owned: list, ctx, level: int, n_t: int, boosts):

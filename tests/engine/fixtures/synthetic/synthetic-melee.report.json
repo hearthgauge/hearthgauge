@@ -18,7 +18,7 @@
    "note": "one column across engines: model units, same scenario and target; dps_rel has one reference per engine and cannot be read across engines",
    "unit": "model unit (not absolute)",
    "unit_key": "unit.model",
-   "value": 1461.84
+   "value": 1295.35
   },
   "dps_rel_scope": "intra_engine_only",
   "gear_band": "own",
@@ -97,14 +97,14 @@
      "evidence": "D",
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model",
-     "value": 1672.13
+     "value": 1482.38
     },
     "low": {
      "absolute_reliable": false,
      "evidence": "D",
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model",
-     "value": 1461.84
+     "value": 1295.35
     }
    },
    "ledger_share": {
@@ -823,12 +823,12 @@
  "dps_played": {
   "absolute_reliable": false,
   "evidence": "D",
-  "hi": 1672.13,
-  "lo": 1461.84,
+  "hi": 1482.38,
+  "lo": 1295.35,
   "note": "as played (P_played): the point is the conservative reading, the upper end holds the readings no source settles",
   "unit": "model unit (not absolute)",
   "unit_key": "unit.model",
-  "value": 1461.84
+  "value": 1295.35
  },
  "engine": {
   "label": "engine suggested, to be confirmed",
@@ -840,7 +840,7 @@
   "status": "proposed",
   "value": "melee-thf"
  },
- "engine_version": "0e344db9e0424edd",
+ "engine_version": "934fd3e7abbb251f",
  "evidence_legend": {
   "C": "Fitted to a few player reports. Read it with the stated tolerance.",
   "D": "Default guess of the model, not checked against in-game sheets.",
@@ -1283,12 +1283,12 @@
    "dps_rel": {
     "absolute_reliable": false,
     "evidence": "D",
-    "hi": 0.365548,
-    "lo": 0.328317,
+    "hi": 0.323981,
+    "lo": 0.290843,
     "note": "as played: procs, actives, owned imbues and toggles priced; read inside one engine only",
     "unit": "index relative to the engine's baseline",
     "unit_key": "unit.relative_index",
-    "value": 0.35603
+    "value": 0.315482
    },
    "dps_rel_sheet_only": {
     "absolute_reliable": false,

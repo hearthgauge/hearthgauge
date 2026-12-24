@@ -18,7 +18,7 @@
    "note": "one column across engines: model units, same scenario and target; dps_rel has one reference per engine and cannot be read across engines",
    "unit": "model unit (not absolute)",
    "unit_key": "unit.model",
-   "value": 2623.61
+   "value": 2179.68
   },
   "dps_rel_scope": "intra_engine_only",
   "gear_band": "own",
@@ -97,14 +97,14 @@
      "evidence": "D",
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model",
-     "value": 4326.62
+     "value": 3486.03
     },
     "low": {
      "absolute_reliable": false,
      "evidence": "D",
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model",
-     "value": 2623.61
+     "value": 2179.68
     }
    },
    "ledger_share": {
@@ -195,24 +195,6 @@
       "value": 0.107674
      },
      "status": "priced",
-     "unsourced": false
-    },
-    {
-     "category": "imbue",
-     "evidence": "D",
-     "name": "Imbues",
-     "origin": "simparse source row 'Imbues'",
-     "reason": "the engine computed zero for this build",
-     "share": {
-      "absolute_reliable": false,
-      "basis": "engine_term",
-      "evidence": "D",
-      "hi": 0.0,
-      "lo": 0.0,
-      "unit": "fraction of the figure",
-      "value": 0.0
-     },
-     "status": "neutral",
      "unsourced": false
     },
     {
@@ -605,23 +587,10 @@
     }
    },
    {
-    "element": "Elemental (imbue element not described)",
-    "name": "Imbues",
-    "note": "no crit unless damage param imbue_crits",
-    "rank": 8,
-    "value": {
-     "absolute_reliable": false,
-     "evidence": "D",
-     "unit": "model unit (not absolute)",
-     "unit_key": "unit.model",
-     "value": 0.0
-    }
-   },
-   {
     "element": "Physical",
     "name": "Auto-attack time displaced",
     "note": "2% of the swings are replaced by abilities of 0.46 s (animation length is level D)",
-    "rank": 9,
+    "rank": 8,
     "value": {
      "absolute_reliable": false,
      "evidence": "D",
@@ -647,12 +616,12 @@
  "dps_played": {
   "absolute_reliable": false,
   "evidence": "D",
-  "hi": 4326.62,
-  "lo": 2623.61,
+  "hi": 3486.03,
+  "lo": 2179.68,
   "note": "as played (P_played): the point is the conservative reading, the upper end holds the readings no source settles",
   "unit": "model unit (not absolute)",
   "unit_key": "unit.model",
-  "value": 2623.61
+  "value": 2179.68
  },
  "engine": {
   "label": "engine suggested, to be confirmed",
@@ -664,7 +633,7 @@
   "status": "proposed",
   "value": "handwraps"
  },
- "engine_version": "0e344db9e0424edd",
+ "engine_version": "934fd3e7abbb251f",
  "evidence_legend": {
   "C": "Fitted to a few player reports. Read it with the stated tolerance.",
   "D": "Default guess of the model, not checked against in-game sheets.",
@@ -1107,12 +1076,12 @@
    "dps_rel": {
     "absolute_reliable": false,
     "evidence": "D",
-    "hi": 0.553258,
-    "lo": 0.288532,
+    "hi": 0.435217,
+    "lo": 0.264122,
     "note": "as played: procs, actives, owned imbues and toggles priced; read inside one engine only",
     "unit": "index relative to the engine's baseline",
     "unit_key": "unit.relative_index",
-    "value": 0.420877
+    "value": 0.349661
    },
    "dps_rel_sheet_only": {
     "absolute_reliable": false,

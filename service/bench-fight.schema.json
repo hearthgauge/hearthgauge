@@ -1,0 +1,532 @@
+{
+ "title": "Workbench view \"fight\" (docs/bench.md)",
+ "type": "object",
+ "required": [
+  "kind",
+  "schema",
+  "engine_version",
+  "fights",
+  "dps",
+  "burst",
+  "over_time",
+  "time_to_kill",
+  "abilities",
+  "procs",
+  "unpriced",
+  "spells",
+  "notes",
+  "warnings",
+  "note_codes",
+  "warning_codes"
+ ],
+ "properties": {
+  "kind": {
+   "const": "bench-fight"
+  },
+  "schema": {
+   "const": 1
+  },
+  "engine_version": {
+   "type": "string"
+  },
+  "fights": {
+   "type": "integer"
+  },
+  "dps": {
+   "type": "object",
+   "required": [
+    "value",
+    "lo",
+    "hi"
+   ],
+   "properties": {
+    "value": {
+     "type": "number"
+    },
+    "lo": {
+     "type": "number"
+    },
+    "hi": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "burst": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "seconds",
+     "dps",
+     "p10",
+     "p90"
+    ],
+    "properties": {
+     "seconds": {
+      "type": "number"
+     },
+     "dps": {
+      "type": "number"
+     },
+     "p10": {
+      "type": "number"
+     },
+     "p90": {
+      "type": "number"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "over_time": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "t",
+     "dps"
+    ],
+    "properties": {
+     "t": {
+      "type": "number"
+     },
+     "dps": {
+      "type": "number"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "time_to_kill": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "hp",
+     "label",
+     "seconds",
+     "lo",
+     "hi"
+    ],
+    "properties": {
+     "hp": {
+      "type": "number"
+     },
+     "label": {
+      "type": "string"
+     },
+     "seconds": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "lo": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "hi": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "abilities": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "name",
+     "uses_per_min",
+     "cooldown_s",
+     "per_use",
+     "share",
+     "evidence",
+     "note",
+     "note_codes"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "uses_per_min": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "cooldown_s": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "per_use": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "share": {
+      "type": "number"
+     },
+     "evidence": {
+      "enum": [
+       "E",
+       "M",
+       "C",
+       "D"
+      ]
+     },
+     "note": {
+      "type": "string"
+     },
+     "note_codes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "procs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "name",
+     "source",
+     "per_min",
+     "per_hit",
+     "share",
+     "evidence"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "per_min": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "per_hit": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "share": {
+      "type": "number"
+     },
+     "evidence": {
+      "enum": [
+       "E",
+       "M",
+       "C",
+       "D"
+      ]
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "unpriced": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "name",
+     "reason",
+     "at_most_pct",
+     "code"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "at_most_pct": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "code": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "spells": {
+   "anyOf": [
+    {
+     "type": "object",
+     "required": [
+      "windows",
+      "control",
+      "control_note",
+      "sensitivity",
+      "mana",
+      "control_note_code"
+     ],
+     "properties": {
+      "windows": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "key",
+         "label",
+         "seconds",
+         "dps",
+         "sp_used",
+         "sp_budget",
+         "limited_by_spell_points"
+        ],
+        "properties": {
+         "key": {
+          "type": "string"
+         },
+         "label": {
+          "type": "string"
+         },
+         "seconds": {
+          "type": "number"
+         },
+         "dps": {
+          "type": "number"
+         },
+         "sp_used": {
+          "type": "number"
+         },
+         "sp_budget": {
+          "type": "number"
+         },
+         "limited_by_spell_points": {
+          "type": "boolean"
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "control": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "spell",
+         "effect",
+         "against",
+         "dc",
+         "save",
+         "lands",
+         "casts_per_min",
+         "per_min",
+         "note",
+         "note_codes"
+        ],
+        "properties": {
+         "spell": {
+          "type": "string"
+         },
+         "effect": {
+          "type": "string"
+         },
+         "against": {
+          "type": "string"
+         },
+         "dc": {
+          "type": [
+           "integer",
+           "null"
+          ]
+         },
+         "save": {
+          "type": [
+           "integer",
+           "null"
+          ]
+         },
+         "lands": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "casts_per_min": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "per_min": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "note": {
+          "type": "string"
+         },
+         "note_codes": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "control_note": {
+       "type": "string"
+      },
+      "sensitivity": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "label",
+         "lo",
+         "hi",
+         "evidence"
+        ],
+        "properties": {
+         "label": {
+          "type": "string"
+         },
+         "lo": {
+          "type": "number"
+         },
+         "hi": {
+          "type": "number"
+         },
+         "evidence": {
+          "enum": [
+           "E",
+           "M",
+           "C",
+           "D"
+          ]
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "mana": {
+       "anyOf": [
+        {
+         "type": "object",
+         "required": [
+          "pool",
+          "regen_per_s",
+          "used_per_s",
+          "runs_out_s",
+          "points",
+          "note",
+          "note_code"
+         ],
+         "properties": {
+          "pool": {
+           "type": "number"
+          },
+          "regen_per_s": {
+           "type": "number"
+          },
+          "used_per_s": {
+           "type": "number"
+          },
+          "runs_out_s": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "points": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "t",
+             "sp"
+            ],
+            "properties": {
+             "t": {
+              "type": "number"
+             },
+             "sp": {
+              "type": "number"
+             }
+            },
+            "additionalProperties": false
+           }
+          },
+          "note": {
+           "type": "string"
+          },
+          "note_code": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "control_note_code": {
+       "type": "string"
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "warnings": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "note_codes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "warning_codes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "additionalProperties": false
+}

@@ -7,8 +7,8 @@
 <meta name="description" content="Hearthgauge is run by Kmilo06. Questions and requests about your data: send a direct message to Kmilo06 on Discord, starting with &quot;Privacy&quot;.">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#e9e2cf" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10131a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#c9cfd1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Privacy | Hearthgauge">
 <meta property="og:description" content="Hearthgauge is run by Kmilo06. Questions and requests about your data: send a direct message to Kmilo06 on Discord, starting with &quot;Privacy&quot;.">
@@ -17,22 +17,19 @@
 <meta property="og:image" content="https://hearthgauge.app/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A build result on Hearthgauge: damage, solo leveling, Reaper reach and rule check">
+<meta property="og:image:alt" content="The Hearthgauge workbench: a DDO build, its Estimated DPS on a gauge and one strip per gear slot">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/src/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/src/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/src/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/src/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/src/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/src/styles.css">
 <script type="module" src="/src/page.js"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
-<header class="site">
-  <p class="brand"><a href="/" aria-label="Hearthgauge, start page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 3h16v9c0 5-3.6 8-8 9.5C7.6 20 4 17 4 12z"/><path d="M12 7.5c1.6 1.8 3 3.4 3 5.4a3 3 0 0 1-6 0c0-1.3.7-2.2 1.5-3 .1 1 .6 1.6 1.2 1.9-.3-1.6-.3-2.8.3-4.3z" fill="currentColor" stroke-width="1"/></svg><span id="site-name">Hearthgauge</span></a></p>
-  <nav class="top-nav" aria-label="Main" data-i18n-aria="nav.main"><a href="/" data-i18n="nav.check">Check a build</a><a href="/kb" data-i18n="nav.library">Library</a><a href="/improve" data-i18n="nav.improve">Improve</a></nav>
+<header class="top" data-shell>
+  <p class="brand"><a href="/" aria-label="Hearthgauge, start page"><svg viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 20a13 13 0 0 1 26 0"/><path d="M1 21h30"/><path class="n" d="M16 20 23 9"/></svg><span id="site-name">Hearthgauge</span></a></p>
+  <nav class="places" aria-label="Main" data-i18n-aria="nav.main"><a href="/bench" data-i18n="nav.bench">Workbench</a><a href="/kb" data-i18n="nav.library">Library</a><a href="/data" data-i18n="nav.data">Game data</a><a href="/model" data-i18n="nav.model">How it works</a><a href="/improve" data-i18n="nav.improve">Improve</a></nav>
 </header>
 <main id="main" tabindex="-1" class="doc">
 <div class="doc-sheet"><div class="doc-in">
@@ -40,17 +37,17 @@
 <p>Last updated: 24 December 2026</p>
 <h2 id="who-is-responsible">Who is responsible</h2>
 <p>Hearthgauge is run by Kmilo06. Questions and requests about your data: send a direct message to Kmilo06 on Discord, starting with "Privacy".</p>
-<h2 id="what-happens-when-you-upload-a-build">What happens when you upload a build</h2>
-<ul><li>Your .DDOBuild file is sent over HTTPS, through Cloudflare, to our server (api.hearthgauge.app). It must be at most 4 MB.</li><li>The file is kept for a few seconds, in memory or in a temporary memory-backed directory, and deleted when the job ends. It is never written to a log, and it is used for nothing but computing your report.</li><li>The server then keeps the computed report (not your file) for 7 days, filed under a hash of the file so the same file is not computed twice. The report holds game numbers and may include the build or character name written in your file.</li><li>A short-lived result handle, valid 24 hours, lets your browser fetch the report.</li></ul>
+<h2 id="what-happens-when-you-open-a-build">What happens when you open a build</h2>
+<ul><li>A .DDOBuild file you drop or choose is kept by your browser for this tab, and sent over HTTPS, through Cloudflare, to our server (api.hearthgauge.app) to be computed. It is sent again with each change you make on the workbench. It must be at most 4 MB.</li><li>The server does not store the file. It is kept for a few seconds, in memory or in a temporary memory-backed directory, and deleted when the job ends. So that the next change is answered faster, what was read from your last builds also stays in the server's memory until other builds take its place or the program restarts; it is not written to disk. The file is never written to a log, and it is used for nothing but computing your figures.</li><li>For a first report of a build (the Overview tab, level by level, a shared link) the server keeps the computed report (not your file) for 7 days, filed under a hash of the file so the same file is not computed twice. The report holds game numbers and may include the build or character name written in your file.</li><li>A short-lived result handle, valid 24 hours, lets your browser fetch the report.</li><li>You can download the build with your changes as a file: it is made for that request and sent back to you.</li></ul>
 <h2 id="shared-links">Shared links</h2>
-<p>A link is created only when you click Share. It stores the report (which may include the build or character name) until 90 days after the last time anyone opened it. Anyone who has the link can read it; search engines are told not to index it. You receive a delete code: with it you can delete the share at any time. Your browser keeps the link and the delete code in its local storage so you can find them again.</p>
+<p>A link is created only when you click Share (on the workbench: Share or save). It stores the report (which may include the build or character name) until 90 days after the last time anyone opened it. Anyone who has the link can read it; search engines are told not to index it. You receive a delete code: with it you can delete the share at any time. Your browser keeps the link and the delete code in its local storage so you can find them again.</p>
 <p>After a deletion, a small record (share id, removal time, reason) is kept 30 days so the link answers "gone" instead of "unknown". Shared links are cached by Cloudflare for 300 seconds, so a deleted share can remain readable for up to that long. Other sites that already made a link preview keep their copy; we cannot recall it.</p>
 <h2 id="answers-and-reports-on-the-improve-page">Answers and reports on the Improve page</h2>
 <p>When you answer a question or report a number, we store what you typed: the answer, how you know, the optional numbers about your character, and the optional name and note. A report or an answer sent from a result page also carries what that result says about the build, as shown under "Sent with it": its style, role, level and the engine version; the build file and the character name are not sent. We store no address. A keyed hash of it (of its /64 prefix for IPv6) goes with your answer, so that one connection counts once per question; the hash is erased after 90 days. If your answer changes a number, the name you gave is shown on the Improve page. The note is never shown. You receive a delete code, kept by your browser: with it you can take the answer back, and it is then erased. If you answer the same question again, the first answer loses its name, note and hash at once and is erased within 14 days.</p>
 <h2 id="technical-data-and-logs">Technical data and logs</h2>
-<ul><li>Cloudflare and our host process your IP address to deliver and protect the site. We keep no IP address on disk.</li><li>To limit abuse, the server computes a salted hash of your address (and a network prefix for IPv6). The salt changes every day and the hash lives in memory only.</li><li>Before your first upload, and before you send an answer or a report, a Cloudflare check (Turnstile) runs in your browser and receives browser signals. It gives your browser a signed pass valid 10 minutes.</li><li>Server logs keep a request id, route, status, duration, size, error code and release id for 7 days. They hold no file content, no file or character name and no IP address. Server administration (SSH) logs record the addresses of administrators for the same period.</li><li>Cloudflare keeps its own records under its own policy.</li></ul>
+<ul><li>Cloudflare and our host process your IP address to deliver and protect the site. We keep no IP address on disk.</li><li>To limit abuse, the server computes a salted hash of your address (and a network prefix for IPv6). The salt changes every day and the hash lives in memory only.</li><li>Before your first request with a build, and before you send an answer or a report, a Cloudflare check (Turnstile) runs in your browser and receives browser signals. It gives your browser a signed pass valid 10 minutes.</li><li>Server logs keep a request id, route, status, duration, size, error code and release id for 7 days. They hold no file content, no file or character name and no IP address. Server administration (SSH) logs record the addresses of administrators for the same period.</li><li>Cloudflare keeps its own records under its own policy.</li></ul>
 <h2 id="counters-cookies-and-storage">Counters, cookies and storage</h2>
-<ul><li>We count anonymous daily visitors: one number per day, computed from a salted hash of a network prefix of your address and your browser's User-Agent string. The salt changes every day and the hash is held in memory for the UTC day only. Do Not Track and Global Privacy Control are honoured. Nothing else measures you, and there is no third-party analytics.</li><li>We set no tracking cookies. We have not yet checked whether the Cloudflare check sets any.</li><li>Your browser's storage holds: theme, labs, shares, answers, current result (this tab only). These stay in your browser. The result you are looking at is kept in session storage, so that a reload of the page shows it again: it is for this tab only and is gone when you close the tab.</li></ul>
+<ul><li>We count anonymous daily visitors: one number per day, computed from a salted hash of a network prefix of your address and your browser's User-Agent string. The salt changes every day and the hash is held in memory for the UTC day only. Do Not Track and Global Privacy Control are honored. Nothing else measures you, and there is no third-party analytics.</li><li>We set no tracking cookies. We have not yet checked whether the Cloudflare check sets any.</li><li>Your browser keeps your theme choice, the links you shared with their delete codes, and the delete codes of your answers. It also keeps, for this tab only, the build you opened, your changes, the versions you kept and what you told the workbench you own: this is session storage, gone when you close the tab. All of it stays in your browser.</li></ul>
 <h2 id="backups">Backups</h2>
 <p>A nightly backup holds shared reports, player answers, removal records and daily counters only. Uploads that were never shared are never backed up. Backups are kept 14 days, so a deleted share or answer leaves the backups within 14 days.</p>
 <h2 id="who-else-sees-data">Who else sees data</h2>
@@ -68,7 +65,7 @@
   <p id="credit"></p>
   <p id="takedown"></p>
   <p id="refreshed" class="note"></p>
-  <nav aria-label="Site" data-i18n-aria="nav.label"><ul class="foot-nav"><li><a href="/method" data-i18n="nav.method">Method</a></li><li><a href="/sources" data-i18n="nav.sources">Sources</a></li><li><a href="/calibration" data-i18n="nav.calibration">Calibration</a></li><li><a href="/privacy" aria-current="page" data-i18n="nav.privacy">Privacy</a></li><li><a href="/terms" data-i18n="nav.terms">Terms</a></li><li><a href="/takedown" data-i18n="nav.takedown">Takedown</a></li><li><a href="/credits" data-i18n="nav.credits">Credits</a></li></ul></nav>
+  <nav aria-label="Site" data-i18n-aria="nav.label"><ul class="foot-nav"><li><a href="/model" data-i18n="nav.model">How it works</a></li><li><a href="/privacy" aria-current="page" data-i18n="nav.privacy">Privacy</a></li><li><a href="/terms" data-i18n="nav.terms">Terms</a></li><li><a href="/takedown" data-i18n="nav.takedown">Takedown</a></li><li><a href="/credits" data-i18n="nav.credits">Credits</a></li></ul></nav>
 </footer>
 </body>
 </html>

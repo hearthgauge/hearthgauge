@@ -3,7 +3,7 @@
 // The notice shown before the first share is read from config/policy.json (LEGAL), not typed here.
 import { h } from './vdom.js';
 import { t } from './i18n.js';
-import { bandView, bandText, assessedAs } from './verdict.js';
+import { bandView, bandText, reachTwin, assessedAs } from './verdict.js';
 import { placeBuild } from './placement.js';
 import { thirdsText, lower1 } from './answers.js';
 import { legalLine } from './rules.js';
@@ -27,7 +27,7 @@ export function forumText(vm, url, ctx) {
     if (vm.engine) lines.push(t('forum.read_as', { what: assessedAs(vm) }));
     const b = bandView(vm, ctx);
     if (b.mode !== 'none' && b.mode !== 'wide') {      // a wide band is not a headline range: the verdict page withholds it too
-      lines.push(t(b.mode === 'around' ? 'forum.reaper.around' : 'forum.reaper', { band: bandText(b), tol: b.tolerance }));
+      lines.push(t(b.mode === 'around' ? 'forum.reaper.around' : 'forum.reaper', { band: b.below && b.mode !== 'around' ? reachTwin(b) : bandText(b), tol: b.tolerance }));
     }
     const p = placeBuild(ctx.styles, vm.engine && vm.engine.value, vm.index, vm.stamps.engineVersion);
     if (p.status === 'placed') lines.push(t('forum.hit', { where: thirdsText(p.thirds).toLowerCase(), n: p.n, style: lower1(p.label) }));

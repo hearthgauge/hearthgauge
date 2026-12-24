@@ -7,7 +7,7 @@ Ops contract (never a public route):
   is the small CLI that creates and removes them (``hearthgaugectl`` and the takedown tool call it). It prints one JSON line, never anything else.
 * **Maintenance mode.** ``HEARTHGAUGE_MODE=normal|paused|readonly|archived`` (environment, read at start).
 * **Precedence**, highest first: ``kill`` (every route but ``/healthz`` answers 503 ``stopped``), ``HEARTHGAUGE_MODE`` ``archived``/``readonly``
-  (503 ``unmaintained`` on the four POST routes), ``read_only`` (503 ``read_only`` on the same four), ``cache_only`` (cache hits served, misses
+  (503 ``unmaintained`` on the POST routes of ``GUARDED_ROUTES``), ``read_only`` (503 ``read_only`` on the same ones), ``cache_only`` (cache hits served, misses
   503 ``busy`` reason ``queue``), then ``paused`` (only a banner value in ``mode``). The effective value is reported by ``/v1/meta`` and ``/healthz``.
 * **Admin listener.** ``127.0.0.1:8081`` (``HEARTHGAUGE_ADMIN_PORT``), one route ``GET /metrics.json``: counters and gauges, nothing per request.
   It has its own route table and is not part of the public table; it is never in the tunnel ingress.
@@ -26,8 +26,8 @@ from typing import Callable, Optional
 
 FLAG_NAMES = ("read_only", "cache_only", "kill", "answers_closed")
 MAINT_MODES = ("normal", "paused", "readonly", "archived")
-#: The four POST routes that read_only / HEARTHGAUGE_MODE refuse (``POST /v1/hit`` is a beacon and is not one of them).
-GUARDED_ROUTES = frozenset({"POST /v1/report", "POST /v1/compare", "POST /v1/share", "POST /v1/pass", "POST /v1/answers"})
+#: The POST routes that read_only / HEARTHGAUGE_MODE refuse (``POST /v1/hit`` is a beacon and is not one of them).
+GUARDED_ROUTES = frozenset({"POST /v1/report", "POST /v1/compare", "POST /v1/share", "POST /v1/pass", "POST /v1/answers", "POST /v1/bench"})
 KILL_EXEMPT = frozenset({"GET /healthz"})
 FLAG_RECHECK_S = 1.0
 ADMIN_ROUTES = {"GET /metrics.json": "metrics"}      # the admin listener's own table (tests/api/test_flags.py)

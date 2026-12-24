@@ -30,13 +30,13 @@ export function loadScript(src, doc = globalThis.document) {
   });
 }
 
-// opts: {apiBase, siteKey, fetchImpl, now, getContainer(), getTurnstile(), load(), timeoutMs}
+// opts: {apiBase, siteKey, fetchImpl, now, getContainer(), getTurnstile(), load(), timeoutMs, onPass()}
 export function createPasses(opts = {}) {
   const {
     apiBase = '', siteKey = '', fetchImpl, now = Date.now, timeoutMs = TOKEN_TIMEOUT_MS,
     getContainer = () => globalThis.document.getElementById('pass-box'),
     getTurnstile = () => globalThis.turnstile,
-    load = () => loadScript(TURNSTILE_SRC),
+    load = () => loadScript(TURNSTILE_SRC), onPass = () => {},
   } = opts;
   let current = null;       // {pass, expiresAt (ms), degraded}
   let pending = null;
@@ -67,6 +67,7 @@ export function createPasses(opts = {}) {
     const r = await postPass(await token(), { apiBase, fetchImpl });
     if (!r || typeof r.pass !== 'string') throw new ApiError('internal_error', null, null);
     current = { pass: r.pass, expiresAt: Number(r.expires) * 1000, degraded: !!r.degraded };
+    onPass();
     return current.pass;
   }
 

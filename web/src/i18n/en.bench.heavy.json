@@ -1,0 +1,12 @@
+{
+  "hv.computing": "Computing {what}…",
+  "hv.updating": "Computing {what} for this version; the figures below are those of the previous one.",
+  "hv.cancel": "Stop",
+  "hv.older": "The figures below are those of the previous version.",
+  "hv.stopped": "Stopped. Nothing was computed.",
+  "hv.stopped_older": "Stopped. The figures below are those of the previous version.",
+  "hv.again": "Compute again",
+  "hv.nofigure": "no figure",
+  "hv.notes": "How these figures were made",
+  "hv.asdrawing": "The same figures as a table"
+}

@@ -288,7 +288,7 @@ class Cors(Base):
         self.assertEqual(h["Vary"], "Origin")
         allow = [x.strip() for x in h["Access-Control-Allow-Headers"].split(",")]
         self.assertEqual(allow, ["Content-Type", "X-Pass", "X-Options", "X-Delete-Token"])
-        self.assertEqual(h["Access-Control-Expose-Headers"], "X-Request-Id, Retry-After, X-Release-Id")
+        self.assertEqual(h["Access-Control-Expose-Headers"], "X-Request-Id, Retry-After, X-Release-Id, Content-Disposition")
         self.assertEqual(h["Access-Control-Max-Age"], "600")
         self.assertNotIn("Access-Control-Allow-Credentials", h)
         self.assertRegex(h["X-Request-Id"], RID)

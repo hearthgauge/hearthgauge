@@ -186,24 +186,6 @@
      "unsourced": false
     },
     {
-     "category": "imbue",
-     "evidence": "D",
-     "name": "Imbues",
-     "origin": "simparse source row 'Imbues'",
-     "reason": "the engine computed zero for this build",
-     "share": {
-      "absolute_reliable": false,
-      "basis": "engine_term",
-      "evidence": "D",
-      "hi": 0.0,
-      "lo": 0.0,
-      "unit": "fraction of the figure",
-      "value": 0.0
-     },
-     "status": "neutral",
-     "unsourced": false
-    },
-    {
      "category": "sneak",
      "evidence": "M",
      "name": "Sneak attack",
@@ -666,19 +648,6 @@
      "unit_key": "unit.model",
      "value": 0.0
     }
-   },
-   {
-    "element": "Elemental (imbue element not described)",
-    "name": "Imbues",
-    "note": "no crit unless damage param imbue_crits",
-    "rank": 9,
-    "value": {
-     "absolute_reliable": false,
-     "evidence": "D",
-     "unit": "model unit (not absolute)",
-     "unit_key": "unit.model",
-     "value": 0.0
-    }
    }
   ],
   "unmodelled": []
@@ -714,7 +683,7 @@
   "status": "proposed",
   "value": "bow"
  },
- "engine_version": "0e344db9e0424edd",
+ "engine_version": "934fd3e7abbb251f",
  "evidence_legend": {
   "C": "Fitted to a few player reports. Read it with the stated tolerance.",
   "D": "Default guess of the model, not checked against in-game sheets.",

@@ -5,7 +5,7 @@ import { t } from './i18n.js';
 import { fig } from './evidence.js';
 import { msgNode } from './messages.js';
 import { groupFindings, ruleState, leastCertain, withNotes } from './rules.js';
-import { placeBuild, readLevels, THIRDS } from './placement.js';
+import { placeBuild, readLevels, thirdsKey } from './placement.js';
 
 // "Save-DC caster" inside a sentence: only the first letter changes.
 export const lower1 = (x) => (x ? x.charAt(0).toLowerCase() + x.slice(1) : x);
@@ -16,9 +16,7 @@ const plain = (cls, ...kids) => h('p', { class: cls, 'data-plain': true }, kids)
 
 // ---- how hard does it hit?
 export function thirdsText([a, b]) {
-  if (a === b) return t('hit.third.' + THIRDS[a]);
-  if (a === 0 && b === 2) return t('hit.third.any');
-  return t(a === 0 ? 'hit.third.lower_middle' : 'hit.third.middle_upper');
+  return t(thirdsKey([a, b]));
 }
 
 // Every library build is a tick, this build is the tall mark, its interval is hatched. The words above say the same thing.
@@ -118,7 +116,7 @@ export function levelSection(vm, ctx = {}) {
     if (ctx.onRetryLevels && L.retry !== false) kids.push(h('p', { class: 'retry' }, h('button', { type: 'button', class: 'btn', onclick: ctx.onRetryLevels }, t('level.retry'))));
   } else if (!L || L.status !== 'computed' || !L.score) {            // no block at all (an older report) or not asked for: said, never an endless wait
     kids.push(answer(t('level.none'), 'answer-s'));
-    if (L && L.reason) kids.push(plain('say', L.reason.key === 'leveling.reason.role' ? t('level.none.role') : msgNode(L.reason)));
+    if (L && L.reason) kids.push(plain('say', L.reason.key === 'leveling.reason.role' ? t('level.none.role') : L.reason.key === 'leveling.reason.not_requested' ? t('level.none.not_run') : msgNode(L.reason)));
   } else {
     const upTo = Number(vm.build.level) || 36;
     const said = levelSentence(L.rows, upTo);

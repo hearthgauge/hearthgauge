@@ -327,7 +327,7 @@ def _nested_scenario(sc: dict, rot: dict | None, params: dict | None) -> dict:
 
 
 def evaluate(sheet: dict, engine: str, scenario: dict | None = None, rotation: dict | None = None,
-             params: dict | None = None, *, build=None, data=None) -> dict:
+             params: dict | None = None, *, build=None, data=None, trace: dict | None = None) -> dict:
     """DPS mono-cible modelise d'une StatSheet pour un moteur (contrat §8).
 
     Renvoie {"engine","dps_auto","per_hit","hits_per_s","terms":{auto,sneak,imbue,procs,actives,spell},"dps_total",
@@ -339,6 +339,9 @@ def evaluate(sheet: dict, engine: str, scenario: dict | None = None, rotation: d
     Sans ``build`` le resultat est le modele de la feuille seule (celui de score.py / relative()). Avec ``build`` (revision
     06/11/2026) s'ajoutent les procs de procs.py, la rotation d'actives de actives.py (nette du temps d'auto-attaque
     deplace) et, pour ``n_targets`` > 1 (parametre, 1 par defaut), le terme « aoe » : le total reste la somme de ``terms``.
+
+    ``trace`` (optional dict, filled in place, the result does not change): the inputs that were priced: ``vals`` (effective sheet values),
+    ``sheet``, ``scenario``, ``target``, ``params``, ``engine``, ``spec``, ``rotation`` and, for a weapon engine, ``weapon`` (the chain terms).
     """
     if engine is None:
         raise EngineUndetected(undetected_message())
@@ -357,6 +360,9 @@ def evaluate(sheet: dict, engine: str, scenario: dict | None = None, rotation: d
     if P["immunity_bypass"] is None:
         choice = _infer_immunity_bypass(sheet, engine, spec, sc, rotation, params, P, build, data)
         if isinstance(choice, dict) and "dps_total" in choice:
+            if trace is not None:      # the chosen click set is priced once more, only to fill the trace
+                chosen = {k: choice["params"][k] for k in ("immunity_bypass", "negative_immunity_bypass")}
+                evaluate(sheet, engine, scenario, rotation, dict(params or {}, **chosen), build=build, data=data, trace=trace)
             return choice                    # physical engine: the best click choice, already evaluated
         P["immunity_bypass"] = choice
     elif not isinstance(P["immunity_bypass"], dict):
@@ -375,7 +381,7 @@ def evaluate(sheet: dict, engine: str, scenario: dict | None = None, rotation: d
         vals = _build_derived(vals, build, sc, spec, P, tgt, data, A, L)
     toggles_on: list = []
     if _wants_auto_toggles(sc, spec, P):
-        vals, toggles_on = _auto_toggles(vals, engine, spec, tgt, P, rot, sc, build, A)
+        vals, toggles_on = _auto_toggles(vals, engine, spec, tgt, P, rot, sc, build, A, (sheet.get("context") or {}).get("stances") or (), data)
         if toggles_on:
             sheet = dict(sheet, values=vals) if isinstance(sheet.get("values"), dict) else vals
     sc, vuln_linked = _link_build_vulnerability(build, sc, vals, engine, spec, tgt, P, rot, A)
@@ -409,7 +415,7 @@ def evaluate(sheet: dict, engine: str, scenario: dict | None = None, rotation: d
         if (r.get("sheet_model") or {}).get("rotation"):       # only when a rotation was given: the default details keep their keys
             extra["sheet_rotation"] = r["sheet_model"]["rotation"]
     else:
-        r = _physical(vals, engine, spec, tgt, P, rot, A, L)
+        r = _physical(vals, engine, spec, tgt, P, rot, A, L, **({} if trace is None else {"trace": trace}))
         for k in ("auto", "sneak", "imbue", "procs", "actives"):
             terms[k] = r[k]
         single_only = {el: s for el, s in (tgt.get("immunity_bypass") or {}).items() if not s.get("aoe")}
@@ -447,6 +453,8 @@ def evaluate(sheet: dict, engine: str, scenario: dict | None = None, rotation: d
            "vuln_linked": vuln_linked}
     if engine in KI_ENGINES:
         out = _ki_annotate(out, r if spec["kind"] == "caster" else None, total)
+    if trace is not None:
+        trace.update(vals=vals, sheet=sheet, scenario=sc, target=tgt, params=P, engine=engine, spec=spec, rotation=rot)
     return out
 
 

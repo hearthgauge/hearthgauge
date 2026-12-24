@@ -18,6 +18,7 @@ import mimetypes
 import os
 import re
 import secrets
+import shutil
 import signal
 import socketserver
 import sys
@@ -184,6 +185,13 @@ def main(argv=None) -> int:
     signal.signal(signal.SIGTERM, signal.default_int_handler)      # `kill` stops the worker too, like Ctrl-C: a worker left alone never ends
     from tests.api.helpers import Gateway, WorkerProc, release_tree
     root = release_tree()
+    for rel in ("web/src/samples", "data/bench-builds", "data/item-sources.json"):        # what the workbench opens: in the real release, not in the test tree
+        src, dst = ROOT / rel, root / rel
+        if src.is_dir():
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+        elif src.is_file():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
     questions = root / "web" / "config" / "questions.json"      # the answers route reads the public question file of its release tree
     questions.parent.mkdir(parents=True, exist_ok=True)
     questions.write_bytes((WEB / "config" / "questions.json").read_bytes())

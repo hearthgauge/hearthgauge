@@ -44,7 +44,7 @@ function walk(dir, ok) {
 export function scanFiles() {
   const files = [];
   for (const f of ['en.json', 'en.build.json', 'en.kb.json', 'catalogue.en.json']) files.push(join(web, 'src/i18n', f));
-  for (const f of ['src/i18n/en.improve.json', 'config/questions.json', 'config/changes.json']) files.push(join(web, f));
+  for (const f of ['src/i18n/en.improve.json', 'src/i18n/en.bench.json', 'config/questions.json', 'config/changes.json']) files.push(join(web, f));
   for (const f of readdirSync(web)) if (f.endsWith('.html')) files.push(join(web, f));
   files.push(...walk(join(web, 'kb'), (p) => p.endsWith('.json')));
   files.push(...walk(join(root, 'policy/legal'), (p) => p.endsWith('.md')));
@@ -97,8 +97,8 @@ export function findings() {
 
 test('the scan covers the dictionaries, the pages and the legal texts', () => {
   const names = scanFiles().map(rel);
-  for (const need of ['web/src/i18n/en.json', 'web/src/i18n/en.kb.json', 'web/src/i18n/catalogue.en.json', 'web/kb.html', 'web/sources.html',
-    'web/calibration.html', 'web/improve.html', 'policy/legal/sources.md', 'policy/legal/takedown.md', 'policy/legal/credits.md']) {
+  for (const need of ['web/src/i18n/en.json', 'web/src/i18n/en.kb.json', 'web/src/i18n/catalogue.en.json', 'web/kb.html', 'web/model.html',
+    'policy/legal/calibration.md', 'web/improve.html', 'policy/legal/sources.md', 'policy/legal/takedown.md', 'policy/legal/credits.md']) {
     assert.ok(names.includes(need), need);
   }
 });

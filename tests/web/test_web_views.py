@@ -37,11 +37,11 @@ class CreditOnEveryPage(unittest.TestCase):
                 self.assertIn(need, h, f"{p.name}: {need}")
 
     def test_every_html_page_loads_the_script_that_fills_the_blocks(self):
-        # app.js (the start page), permalink.js (shared results), page.js (method and legal pages): all three call
+        # start.js (the start page), permalink.js (shared results), page.js (method and legal pages): all three call
         # bootChrome(), which fills the credit, takedown and stamp blocks through creditNodes.
         for p in self.pages():
-            self.assertRegex(read(p), r'<script type="module" src="[^"]*(app|permalink|page|kb|improve)\.js">', p.name)
-        for entry in ("app.js", "permalink.js", "page.js", "kb.js", "build_page.js"):
+            self.assertRegex(read(p), r'<script type="module" src="[^"]*(start|permalink|page|kb|improve|build_page|desk/app|data/app)\.js">', p.name)
+        for entry in ("start.js", "permalink.js", "page.js", "kb.js", "build_page.js"):
             self.assertIn("bootChrome", read(WEB / "src" / entry), entry)
         self.assertIn("creditNodes", read(WEB / "src" / "chrome.js"))
 
@@ -64,7 +64,7 @@ class NoTypedClaimsSentences(unittest.TestCase):
         claims = json.loads(read(ROOT / "validation" / "claims.json"))
         sentence = claims["states"]["S0"]["caveat"]
         for p in WEB.rglob("*"):
-            if p.name == "method.html":
+            if p.name == "model.html":
                 continue                     # generated from validation/claims.json by scripts/build_pages.py (test_web_pages checks it is current)
             if p.is_file() and p.suffix in {".js", ".html", ".css"} or p.name == "en.json":
                 self.assertNotIn(sentence[:30], read(p), p)
@@ -84,11 +84,6 @@ class NoTypedClaimsSentences(unittest.TestCase):
         texts += [v for k, v in web.items() if k not in engine]
         for v in texts:
             self.assertNotRegex(v, r"(?i)calibrat", v)
-
-    def test_compare_overlap_strings_name_no_winner(self):
-        en = json.loads(read(WEB / "src" / "i18n" / "en.json"))
-        for k in ("compare.tie", "compare.tie.sub"):
-            self.assertNotRegex(en[k], r"(?i)higher|better|ahead|worse|winner")
 
 
 class ConfigCopiesMatchTheirSources(unittest.TestCase):

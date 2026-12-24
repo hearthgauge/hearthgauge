@@ -14,8 +14,8 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
 PAGES = sorted(WEB.glob("*.html"))
-GENERATED = ["method.html", "privacy.html", "terms.html", "takedown.html", "credits.html", "sources.html", "calibration.html",
-             "404.html", "index.html", "r.html", "build.html", "kb.html", "improve.html"]
+GENERATED = ["model.html", "privacy.html", "terms.html", "takedown.html", "credits.html",
+             "404.html", "index.html", "r.html", "build.html", "kb.html", "improve.html", "bench.html", "data.html"]
 IDENTITY = {"NAME", "TAKEDOWN_CONTACT", "PUBLISHER", "HOST_API", "UPDATED"}
 
 # Size budget (FRONTEND-18, 04-frontend FRONTEND-19: first load under 250 KB gzip excluding fonts; the JS+CSS share
@@ -56,7 +56,7 @@ class GeneratedPages(unittest.TestCase):
 
     def test_addresses_for_crawlers_and_chat_previews(self):
         pages = BP.render_all()
-        for rel, path in (("index.html", "/"), ("kb.html", "/kb"), ("method.html", "/method")):
+        for rel, path in (("index.html", "/"), ("kb.html", "/kb"), ("model.html", "/model")):
             self.assertEqual(re.findall(r'<link rel="canonical" href="([^"]+)"', pages[rel]), ["https://hearthgauge.app" + path], rel)
             self.assertEqual(pages[rel].count('property="og:image"'), 1, rel)
         for rel in ("r.html", "build.html", "404.html"):                    # many addresses behind one shell, or not to be indexed
@@ -64,7 +64,7 @@ class GeneratedPages(unittest.TestCase):
             self.assertIn("/share.png", pages[rel], rel)                    # a shared result shows a picture in a chat
         listed = re.findall(r"<loc>https://hearthgauge\.app([^<]*)</loc>", pages["sitemap.xml"])
         self.assertEqual(len(listed), len(set(listed)))
-        self.assertTrue({"/", "/kb", "/improve", "/method"} <= set(listed) and not {"/r", "/404", "/build"} & set(listed), listed)
+        self.assertTrue({"/", "/kb", "/improve", "/model"} <= set(listed) and not {"/r", "/404", "/build"} & set(listed), listed)
         for name, size in (("share.png", (1200, 630)), ("apple-touch-icon.png", (180, 180))):
             raw = (WEB / name).read_bytes()
             self.assertEqual((int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big")), size, name)
@@ -90,15 +90,15 @@ class GeneratedPages(unittest.TestCase):
                     self.assertEqual(BP.main(["--site", str(values), "--out", str(out)]), 2, bad)
             self.assertIn("Fix:", err.getvalue())
             self.assertIn("connect-src 'self' https://api.example.org https://challenges", read(out / "_headers"))
-            self.assertNotIn("issues/new", read(out / "method.html"))              # the repository form is no route any more: Improve first
+            self.assertNotIn("issues/new", read(out / "model.html"))              # the repository form is no route any more: Improve first
             self.assertEqual(json.loads(read(out / "config" / "site.json"))["turnstileSiteKey"], "0xKEY")
             self.assertEqual(read(WEB / "config" / "site.json"), before)
 
     def test_release0_pages_exist_and_the_shells_are_wired(self):
-        # lot S: Sources and Calibration are rendered from policy/legal; build.html and kb.html are shells.
+        # lot S: the sources and comparison texts are rendered from policy/legal (into model.html); build.html and kb.html are shells.
         for stem in ("sources", "calibration"):
             self.assertTrue((ROOT / "policy" / "legal" / f"{stem}.md").is_file(), stem)
-            self.assertIn(f'<h1 id="{stem}">', read(WEB / f"{stem}.html"))
+            self.assertFalse((WEB / f"{stem}.html").exists(), stem)
         build, kb = read(WEB / "build.html"), read(WEB / "kb.html")
         self.assertIn('src="/src/build_page.js"', build)
         self.assertIn('href="/src/build.css"', build)
@@ -164,7 +164,7 @@ class GeneratedPages(unittest.TestCase):
         self.assertEqual(BP.fill_identity("{{NAME}} / {{UPDATED}}", vals), "Example / {{UPDATED}}")
 
     def test_legal_pages_render_the_policy_texts(self):
-        for stem in ("privacy", "terms", "takedown", "credits", "sources", "calibration"):
+        for stem in ("privacy", "terms", "takedown", "credits"):
             page = read(WEB / f"{stem}.html")
             self.assertEqual(len(re.findall(r"<h1[ >]", page)), 1, stem)
             self.assertNotIn("<!--", page)
@@ -181,7 +181,7 @@ class GeneratedPages(unittest.TestCase):
     def test_footer_links_on_every_page(self):
         for p in PAGES:
             h = read(p)
-            for href in ("/kb", "/method", "/sources", "/calibration", "/improve", "/privacy", "/terms", "/takedown", "/credits"):
+            for href in ("/kb", "/model", "/improve", "/privacy", "/terms", "/takedown", "/credits"):
                 self.assertIn(f'href="{href}"', h, f"{p.name}: footer link {href}")
             self.assertIn('id="footer-line"', h)
             # batch 2: one footer line says what the site is; there is no strip of warnings and no seal above it
@@ -195,14 +195,18 @@ class GeneratedPages(unittest.TestCase):
 
 
 class MethodPage(unittest.TestCase):
+    """The former Method page, now parts of model.html (How it works)."""
+
     def setUp(self):
-        self.html = read(WEB / "method.html")
-        self.claims = json.loads(read(ROOT / "validation" / "claims.json"))
+        self.html = read(WEB / "model.html")
         self.val = json.loads(read(ROOT / "validation" / "public" / "validation.json"))
 
+    #: the sections the Method page had, by anchor
+    METHOD = ("verdict", "what-it-does", "how-to-export", "faq", "data", "wrong-number")
+
     def sections(self):
-        parts = re.split(r'(?=<h2 id=")', self.html.split('<main', 1)[1].split("</main>")[0])
-        return [s for s in parts if s.startswith("<h2")]
+        parts = re.split(r'(?=<h[234] id=")|(?=</section>)', self.html.split('<main', 1)[1].split("</main>")[0])
+        return [s for s in parts if re.match(r'<h[34] id="([\w-]+)"', s) and re.match(r'<h[34] id="([\w-]+)"', s)[1] in self.METHOD]
 
     def test_identity_values_are_escaped_in_the_method_body(self):
         """Engine loop 118: method_body filled raw values into already escaped HTML."""
@@ -213,22 +217,22 @@ class MethodPage(unittest.TestCase):
         self.assertNotIn("Tom & Jerry <b>", body)
 
     def test_one_route_for_a_wrong_number_on_every_page(self):
-        """Improve first, a direct message as the fallback, the same words on method, takedown, terms and calibration; no GitHub issue."""
+        """Improve first, a direct message as the fallback, the same words on How it works, takedown and terms; no GitHub issue."""
         lead = 'use the "Something looks wrong?" form on the'
-        for stem in ("method", "takedown", "terms", "calibration"):
+        for stem in ("model", "takedown", "terms"):
             page = read(WEB / f"{stem}.html")
             self.assertIn(lead, text_of(page), stem)
             self.assertIn('href="/improve"', page, stem)
             self.assertIn('starting with "Wrong number"', text_of(page).replace("&quot;", '"'), stem)
             self.assertNotIn("issues/new", page, stem)
             self.assertNotRegex(text_of(page), r"(?i)open an issue|GitHub issue|issues are public", stem)
-        self.assertEqual(self.html.count(lead), 2)                  # the section and the FAQ answer
+        self.assertEqual(self.html.count(lead), 3)                  # the section, the FAQ answer and the comparison text
 
     def test_method_page_statements_match_the_result_page(self):
         text = text_of(self.html)
         self.assertNotIn("and a questionnaire", text)
-        self.assertIn("build-choice questionnaire", text)
-        self.assertIn("Effective hit points are shown under All the figures", text)
+        self.assertNotIn("Not shown on this site", text)                 # what the site does not have is not listed
+        self.assertNotIn("Not used yet", text)
         self.assertNotRegex(text, r"C-SURV\s+Not used yet\s+Not shown on this site")
 
     def test_takedown_has_one_clock_and_the_answer_delete_code(self):
@@ -247,44 +251,31 @@ class MethodPage(unittest.TestCase):
         self.assertIn("engine version", text)
         self.assertIn("before you send an answer or a report", text)
         self.assertIn("session storage", text)
-        self.assertIn("current result", text)
+        self.assertIn("the versions you kept", text)
 
     def test_terms_content_covers_answers_notes_and_nicknames(self):
         self.assertIn("answers, notes and nicknames", text_of(read(WEB / "terms.html")))
 
     def test_calibration_explains_its_two_numbers_and_the_replay_date(self):
-        text = text_of(read(WEB / "calibration.html"))
+        text = text_of(self.html)
         self.assertNotIn("3 to 4 times", text)
-        self.assertIn("12 cases where we could load the poster's own build", text)
+        self.assertNotRegex(text, r"about \d+(\.\d+)? times")                  # the old ratios are gone: one comparison table holds the figures
+        self.assertIn("on the model of 6 December 2026", text)
         self.assertIn("9 December", text)
-        self.assertIn("2 December 2026", text)
 
-    def test_every_section_cites_a_repo_path_or_address(self):
+    def test_cited_sections_say_where_they_come_from(self):
         secs = self.sections()
-        self.assertGreaterEqual(len(secs), 7)
+        self.assertEqual(len(secs), len(self.METHOD))
         for s in secs:
-            self.assertRegex(s, r'<p class="note source">Source: [A-Za-z]', s)
+            if re.match(r'<h[34] id="(verdict|data|wrong-number)"', s):
+                self.assertRegex(s, r'<p class="note source">Source: [A-Za-z]', s)
 
-    def test_claim_registry_is_printed_except_the_two_stale_rows(self):
-        for cid, c in self.claims["claims"].items():
-            if cid in BP.STALE_CLAIM_ROWS:                    # their sentence is false on the site: owner decision pending
-                self.assertNotIn(f"<td>{cid}</td>", self.html, cid)
-                continue
-            self.assertIn(f"<td>{cid}</td><td>{'May be shown' if c['allowed'] else 'Not used yet'}</td>", self.html, cid)
-        self.assertIn(self.claims["states"][self.claims["state"]]["caveat"].split(".")[0], self.html)
-
-    def test_method_page_badge_wording_follows_the_badge(self):
-        badge = self.claims["band_badge"][self.claims["state"]]
-        self.assertIn(f"every Reaper range carries the {badge.capitalize()} badge", self.html)
-        self.assertIn(badge.capitalize() + "?", self.html)
-        ctx = BP.context()
-        ctx["claims"] = json.loads(json.dumps(ctx["claims"]))
-        ctx["claims"]["band_badge"][ctx["claims"]["state"]] = "estimate"
-        page = BP.method_body(ctx)
-        self.assertIn("carries the Estimate badge", page)
-        self.assertIn("only an Estimate?", page)
-        self.assertNotIn("Rough guess badge", page)
-        self.assertNotIn("too small to justify", page)
+    def test_the_internal_validation_dossier_is_not_printed(self):
+        text = text_of(self.html)
+        for gone in ("What the page may claim", "Current numbers", "What was checked, per screen", "Badge: verified rule", "qualifying pairs", "Leveling tests",
+                     "after launch"):
+            self.assertNotIn(gone, text, gone)
+        self.assertNotIn("data-claim", self.html)
 
     def test_method_page_has_no_internal_wording(self):
         for bad in ("VALIDATION-", "src#", "capture file", "source_missing", "not_run", "{k}", "{m}", "validation/claims.json", "service/"):
@@ -292,17 +283,7 @@ class MethodPage(unittest.TestCase):
 
     def test_numbers_come_from_the_validation_file(self):
         ov = self.val["survivability_match"]["overall"]
-        self.assertIn(f"{ov['k']} of {ov['m']} comparable rows", self.html)
-        cov = self.val["rank_agreement"]["band_coverage"]["clean_units"]
-        self.assertIn(f"{cov['inside_band']} of {cov['units']} inside", self.html)
-        self.assertIn(self.val['rank_agreement']['status'].replace('_', ' '), self.html)
-
-    def test_leveling_tests_are_called_leveling_only(self):
-        t = text_of(self.html)
-        self.assertIn("Leveling tests", t)
-        self.assertNotIn("not part of this version", t)           # leveling is shown on a result since batch 2
-        self.assertIn("None of them supports the relative index", t)
-        self.assertIn("it stays a Rough guess", t)
+        self.assertIn(f"matched {ov['k']} of {ov['m']} values", self.html)
 
     def test_export_instructions(self):
         sec = next(s for s in self.sections() if 'id="how-to-export"' in s)
@@ -321,8 +302,8 @@ class MethodPage(unittest.TestCase):
         pol = json.loads(read(ROOT / "policy" / "policy.json"))
         found = []
         # the registry table prints the claims' own sentences, which that file's own lint governs; the rest is page prose
-        prose = re.sub(r'<h2 id="claims">.*?(?=<h2 id="data">)', "", self.html.split("<main", 1)[1], flags=re.S)
-        mod.check_phrases("method.html", text_of(prose.replace("</p>", ".</p>").replace("</li>", ".</li>")), pol, found)
+        method = "".join(s for s in self.sections() if 'id="claims"' not in s)
+        mod.check_phrases("model.html", text_of(method.replace("</p>", ".</p>").replace("</li>", ".</li>")), pol, found)
         self.assertEqual(found, [])
 
     def test_tables_scroll_instead_of_widening_the_page(self):
@@ -440,7 +421,9 @@ def contrast(a, b):
 
 
 class Layout375AndKeyboard(unittest.TestCase):
+    """The desk's tokens and shell (shell.css), the content pages (styles.css), the drop zone (desk.css)."""
     css = read(WEB / "src" / "styles.css")
+    shell = read(WEB / "src" / "shell.css")
 
     @staticmethod
     def colors(block):
@@ -450,43 +433,47 @@ class Layout375AndKeyboard(unittest.TestCase):
         return out
 
     def tokens(self):
-        light = self.colors(re.search(r":root\{([^}]*)\}", self.css).group(1))
-        dark_block = re.search(r"prefers-color-scheme:dark\)\{:root\{([^}]*)\}", self.css).group(1)
-        dark = {**light, **self.colors(dark_block)}
-        return {"light": light, "dark": dark}
+        light = self.colors(re.search(r":root\{([^}]*)\}", self.shell).group(1))
+        dark_block = re.search(r"prefers-color-scheme:dark\)\{:root\{([^}]*)\}", self.shell).group(1)
+        return {"light": light, "dark": {**light, **self.colors(dark_block)}}
 
-    def test_text_contrast_is_at_least_4_5_to_1_in_both_themes(self):
-        pairs = [("fg", "bg"), ("fg", "card"), ("fg", "drop"), ("muted", "bg"), ("muted", "card"), ("muted", "drop"), ("accent", "bg"), ("accent", "drop"),
-                 ("err", "bg"), ("badge-verified", "bg"), ("badge-verified", "card"), ("badge-estimate", "bg"), ("badge-estimate", "card"),
-                 ("badge-guess", "bg"), ("badge-guess", "card"), ("warn", "bg"), ("warn", "drop")]
+    def test_text_contrast_in_both_themes(self):
+        # names and figures 7:1 (web/DESIGN-2.md), secondary text and the state colours 4.5:1
         for theme, tok in self.tokens().items():
-            for fg, bg in pairs:
-                self.assertGreaterEqual(contrast(tok[fg], tok[bg]), 4.5, f"{theme}: {fg} on {bg}")
+            for bg in ("desk", "panel", "face", "strip", "sel"):
+                self.assertGreaterEqual(contrast(tok["ink"], tok[bg]), 7, f"{theme}: ink on {bg}")
+                self.assertGreaterEqual(contrast(tok["mut"], tok[bg]), 4.5, f"{theme}: mut on {bg}")
+            for fg in ("up", "down", "amber-t", "blue", "red"):
+                for bg in ("panel", "face"):
+                    self.assertGreaterEqual(contrast(tok[fg], tok[bg]), 4.5, f"{theme}: {fg} on {bg}")
 
     def test_no_fixed_width_that_breaks_375_px(self):
-        self.assertNotRegex(self.css, r"(?<![-\w])(?:min-)?width:\s*\d{3,}px")
+        for css in (self.css, self.shell, read(WEB / "src" / "start.css"), read(WEB / "src" / "kb.css")):
+            self.assertNotRegex(css, r"(?<![-\w])(?:min-)?width:\s*\d{3,}px")
         self.assertRegex(self.css, r"max-width:30rem")                 # the small-screen rule block exists
-        self.assertIn("padding:0 16px", self.css)                      # 16 px gutters
+        self.assertIn("padding:12px 16px", self.css)                   # 16 px gutters
         self.assertIn(".scroll{overflow-x:auto}", self.css)
 
     def test_touch_targets_and_focus(self):
         self.assertRegex(self.css, r"\.btn,summary\.btn\{[^}]*min-height:44px")
-        self.assertIn(":focus-visible{outline:2px solid var(--accent)", self.css)
-        self.assertRegex(self.css, r"\.skip:focus\{")
-        self.assertRegex(self.css, r"\.drop:focus-within\{[^}]*outline")
+        self.assertIn(":focus-visible{outline:2px solid var(--blue)", self.shell)
+        self.assertRegex(self.shell, r"\.skip:focus\{")
+        self.assertRegex(read(WEB / "src" / "desk.css"), r"\.drop:focus-within\{[^}]*outline")
 
     def test_file_input_stays_keyboard_reachable(self):
         # visually hidden, never display:none or visibility:hidden (that would drop it from the tab order)
-        self.assertNotRegex(self.css, r"\.drop input\{[^}]*(display:none|visibility:hidden)")
+        self.assertNotRegex(read(WEB / "src" / "desk.css"), r"\.drop input\{[^}]*(display:none|visibility:hidden)")
         h = read(WEB / "index.html")
         self.assertRegex(h, r'<label id="dropzone" class="drop" for="file-input">')
         self.assertNotRegex(h, r'id="file-input"[^>]*(hidden|tabindex="-1")')
 
     def test_live_regions_and_focus_targets(self):
         idx, perm = read(WEB / "index.html"), read(WEB / "r.html")
+        self.assertRegex(idx, r'id="open-status" role="status"')
+        self.assertRegex(idx, r'id="found" aria-live="polite"')
+        self.assertRegex(perm, r'id="status" role="status" aria-live="polite"')
+        self.assertRegex(perm, r'id="error" class="error" role="alert"')
         for h in (idx, perm):
-            self.assertRegex(h, r'id="status" role="status" aria-live="polite"')
-            self.assertRegex(h, r'id="error" class="error" role="alert"')
             self.assertRegex(h, r'id="banner" class="banner" role="status"')
         self.assertIn("verdict-title", read(WEB / "src" / "verdict.js"))
         self.assertIn("tabindex", read(WEB / "src" / "verdict.js"))
@@ -502,9 +489,10 @@ class Layout375AndKeyboard(unittest.TestCase):
 
 class SizeBudget(unittest.TestCase):
     def first_load(self):
-        files = [WEB / "index.html", WEB / "src" / "styles.css", *sorted((WEB / "src").glob("*.js")),
-                 WEB / "src" / "i18n" / "en.json", WEB / "src" / "i18n" / "catalogue.en.json",
-                 WEB / "config" / "site.json", WEB / "config" / "claims.json", WEB / "config" / "policy.json", WEB / "src" / "samples" / "index.json"]
+        files = [WEB / "index.html", *[WEB / "src" / n for n in ("shell.css", "desk.css", "start.css")], *sorted((WEB / "src").glob("*.js")),
+                 *[WEB / "src" / "desk" / n for n in ("address.js", "format.js", "gauge.js", "open.js", "session.js", "strips.js", "ui.js")],
+                 WEB / "src" / "i18n" / "en.json", WEB / "src" / "i18n" / "en.bench.json", WEB / "src" / "start_demo.json",
+                 WEB / "config" / "site.json", WEB / "config" / "policy.json"]
         return files
 
     def test_js_and_css_gzip_budget(self):
@@ -517,9 +505,8 @@ class SizeBudget(unittest.TestCase):
 
     def test_samples_are_not_part_of_the_first_load(self):
         # sample reports and their source files load on click only
-        app = read(WEB / "src" / "app.js")
-        self.assertNotRegex(app, r"fetch\([^)]*sample-")
-        self.assertIn("loadSampleReport", app)
+        start = read(WEB / "src" / "start.js")
+        self.assertNotRegex(start, r"samples/")
 
     def test_no_font_or_image_weight_in_the_shell(self):
         self.assertEqual(sorted(p.name for p in WEB.glob("*") if p.suffix in {".png", ".jpg", ".jpeg", ".woff", ".woff2", ".ttf"}), ["apple-touch-icon.png", "share.png"])
@@ -529,14 +516,21 @@ class SizeBudget(unittest.TestCase):
         self.assertLess((WEB / "favicon.svg").stat().st_size, 2048)
 
 
+class LibraryBuilds(unittest.TestCase):
+    """The library says "Open on the workbench" for a build from ddobuildhub and for no other: that is the set of files we hold."""
+
+    @unittest.skipUnless((ROOT / "data" / "bench-builds").is_dir() and (WEB / "kb" / "index.json").is_file(), "no library build files in this tree")
+    def test_openable_builds_and_their_facts_match_the_files(self):
+        rows = json.loads(read(WEB / "kb" / "index.json"))["builds"]
+        held = {p.stem for p in (ROOT / "data" / "bench-builds").glob("*.json")}
+        self.assertEqual({r["id"] for r in rows if r["source_kind"] == "ddobuildhub"} - held, set())
+        self.assertEqual({r["id"] for r in rows if r["source_kind"] != "ddobuildhub"} & held, set())
+        spec = importlib.util.spec_from_file_location("make_library_facts", WEB / "scripts" / "make_library_facts.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(read(WEB / "data" / "library-builds.json"), mod.render(), "run python3 web/scripts/make_library_facts.py")
+        self.assertEqual(mod.items("[Standard]\n{Helm}\n    {Gem}\n<Filigree> {Set: +1}\n[Other]\n{Spare}"), ["Helm"])
+
+
 if __name__ == "__main__":
     unittest.main()
-
-
-class FeedbackStaysVisible(unittest.TestCase):
-    def test_status_cancel_pass_box_and_error_sit_outside_the_intake_section(self):
-        h = read(WEB / "index.html")
-        intake = h.split('<section id="intake"', 1)[1].split("</section>", 1)[0]
-        for el in ('id="status"', 'id="btn-cancel"', 'id="pass-box"', 'id="error"'):
-            self.assertIn(el, h)
-            self.assertNotIn(el, intake, el)

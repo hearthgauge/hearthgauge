@@ -1,0 +1,117 @@
+/* The Overview tab and the "Share or save" dialog. Same desk: thin rules, no card, one green, hatched amber. */
+.ov{display:flex;flex-direction:column;gap:18px;container-type:inline-size}
+.ov h3{font-size:14px;font-weight:750;border-bottom:2px solid var(--ink);padding-bottom:2px}
+.ov h4{font-size:12.5px;font-weight:750;border-bottom:1px solid var(--ink);margin-bottom:4px}
+.ov-stale{padding:6px 10px;background:var(--tape2);color:#14181b;font-weight:600}
+.ov-answers{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 28px}
+@container (min-width:640px){.ov-answers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:1200px){.ov-answers{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ov-a{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ov-line{font-size:22px;font-weight:750;line-height:1.2}
+.ov-line b{font-size:30px}
+.ov-line .ev{font-weight:500;vertical-align:2px}
+.ov-line.ov-small{font-size:16px;font-weight:650}
+.ov-line.ov-bad{color:var(--down)}
+.ov-sub{color:var(--mut);max-width:68ch}
+.ov-flag{color:var(--ink);border-left:3px solid var(--amber);padding-left:8px}
+.wait{animation:ov-wait 1.4s ease-in-out infinite alternate}
+@keyframes ov-wait{to{opacity:.55}}
+.ov-go{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-top:4px}
+.ov-more summary,.ov-behind summary{cursor:pointer;min-height:30px;padding:5px 0;font-weight:650}
+.ov-more>*+*{margin-top:4px}
+
+/* where it stands among the library builds */
+.ov-place svg{display:block;width:100%;height:44px}
+.ov-base{stroke:var(--rule);stroke-width:1;vector-effect:non-scaling-stroke}
+.ov-tick{stroke:var(--mut);stroke-width:1;vector-effect:non-scaling-stroke}
+.ov-range{fill:var(--green);opacity:.18}
+.ov-hatch{stroke:var(--green);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.ov-you{stroke:var(--red);stroke-width:3;vector-effect:non-scaling-stroke}
+.ov-was{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
+.ov-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.ov-key{display:flex;flex-wrap:wrap;gap:0 14px;font-size:12px;color:var(--mut)}
+.ov-key span::before{content:"";display:inline-block;margin-right:5px;vertical-align:-1px}
+.ov-key .k-you::before{width:3px;height:12px;background:var(--red)}
+.ov-key .k-was::before{width:2px;height:12px;background:repeating-linear-gradient(var(--ink) 0 3px,transparent 3px 5px)}
+.ov-key .k-margin::before{width:10px;height:10px;border:2px dashed var(--amber)}
+
+/* level by level */
+.ov .levels svg{display:block;width:100%;height:64px;border-bottom:1px solid var(--rule)}
+.ov .bar{fill:var(--green)}
+.ov .bar-low{fill:url(#desk-hatch) var(--amber)}
+.ov .bar-past{fill:none;stroke:var(--mut);stroke-width:1;vector-effect:non-scaling-stroke}
+.ov .bar-gap{fill:var(--soft);opacity:.45}
+.ov .axis-levels{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.ov .levels .key{display:flex;flex-wrap:wrap;gap:0 12px;border:0;background:none;padding:0;min-height:0;font-weight:400;font-size:12px;color:var(--mut);white-space:normal}
+.ov .levels .k::before{content:"";display:inline-block;width:10px;height:8px;margin-right:5px}
+.ov .k-low::before{background:var(--amber)}.ov .k-past::before{border:1px solid var(--mut)}.ov .k-gap::before{background:var(--soft)}
+.ov .levels-wait{height:80px;background:var(--strip)}
+.ov .scroll{max-height:260px;overflow:auto}
+
+/* rules */
+.ov-marks{display:block;max-width:100%}
+.ov-m-e{fill:var(--red)}.ov-m-w{fill:url(#desk-hatch) var(--amber)}.ov-m-ok{fill:var(--green)}
+.ov-findings li{border-left:3px solid var(--rule);padding:2px 0 2px 8px;margin-bottom:4px}
+.ov-findings .ov-f-error{border-color:var(--red)}
+.ov-findings .ov-f-warn{border-color:var(--amber)}
+
+/* skulls */
+.ov-skulls{display:flex;flex-direction:column;gap:4px}
+.ov-skulls ol{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;min-width:0}
+.ov-skulls.under ol{grid-template-columns:max-content repeat(10,minmax(0,1fr))}
+.ov-skulls li{display:flex;align-items:flex-end;justify-content:center;height:34px;border:1px solid var(--rule);border-radius:2px;font-size:11.5px;color:var(--mut);background:var(--strip)}
+.ov-skulls li.under{align-items:center;padding:0 3px;white-space:nowrap;font-size:11px}
+.ov-skulls li.in{background:var(--green);border-color:var(--ink);color:#fff;font-weight:750}
+.ov-skulls li.margin{border:2px dashed var(--amber);color:var(--ink)}
+.ov-skulls.rough li.in{background:repeating-linear-gradient(135deg,var(--amber) 0 3px,transparent 3px 6px);color:var(--ink);border:2px solid var(--amber)}
+.ov-skulls.rough li.in span{background:var(--panel);padding:0 2px}
+@media (prefers-color-scheme:dark){.ov-skulls li.in{color:#0f1214}.ov-skulls.rough li.in{color:var(--ink)}}
+
+/* where to gain */
+.ov-gain{display:flex;flex-direction:column;gap:8px}
+.ov-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 28px}
+@container (min-width:640px){.ov-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ov-least>li,.ov-dead>li{padding:5px 0;border-bottom:1px solid var(--soft)}
+.ov-slot{font-weight:750}
+.ov-item{color:var(--mut)}
+.ov-dead ul li{padding-left:21px;text-indent:-21px}
+.ov-dead ul .mark{margin-right:7px}
+.ov-dead ul small{display:inline;margin-left:7px}
+
+/* what the answers rest on */
+.ov-behind{border-top:1px solid var(--rule)}
+.ov-behind>div{display:flex;flex-direction:column;gap:6px;max-width:80ch;padding-bottom:8px}
+.ov-legend b{font-weight:750}
+.ov .model-note pre{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* share or save */
+.share-more{margin-left:.28em}
+.share-dialog{width:min(640px,calc(100vw - 16px));padding:14px 16px 20px}
+.share-dialog>div,.sh{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sh-part{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-top:2px solid var(--ink);padding-top:6px;min-width:0}
+.sh-part h3{font-size:15px}
+.sh-part dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 10px;font-size:13.5px}
+.sh-part dt{font-weight:700}.sh-part dd{color:var(--mut)}
+.sh-url,.sh-area{width:100%;min-width:0;font:13.5px/1.35 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--face);border:1px solid var(--rule);border-radius:2px;padding:4px 6px}
+.sh-url{min-height:32px}
+.sh-area{resize:vertical;white-space:pre-wrap}
+.sh-part details{width:100%}.sh-part summary{cursor:pointer;min-height:30px;padding:5px 0}
+.sh-changes{width:100%}
+.sh-changes li{padding:4px 0;border-bottom:1px solid var(--soft)}
+.sh-where{color:var(--mut);font-size:13.5px}
+.sh-said{color:var(--mut)}
+.sh-lose{font-weight:600;border-left:3px solid var(--amber);padding-left:8px}
+.sh-said:empty{display:none}
+
+@media (max-width:760px){
+  .share-more{display:none}
+  .ov-more summary,.ov-behind summary,.sh-part summary{min-height:44px;display:list-item;padding:11px 0}
+  .ov .ov-slot,.ov-behind .link,.ov-go .link{min-height:44px;padding:12px 0;display:inline-block}
+  .sh-url{min-height:44px}
+  .sh-part dl{grid-template-columns:minmax(0,1fr)}
+  .ov-skulls li{font-size:10px}
+  .ov-skulls li.under{font-size:9.5px;padding:0 2px}
+  .ov-skulls ol{gap:1px}
+  .ov-line{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){.wait{animation:none}}

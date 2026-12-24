@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench: change a DDO build and watch the figures | Hearthgauge</title>
+<meta name="description" content="Change the gear of a Dungeons &amp; Dragons Online build slot by slot, watch the Estimated DPS and every other figure move, and read where each number comes from.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#c9cfd1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181a" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hearthgauge workbench">
+<meta property="og:description" content="Change a DDO build slot by slot and read where each number comes from. No account.">
+<link rel="canonical" href="https://hearthgauge.app/bench">
+<meta property="og:url" content="https://hearthgauge.app/bench">
+<meta property="og:image" content="https://hearthgauge.app/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Hearthgauge workbench: a DDO build, its Estimated DPS on a gauge and one strip per gear slot">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/src/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/desk.css">
+<script type="module" src="/src/desk/app.js"></script>
+</head>
+<body class="nodoc" data-section="gear">
+<a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<svg class="defs" aria-hidden="true" focusable="false"><defs><pattern id="desk-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hb" width="4" height="4"/><rect class="hf" width="2.6" height="4"/></pattern></defs></svg>
+<header class="top">
+  <p class="brand"><a href="/" aria-label="Hearthgauge, start page"><svg viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 20a13 13 0 0 1 26 0"/><path d="M1 21h30"/><path class="n" d="M16 20 23 9"/></svg><span id="site-name">Hearthgauge</span></a></p>
+  <div class="who"><h1 id="b-name" data-i18n="desk.title">Workbench</h1><p id="b-sub"></p></div>
+  <nav class="places" aria-label="Main" data-i18n-aria="nav.main"><a href="/bench" aria-current="page" data-i18n="nav.bench">Workbench</a><a href="/kb" data-i18n="nav.library">Library</a><a href="/data" data-i18n="nav.data">Game data</a><a href="/model" data-i18n="nav.model">How it works</a><a href="/improve" data-i18n="nav.improve">Improve</a></nav>
+  <button type="button" id="fold-key" class="key off"></button>
+  <button type="button" id="share" class="key off" data-act="share"><span data-i18n="desk.share.open">Share</span><span class="share-more" data-i18n="desk.share.more">or save</span></button>
+  <button type="button" class="key open" data-act="open" data-i18n="desk.open">Open a build</button>
+</header>
+<p id="banner" class="banner" role="status" hidden></p>
+<main id="main" tabindex="-1">
+  <div id="pass-box"></div>
+  <div id="desk-status" role="status"></div>
+  <noscript><p class="noscript">The workbench needs JavaScript.</p></noscript>
+  <div class="desk-all">
+    <div id="fold" class="fold"></div>
+    <div class="bridge">
+      <section class="master" aria-label="Estimated DPS" data-i18n-aria="desk.dps"><div id="readout"></div><div id="gauge"></div></section>
+      <section class="console" aria-label="Versions" data-i18n-aria="desk.versions"><div id="versions"></div><div id="moved"></div></section>
+      <section id="figures" class="figs" aria-label="Key figures" data-i18n-aria="desk.figures"></section>
+    </div>
+    <section id="conditions" class="cond" aria-label="Conditions" data-i18n-aria="desk.conditions"></section>
+    <section class="desk" aria-labelledby="gear-title">
+      <div class="desk-h">
+        <h2 id="gear-title" data-i18n="desk.gear">Gear</h2>
+        <p class="legend"><span><i class="mark m-counted"></i><span data-i18n="desk.state.counted">counted</span></span><span><i class="mark m-beaten"></i><span data-i18n="desk.state.beaten">beaten</span></span><span><i class="mark m-inactive"></i><span data-i18n="desk.state.inactive">inactive</span></span><span><i class="mark m-not_counted"></i><span data-i18n="desk.state.not_counted">not counted</span></span></p>
+        <p class="what-n" id="loses-head" data-i18n="desk.loses.head">On top of each strip: the DPS the build loses without the item. A dash: not computed (a two-handed weapon stays in hand).</p>
+      </div>
+      <ul id="strips" class="strips"></ul>
+    </section>
+    <div id="work" class="work">
+      <section class="deck" aria-label="Working area" data-i18n-aria="desk.work">
+        <div id="tabs" class="tabs" role="tablist"></div>
+        <div id="panels"></div>
+      </section>
+      <aside id="inspector" class="inspector" tabindex="-1" aria-label="How it is made" data-i18n-aria="desk.how"></aside>
+    </div>
+  </div>
+  <p id="live" class="vh" aria-live="polite"></p>
+</main>
+<nav id="sections" class="sections" aria-label="Sections" data-i18n-aria="desk.sections">
+  <button type="button" data-sec="gear" data-i18n="desk.gear">Gear</button>
+  <button type="button" data-sec="damage" data-i18n="desk.tab.damage">Damage</button>
+  <button type="button" data-sec="how" data-i18n="desk.sec.how">How</button>
+  <button type="button" data-sec="stats" data-i18n="desk.tab.stats">Stats</button>
+  <button type="button" data-sec="more" data-i18n="desk.sec.more">More</button>
+</nav>
+<dialog id="open-dialog" class="open-dialog" aria-labelledby="open-title"></dialog>
+<footer class="site">
+  <p id="footer-line">Hearthgauge is an unofficial fan project, not affiliated with or endorsed by Standing Stone Games, Daybreak Game Company, Wizards of the Coast or the author of DDO Builder.</p>
+  <p id="credit"></p>
+  <p id="takedown"></p>
+  <p id="refreshed" class="note"></p>
+  <nav aria-label="Site" data-i18n-aria="nav.label">
+    <ul class="foot-nav">
+      <li><a href="/model" data-i18n="nav.model">How it works</a></li>
+      <li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li>
+      <li><a href="/terms" data-i18n="nav.terms">Terms</a></li>
+      <li><a href="/takedown" data-i18n="nav.takedown">Takedown</a></li>
+      <li><a href="/credits" data-i18n="nav.credits">Credits</a></li>
+    </ul>
+  </nav>
+</footer>
+</body>
+</html>

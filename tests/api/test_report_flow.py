@@ -191,6 +191,15 @@ class Limits(Flow):
         self.assertEqual(self.gw.app.store.counter("report_leveling_followup"), 1)
         self.assertEqual(len(self.gw.worker.claimed), 2)                 # base and leveling are two cache keys, each computed once
 
+    def test_a_stored_level_by_level_answer_costs_no_leveling_charge(self):
+        self.gw.app.cfg.limits["leveling_per_hour"] = 1
+        codes = [self.report(headers=self.LEV)[0] for _ in range(3)]
+        self.assertEqual(codes, [200, 200, 200])                         # one computed, two from the cache
+        other = self.report(body=fixture_bytes() + b"\n", headers=self.LEV)
+        self.assertEqual((other[0], other[2]["error"]["reason"]), (429, "leveling_hour"))
+        meta = self.gw.json("GET", "/v1/meta")[2]["limits"]
+        self.assertEqual((meta["leveling_per_hour"], meta["leveling_per_day"]), (1, self.gw.app.cfg.limits["leveling_per_day"]))
+
     def test_leveling_without_a_first_request_is_charged_like_a_report(self):
         self.gw.app.cfg.limits["report_per_hour"] = 1
         self.assertEqual(self.report(headers=self.LEV)[0], 200)

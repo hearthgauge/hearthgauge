@@ -26,21 +26,37 @@ def _apply_stance_delta(vals: dict, delta: dict) -> dict:
     return out
 
 
-def _auto_toggles(vals: dict, engine: str, spec: dict, tgt: dict, P: dict, rot: dict, sc: dict, build, A: list) -> tuple:
+def _actives_module():
+    """``ddoengine.actives``, imported late (it imports ``damage``)."""
+    from .. import actives
+    return actives
+
+
+def _auto_toggles(vals: dict, engine: str, spec: dict, tgt: dict, P: dict, rot: dict, sc: dict, build, A: list, sheet_on=(), data=None) -> tuple:
     """Scenario ``toggles: 'auto'`` (design D3): evaluate every mutually exclusive offensive stance group once and keep the best stance of each.
 
     Candidates are the ``stances_available`` rows (sheet key, producer stats.py) with ``offensive`` true, grouped by ``group``; a stance already
-    in the scenario list is skipped. A candidate's effect is the numeric difference of two stats-engine runs (with and without it) when a build is
-    available, else the row's optional ``delta`` dict (dotted keys allowed). It is kept only when it raises the physical DPS. Returns
+    in the scenario list is skipped. So that each effect counts once (engine loop 148), a stance that is on in the sheet (``sheet_on``: the sheet's
+    context stances) is skipped, so is every other member of its group (the ``User`` group holds independent switches), and so is a timed boost that
+    the actives rotation prices per use (``actives.timed_click_labels``: Multitude of Missiles, Whirling Blades); the trials keep the sheet's stances on.
+    A candidate's effect is the numeric difference of two stats-engine runs (with and without it) when a build is available, else the row's optional ``delta`` dict (dotted keys allowed). It is kept only when it raises the physical DPS. Returns
     ``(vals, [{"name", "group", "gain"}])``; the list is the result's ``toggles_on``."""
     rows = [r for r in (vals.get("stances_available") or []) if isinstance(r, dict) and r.get("offensive")]
     if not rows:
         A.append("toggles 'auto': the sheet carries no offensive stances_available (stats.py S1 / S2 pending): no stance switched on [D]")
         return vals, []
     have = set(sc.get("toggles") or ()) if isinstance(sc.get("toggles"), (list, tuple, set)) else set()
+    held = [r for r in (vals.get("stances_available") or []) if isinstance(r, dict) and r.get("name") in set(sheet_on)]
+    base_on = sorted(r["name"] for r in held)
+    have |= set(base_on)
+    taken = {r.get("group") for r in held} - {None, "", "User"}
+    clicks: set = set()
+    if build is not None and hasattr(build, "feats"):
+        actives_mod = _actives_module()
+        clicks = actives_mod.timed_click_labels(build, data)
     groups: dict = {}
     for r in rows:
-        if r.get("name") in have:
+        if r.get("name") in have or r.get("group") in taken or (clicks and clicks & actives_mod.stance_labels(r.get("name"))):
             continue
         groups.setdefault(r.get("group") or r.get("name"), []).append(r)
     on: list = []
@@ -54,8 +70,8 @@ def _auto_toggles(vals: dict, engine: str, spec: dict, tgt: dict, P: dict, rot: 
             if build is not None:
                 try:
                     if base_stats is None:
-                        base_stats = _stance_trial(build, sc, [x["name"] for x in on], None)
-                    delta = _trial_delta(_stance_trial(build, sc, [x["name"] for x in on], r["name"]), base_stats)
+                        base_stats = _stance_trial(build, sc, base_on + [x["name"] for x in on], None)
+                    delta = _trial_delta(_stance_trial(build, sc, base_on + [x["name"] for x in on], r["name"]), base_stats)
                 except Exception as exc:  # noqa: BLE001 - a stance the stats engine cannot evaluate is skipped and reported in A, whatever it raised
                     A.append(f"toggles 'auto': stance {r['name']!r} could not be evaluated ({type(exc).__name__}): skipped [D]")
                     continue
@@ -68,11 +84,15 @@ def _auto_toggles(vals: dict, engine: str, spec: dict, tgt: dict, P: dict, rot: 
                 best = (score, r, delta)
         if best is not None:
             cur = _apply_stance_delta(cur, best[2])
+            if best[1]["name"] == "Action Boost" and best[2].get("alacrity"):      # read by actives: a boost click's Action Boost alacrity does not stack with it
+                cur["action_boost_alacrity_up"] = best[2]["alacrity"]
             base_stats = None
             on.append({"name": best[1]["name"], "group": gname, "gain": best[0] / base_score - 1.0})
             A.append(f"toggle stance {best[1]['name']!r} ({gname}) kept: +{best[0] / base_score - 1.0:.1%} physical DPS [M]")
     if not on:
         A.append("toggles 'auto': no offensive stance raises the physical DPS (or none carries a numeric effect) [D]")
+    if on:
+        cur = dict(cur, toggled_stances=[x["name"] for x in on])       # read by actives: a click whose buff a stance already gives is not priced again
     return cur, on
 
 
@@ -88,7 +108,7 @@ def _apply_wellspring(sheet: dict, vals: dict, sc: dict, A: list, parts: str = "
     boosts = sc.get("boosts")
     if not isinstance(boosts, dict) or not boosts.get("wellspring"):
         return sheet, vals
-    from .. import actives as actives_mod
+    actives_mod = _actives_module()
     window = _f(sc.get("window_s"), _f(sc.get("fight_s"), 30.0))
     eff = actives_mod.wellspring_effect(window)
     v = copy.deepcopy(vals)

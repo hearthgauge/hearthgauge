@@ -50,6 +50,10 @@ export function postReport(bytes, { apiBase = '', pass = '', fetchImpl, signal, 
   const extra = options && Object.keys(options).length ? { 'X-Options': JSON.stringify(options) } : {};
   return call('/v1/report', { apiBase, fetchImpl, signal, headers: { 'Content-Type': 'application/octet-stream', 'X-Pass': pass, ...extra }, body: bytes });
 }
+// The workbench (docs/bench.md): one request line, a line break, the file bytes.
+export function postBench(body, { apiBase = '', pass = '', fetchImpl, signal } = {}) {
+  return call('/v1/bench', { apiBase, fetchImpl, signal, headers: { 'Content-Type': 'application/octet-stream', 'X-Pass': pass }, body });
+}
 export function postCompare(a, b, { apiBase = '', pass = '', fetchImpl, signal } = {}) {
   return call('/v1/compare', { apiBase, fetchImpl, signal, headers: JSON_HEADERS(pass), body: JSON.stringify({ a, b }) });
 }

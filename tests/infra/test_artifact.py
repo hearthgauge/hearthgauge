@@ -108,6 +108,28 @@ class Build(Base):
         for want in ("worker/worker_main.py", "gateway/__init__.py", "ddodata.py", "health/fixture.DDOBuild", "data/anchors.json", "data/actives/a.json"):
             self.assertIn(top + want, names)
 
+    def test_the_workbench_builds_ship_and_data_builds_never_does(self):
+        (self.repo / "data" / "builds").mkdir()
+        (self.repo / "data" / "builds" / "aaaaaaaa.json").write_text("{}")
+        (self.repo / "data" / "bench-builds").mkdir()
+        (self.repo / "data" / "bench-builds" / "aaaaaaaa.json").write_text("{}")
+        (self.repo / "web" / "src" / "samples").mkdir(parents=True)
+        (self.repo / "web" / "src" / "samples" / "index.json").write_text("[]")
+        names = set(self.members(ba.build(self.args())))
+        top = "hearthgauge-rel-1/"
+        self.assertIn(top + "data/bench-builds/aaaaaaaa.json", names)
+        self.assertIn(top + "web/src/samples/index.json", names)
+        self.assertNotIn(top + "data" "/builds/aaaaaaaa.json", names)
+        self.assertIn("data/builds", MANIFEST["never_in_artifact"])
+
+    def test_a_checkout_without_the_workbench_folders_still_builds_and_says_so(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            names = set(self.members(ba.build(self.args())))
+        self.assertFalse([n for n in names if "bench-builds" in n or "/web/src/samples" in n])
+        self.assertIn("data/bench-builds is not in", err.getvalue())
+        self.assertIn("Fix:", err.getvalue())
+
     def test_bytecode_is_prebuilt_and_pycache_of_the_source_is_not_copied(self):
         (self.repo / "gateway" / "__pycache__").mkdir()
         (self.repo / "gateway" / "__pycache__" / "stale.pyc").write_bytes(b"old")
@@ -344,6 +366,8 @@ class RealCheckout(unittest.TestCase):
             self.assertTrue((REPO / "data" / f).is_file(), f)
         for d in MANIFEST["data_dirs"]:
             self.assertTrue((REPO / "data" / d).is_dir(), d)
+        for d in MANIFEST["optional_tree_dirs"]:                  # the example builds; the public copy has them too
+            self.assertTrue((REPO / d / "index.json").is_file(), d)
 
     def test_entry_scripts_the_builder_and_units_use_exist(self):
         self.assertTrue((REPO / "worker" / "worker_main.py").is_file())

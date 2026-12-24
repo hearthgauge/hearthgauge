@@ -1,0 +1,126 @@
+{
+ "title": "Workbench view \"export\" (docs/bench.md)",
+ "type": "object",
+ "required": [
+  "kind",
+  "schema",
+  "engine_version",
+  "text",
+  "build_text",
+  "gear_text",
+  "warnings",
+  "changes",
+  "warning_codes",
+  "file_differs"
+ ],
+ "properties": {
+  "kind": {
+   "const": "bench-export"
+  },
+  "schema": {
+   "const": 1
+  },
+  "engine_version": {
+   "type": "string"
+  },
+  "text": {
+   "type": "string"
+  },
+  "build_text": {
+   "type": "string"
+  },
+  "gear_text": {
+   "type": "string"
+  },
+  "warnings": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "changes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "kind",
+     "slot",
+     "new",
+     "old",
+     "from",
+     "detail",
+     "where",
+     "pack",
+     "raid"
+    ],
+    "properties": {
+     "kind": {
+      "enum": [
+       "item",
+       "augment",
+       "filigree"
+      ]
+     },
+     "slot": {
+      "type": "string"
+     },
+     "new": {
+      "type": "string"
+     },
+     "old": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string"
+     },
+     "detail": {
+      "type": "string"
+     },
+     "where": {
+      "type": "string"
+     },
+     "pack": {
+      "type": "string"
+     },
+     "raid": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "warning_codes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "file_differs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "code",
+     "text",
+     "names"
+    ],
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     },
+     "names": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}

@@ -1,0 +1,376 @@
+{
+ "title": "Workbench view \"survival\" (docs/bench.md)",
+ "type": "object",
+ "required": [
+  "kind",
+  "schema",
+  "engine_version",
+  "skull",
+  "role",
+  "skulls",
+  "held",
+  "guards",
+  "guards_note",
+  "healing",
+  "healing_note",
+  "elements",
+  "points",
+  "notes",
+  "note_codes",
+  "guards_note_code",
+  "healing_note_code"
+ ],
+ "properties": {
+  "kind": {
+   "const": "bench-survival"
+  },
+  "schema": {
+   "const": 1
+  },
+  "engine_version": {
+   "type": "string"
+  },
+  "skull": {
+   "type": "integer"
+  },
+  "role": {
+   "type": "string"
+  },
+  "skulls": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "skull",
+     "held",
+     "state",
+     "margin",
+     "margin_lo",
+     "margin_hi",
+     "ehp_phys",
+     "ehp_mag",
+     "ehp_phys_at_skull",
+     "ehp_mag_at_skull",
+     "time_to_live_s",
+     "heal_per_s",
+     "incoming_per_s",
+     "monster"
+    ],
+    "properties": {
+     "skull": {
+      "type": "integer"
+     },
+     "held": {
+      "type": [
+       "boolean",
+       "null"
+      ]
+     },
+     "state": {
+      "enum": [
+       "held",
+       "depends",
+       "not held",
+       "not rated"
+      ]
+     },
+     "margin": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "margin_lo": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "margin_hi": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "ehp_phys": {
+      "type": "number"
+     },
+     "ehp_mag": {
+      "type": "number"
+     },
+     "ehp_phys_at_skull": {
+      "type": "number"
+     },
+     "ehp_mag_at_skull": {
+      "type": "number"
+     },
+     "time_to_live_s": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "heal_per_s": {
+      "type": "number"
+     },
+     "incoming_per_s": {
+      "type": "number"
+     },
+     "monster": {
+      "type": "object",
+      "required": [
+       "hp",
+       "hit",
+       "damage",
+       "dc",
+       "attack",
+       "chance_to_hit"
+      ],
+      "properties": {
+       "hp": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "hit": {
+        "type": "number"
+       },
+       "damage": {
+        "type": "number"
+       },
+       "dc": {
+        "type": "number"
+       },
+       "attack": {
+        "type": "number"
+       },
+       "chance_to_hit": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "held": {
+   "anyOf": [
+    {
+     "type": "object",
+     "required": [
+      "solo",
+      "lo",
+      "hi",
+      "evidence",
+      "note",
+      "note_code",
+      "mode",
+      "sentence"
+     ],
+     "properties": {
+      "solo": {
+       "type": "number"
+      },
+      "lo": {
+       "type": "number"
+      },
+      "hi": {
+       "type": "number"
+      },
+      "evidence": {
+       "enum": [
+        "E",
+        "M",
+        "C",
+        "D"
+       ]
+      },
+      "note": {
+       "type": "string"
+      },
+      "note_code": {
+       "type": "string"
+      },
+      "mode": {
+       "enum": [
+        "band",
+        "around"
+       ]
+      },
+      "sentence": {
+       "type": "string"
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "guards": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "label",
+     "have",
+     "need",
+     "ok",
+     "kind"
+    ],
+    "properties": {
+     "label": {
+      "type": "string"
+     },
+     "have": {
+      "type": "number"
+     },
+     "need": {
+      "type": "number"
+     },
+     "ok": {
+      "type": "boolean"
+     },
+     "kind": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "guards_note": {
+   "type": "string"
+  },
+  "healing": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "source",
+     "per_s",
+     "evidence"
+    ],
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "per_s": {
+      "type": "number"
+     },
+     "evidence": {
+      "enum": [
+       "E",
+       "M",
+       "C",
+       "D"
+      ]
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "healing_note": {
+   "type": "string"
+  },
+  "elements": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "element",
+     "resist",
+     "absorb",
+     "ehp",
+     "immune"
+    ],
+    "properties": {
+     "element": {
+      "type": "string"
+     },
+     "resist": {
+      "type": "number"
+     },
+     "absorb": {
+      "type": "number"
+     },
+     "ehp": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "immune": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "points": {
+   "type": "object",
+   "required": [
+    "reaper_points",
+    "changes",
+    "note",
+    "note_code"
+   ],
+   "properties": {
+    "reaper_points": {
+     "type": "number"
+    },
+    "changes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "label",
+       "without",
+       "with"
+      ],
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "without": {
+        "type": "number"
+       },
+       "with": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "note": {
+     "type": "string"
+    },
+    "note_code": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "note_codes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "guards_note_code": {
+   "type": "string"
+  },
+  "healing_note_code": {
+   "type": "string"
+  }
+ },
+ "additionalProperties": false
+}

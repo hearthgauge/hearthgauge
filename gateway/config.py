@@ -28,6 +28,10 @@ LIMIT_DEFAULTS = {
     # ``concurrent_per_caller`` requests at once; report bodies being read and checked at once, in all and per visitor tag; refused uploads per visitor and hour
     "small_body_s": 3, "concurrent_per_caller": 12, "report_bodies_total": 4, "report_bodies_per_caller": 2, "refused_uploads_per_hour": 60,
     "max_body_answers": 4096, "answers_rows": 100000, "answers_db_bytes": 268435456,
+    # the workbench, POST /v1/bench (docs/bench.md): states per visitor and hour and day, state jobs of one visitor at once, ranks, slot scans and downloads per visitor and hour (one budget),
+    # ranks queued or running on the server before the next is refused, the CPU seconds one visitor's workbench jobs may use per hour and day (0 = no cap),
+    # and the workbench's own daily CPU share (on top of daily_cpu_s)
+    "bench_per_hour": 600, "bench_per_day": 2000, "bench_inflight_per_ip": 1, "rank_per_hour": 90, "rank_waiting": 4, "bench_cpu_s_per_hour": 600, "bench_cpu_s_per_day": 3000, "bench_bodies_total": 4, "bench_waiting": 8, "daily_cpu_bench_s": 30000,
 }
 
 
@@ -78,6 +82,8 @@ class Config:
             cfg.limits[k] = _int(env, "HEARTHGAUGE_LIMIT_" + k.upper(), default)
         if "HEARTHGAUGE_LIMIT_DAILY_CPU_LEVELING_S" not in env:     # only the total was lowered: the leveling share follows (half), the start does not fail
             cfg.limits["daily_cpu_leveling_s"] = cfg.limits["daily_cpu_s"] // 2
+        if "HEARTHGAUGE_LIMIT_DAILY_CPU_BENCH_S" not in env:        # the same rule: a lowered total lowers the workbench share with it
+            cfg.limits["daily_cpu_bench_s"] = cfg.limits["daily_cpu_s"] // 2
         cdir = credentials_dir if credentials_dir is not None else env.get("CREDENTIALS_DIRECTORY")
         if cdir:
             cfg.staging_token = _read_credential(cdir, "staging_token")
@@ -184,7 +190,8 @@ class Release:
         """Body of ``GET /v1/meta`` (API-16 adds the VALIDATION and DATAOPS fields from ``raw`` when present)."""
         out = {"release_id": self.release_id, "engine_version": self.engine_version, "data_version": self.data_version,
                "schema": self.schema, "scenarios": self.scenarios, "engines": self.engines, "roles": self.roles,
-               "limits": {"max_body_bytes": cfg.limits["max_body_report"], "pass_ttl_s": 600}}
+               "limits": {"max_body_bytes": cfg.limits["max_body_report"], "pass_ttl_s": 600,
+                          "leveling_per_hour": cfg.limits["leveling_per_hour"], "leveling_per_day": cfg.limits["leveling_per_day"]}}
         for k in ("skull_tolerance", "calibrated_on_update", "latest_game_update", "behavior_fingerprint", "freeze_id", "claims_state"):
             if k in self.raw:
                 out[k] = self.raw[k]

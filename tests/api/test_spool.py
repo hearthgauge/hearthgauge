@@ -104,6 +104,16 @@ class Claim(unittest.TestCase):
         self.assertEqual(s.claim("1").job, b)
         self.assertIsNone(s.claim("1"))
 
+    def test_one_worker_stays_free_of_workbench_jobs_while_an_upload_waits(self):
+        s = make()
+        s.heartbeat("1")
+        add = lambda lane: (lambda j: (s.enqueue(j, "bench" if lane in ("bench", "rank") else "report", b"x", release_id="r", lane=lane), j)[1])(sp.new_job_id())
+        first = add("rank")
+        self.assertEqual(s.claim("1").job, first)
+        state, report = add("bench"), add("fast")
+        self.assertEqual(s.claim("2").job, report)                 # not the state, although it is older
+        self.assertEqual(s.claim("2").job, state)                  # no upload waits any more
+
     def test_race_two_claimers_one_wins_each_job(self):
         s = make()
         jobs = [sp.new_job_id() for _ in range(40)]

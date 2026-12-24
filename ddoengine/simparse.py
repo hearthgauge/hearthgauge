@@ -149,13 +149,6 @@ def _element_value(table, element: str) -> float:
     return float(table) if isinstance(table, (int, float)) else 0.0
 
 
-def _sheet_copy(sheet: dict, **changes) -> dict:
-    """Shallow copy of a sheet whose `values` dict carries `changes`."""
-    v = dict(damage._vals(sheet))
-    v.update(changes)
-    return {"values": v}
-
-
 # --------------------------------------------------------------------------- sources
 def _row(name, dps, level, element, crit_frac=0.0, hits_s=None, note=""):
     return {"name": name, "dps": float(dps), "level": level, "element": element, "crit_frac": float(crit_frac),
@@ -166,31 +159,30 @@ def _physical_sources(sheet: dict, engine: str, sc: dict, ev: dict) -> tuple:
     """Source rows for a melee or ranged engine and the (crit share of weapon hits) used for the crit block."""
     vals = damage._vals(sheet)
     spec = damage.ENGINES[engine]
-    ds_key = "doublestrike" if spec["kind"] == "melee" else "doubleshot"
     rot = sc.get("rotation") if isinstance(sc.get("rotation"), dict) else None
-    no_ds = damage.evaluate(_sheet_copy(sheet, **{ds_key: 0.0, "offhand_doublestrike": 0.0}), engine, sc, rot)
     two = spec["style"] in ("twf", "handwraps")
-    no_oh = damage.evaluate(_sheet_copy(sheet, **{ds_key: 0.0, "offhand_doublestrike": 0.0}), engine, sc, rot,
-                            {"offhand_chance": 0.0}) if two else no_ds
     d = ev["details"]
-    bash = d.get("bash_dps", 0.0)
-    t, t0 = ev["terms"], no_ds["terms"]
-    weapon = no_oh["terms"]["auto"] - bash
-    offhand = t0["auto"] - no_oh["terms"]["auto"]
-    ds = t["auto"] - t0["auto"]
-    # crit fractions of the main-hand and off-hand hit (same formula as damage.weapon_hit)
+    t = ev["terms"]
     P = ev["params"]
-    w_main = damage._weapon(vals.get("weapon_main"), damage.ENGINES[engine]["ref"]["values"]["weapon_main"])
-    pconf = d["p_confirm_eff"] if d.get("hit_mode") == "ac" and d.get("p_confirm_eff") is not None else P["p_confirm"]      # engine loop 99: the evaluated AC-mode confirmation
-    pc = pconf * damage._target(sc, vals, P, [])["p_fort"]       # engine loop 92: the evaluated target's own p_fort (crit immunity, fort_reduction, bypass)
-    power = float(vals.get("melee_power" if spec["kind"] == "melee" else "ranged_power") or 0.0)
-    args = (power, float(vals.get("pct_phys") or 0.0), float(vals.get("seeker") or 0.0), pc)
+    # engine loop 148: the Doublestrike split is arithmetic on the evaluation itself. Two more ``evaluate`` calls without ``build=`` left out the stance
+    # toggles and the build-derived values, so their gain was counted as Doublestrike. ``kept``: the share of the weapon time left after the Piercing clicks
+    kept = 1.0 - (((ev.get("extras") or {}).get("immunity_bypass") or {}).get("time_frac") or 0.0)
+    bash = d.get("bash_dps", 0.0) * kept
+    mh, oh = d["hits_mh_min"] * d["hit_mh"], d["hits_oh_min"] * d["hit_oh"]
+    swings = t["auto"] - bash
+    weapon = swings * (mh / (mh + oh)) / (1.0 + d["ds_eff"] / 100.0) if mh + oh > 0 else 0.0
+    offhand = swings * (oh / (mh + oh)) / (1.0 + d["ds_oh"]) if mh + oh > 0 else 0.0
+    ds = swings - weapon - offhand
+    # crit fractions of the main-hand and off-hand hit (same formula as damage.weapon_hit), on the values the evaluation used (``crit_inputs``)
+    used = d["crit_inputs"]
+    w_main = damage._weapon(used["weapon_main"], damage.ENGINES[engine]["ref"]["values"]["weapon_main"])
+    args = (used["power"], used["pct_phys"], used["seeker"], used["pc"])
     nnt = d["p_hit"] * 20.0 - d["n_threat_faces"] if d.get("hit_mode") == "ac" and d.get("p_hit") is not None else None
     n_mh, c_mh = crit_split(w_main, *args, n_nt_hit=nnt)
     f_mh = c_mh / (n_mh + c_mh) if n_mh + c_mh > 0 else 0.0
     f_oh = f_mh
-    if two and vals.get("weapon_off"):
-        n_oh, c_oh = crit_split(damage._weapon(vals["weapon_off"], None), *args, n_nt_hit=nnt)
+    if two and used["weapon_off"]:
+        n_oh, c_oh = crit_split(damage._weapon(used["weapon_off"], None), *args, n_nt_hit=nnt)
         f_oh = c_oh / (n_oh + c_oh) if n_oh + c_oh > 0 else 0.0
     hs = d.get("hits_mh_min", 0.0) / 60.0, d.get("hits_oh_min", 0.0) / 60.0
     ds_share = (1 - 1 / (1 + d["ds_eff"] / 100.0)) if d.get("ds_eff") is not None else 0.0
@@ -201,8 +193,8 @@ def _physical_sources(sheet: dict, engine: str, sc: dict, ev: dict) -> tuple:
                      f"effective {d.get('ds_eff', 0):.0f} % after the U81.4 soft cap"))
     if bash > 0:
         rows.append(_row("Shield bash", bash, "D", "Physical", 0.0, None, "no crit, no Doublestrike in the model"))
-    imbues = damage._imbues(vals, rot or spec["rotation"], P)
-    if imbues:
+    imbues = damage._imbues(dict(vals, weapon_main=used["weapon_main"], **used["imbues"]), rot or spec["rotation"], P, used["power"])
+    if imbues or t["imbue"]:
         els = sorted({str(i.get("element")) for i in imbues if i.get("element")})
         label = "/".join(els) if els else "Elemental (imbue element not described)"
         rows.append(_row("Imbues", t["imbue"], "D", label, 0.0, None, "no crit unless damage param imbue_crits"))
@@ -452,10 +444,9 @@ def _sim_rows(sheet, engine, sc, ev, spec, duration):
     model_warnings: list = []
     if spec["kind"] == "caster":
         rows, crit_main = _caster_sources(sheet, engine, sc, ev, model_warnings)
-        fell_back = [a for a in ev["assumptions"] if str(a).startswith(("spells.py unavailable", "spells.py found no castable"))]
+        fell_back = [a for a in ev["assumptions"] if str(a).startswith("spells.py found no castable")]
         if fell_back and spec["style"] != "ki":
-            model_warnings.append("spell_model_failed: " + fell_back[0] + " (the DPS below comes from the legacy single-filler rotation, which can be more than 20x lower; "
-                                  "damage.py swallows KeyError/ValueError from spells.py)")
+            model_warnings.append("spell_model_failed: " + fell_back[0] + " (the DPS below comes from the legacy single-filler rotation, which can be more than 20x lower)")
         for a_ in ev["assumptions"]:      # engine loop 144: a declared rotation the model could not fully read is a sheet warning too
             a_ = str(a_)
             if "unknown spell names ignored:" in a_ or "the build file's ## Rotation section was not understood" in a_:

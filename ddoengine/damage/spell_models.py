@@ -331,8 +331,9 @@ def _spells_rotation(build, sheet: dict, vals: dict, tgt: dict, P: dict, A: list
         # engine loop 39: the zones of a pack call are priced as area DoTs, capped like them
         return run(sp_params, bool(sp_params.get("zone_pack")) and int(P["n_targets"]) > 1)
     except (ImportError, OSError, KeyError, ValueError) as exc:
-        A.append(f"spells.py unavailable ({type(exc).__name__}: {exc}): legacy single-filler rotation used")
-        return None
+        # engine loop 148: no stand-in figure for a failure of the spell model (the legacy single filler gave Warlocks with several targets a wrong DPS that looked real)
+        raise SpellModelError(f"spells.py could not price this rotation ({type(exc).__name__}: {exc}).\n"
+                              "Fix: correct the input named in the message; report a KeyError as an engine bug.") from exc
 
 
 def _spells_module_result(r: dict, A: list, L: dict) -> dict:
@@ -346,6 +347,10 @@ def _spells_module_result(r: dict, A: list, L: dict) -> dict:
     casts = sum(p["casts"] for p in r["per_spell"])
     return {"dps": r["dps"], "per_hit": r["dps"] * r["duration"] / max(casts, 1e-9), "hits_per_s": casts / r["duration"],
             "duty": 1.0, "spells": rows, "cycle_s": r["duration"], "spell_model": r}
+
+
+class SpellModelError(ValueError):
+    """The spell model failed on a build it should price. A ``ValueError``, so ``relative`` labels its result ``sheet (fallback: ...)``."""
 
 
 def _spells_module_term(sheet, vals, rot, spec, engine, tgt, P, A, L, build, sc, rotation_given: bool):

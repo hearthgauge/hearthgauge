@@ -7,8 +7,8 @@
 <meta name="description" content="Contact: send a direct message to Kmilo06 on Discord. Start the message with one of: Takedown, Privacy, Wrong number. Discord shows your account name to th">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#e9e2cf" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10131a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#c9cfd1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Takedown | Hearthgauge">
 <meta property="og:description" content="Contact: send a direct message to Kmilo06 on Discord. Start the message with one of: Takedown, Privacy, Wrong number. Discord shows your account name to th">
@@ -17,22 +17,19 @@
 <meta property="og:image" content="https://hearthgauge.app/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A build result on Hearthgauge: damage, solo leveling, Reaper reach and rule check">
+<meta property="og:image:alt" content="The Hearthgauge workbench: a DDO build, its Estimated DPS on a gauge and one strip per gear slot">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/src/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/src/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/src/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/src/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/src/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/src/styles.css">
 <script type="module" src="/src/page.js"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
-<header class="site">
-  <p class="brand"><a href="/" aria-label="Hearthgauge, start page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 3h16v9c0 5-3.6 8-8 9.5C7.6 20 4 17 4 12z"/><path d="M12 7.5c1.6 1.8 3 3.4 3 5.4a3 3 0 0 1-6 0c0-1.3.7-2.2 1.5-3 .1 1 .6 1.6 1.2 1.9-.3-1.6-.3-2.8.3-4.3z" fill="currentColor" stroke-width="1"/></svg><span id="site-name">Hearthgauge</span></a></p>
-  <nav class="top-nav" aria-label="Main" data-i18n-aria="nav.main"><a href="/" data-i18n="nav.check">Check a build</a><a href="/kb" data-i18n="nav.library">Library</a><a href="/improve" data-i18n="nav.improve">Improve</a></nav>
+<header class="top" data-shell>
+  <p class="brand"><a href="/" aria-label="Hearthgauge, start page"><svg viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 20a13 13 0 0 1 26 0"/><path d="M1 21h30"/><path class="n" d="M16 20 23 9"/></svg><span id="site-name">Hearthgauge</span></a></p>
+  <nav class="places" aria-label="Main" data-i18n-aria="nav.main"><a href="/bench" data-i18n="nav.bench">Workbench</a><a href="/kb" data-i18n="nav.library">Library</a><a href="/data" data-i18n="nav.data">Game data</a><a href="/model" data-i18n="nav.model">How it works</a><a href="/improve" data-i18n="nav.improve">Improve</a></nav>
 </header>
 <main id="main" tabindex="-1" class="doc">
 <div class="doc-sheet"><div class="doc-in">
@@ -42,7 +39,7 @@
 <p>Tell us what to remove: a share link, a credit, a sample or a text. You do not need to prove anything to start. When you ask for removal, we take the item down within 24 hours of receiving your request, then discuss. Removing a share removes it from our server at once; edge copies expire within 300 seconds and backups within 14 days.</p>
 <h2 id="removal-by-author">Removal by author</h2>
 <p>If you wrote builds that appear on this site, you can ask for all of them to go at once. Send a direct message to Kmilo06 on Discord starting with "Takedown" and give the author name as it shows on your posts. You do not need to list the builds.</p>
-<ul><li>We add the name to the removal list kept with the project's data (the file is data/author-removals.json). The next export of the library leaves out every build by that author, and their build pages stop being served. We do this within 24 hours of your request, then write back.</li><li>You can also ask for a single build, or for your name to be shown differently.</li><li>Before a build list is made public, we tell the authors of the builds that place in the upper third of their style, so they can ask for removal beforehand.</li><li>You have a right of reply: if you think a figure about your build is wrong or unfair, say so, and we log your answer with its date, next to the change if there is one.</li><li>Removal is never a condition for anything. Asking costs you nothing and needs no reason.</li></ul>
+<ul><li>We add the name to the removal list kept with the project's data (the file is data/author-removals.json). The next export of the library leaves out every build by that author, and their build pages stop being served. We do this within 24 hours of your request, then write back.</li><li>You can also ask for a single build, or for your name to be shown differently.</li><li>If your build places in the upper third of its style and you want it removed, message us: we do it within 24 hours.</li><li>You have a right of reply: if you think a figure about your build is wrong or unfair, say so, and we log your answer with its date, next to the change if there is one.</li><li>Removal is never a condition for anything. Asking costs you nothing and needs no reason.</li></ul>
 <h2 id="privacy-requests">Privacy requests</h2>
 <p>Ask for access, erasure or objection in the same way, with a message starting "Privacy". We hold no account for you, so send the share link if there is one. You can also delete your own share at any time with its delete code, and take back an answer or a report you sent on the Improve page with its delete code (your browser keeps it). Details of what is stored and for how long are in the Privacy page.</p>
 <h2 id="wrong-numbers">Wrong numbers</h2>
@@ -56,7 +53,7 @@
   <p id="credit"></p>
   <p id="takedown"></p>
   <p id="refreshed" class="note"></p>
-  <nav aria-label="Site" data-i18n-aria="nav.label"><ul class="foot-nav"><li><a href="/method" data-i18n="nav.method">Method</a></li><li><a href="/sources" data-i18n="nav.sources">Sources</a></li><li><a href="/calibration" data-i18n="nav.calibration">Calibration</a></li><li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li><li><a href="/terms" data-i18n="nav.terms">Terms</a></li><li><a href="/takedown" aria-current="page" data-i18n="nav.takedown">Takedown</a></li><li><a href="/credits" data-i18n="nav.credits">Credits</a></li></ul></nav>
+  <nav aria-label="Site" data-i18n-aria="nav.label"><ul class="foot-nav"><li><a href="/model" data-i18n="nav.model">How it works</a></li><li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li><li><a href="/terms" data-i18n="nav.terms">Terms</a></li><li><a href="/takedown" aria-current="page" data-i18n="nav.takedown">Takedown</a></li><li><a href="/credits" data-i18n="nav.credits">Credits</a></li></ul></nav>
 </footer>
 </body>
 </html>

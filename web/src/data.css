@@ -1,0 +1,270 @@
+/* Game data (/data). The tokens, the header, the footer, keys, tables, lamps and marks are the desk's (desk.css); here
+   only what a page of tables needs: a search, a bar of kinds, one table with its detail beside it, a tree. */
+body{font-size:14px}
+.bar{display:flex;gap:8px;align-items:center;padding:8px max(var(--gut),calc((100% - var(--wide))/2 + var(--gut)));background:var(--panel)}
+#search{flex:1;display:flex;align-items:center;gap:8px;max-width:760px}
+#q{flex:1;min-width:0;min-height:40px;font-size:17px;padding:4px 10px;border:1px solid var(--ink);border-radius:2px;background:var(--face)}
+.pick{display:none}
+.kindbar{display:flex;flex-wrap:wrap;gap:0 2px;padding:0 max(calc(var(--gut) - 9px),calc((100% - var(--wide))/2 + var(--gut) - 9px));background:var(--panel);border-bottom:1px solid var(--rule)}
+.kindbar a{display:inline-flex;align-items:center;min-height:34px;padding:0 9px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.kindbar a:hover{background:var(--sel)}
+.kindbar a[aria-current=page]{border-bottom-color:var(--ink);background:var(--sel)}
+#main{background:var(--face);position:relative}
+body:not([data-kind=home]) #main{min-height:100vh}
+.loading{position:absolute;right:var(--gut);top:6px;z-index:5;background:var(--panel);padding:2px 8px;border:1px solid var(--rule);border-radius:2px}
+#stamp-data{min-height:1.35em}
+/* before the data arrives: the search keeps its room, and an address that asks for a kind already has its table's room */
+html[data-js] body:not(.ready) #search[hidden]{display:flex!important;visibility:hidden}
+html[data-k] body:not(.ready) .home{display:none}
+html[data-k] body:not(.ready) .view[hidden]{display:grid!important;visibility:hidden}
+.problem p{max-width:none}
+.problem code{font-size:13px;overflow-wrap:anywhere}
+
+/* the page with no kind chosen */
+.home{padding:20px var(--gut) 40px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:var(--wide);margin-inline:auto}
+body:not([data-kind=home]) .home{display:none}
+.home h1{font-size:26px;font-weight:750;font-stretch:108%}
+.index{columns:2 420px;column-gap:40px;border-top:2px solid var(--ink)}
+.index li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--soft);break-inside:avoid}
+.index a{font-size:18px;font-weight:750}
+.index b{text-align:right;font-weight:650}
+.index span{grid-column:1/-1;color:var(--mut)}
+.found{columns:3 340px;column-gap:32px}
+.found section{break-inside:avoid;margin-bottom:18px}
+.found h2{font-size:15px;border-bottom:2px solid var(--ink);padding-bottom:2px}
+.found h2 span{font-weight:500;color:var(--mut)}
+.found li{display:flex;flex-direction:column;padding:4px 0;border-bottom:1px solid var(--soft)}
+.found a{font-weight:600;align-self:flex-start}
+.found section>a{display:inline-block;padding:5px 0;text-decoration:underline;text-underline-offset:3px}
+.note{color:var(--mut)}
+
+/* one kind: the table and what is open beside it */
+.view{display:grid;width:100%;max-width:var(--wide);margin-inline:auto;grid-template-columns:minmax(0,1fr) 400px;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-height:460px;border-bottom:1px solid var(--rule)}
+.view[hidden]{display:none}
+.view[data-mode=sheet]{grid-template-columns:minmax(0,1fr);height:auto}
+.main-col{display:flex;flex-direction:column;min-width:0;min-height:0}
+.toolbar{background:var(--panel);border-bottom:1px solid var(--ink);padding:6px var(--gut) 8px}
+.t-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+#kind-title{font-size:19px;font-weight:750}
+#count{color:var(--mut)}
+.also{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px}
+.also span{color:var(--mut)}
+#filters-toggle{display:none;margin-left:auto}
+.filters{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end;margin-top:4px}
+.f{display:flex;flex-direction:column;gap:1px;font-size:12.5px;font-weight:650;min-width:0}
+.f select,.f input{width:150px;min-height:30px;border:1px solid var(--rule);border-radius:2px;background:var(--face);padding:0 4px;font-weight:400;font-size:13.5px}
+.f-number input{width:74px}
+.f.on select,.f.on input{border:2px solid var(--ink);font-weight:650}
+.colchips{display:flex;flex-wrap:wrap;gap:4px}
+
+.table-wrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.vt{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.kind-note{font-size:13px;color:var(--mut);max-width:none}
+.vt table{table-layout:fixed;min-width:100%}
+.vt th,.vt td{height:34px;padding:0 10px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;font-size:13.5px}
+.vt th:first-child,.vt td:first-child{padding-left:var(--gut)}
+.vt thead th{position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--ink);box-shadow:0 1px 0 var(--ink);padding-top:0}
+.vt thead button{display:flex;align-items:center;gap:4px;width:100%;min-height:32px;font-weight:700;font-size:12.5px;line-height:1.15;color:var(--mut);overflow:hidden;white-space:normal;text-align:left}
+.vt thead th.n button{justify-content:flex-end;text-align:right}
+.vt thead th[aria-sort] button{color:var(--ink)}
+.vt .dir{font-style:normal;font-size:9px}
+.vt tbody tr[data-row]{cursor:pointer}
+.vt tbody tr[data-row]:hover{background:var(--panel)}
+.vt tbody tr.cur{background:var(--sel);box-shadow:inset 0 0 0 2px var(--ink)}
+.vt .name{display:block;font-weight:650;text-decoration:none;overflow:hidden;text-overflow:ellipsis;line-height:34px}
+.vt .name:hover{text-decoration:underline;text-underline-offset:3px}
+.vt .name:focus-visible{outline-offset:-2px}
+.vt .name small{display:none}
+.vt .stat{font-weight:750}
+.vt tr.pad td{height:auto;padding:0;border:0}
+.vt tr.pad svg{display:block}
+.w-name{width:280px}.w-wname{width:360px}.w-xs{width:52px}.w-s{width:92px}.w-stat{width:104px}.w-m{width:128px}.w-l{width:200px}.w-xl{width:360px}
+.tag.first{margin:0 6px 0 0}
+.tag{font-size:12px;font-weight:750;margin-left:6px;border:1px solid var(--rule);border-radius:2px;padding:0 3px}
+.sockname{display:inline-flex;gap:3px;align-items:center;max-width:100%;overflow:hidden}
+.vt .lamps{justify-content:flex-start;flex-wrap:nowrap}
+.none{position:absolute;left:var(--gut);top:52px;color:var(--mut)}
+
+/* detail */
+.detail{border-left:1px solid var(--rule);background:var(--panel);overflow:auto;min-width:0;min-height:0}
+.d-empty{padding:16px;color:var(--mut)}
+.d-bar{display:flex;justify-content:flex-end;gap:6px;padding:8px 14px 0}
+.d-bar:empty{padding-top:6px}
+.d-body{padding:4px 16px 24px;display:flex;flex-direction:column;gap:10px}
+.d-body h2{font-size:19px;font-weight:750;line-height:1.15}
+.d-body h2:focus{outline:none}
+.d-sub{color:var(--mut);margin-top:-6px}
+.d-acts{display:flex;flex-wrap:wrap;gap:6px}
+.key.main{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.key.main:hover:not(:disabled){background:var(--mut);color:var(--panel)}
+.sec{display:flex;flex-direction:column;gap:4px}
+.sec h3{font-size:13px;border-bottom:1px solid var(--ink);padding-bottom:1px}
+.sec h4,.choice h4{font-size:14px;margin-top:4px}
+.choice{display:flex;flex-direction:column;gap:4px;padding:4px 0;border-bottom:1px solid var(--soft)}
+.ln{display:flex;gap:8px;align-items:baseline;line-height:1.3}
+.ln .mark{align-self:center}
+.lines li{padding:3px 0;border-bottom:1px solid var(--soft)}
+.lines li.off>span:last-child{color:var(--mut)}
+.d-body .legend{font-size:12.5px}
+.facts>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;padding:2px 0;border-bottom:1px solid var(--soft)}
+.facts dt{color:var(--mut)}
+.socks li.sock{display:flex;gap:8px;align-items:flex-start;padding:3px 0;border-bottom:1px solid var(--soft)}
+.socks .lamp{margin-top:2px}
+.socks summary{display:inline-block;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:24px}
+.choices li{padding:4px 0 4px 6px}
+.tiers>li{display:flex;flex-direction:column;gap:2px}
+.plain li{padding:3px 0;border-bottom:1px solid var(--soft)}
+.plain small{display:inline;margin-left:8px}
+.gametext{color:var(--mut);display:flex;flex-direction:column;gap:2px;line-height:1.4}
+table.small th,table.small td{padding:3px 8px 3px 0;font-size:13.5px}
+table.small th[scope=row]{font-weight:600;white-space:nowrap;vertical-align:top}
+table.gear th{width:84px}
+.wide{overflow-x:auto}
+
+/* reaper, updates */
+.sheet-pane{padding:12px var(--gut) 32px}
+.sheet-pane>h2{font-size:19px;margin-bottom:8px}
+.sheet{display:flex;flex-direction:column;gap:14px;max-width:1100px}
+.matrix{width:auto;min-width:min(100%,760px)}
+.matrix th,.matrix td{padding:5px 10px 5px 0}
+.matrix tbody th{font-weight:600;min-width:180px;position:sticky;left:0;background:var(--face)}
+.view[data-mode=sheet] .detail{display:none}
+
+/* a tree, as the game draws it */
+.tree-pane{flex:1;min-height:0;overflow:auto;padding:10px var(--gut) 32px}
+.tree-h{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:10px}
+.tree-h h2{font-size:19px}
+.tree-h .hint{width:100%;font-size:13px}
+.tree{display:flex;flex-direction:column;gap:10px}
+.tier{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;border-top:1px solid var(--ink);padding-top:6px}
+.tier h2{font-size:13px}
+.tier ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:stretch}
+.tree.cols-6 .tier ul{grid-template-columns:repeat(6,minmax(0,1fr))}
+.gx0{grid-column:1;grid-row:1}.gx1{grid-column:2;grid-row:1}.gx2{grid-column:3;grid-row:1}.gx3{grid-column:4;grid-row:1}.gx4{grid-column:5;grid-row:1}.gx5{grid-column:6;grid-row:1}
+.node{display:flex;flex-direction:column;gap:2px;height:100%;min-height:62px;padding:4px 6px 5px;background:var(--strip);border:1px solid var(--rule);border-bottom:3px solid var(--mut);border-radius:2px;text-decoration:none;overflow:hidden}
+.node:hover{background:var(--sel)}
+.node[aria-current]{background:var(--sel);border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.node-n{font-weight:700;font-stretch:85%;line-height:1.14;overflow-wrap:anywhere;hyphens:auto}
+.node-k{font-size:12px;color:var(--mut);line-height:1.2;margin-top:auto}
+.node .mark{margin-top:2px;width:18px}
+
+/* compare */
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--panel);border-top:2px solid var(--ink);padding:6px 16px calc(6px + env(safe-area-inset-bottom))}
+.tray-in{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.tray ul{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.tray li{display:flex;align-items:center;gap:4px;max-width:260px;background:var(--tape);color:#14181b;border:1px solid #14181b;border-radius:2px;padding:0 0 0 8px}
+.tray li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tray .x{min-width:30px;min-height:30px;text-align:center;font-weight:800;color:#14181b}
+body.has-tray{padding-bottom:54px}
+.open-dialog.big{width:min(1100px,calc(100vw - 24px))}
+.cmp,.try{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cmp-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cmp-h h2{font-size:19px}
+.cmp-t{width:100%;table-layout:fixed;min-width:560px}
+.cmp-t thead td,.cmp-t tbody th{width:150px;min-width:0}
+.cmp-t th,.cmp-t td{overflow-wrap:anywhere;vertical-align:top}
+.cmp-t tbody th{background:var(--panel)}
+.cmp-t td.high{font-weight:800}
+.cmp-t tr.same td{color:var(--mut)}
+.cmp-t .lines li{font-size:13px}
+.try-what{font-weight:750;font-size:16px}
+.try-list{display:flex;flex-direction:column;gap:5px}
+.try-list .key{width:100%;justify-content:flex-start;white-space:normal;min-height:38px;text-align:left}
+.try-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+@media (min-width:1700px){
+  body{font-size:15px}
+  .view{grid-template-columns:minmax(0,1fr) 480px}
+  .w-name{width:340px}
+  .vt th,.vt td{font-size:14px}
+}
+@media (max-width:1400px){
+  .view{grid-template-columns:minmax(0,1fr) 340px}
+  .w-name{width:240px}.w-wname{width:320px}
+  col.w-xl{width:240px}
+  .f select,.f input{width:132px}.f-number input{width:66px}
+}
+/* narrower than a desk: what is open covers the screen */
+@media (max-width:1100px){
+  .view{grid-template-columns:minmax(0,1fr)}
+  .detail{position:fixed;inset:0;z-index:30;border:0;overscroll-behavior:contain}
+  body:not(.has-detail) .detail{display:none}
+  body.has-detail{overflow:hidden}
+  .d-bar{position:sticky;top:0;background:var(--panel);padding:8px 12px;border-bottom:1px solid var(--rule)}
+  .d-bar .key{min-height:44px;min-width:88px}
+  .d-body{padding-top:10px;max-width:760px}
+  .tier ul,.tree.cols-6 .tier ul{gap:4px}
+}
+@media (max-width:760px){
+  body{padding-bottom:0;font-size:14.5px}
+  .bar{padding:6px var(--gut);flex-wrap:wrap}
+  #search{flex:1 1 100%}
+  #search kbd,.kindbar{display:none}
+  html[data-js] .pick{display:block;flex:1 1 100%}
+  .pick select{width:100%;min-height:44px;font-weight:750;font-size:16px}
+  #q{min-height:44px;font-size:16px}
+  html:not([data-js]) .kindbar{display:flex}
+  .home{padding:12px var(--gut) 32px}
+  .index li{padding:6px 0}.index a{padding:8px 0}
+  .found a{padding:10px 0 2px;min-height:34px}
+  .view{height:calc(100vh - 150px);height:calc(100dvh - 150px)}
+  .view[data-mode=sheet]{height:auto}
+  .view[data-mode=tree]{height:auto}
+  .tree-pane{overflow:visible;padding:8px 10px 24px}
+  .toolbar{padding:4px var(--gut) 6px}
+  #kind-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .t-head{align-items:center}
+  #filters-toggle{display:inline-flex;min-height:44px}
+  .also{order:5;width:100%}
+  .also a{display:inline-block;padding:8px 0}
+  .filters{display:none;max-height:44vh;overflow:auto}
+  .filters.open{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+  .f select,.f input,.f-number input{width:100%;min-height:44px;font-size:16px}
+  .filters .key{min-height:44px}
+  .colchips{grid-column:1/-1}
+  /* two columns: the name with what it is, and the figure the table is read by (app.js) */
+  .vt{scrollbar-gutter:auto}
+  .vt table{width:100%}
+  .vt col.w-name,.vt col.w-wname{width:auto}
+  .vt col.w-stat{width:116px}
+  .vt td:last-child,.vt thead th:last-child{padding-right:10px;text-align:right}
+  .vt thead th:last-child button{justify-content:flex-end}
+  .vt th,.vt td{height:52px}
+  .vt thead th{height:44px}.vt thead button{min-height:44px}
+  .vt .name{line-height:1.2;white-space:nowrap;padding:5px 0 4px;min-height:44px}
+  .vt .name small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+  /* two items side by side; a third or fourth shows its edge, the names of the rows stay */
+  .cmp-t,.cmp-t.n2{min-width:0}
+  .cmp-t.n3{min-width:412px}
+  .cmp-t.n4{min-width:520px}
+  .cmp-t thead td,.cmp-t tbody th{width:88px}
+  .cmp-t th,.cmp-t td{padding-right:6px;font-size:13px}
+  .cmp-t .lines li{gap:4px}
+  .tier{grid-template-columns:minmax(0,1fr);gap:4px}
+  .tier h2 small{display:inline;margin-left:8px}
+  .tier ul,.tree.cols-6 .tier ul{display:flex;flex-direction:column}
+  .node{min-height:50px}
+  .detail .link{display:inline-block;padding:8px 0;min-height:36px}
+  table.gear .link{padding:6px 0;min-height:32px}
+  .socks summary{min-height:44px;line-height:40px}
+  .d-acts .key{min-height:44px;flex:1}
+  .plain li{padding:2px 0}
+  .tray{padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+  .tray ul{order:5;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto}
+  .tray li{flex:0 0 auto;max-width:180px}
+  .tray .x{min-width:44px;min-height:40px}
+  body.has-tray{padding-bottom:108px}
+  body.has-detail .tray{z-index:31}
+  body.has-detail.has-tray .detail{bottom:104px}
+  .open-dialog .key{min-height:44px}
+}
+/* a long name or aim takes two lines in its row instead of being cut */
+.vt .two,.vt .name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;white-space:normal;line-height:16px}
+@media (max-width:760px){.vt .name{display:block;white-space:nowrap;line-height:1.2}}
+/* a dialog keeps one height while its list is read, and a sheet its room, so that nothing jumps */
+#try-dialog[open]{height:min(600px,calc(100dvh - 24px))}
+#sheet{min-height:100vh;min-height:100dvh}
+.try-over{color:var(--down);font-weight:750}
+/* a table wider than its box: a shadow on the side that holds more */
+.wide{background:linear-gradient(90deg,var(--desk) 40%,transparent) 0 0/32px 100% no-repeat local,linear-gradient(270deg,var(--desk) 40%,transparent) 100% 0/32px 100% no-repeat local,linear-gradient(90deg,var(--rule),transparent) 0 0/8px 100% no-repeat scroll,linear-gradient(270deg,var(--rule),transparent) 100% 0/8px 100% no-repeat scroll}
+.detail .wide,dialog .wide{background:linear-gradient(90deg,var(--panel) 40%,transparent) 0 0/32px 100% no-repeat local,linear-gradient(270deg,var(--panel) 40%,transparent) 100% 0/32px 100% no-repeat local,linear-gradient(90deg,var(--rule),transparent) 0 0/8px 100% no-repeat scroll,linear-gradient(270deg,var(--rule),transparent) 100% 0/8px 100% no-repeat scroll}

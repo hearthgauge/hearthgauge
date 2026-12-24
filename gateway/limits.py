@@ -169,6 +169,44 @@ class Limiter:
             return len(self._events)
 
 
+class CpuMeter:
+    """CPU milliseconds used per visitor tag over a sliding window: a limit on requests alone lets one visitor send only dear ones.
+    Memory only; entries older than a day are dropped."""
+
+    def __init__(self):
+        self._events: dict = {}
+        self._lock = threading.Lock()
+        self._last_prune = 0.0
+
+    def add(self, tag: str, ms: float, now: Optional[float] = None) -> None:
+        now = time.time() if now is None else now
+        with self._lock:
+            if now - self._last_prune >= HOUR_S:
+                self._last_prune = now
+                for k in [k for k, q in self._events.items() if now - q[-1][0] >= DAY_S]:
+                    del self._events[k]
+            q = self._events.setdefault(tag, deque())
+            while q and now - q[0][0] >= DAY_S:
+                q.popleft()
+            q.append((now, max(0.0, float(ms))))
+
+    def retry_after(self, tag: str, limit_s: float, window_s: float, now: Optional[float] = None) -> Optional[int]:
+        """None while the tag used less than ``limit_s`` seconds in the window (or there is no limit); else the seconds to wait."""
+        if limit_s <= 0:
+            return None
+        now = time.time() if now is None else now
+        with self._lock:
+            inside = [(t, ms) for t, ms in self._events.get(tag, ()) if now - t < window_s]
+        over = sum(ms for _t, ms in inside) - limit_s * 1000.0
+        if over < 0:
+            return None
+        for t, ms in inside:                      # oldest first: wait until enough of them has left the window
+            over -= ms
+            if over < 0:
+                break
+        return max(1, math.ceil(t + window_s - now))
+
+
 class Slots:
     """Concurrent holders: at most ``total`` in all and ``per_key`` for one key (0 = no cap). Memory only; a key's entry goes when its count is 0.
 
@@ -223,13 +261,16 @@ class Held:
 class CpuBreaker:
     """Daily cache-miss CPU budget (ms). ``add`` after each computed job; ``tripped`` before enqueueing a miss.
 
+    With ``bench_budget_s`` the workbench (lane ``bench``) has a counter and a budget of its own, on top of ``budget_s``; without it
+    a bench job counts as plain.
+
     Without ``leveling_budget_s`` there is one budget for everything. With it the budget is split: leveling jobs (lane ``leveling``) count
     against their own ``leveling_budget_s``, everything else (lane ``plain``) against ``budget_s - leveling_budget_s``; neither can use
     the other's share, so a day of leveling cannot starve plain analyses (and the other way round).
     """
 
     def __init__(self, budget_s: float, seed_ms: int = 0, now: Optional[float] = None, leveling_budget_s: Optional[float] = None,
-                 leveling_seed_ms: int = 0):
+                 leveling_seed_ms: int = 0, bench_budget_s: Optional[float] = None, bench_seed_ms: int = 0):
         self.budget_ms = budget_s * 1000.0
         self.split = leveling_budget_s is not None
         self.leveling_budget_ms = leveling_budget_s * 1000.0 if self.split else 0.0
@@ -238,19 +279,26 @@ class CpuBreaker:
         self._day = day_index(time.time() if now is None else now)
         self._ms = float(seed_ms)                  # plain lane (everything when not split)
         self._lms = float(leveling_seed_ms) if self.split else 0.0
+        self.bench_budget_ms = None if bench_budget_s is None else bench_budget_s * 1000.0
+        self._bms = float(bench_seed_ms) if bench_budget_s is not None else 0.0
 
     def _roll(self, now: float) -> None:
         d = day_index(now)
         if d != self._day:
-            self._day, self._ms, self._lms = d, 0.0, 0.0
+            self._day, self._ms, self._lms, self._bms = d, 0.0, 0.0, 0.0
 
     def _is_leveling(self, lane: str) -> bool:
         return self.split and lane == "leveling"
 
+    def _is_bench(self, lane: str) -> bool:
+        return self.bench_budget_ms is not None and lane == "bench"
+
     def add(self, ms: float, now: Optional[float] = None, lane: str = "plain") -> None:
         with self._lock:
             self._roll(time.time() if now is None else now)
-            if self._is_leveling(lane):
+            if self._is_bench(lane):
+                self._bms += max(0.0, float(ms))
+            elif self._is_leveling(lane):
                 self._lms += max(0.0, float(ms))
             else:
                 self._ms += max(0.0, float(ms))
@@ -258,14 +306,18 @@ class CpuBreaker:
     def tripped(self, now: Optional[float] = None, lane: str = "plain") -> bool:
         with self._lock:
             self._roll(time.time() if now is None else now)
+            if self._is_bench(lane):
+                return self._bms >= self.bench_budget_ms
             if self._is_leveling(lane):
                 return self._lms >= self.leveling_budget_ms
             return self._ms >= self.plain_budget_ms
 
     def used_ms(self, now: Optional[float] = None, lane: Optional[str] = None) -> float:
-        """CPU used today: both lanes together, or one lane (``plain`` / ``leveling``)."""
+        """CPU used today: all lanes together, or one lane (``plain`` / ``leveling`` / ``bench``)."""
         with self._lock:
             self._roll(time.time() if now is None else now)
             if lane is None:
-                return self._ms + self._lms
+                return self._ms + self._lms + self._bms
+            if self._is_bench(lane):
+                return self._bms
             return self._lms if self._is_leveling(lane) else self._ms

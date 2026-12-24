@@ -5,7 +5,7 @@ Not placed yet
 No comparison is available for this version of the figures.
 How does it level solo?
 Not estimated
-not computed: leveling takes about 10 s; turn on the leveling option to compute it
+Leveling was not computed for this shared result.
 Does it follow the rules?
 No rule broken  Verified ruleexact
 Checked against DDO Builder's rules.
@@ -33,11 +33,11 @@ Effective hit points at Reaper skull 6 204  Rough guessrough
 Confidence
 low. The skull scale was fitted to a single melee build, so a spell caster result goes beyond the data.
 What the words mean
-Each figure carries a word. The local tool and the service print the same four marks as letters: exact is E, modelled is M, estimate is C, rough is D.
-exact = E: established. Read from the game's data or from your file.
-modelled = M: measured or sourced. Comes from a cited source, not fitted.
-estimate = C: fitted to a few player reports. Read it with the stated margin.
-rough = D: deduced. An assumption of the model, not checked against in-game numbers.
+Each figure carries a word. The local tool and the service print the same four marks as letters: exact is E, modeled is M, estimate is C, rough is D.
+exact = E: read from the game data or your file.
+modeled = M: worked out from those rules or from a cited source, with simplifications.
+estimate = C: set from a few player reports.
+rough = D: our own assumption, not checked in game.
 More about confidence
 The model was not fitted to player reports from after update 81.4, so read the numbers as a comparison between builds.
 Data

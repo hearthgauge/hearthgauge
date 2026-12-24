@@ -2,6 +2,7 @@
 // credit and link to DDO Builder and its author, the data refresh stamp when known, and the
 // takedown contact (site.contact in config/site.json: plain text for Discord, a mailto link for an email;
 // {{TAKEDOWN_CONTACT}} stays visible while the owner has set nothing).
+import { dayText } from './dates.js';
 import { h } from './vdom.js';
 import { t } from './i18n.js';
 import { contactOf } from './contact.js';
@@ -20,6 +21,6 @@ export function creditNodes(site, refreshedOn = '') {
   return {
     credit: around(t('footer.credit', { link: '\u0000', author: site.creditAuthor }), link),
     takedown: around(t('footer.takedown', { email: '\u0000' }), who),
-    stamp: refreshedOn ? t('footer.refreshed', { date: refreshedOn }) : '',
+    stamp: refreshedOn ? t('footer.refreshed', { date: dayText(refreshedOn) }) : '',
   };
 }

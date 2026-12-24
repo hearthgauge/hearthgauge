@@ -267,7 +267,7 @@ def _flags(s: Session, ctx: Ctx, state: dict, res, ref: dict | None) -> tuple[li
 #: ``leveling_par``, ``sustain``, ``consumables``, ``leveling_plan``, ``leveling_gear`` and this module). The value below IS that hash at the
 #: freeze, so every stamp already published stays valid. Bump it by hand when what those modules compute changes on purpose; the pin of
 #: ``tools/engine_pin.py`` (RANKING_FILES) fails until you do.
-RANKING_REVISION = "2026-12-24.60"
+RANKING_REVISION = "2026-12-24.61"
 RANKING_FILES = ("leveling_criteria", "leveling_score", "leveling_par", "sustain", "consumables", "leveling_plan", "leveling_gear", "gearsets")
 
 

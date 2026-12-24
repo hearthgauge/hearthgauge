@@ -4,11 +4,11 @@ Last updated: {{UPDATED}}
 
 ## What this is
 
-{{NAME}} is a free, unofficial fan tool run by {{PUBLISHER}}. It reads a build file you upload and returns a report computed from game rules data. It has no accounts, no ads and no connection to the game client.
+{{NAME}} is a free, unofficial fan tool run by {{PUBLISHER}}. It reads a build file you open and computes figures from game rules data; on the workbench you change the build and see the figures move. It has no accounts, no ads and no connection to the game client.
 
 ## Estimates, not promises
 
-Reports are a relative index, not DPS. They are model estimates from rules data, and they can be wrong or out of date after a game update; the data date is shown on every report. Do not treat a report as advice you cannot check. To report a wrong number, use the "Something looks wrong?" form on the [Improve page](/improve); if you cannot, send a direct message to {{TAKEDOWN_CONTACT}} starting with "Wrong number".
+The figure called Estimated DPS is a model estimate, made to compare versions of a build under the same assumptions. It is not a combat log: it leaves out what the Assumptions tab of the workbench and the How it works page list. The library places a build's damage among builds of its style. All figures are model estimates from rules data, and they can be wrong or out of date after a game update; the game update and the date of the data are written with them. Do not treat a report as advice you cannot check. To report a wrong number, use the "Something looks wrong?" form on the [Improve page](/improve); if you cannot, send a direct message to {{TAKEDOWN_CONTACT}} starting with "Wrong number".
 
 ## Using the service
 

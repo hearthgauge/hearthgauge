@@ -1,0 +1,1339 @@
+{
+ "title": "Workbench state (view \"state\" of docs/bench.md)",
+ "type": "object",
+ "required": [
+  "kind",
+  "schema",
+  "engine_version",
+  "data",
+  "build",
+  "conditions",
+  "gear",
+  "figures",
+  "damage",
+  "stats",
+  "defence",
+  "rules",
+  "assumptions",
+  "warnings",
+  "warning_codes"
+ ],
+ "properties": {
+  "kind": {
+   "const": "bench"
+  },
+  "schema": {
+   "const": 1
+  },
+  "engine_version": {
+   "type": "string"
+  },
+  "data": {
+   "type": "object",
+   "required": [
+    "game_update",
+    "refreshed_on"
+   ],
+   "properties": {
+    "game_update": {
+     "type": "string"
+    },
+    "refreshed_on": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "build": {
+   "type": "object",
+   "required": [
+    "name",
+    "race",
+    "level",
+    "classes",
+    "engine"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "race": {
+     "type": "string"
+    },
+    "level": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "classes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "levels"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "levels": {
+        "type": "integer",
+        "minimum": 0
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "engine": {
+     "type": "object",
+     "required": [
+      "value",
+      "name",
+      "choices"
+     ],
+     "properties": {
+      "value": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "choices": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "value",
+         "name"
+        ],
+        "properties": {
+         "value": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     },
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": false
+  },
+  "conditions": {
+   "type": "object",
+   "required": [
+    "value",
+    "targets",
+    "toggles"
+   ],
+   "properties": {
+    "value": {
+     "type": "object",
+     "required": [
+      "target",
+      "skull",
+      "fortification",
+      "targets",
+      "fight_s",
+      "helpless",
+      "toggles"
+     ],
+     "properties": {
+      "target": {
+       "type": "string"
+      },
+      "skull": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "fortification": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "targets": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "fight_s": {
+       "type": "number"
+      },
+      "helpless": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "toggles": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "boolean"
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "targets": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "key",
+       "label",
+       "note"
+      ],
+      "properties": {
+       "key": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "toggles": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "group",
+       "on",
+       "auto",
+       "gain"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "group": {
+        "type": "string"
+       },
+       "on": {
+        "type": "boolean"
+       },
+       "auto": {
+        "type": "boolean"
+       },
+       "default": {
+        "type": "boolean"
+       },
+       "gain": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "gear": {
+   "type": "object",
+   "required": [
+    "value",
+    "slots",
+    "sets",
+    "filigrees",
+    "filigree_limits"
+   ],
+   "properties": {
+    "value": {
+     "type": "object",
+     "required": [
+      "slots",
+      "weapon_filigrees",
+      "artifact_filigrees"
+     ],
+     "properties": {
+      "slots": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "required": [
+         "item",
+         "augments"
+        ],
+        "properties": {
+         "item": {
+          "type": "string",
+          "minLength": 1
+         },
+         "augments": {
+          "type": "array",
+          "items": {
+           "anyOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "required": [
+              "name",
+              "level",
+              "socket"
+             ],
+             "properties": {
+              "name": {
+               "type": "string",
+               "minLength": 1
+              },
+              "level": {
+               "type": [
+                "integer",
+                "null"
+               ]
+              },
+              "socket": {
+               "type": [
+                "string",
+                "null"
+               ]
+              }
+             },
+             "additionalProperties": false
+            }
+           ]
+          }
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "weapon_filigrees": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "name",
+         "rare"
+        ],
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "rare": {
+          "type": "boolean"
+         }
+        },
+        "additionalProperties": false
+       }
+      },
+      "artifact_filigrees": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "name",
+         "rare"
+        ],
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "rare": {
+          "type": "boolean"
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "slots": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "slot",
+       "item",
+       "min_level",
+       "known",
+       "sockets",
+       "lines",
+       "sets",
+       "source",
+       "minor_artifact",
+       "weapon"
+      ],
+      "properties": {
+       "slot": {
+        "type": "string"
+       },
+       "item": {
+        "type": "string"
+       },
+       "min_level": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "known": {
+        "type": "boolean"
+       },
+       "sockets": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "type",
+          "augment",
+          "fits"
+         ],
+         "properties": {
+          "type": {
+           "type": "string"
+          },
+          "augment": {
+           "type": "string"
+          },
+          "fits": {
+           "type": "boolean"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "lines": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "text",
+          "state",
+          "by",
+          "stat"
+         ],
+         "properties": {
+          "text": {
+           "type": "string",
+           "minLength": 1
+          },
+          "state": {
+           "enum": [
+            "counted",
+            "beaten",
+            "inactive",
+            "not_counted"
+           ]
+          },
+          "by": {
+           "type": "string"
+          },
+          "stat": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "sets": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "source": {
+        "type": "object",
+        "required": [
+         "where",
+         "pack",
+         "raid"
+        ],
+        "properties": {
+         "where": {
+          "type": "string"
+         },
+         "pack": {
+          "type": "string"
+         },
+         "raid": {
+          "type": "boolean"
+         }
+        },
+        "additionalProperties": false
+       },
+       "minor_artifact": {
+        "type": "boolean"
+       },
+       "weapon": {
+        "type": [
+         "object",
+         "null"
+        ]
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "sets": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "pieces",
+       "tiers"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "pieces": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "tiers": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "count",
+          "active",
+          "text",
+          "lines"
+         ],
+         "properties": {
+          "count": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "active": {
+           "type": "boolean"
+          },
+          "text": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "text",
+             "state",
+             "by",
+             "stat"
+            ],
+            "properties": {
+             "text": {
+              "type": "string",
+              "minLength": 1
+             },
+             "state": {
+              "enum": [
+               "counted",
+               "beaten",
+               "inactive",
+               "not_counted"
+              ]
+             },
+             "by": {
+              "type": "string"
+             },
+             "stat": {
+              "type": "string"
+             }
+            },
+            "additionalProperties": false
+           }
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "filigrees": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "kind",
+       "name",
+       "rare",
+       "lines"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "weapon",
+         "artifact"
+        ]
+       },
+       "name": {
+        "type": "string"
+       },
+       "rare": {
+        "type": "boolean"
+       },
+       "lines": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "text",
+          "state",
+          "by",
+          "stat"
+         ],
+         "properties": {
+          "text": {
+           "type": "string",
+           "minLength": 1
+          },
+          "state": {
+           "enum": [
+            "counted",
+            "beaten",
+            "inactive",
+            "not_counted"
+           ]
+          },
+          "by": {
+           "type": "string"
+          },
+          "stat": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "filigree_limits": {
+     "type": "object",
+     "required": [
+      "weapon",
+      "artifact"
+     ],
+     "properties": {
+      "weapon": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "artifact": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": false
+  },
+  "figures": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "key",
+     "group",
+     "label",
+     "value",
+     "lo",
+     "hi",
+     "unit",
+     "digits",
+     "evidence",
+     "good"
+    ],
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "group": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "value": {
+      "type": "number"
+     },
+     "lo": {
+      "type": "number"
+     },
+     "hi": {
+      "type": "number"
+     },
+     "unit": {
+      "type": "string"
+     },
+     "digits": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "evidence": {
+      "enum": [
+       "E",
+       "M",
+       "C",
+       "D"
+      ]
+     },
+     "good": {
+      "enum": [
+       "up",
+       "down"
+      ]
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "damage": {
+   "type": "object",
+   "required": [
+    "total",
+    "groups",
+    "rows",
+    "chain",
+    "drivers",
+    "not_counted"
+   ],
+   "properties": {
+    "total": {
+     "type": "object",
+     "required": [
+      "value",
+      "lo",
+      "hi",
+      "evidence"
+     ],
+     "properties": {
+      "value": {
+       "type": "number"
+      },
+      "lo": {
+       "type": "number"
+      },
+      "hi": {
+       "type": "number"
+      },
+      "evidence": {
+       "enum": [
+        "E",
+        "M",
+        "C",
+        "D"
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    "groups": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "key",
+       "label",
+       "value"
+      ],
+      "properties": {
+       "key": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "rows": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "name",
+       "kind",
+       "value",
+       "share",
+       "per_min",
+       "per_use",
+       "crit_chance",
+       "crit_mult",
+       "cooldown_s",
+       "element",
+       "evidence",
+       "note",
+       "factors"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "kind": {
+        "enum": [
+         "weapon",
+         "doublestrike",
+         "sneak",
+         "imbue",
+         "proc",
+         "ability",
+         "spell",
+         "buff",
+         "displaced"
+        ]
+       },
+       "value": {
+        "type": "number"
+       },
+       "share": {
+        "type": "number"
+       },
+       "per_min": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "per_use": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "crit_chance": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "crit_mult": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "cooldown_s": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "element": {
+        "type": "string"
+       },
+       "evidence": {
+        "enum": [
+         "E",
+         "M",
+         "C",
+         "D"
+        ]
+       },
+       "note": {
+        "type": "string"
+       },
+       "factors": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "label",
+          "value",
+          "text",
+          "evidence"
+         ],
+         "properties": {
+          "label": {
+           "type": "string"
+          },
+          "value": {
+           "type": "number"
+          },
+          "text": {
+           "type": "string"
+          },
+          "evidence": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "note_code": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "chain": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "label",
+       "value",
+       "text",
+       "evidence",
+       "stats"
+      ],
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "number"
+       },
+       "text": {
+        "type": "string"
+       },
+       "evidence": {
+        "enum": [
+         "E",
+         "M",
+         "C",
+         "D"
+        ]
+       },
+       "stats": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "drivers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "label",
+       "lo",
+       "hi",
+       "note"
+      ],
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "lo": {
+        "type": "number"
+       },
+       "hi": {
+        "type": "number"
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "not_counted": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "where",
+       "reason",
+       "code"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "where": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       },
+       "code": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "stats": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "label",
+     "group",
+     "value",
+     "unit",
+     "evidence",
+     "steps",
+     "rows"
+    ],
+    "properties": {
+     "label": {
+      "type": "string"
+     },
+     "group": {
+      "enum": [
+       "abilities",
+       "offence",
+       "weapon",
+       "spell",
+       "defence",
+       "saves",
+       "skills"
+      ]
+     },
+     "value": {
+      "type": "number"
+     },
+     "unit": {
+      "type": "string"
+     },
+     "evidence": {
+      "enum": [
+       "E",
+       "M",
+       "C",
+       "D"
+      ]
+     },
+     "steps": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "label",
+        "value"
+       ],
+       "properties": {
+        "label": {
+         "type": "string"
+        },
+        "value": {
+         "type": "number"
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "source",
+        "kind",
+        "slot",
+        "type",
+        "amount",
+        "stacks",
+        "points",
+        "state",
+        "by",
+        "why"
+       ],
+       "properties": {
+        "source": {
+         "type": "string"
+        },
+        "kind": {
+         "enum": [
+          "feat",
+          "enhancement",
+          "item",
+          "augment",
+          "filigree",
+          "set",
+          "buff",
+          "other"
+         ]
+        },
+        "slot": {
+         "type": "string"
+        },
+        "type": {
+         "type": "string"
+        },
+        "amount": {
+         "type": "number"
+        },
+        "stacks": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "points": {
+         "type": "number"
+        },
+        "state": {
+         "enum": [
+          "counted",
+          "beaten",
+          "inactive"
+         ]
+        },
+        "by": {
+         "type": "string"
+        },
+        "why": {
+         "type": "string"
+        }
+       },
+       "additionalProperties": false
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "defence": {
+   "type": "object",
+   "required": [
+    "skull",
+    "note",
+    "rows",
+    "note_code"
+   ],
+   "properties": {
+    "skull": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "note": {
+     "type": "string"
+    },
+    "rows": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "key",
+       "label",
+       "ehp",
+       "lo",
+       "hi",
+       "evidence",
+       "parts"
+      ],
+      "properties": {
+       "key": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       },
+       "ehp": {
+        "type": "number"
+       },
+       "lo": {
+        "type": "number"
+       },
+       "hi": {
+        "type": "number"
+       },
+       "evidence": {
+        "enum": [
+         "E",
+         "M",
+         "C",
+         "D"
+        ]
+       },
+       "parts": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "label",
+          "value"
+         ],
+         "properties": {
+          "label": {
+           "type": "string"
+          },
+          "value": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "note_code": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "rules": {
+   "type": "object",
+   "required": [
+    "ok",
+    "errors",
+    "notes"
+   ],
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "errors": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "text",
+       "slot",
+       "code"
+      ],
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "slot": {
+        "type": "string"
+       },
+       "code": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "notes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "text",
+       "slot",
+       "code"
+      ],
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "slot": {
+        "type": "string"
+       },
+       "code": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "budgets": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "label",
+       "used",
+       "limit"
+      ],
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "used": {
+        "type": "number"
+       },
+       "limit": {
+        "type": "number"
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "assumptions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "key",
+     "label",
+     "value",
+     "evidence",
+     "range",
+     "note",
+     "group"
+    ],
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string"
+     },
+     "evidence": {
+      "enum": [
+       "E",
+       "M",
+       "C",
+       "D"
+      ]
+     },
+     "range": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "group": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "warnings": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "warning_codes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "additionalProperties": false
+}

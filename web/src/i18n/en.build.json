@@ -22,5 +22,13 @@
   "build.weak": "What to know",
   "build.level.note": "Average of levels 1 to 36, played alone on Reaper 1.",
   "build.rules.broken": "Against the rules of DDO Builder today; an update may have changed them since.",
-  "build.dated": "Dated {date}."
+  "build.dated": "Dated {date}.",
+  "build.gear.title": "Gear in the file",
+  "build.level": "level {n}",
+  "build.nobench": "It cannot open on the workbench: {why}.",
+  "build.kit": "Placing, leveling and Reaper figures are rated with a reference kit: this entry lists no gear.",
+  "build.kit.listed": "Placing, leveling and Reaper figures are rated with a reference kit, not the gear listed here: not enough of that gear could be read as a finished end-game set.",
+  "build.rules.warnings": "The workbench lists the points to check.",
+  "build.rules.warn.one": "No rule broken; 1 warning to check",
+  "build.rules.warn.n": "No rule broken; {n} warnings to check"
 }

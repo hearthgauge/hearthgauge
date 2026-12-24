@@ -1,5 +1,5 @@
-// The static pages written by lot D: Sources, Calibration, and the removal-by-author procedure.
-// The pages are rendered from policy/legal/*.md by web/scripts/build_pages.py; these tests read the rendered files.
+// The texts written by lot D: sources, the comparison with posted parses, and the removal-by-author procedure. They are rendered from
+// policy/legal/*.md by web/scripts/build_pages.py: the first two as parts of /model (How it works), which also holds the former Method page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,15 @@ import './helpers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
-const page = (name) => readFileSync(join(root, 'web', name + '.html'), 'utf8');
+const file = (name) => readFileSync(join(root, 'web', name + '.html'), 'utf8');
+// A former page is now a part of model.html: from its anchor to the start of what follows it.
+const PARTS = { sources: ['<section id="sources"', '<section id="report-a-number"'], calibration: ['<h3 id="library-and-posts"', '<h3 id="using"'], method: ['<main', '</main>'] };
+const page = (name) => {
+  if (!PARTS[name]) return file(name);
+  const html = file('model'), [from, to] = PARTS[name].map((mark) => html.indexOf(mark));
+  assert.ok(from >= 0 && to > from, name);
+  return html.slice(from, to);
+};
 const body = (name) => page(name).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
 
 test('Sources names every source of the plan and DDO Compendium, and says no page is copied', () => {
@@ -26,12 +34,12 @@ test('Sources names every source of the plan and DDO Compendium, and says no pag
 
 test('Sources lists the four evidence letters with the wording of the legend on a result', () => {
   const text = body('sources');
-  const legend = JSON.parse(readFileSync(join(root, 'web/src/i18n/catalogue.en.json'), 'utf8')).messages;
-  for (const l of ['E', 'M', 'C', 'D']) assert.ok(text.includes(legend['evidence.legend.' + l]), l);
+  const words = JSON.parse(readFileSync(join(root, 'web/src/i18n/en.json'), 'utf8'));
+  for (const l of ['E', 'M', 'C', 'D']) assert.ok(text.includes(`(${l}): ${words['legend.word.' + l].slice(3)}`), l);
   assert.ok(!/Simulated|Claimed by the author/.test(text), 'the old evidence words are not shown any more');
 });
 
-test('Sources, Calibration and Takedown carry the removal contact', () => {
+test('Sources, the comparison with parses and Takedown carry the removal contact', () => {
   for (const p of ['sources', 'calibration', 'takedown', 'credits']) {
     assert.ok(page(p).includes('Kmilo06'), p);
     assert.ok(!page(p).includes('{{'), p + ' has an unfilled placeholder');
@@ -40,14 +48,15 @@ test('Sources, Calibration and Takedown carry the removal contact', () => {
 
 test('Calibration says what was compared, the gap and the limit, and dates the replayed figures', () => {
   const text = body('calibration');
-  assert.match(text, /Of 45 candidate cases[^.]*only 4 \(three distinct builds\)/);
-  assert.match(text, /about 5 times for spells, 7 to 9 times for melee, about 20 times for ranged, against short kills only/);
+  // one set of ratios on the page: the comparison table above this part
+  assert.doesNotMatch(text, /\d+(\.\d+)? times/);
+  assert.match(text, /on the model of 6 December 2026/);
   assert.match(text, /self-reported/);
-  assert.match(text, /not calibrated against in-game parses/);
+  assert.match(text, /not set to match in-game parses/);
   assert.match(text, /lower, middle or upper third of the library builds of its own style/);
   assert.match(text, /never with a position number/);
   assert.doesNotMatch(text, /lists show groups, not ranks|Sharing a group/);
-  assert.match(text, /replayed on 2 December 2026/);
+  assert.match(text, /nothing has been compared since/);
   assert.match(text, /82\.2/);
   assert.ok(!/to be replayed/.test(text));
 });
@@ -64,8 +73,8 @@ test('Takedown has a removal-by-author procedure: all builds at once, warn the f
   assert.match(text, /all of them to go at once/);
   assert.match(text, /author name as it shows on your posts/);
   assert.match(text, /author-removals\.json/);
-  assert.match(text, /upper third of their style/);
-  assert.doesNotMatch(text, /Browse list|first group of a category/);
+  assert.match(text, /upper third of its style and you want it removed, message us: we do it within 24 hours/);
+  assert.doesNotMatch(text, /Browse list|first group of a category|we tell the authors/);
   assert.match(text, /right of reply/);
   assert.match(text, /within 24 hours/);
 });
@@ -79,9 +88,9 @@ test('Credits name authors as their posts do and no longer promise to name only 
 });
 
 test('the footer navigation reaches every new page from every new page', () => {
-  for (const p of ['sources', 'calibration', 'improve', 'kb']) {
-    const html = page(p);
-    for (const href of ['/kb', '/sources', '/calibration', '/improve', '/takedown']) assert.ok(html.includes('href="' + href + '"'), p + ' ' + href);
+  for (const p of ['model', 'improve', 'kb', 'takedown']) {
+    const html = file(p);
+    for (const href of ['/kb', '/model', '/improve', '/takedown']) assert.ok(html.includes('href="' + href + '"'), p + ' ' + href);
   }
 });
 
@@ -95,8 +104,9 @@ test('Method describes the four answers, the placement in thirds and the levelin
   assert.doesNotMatch(text, /Experimental/);
   assert.doesNotMatch(text, /not part of this version|is not shown on this site\. None of them/);
   assert.doesNotMatch(text, /Not shown on this site: Top Gear, leveling/);
-  assert.match(text, /Leveling tests/);
-  assert.match(text, /it stays a Rough guess/);
+  assert.match(text, /The Reaper figure is rough: it was checked against very few players/);
+  assert.match(text, /matched 8 of 455 values/);
+  assert.doesNotMatch(text, /What the page may claim|Current numbers|Leveling tests|Badge: verified rule/);
   assert.match(text, /one player alone on Reaper 1, never on Elite or below/);              // the owner's reading of the solo leveling figure
   assert.match(text, /a step of the scale \(R1 to R3, R4 to R6, R7 or more\), not one skull/);
   assert.match(text, /two to four library builds is drawn without a verdict/);

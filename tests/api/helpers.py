@@ -39,6 +39,21 @@ def tmpdir(prefix="apitest-") -> Path:
     return d
 
 
+def _item_bundle(root: Path) -> None:
+    """The item elements a release carries for a downloaded ``.DDOBuild`` (``infra/build_artifact.py`` makes them there too): the
+    file next to the cache, else made from the item files of a checkout. Without either, the tree goes without, as a release would."""
+    out = root / "data" / "cache" / "item-elements.json.gz"
+    made = REPO / "data" / "cache" / out.name
+    items = REPO / "data" / "ddobuilder" / "Output" / "DataFiles" / "Items"
+    if made.is_file():
+        shutil.copy2(made, out)
+    elif items.is_dir():
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from service.bench import itemfiles, exportview; "
+                "from ddoengine import cache; itemfiles.write(exportview.ITEMS, {n: i.get('file') or n for n, i in "
+                "cache.load().items.items()}, Path(sys.argv[2]))")
+        subprocess.run([sys.executable, "-c", code, str(REPO), str(out)], check=True)
+
+
 def release_tree() -> Path:
     """A minimal release tree built once per test process (read-write; copy it before mutating): ``ddoengine``, ``service``, ``gateway``,
     ``worker``, 18 cache files, the small data files, ``health/fixture.DDOBuild`` and a ``RELEASE.json`` written from ``--describe``."""
@@ -50,6 +65,7 @@ def release_tree() -> Path:
     root = tmpdir("apitest-release-") / "release"
     root.mkdir()
     cache_files = api_baseline.build_tree(root)
+    _item_bundle(root)
     for pkg in ("gateway", "worker"):
         shutil.copytree(REPO / pkg, root / pkg, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     out = subprocess.run([sys.executable, "-I", str(root / "worker" / "worker_main.py"), "--describe"], capture_output=True, text=True, check=True)
@@ -223,6 +239,10 @@ class FakeWorker(threading.Thread):
             elif kind == "health":
                 res = {"ok": True, "job": c.job, "kind": "health", "digest": "0" * 64, "engine_version": "e" * 16,
                        "data_version": {"ddobuilder_sha": "abc"}, "schema_version": "1.3"}
+            elif kind == "bench":
+                line, _sep, raw = c.body.partition(b"\n")
+                doc = {"kind": "bench", "schema": 1, "request": json.loads(line), "file_bytes": len(raw)}
+                res = {"ok": True, "job": c.job, "kind": kind, "bench_json": canonical(doc), "wall_ms": 5, "cpu_ms": 4}
             elif kind == "compare":
                 res = {"ok": True, "job": c.job, "kind": kind, "comparison": {"kind": "comparison", "schema_version": "1.3", "comparable": True,
                                                                            "engine_version": "e" * 16, "data_version": {"ddobuilder_sha": "abc"}},

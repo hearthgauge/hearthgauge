@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime
 import hmac
 import io
+import base64
 import json
 import os
 import re
@@ -32,7 +33,7 @@ from .jobs import SERVICE_FAILURES, Busy, Job, JobTable
 from .spool import Spool
 import contextlib
 
-#: The public route table: ``"METHOD template" -> (handler slot, body kind)``. Body kinds: ``raw`` (4 MB cap), ``json`` (64 KB cap), ``answers`` (4 KB cap, JSON), ``none``.
+#: The public route table: ``"METHOD template" -> (handler slot, body kind)``. Body kinds: ``raw`` (4 MB cap; ``bench`` adds its 64 KB request line), ``json`` (64 KB cap), ``answers`` (4 KB cap, JSON), ``none``.
 ROUTES = {
     "POST /v1/report": ("report", "raw"),
     "GET /v1/jobs/<job>": ("job_get", "none"),
@@ -41,6 +42,7 @@ ROUTES = {
     "GET /v1/results/<share_id>": ("results_get", "none"),
     "DELETE /v1/results/<share_id>": ("results_delete", "none"),
     "POST /v1/compare": ("compare", "json"),
+    "POST /v1/bench": ("bench", "raw"),
     "GET /v1/meta": ("meta", "none"),
     "POST /v1/hit": ("hit", "json"),
     "POST /v1/answers": ("answers_post", "answers"),
@@ -49,10 +51,26 @@ ROUTES = {
 }
 _PATTERNS = [(m.split(" ", 1)[0], re.compile(re.sub(r"<[a-z_]+>", "([^/]+)", m.split(" ", 1)[1])), m) for m in ROUTES]
 ALLOWED_HEADERS = ("Content-Type", "X-Pass", "X-Options", "X-Delete-Token")
-EXPOSE_HEADERS = "X-Request-Id, Retry-After, X-Release-Id"
+EXPOSE_HEADERS = "X-Request-Id, Retry-After, X-Release-Id, Content-Disposition"
 JOB_ID_RE = re.compile(r"^j_[a-z2-7]{26}$")
 POLL_AFTER_MS = 1000
 SERVER_NAME = "gateway"
+BENCH_INFLIGHT_WAIT_S = 1.0        # how long a workbench request waits for the visitor's previous one before it is refused
+#: texts of the workbench refusals (the reason codes are those of the report limits)
+BENCH_HOUR = ("You have made too many changes this hour.", "Try again in {n} seconds.")
+BENCH_DAY = ("You have made too many changes today.", "Try again in {n} seconds, or tomorrow.")
+RANK_HOUR = ("You have asked for too many rankings, slot scans and downloads this hour.", "Try again in {n} seconds.")
+BENCH_CPU = {"hour": ("The workbench has used your share of calculation for this hour.", "Try again in {n} seconds."),
+             "day": ("The workbench has used your share of calculation for today.", "Try again in {n} seconds, or tomorrow.")}
+BENCH_INFLIGHT = ("Your previous change is still being calculated.", "Try again in a second.")
+RANK_CLOSED = ("Rankings of a slot are not available yet.", "Pick an item from the list and compare the figures.")
+#: views that take seconds: one at a time per visitor and on the server, and one budget per visitor for all of them
+SLOW_VIEWS = ("rank", "slots", "ddobuild")
+#: the name of a downloaded build as the worker gives it; anything else is replaced
+FILE_NAME_RE = re.compile(r"[A-Za-z0-9-]{1,60}\.DDOBuild")
+FILE_NAME = "build-workbench.DDOBuild"
+#: the engine side of views "rank" and "slots"; a release without this file refuses them
+RANK_MODULE = ("service", "bench", "rank.py")
 
 
 class Reply:
@@ -119,13 +137,20 @@ class App:
         self.limiter = limits_mod.Limiter()
         self.callers = limits_mod.Slots(0, cfg.limits["concurrent_per_caller"])          # requests in flight per visitor tag, from the headers to the sent answer
         self.report_bodies = limits_mod.Slots(cfg.limits["report_bodies_total"], cfg.limits["report_bodies_per_caller"])   # report bodies being read and checked
+        # workbench bodies have slots of their own, so that they never stop an upload; a request that waits for the visitor's previous one gives its
+        # body slot back and holds one of the few waiting places instead (one per visitor and kind of job)
+        self.bench_bodies = limits_mod.Slots(cfg.limits["bench_bodies_total"], cfg.limits["report_bodies_per_caller"])
+        self.bench_waiting = limits_mod.Slots(cfg.limits["bench_waiting"], 1)
+        self.bench_cpu = limits_mod.CpuMeter()
+        self.rank_offered = os.path.isfile(os.path.join(cfg.release_dir, *RANK_MODULE))
         # a missing pass_key is refused at start by main.py (check_runtime_secrets); tests and library users get an ephemeral key
         self.signer = passes.PassSigner((cfg.pass_key or os.urandom(32).hex()).encode())
         self.verifier = verifier or (passes.OffVerifier() if cfg.turnstile == "off" else
                                      passes.TurnstileVerifier(cfg.turnstile_secret or "", allowed_hosts=passes.origin_hosts(cfg.allowed_origins)))
         self.breaker = limits_mod.CpuBreaker(cfg.limits["daily_cpu_s"], leveling_budget_s=cfg.limits["daily_cpu_leveling_s"],
-                                             seed_ms=max(0, self.store.counter("cpu_ms") - self.store.counter("cpu_ms_leveling")),
-                                             leveling_seed_ms=self.store.counter("cpu_ms_leveling"))
+                                             seed_ms=max(0, self.store.counter("cpu_ms") - self.store.counter("cpu_ms_leveling") - self.store.counter("cpu_ms_bench")),
+                                             leveling_seed_ms=self.store.counter("cpu_ms_leveling"),
+                                             bench_budget_s=cfg.limits["daily_cpu_bench_s"], bench_seed_ms=self.store.counter("cpu_ms_bench"))
         self.allowlist = share_filter.load_allowlist(cfg.release_dir, log=self.log)
         self.questions = answers_mod.QuestionBook(cfg.release_dir)
         self.answers = answers_mod.AnswersStore(cfg.answers_db, max_bytes=cfg.limits["answers_db_bytes"], max_rows=cfg.limits["answers_rows"],
@@ -136,7 +161,8 @@ class App:
                              log=self.log, workers=cfg.workers, on_done=self.on_job_done)
         self._ip_warned = 0.0
         self.handlers: dict = {name: self._not_available for name, _ in ROUTES.values()}
-        self.handlers.update({"report": self.h_report, "job_get": self.h_job_get, "meta": self.h_meta, "healthz": self.h_healthz,
+        self.bench_wait_s = BENCH_INFLIGHT_WAIT_S
+        self.handlers.update({"report": self.h_report, "bench": self.h_bench, "job_get": self.h_job_get, "meta": self.h_meta, "healthz": self.h_healthz,
                               "hit": self.h_hit})
         from . import handlers as store_handlers      # share, results, compare, pass (needs Reply/Ctx of this module)
         self.handlers.update(store_handlers.install(self))
@@ -162,6 +188,7 @@ class App:
         with self._release_lock:
             self.release = new
             self.allowlist = share_filter.load_allowlist(self.cfg.release_dir, log=self.log)
+            self.rank_offered = os.path.isfile(os.path.join(self.cfg.release_dir, *RANK_MODULE))
         self.questions.refresh()
         with self._health_lock:
             self._health_memo = None      # the memoised /healthz names the old release: the next call must run a worker job
@@ -211,7 +238,7 @@ class App:
             self.count("answers_refused_closed")
             raise val.ApiError("answers_closed", close=True)
 
-    def take_report_slot(self, ctx: Ctx) -> None:
+    def take_report_slot(self, ctx: Ctx, slots: Optional[limits_mod.Slots] = None) -> None:
         """Before a report body is read: the visitor's refused-upload budget is not used up, then one of the few slots for bodies being read and checked
         (global, and per visitor tag when the header is there). Refusals close the connection: nothing was read."""
         tag = self.caller_tag(ctx)
@@ -219,7 +246,7 @@ class App:
         if cap > 0 and self.limiter.used("refused_upload", tag) >= cap:
             self.count("rate_limited:refused_upload")
             raise val.ApiError("rate_limited", retry_after=60, close=True)
-        got = self.report_bodies.take(tag if ctx.headers.get("CF-Connecting-IP") else None)
+        got = (self.report_bodies if slots is None else slots).take(tag if ctx.headers.get("CF-Connecting-IP") else None)
         if got == "total":
             self.count("busy")
             raise val.ApiError("busy", reason="queue", retry_after=2, close=True)
@@ -276,6 +303,9 @@ class App:
 
     def on_job_done(self, job: Job, result: dict, primary: bool) -> None:
         """Dispatcher thread, before waiters wake: cache row once per run, one handle per caller, counters, CPU."""
+        if job.kind == "bench":
+            self._bench_done(job, result)
+            return
         if result.get("ok"):
             if job.kind == "report":
                 if primary and job.key:
@@ -294,6 +324,36 @@ class App:
             self.count("cpu_ms", int(cpu))
             if lane == "leveling":
                 self.count("cpu_ms_leveling", int(cpu))
+
+    def _bench_done(self, job: Job, result: dict) -> None:
+        """A workbench result is kept as bytes only (no parsed document, no cache row, no handle); its CPU goes to the workbench share."""
+        cpu = result.get("cpu_ms")
+        if isinstance(cpu, (int, float)):
+            self.breaker.add(cpu, lane="bench")
+            self.count("cpu_ms", int(cpu))
+            self.count("cpu_ms_bench", int(cpu))
+        elif ((result.get("error") or {}).get("code")) == "job_timeout":      # stopped by the gateway: no figure, charge the wall limit
+            cpu = self.cfg.limits["job_wall_s"] * 1000
+        if isinstance(cpu, (int, float)) and job.tag:
+            self.bench_cpu.add(job.tag, cpu)
+        if result.get("ok") and "bench_file" in result:          # a download: the bytes and a name for them
+            result["bench"] = base64.b64decode(result.pop("bench_file"))
+            name = str(result.get("file_name") or "")
+            result["file_name"] = name if FILE_NAME_RE.fullmatch(name) else FILE_NAME
+        elif result.get("ok"):
+            result.pop("file_name", None)
+            result["bench"] = result.pop("bench_json").encode("utf-8")
+        else:
+            code = (result.get("error") or {}).get("code") or "internal_error"
+            self.count("bench_error:" + (code if code in err.TABLE else "internal_error"))
+
+    @staticmethod
+    def _file_headers(job: Job) -> dict:
+        """Headers of a finished job whose answer is a file to save; nothing for a document."""
+        name = (job.result or {}).get("file_name")
+        if not name:
+            return {}
+        return {"Content-Type": "application/octet-stream", "Content-Disposition": f'attachment; filename="{name}"'}
 
     def version_headers(self) -> dict:
         r = self.release
@@ -334,6 +394,8 @@ class App:
 
     def _done_payload(self, job: Job) -> dict:
         res = job.result or {}
+        if job.kind == "bench":
+            return res.get("bench")                        # the document itself, already JSON
         if job.kind == "compare":
             return {"comparison": res.get("comparison"), "versions": self.versions(res)}
         return {"id": job.handle, "report": res.get("report"), "versions": self.versions(res)}
@@ -363,9 +425,12 @@ class App:
         followup = "leveling" in options and self.limiter.take_analysis(tag, analysis)
         if followup:
             self.count("report_leveling_followup")         # the same visitor paid for this upload a moment ago: one analysis, one charge
+        rel = self.current_release()
+        key = store_mod.report_key(ctx.body, val.canonical_options(options), rel.engine_version, rel.data_version, rel.report_schema, rel.release_id)
+        hit = self.store.cache_get(key, rel.release_id)
         charges = [] if followup else [("report", lim["report_per_hour_degraded" if pass_.degraded else "report_per_hour"], limits_mod.HOUR_S, "hour"),
                                        ("report_day", lim["report_per_day"], limits_mod.DAY_S, "day")]          # cache hits are charged too
-        if "leveling" in options:                          # the long job: its own hourly and daily buckets, charged even for the free follow-up
+        if "leveling" in options and hit is None:          # the long job: its own hourly and daily buckets, charged even for the free follow-up; a stored answer costs none
             charges += [("leveling", lim["leveling_per_hour"], limits_mod.HOUR_S, "leveling_hour"),
                         ("leveling_day", lim["leveling_per_day"], limits_mod.DAY_S, "leveling_day")]
         try:
@@ -390,10 +455,7 @@ class App:
                     self.limiter.give_back_analysis(tag, analysis)
                 raise val.ApiError("rate_limited", reason="inflight", retry_after=2)
             self.cpu_gate("leveling" if "leveling" in options else "plain")
-        rel = self.current_release()
-        key = store_mod.report_key(ctx.body, val.canonical_options(options), rel.engine_version, rel.data_version, rel.report_schema, rel.release_id)
         self.count("report_total")
-        hit = self.store.cache_get(key, rel.release_id)
         if hit is not None:
             self.count("report_cache_hit")
             ctx.release_body()
@@ -420,12 +482,102 @@ class App:
         extra = {"cache": "joined" if job.joined else "miss"}
         job.event.wait(self.cfg.limits["wait_s"])
         if job.state == "done":
-            return Reply(200, self._done_payload(job), extra=extra)
+            body = self._done_payload(job)
+            headers = self._file_headers(job)
+            if job.kind == "bench":
+                self.jobs.discard(job)                     # delivered: nothing of it stays
+            return Reply(200, body, headers=headers, extra=extra)
         if job.state == "error":
             r = self._error_reply(job, ctx)
             r.extra = extra
             return r
         return Reply(202, {"job": job.id, "state": job.state, "position": self.jobs.position(job), "poll_after_ms": POLL_AFTER_MS}, extra=extra)
+
+    def h_bench(self, ctx: Ctx) -> Reply:
+        """The workbench (docs/bench.md): one request line and the file; computed each time, never cached, never shareable."""
+        lim = self.cfg.limits
+        self.require_pass(ctx)
+        tag = self.caller_tag(ctx)
+        try:
+            request, raw = val.parse_bench(ctx.body, lim["max_body_json"], lim["max_body_report"])
+            if raw:
+                val.check_upload(raw)
+        except val.ApiError:
+            self.note_refused_upload(tag)
+            raise
+        ctx.body = b""
+        ctx.release_body()                                 # read and checked: the slot is not held while waiting
+        view = request["view"]
+        if view in ("rank", "slots") and not self.rank_offered:       # not charged, no job
+            raise val.ApiError("bad_request", *RANK_CLOSED)
+        lane = "rank" if view in SLOW_VIEWS else "bench"
+        allowed = lim["bench_inflight_per_ip"]             # states and ranks are counted apart: a running rank does not block a gear change
+
+        def refuse_inflight():
+            self.count("rate_limited:bench_inflight")
+            raise val.ApiError("rate_limited", BENCH_INFLIGHT[0], BENCH_INFLIGHT[1], reason="inflight", retry_after=1)
+
+        deadline = time.monotonic() + self.bench_wait_s
+        waiting = None
+        try:
+            while True:                                    # no queue of its own: wait a moment for the previous one, else 429
+                mine = self.jobs.active("bench", lane, tag)
+                if len(mine) < allowed:
+                    break
+                left = deadline - time.monotonic()
+                if left <= 0 or not mine:
+                    refuse_inflight()
+                if waiting is None:
+                    waiting = self.bench_waiting.take(tag + ":" + lane)
+                    if isinstance(waiting, str):           # every waiting place is taken, or the visitor already has one waiting
+                        waiting = None
+                        refuse_inflight()
+                mine[0].event.wait(left)
+        finally:
+            if waiting is not None:
+                waiting.release()
+        for window, key, reason in ((limits_mod.HOUR_S, "bench_cpu_s_per_hour", "hour"), (limits_mod.DAY_S, "bench_cpu_s_per_day", "day")):
+            retry = self.bench_cpu.retry_after(tag, lim[key], window)
+            if retry is not None:
+                self.count("rate_limited:bench_cpu")
+                message, fix = BENCH_CPU[reason]
+                raise val.ApiError("rate_limited", message, fix, reason=reason, retry_after=retry)
+        if lane == "rank":
+            charges = [("rank", lim["rank_per_hour"], limits_mod.HOUR_S, RANK_HOUR)]
+        else:
+            charges = [("bench", lim["bench_per_hour"], limits_mod.HOUR_S, BENCH_HOUR), ("bench_day", lim["bench_per_day"], limits_mod.DAY_S, BENCH_DAY)]
+        refused = self.limiter.hit_all(tag, [(b, n, w) for b, n, w, _t in charges])
+        if refused is not None:
+            bucket, retry = refused
+            self.count("rate_limited:" + bucket)
+            message, fix = next(t for b, _n, _w, t in charges if b == bucket)
+            raise val.ApiError("rate_limited", message, fix, reason="day" if bucket == "bench_day" else "hour", retry_after=retry)
+
+        def admit() -> None:                               # under the submit lock: simultaneous requests cannot pass together
+            if len(self.jobs.active("bench", lane, tag)) >= allowed:
+                refuse_inflight()
+            if lane == "rank" and len(self.jobs.active("bench", "rank")) >= max(1, lim["rank_waiting"]):
+                self.count("busy")
+                raise val.ApiError("busy", reason="queue", retry_after=max(10, self.jobs.retry_after()))
+            self.cpu_gate("bench")
+
+        rel = self.current_release()
+        line = json.dumps(request, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        self.count("rank_total" if lane == "rank" else "bench_total")
+        try:
+            self.cache_only_gate()                         # nothing of the workbench is cached: in spike mode it is all refused
+            job = self.jobs.submit("bench", line + b"\n" + raw, release_id=rel.release_id, tag=tag, lane=lane, gate=admit)
+        except Busy as exc:
+            self.limiter.refund(tag, [c[0] for c in charges])
+            self.count("busy")
+            raise val.ApiError("busy", reason="queue", retry_after=exc.retry_after) from None
+        except val.ApiError:
+            self.limiter.refund(tag, [c[0] for c in charges])
+            raise
+        raw = line = b""                                   # the spool file is now the only copy
+        reply = self.wait_reply(job, ctx)
+        reply.extra["view"] = view
+        return reply
 
     def h_job_get(self, ctx: Ctx) -> Reply:
         job_id = ctx.params[0]
@@ -435,6 +587,11 @@ class App:
         if job.state in ("queued", "running"):
             return Reply(200, {"state": job.state, "position": self.jobs.position(job), "poll_after_ms": POLL_AFTER_MS})
         if job.state == "done":
+            if job.kind == "bench":
+                self.jobs.delivered(job)
+                if self._file_headers(job):
+                    return Reply(200, self._done_payload(job), headers=self._file_headers(job))
+                return Reply(200, b'{"state":"done",' + self._done_payload(job)[1:])
             return Reply(200, dict(self._done_payload(job), state="done"))
         e = (job.result or {}).get("error") or {}
         retry = self.jobs.retry_after() if e.get("code") in ("busy", "release_changed") else None
@@ -613,19 +770,22 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get("Transfer-Encoding") is not None:
                 raise val.ApiError("bad_request", "Chunked uploads are not supported.", "Send the file with a Content-Length header.", close=True)
             if body_kind != "none":
-                if handler_name == "report":
+                if handler_name in ("report", "bench"):
                     val.check_content_type(self.headers.get("Content-Type"))
-                if handler_name in ("report", "answers_post"):
+                if handler_name in ("report", "answers_post", "bench"):
                     try:
                         if handler_name == "answers_post":
                             app.answers_gate()            # closed: the same answer for everybody, nothing read
                         app.require_pass(ctx)             # before the body is read and before 100 Continue: no 4 MB upload for an unauthenticated caller
-                        if handler_name == "report":
-                            app.take_report_slot(ctx)     # few report bodies at once, and a visitor's refused uploads are budgeted
+                        if handler_name in ("report", "bench"):
+                            # few bodies read at once (the workbench apart from reports), and a visitor's refused uploads are budgeted
+                            app.take_report_slot(ctx, app.bench_bodies if handler_name == "bench" else None)
                     except val.ApiError as exc:
                         exc.close = True
                         raise
                 cap = app.cfg.limits[{"raw": "max_body_report", "answers": "max_body_answers"}.get(body_kind, "max_body_json")]
+                if handler_name == "bench":
+                    cap += app.cfg.limits["max_body_json"] + 1          # the request line and its line break
                 ctx.body = self._read_body(cap, body_kind, 20.0 if body_kind == "raw" or app.cfg.limits["small_body_s"] <= 0 else float(app.cfg.limits["small_body_s"]))
                 bytes_in = len(ctx.body)
             elif self._has_body():
@@ -725,8 +885,8 @@ class Handler(BaseHTTPRequestHandler):
         headers = {"X-Request-Id": rid, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store"}
         headers.update(app.version_headers())
         headers.update(self._cors(preflight=(getattr(self, "command", None) == "OPTIONS")))
-        if reply.body is not None and reply.status != 204:
-            payload = json.dumps(reply.body, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        if reply.body is not None and reply.status != 204:          # not compressed here: Cloudflare compresses JSON for the browser (docs/api.md)
+            payload = reply.body if isinstance(reply.body, bytes) else json.dumps(reply.body, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
             headers["Content-Type"] = "application/json; charset=utf-8"
         headers.update(reply.headers)
         close = reply.close or self.close_connection

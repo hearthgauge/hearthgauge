@@ -170,7 +170,7 @@ def _imbue_oncrit_report(vals: dict, rot: dict, tgt: dict, P: dict, L: dict, mai
                     "the high end prices 3d10 times the imbue dice and scaling (the per-die reading, unverified)"}
 
 
-def _physical(vals, engine, spec, tgt, P, rot, A, L, reports: bool = True) -> dict:
+def _physical(vals, engine, spec, tgt, P, rot, A, L, reports: bool = True, trace: dict | None = None) -> dict:
     """Termes auto / sneak / imbue / procs / actives pour un moteur de melee ou de distance.
 
     Round 7: dice bonus inside [W] (D1), alacrity families (D2), threat-face hit rule and confirmation roll when the target has an AC (D4), DR /
@@ -223,11 +223,19 @@ def _physical(vals, engine, spec, tgt, P, rot, A, L, reports: bool = True) -> di
     procs = _proc_dps(vals, rot, attacks_hit_s, tgt, P, power, A)
     actives = _actives_dps(rot, hit_mh, ds, tgt, P, A)
     rate_source = _rate_source(spec, P, apm_base, vals, L)
+    if trace is not None:
+        trace["weapon"] = {"main": main, "power": power, "pct_phys": pct_phys, "seeker": seeker, "p_crit": pc, "scaled": scaled_mh, "hit": hit_mh,
+                           "hit_off": hit_oh, "apm_base": apm_base, "apm": apm, "doublestrike": ds, "doublestrike_off": ds_oh, "shots": shots,
+                           "p_off": p_oh, "hits_min": hits_mh, "hits_off_min": hits_oh, "k_weapon": k_w, "cycle": cycle, "weapon_dps": weapon_dps,
+                           "bash_dps": bash_dps, "melee": melee, "p_hit": rel_hit, "n_nt_hit": hr["n_nt_hit"]}
     out.update({"auto": weapon_dps + bash_dps, "sneak": sneak, "imbue": imbue, "procs": procs, "actives": actives,
                 "details": {"hit_mh": hit_mh, "hit_oh": hit_oh, "hits_mh_min": hits_mh, "hits_oh_min": hits_oh, "ds_eff": ds * 100, "ds_oh": ds_oh,
                             "scaled_mh": scaled_mh, "bash_dps": bash_dps, "bashes_min": bashes, "k_weapon": k_w,
                             "attacks_s": attacks_s * rel_hit, "attacks_hit_s": attacks_hit_s, "p_oh": p_oh, "crit_p": crit_threat / rel_hit,
                             "dual_shooter_shots": shots, "p_confirm_eff": pconf, "hit_mode": hr["mode"], "p_hit": hr["p_hit"], "n_threat_faces": hr["n_thr"],
+                            # the values this evaluation priced the weapon hit with (stance toggles and build-derived values included): simparse's crit block
+                            "crit_inputs": {"weapon_main": vals.get("weapon_main"), "weapon_off": vals.get("weapon_off"), "power": power, "pct_phys": pct_phys,
+                                            "seeker": seeker, "pc": pc, "imbues": {k: vals.get(k) for k in ("_imbue_candidates", "_imbue_control", "imbue_dice")}},
                             "rate_source": rate_source, "imbue_choice": imbue_choice, "imbue_oncrit": imbue_oncrit, "ds_model": P["ds_model"], "dice_bonus_in_w": bool(main.get("bd"))}})
     return out
 

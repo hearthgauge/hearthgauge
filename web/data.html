@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game data: items, sets, feats, trees, spells and monsters of DDO | Hearthgauge</title>
+<meta name="description" content="Search the Dungeons &amp; Dragons Online data the build engine reads: items, augments, filigrees, sets, feats, enhancement trees, classes, spells, monsters and Reaper.">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#c9cfd1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181a" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hearthgauge game data">
+<meta property="og:description" content="Every item, set, feat, tree, spell and monster the build engine reads, searchable.">
+<link rel="canonical" href="https://hearthgauge.app/data">
+<meta property="og:url" content="https://hearthgauge.app/data">
+<meta property="og:image" content="https://hearthgauge.app/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Hearthgauge workbench: a DDO build, its Estimated DPS on a gauge and one strip per gear slot">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/src/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/desk.css">
+<link rel="stylesheet" href="/src/data.css">
+<script src="/src/data/boot.js"></script>
+<script type="module" src="/src/data/app.js"></script>
+</head>
+<body data-kind="home">
+<a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<header class="top" data-shell>
+  <p class="brand"><a href="/" aria-label="Hearthgauge, start page"><svg viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 20a13 13 0 0 1 26 0"/><path d="M1 21h30"/><path class="n" d="M16 20 23 9"/></svg><span id="site-name">Hearthgauge</span></a></p>
+  <nav class="places" aria-label="Main" data-i18n-aria="nav.main"><a href="/bench" data-i18n="nav.bench">Workbench</a><a href="/kb" data-i18n="nav.library">Library</a><a href="/data" aria-current="page" data-i18n="nav.data">Game data</a><a href="/model" data-i18n="nav.model">How it works</a><a href="/improve" data-i18n="nav.improve">Improve</a></nav>
+</header>
+<main id="main" tabindex="-1">
+  <div class="bar">
+    <form id="search" role="search" action="/data" hidden>
+      <label class="vh" for="q" data-i18n="data.search.label">Search the game data</label>
+      <input id="q" type="search" name="q" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search…">
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+    <label class="pick"><span class="vh" data-i18n="data.kindpick">Kind</span><select id="kind-pick"><option value="" data-i18n="data.title">Game data</option><option value="items" data-i18n="data.kind.items">Items</option><option value="augments" data-i18n="data.kind.augments">Augments</option><option value="filigrees" data-i18n="data.kind.filigrees">Filigrees</option><option value="sets" data-i18n="data.kind.sets">Sets</option><option value="gearsets" data-i18n="data.kind.gearsets">Gear sets</option><option value="feats" data-i18n="data.kind.feats">Feats</option><option value="trees" data-i18n="data.kind.trees">Trees and destinies</option><option value="classes" data-i18n="data.kind.classes">Classes</option><option value="races" data-i18n="data.kind.races">Races</option><option value="spells" data-i18n="data.kind.spells">Spells</option><option value="monsters" data-i18n="data.kind.monsters">Monsters</option><option value="reaper" data-i18n="data.kind.reaper">Reaper</option><option value="updates" data-i18n="data.kind.updates">Updates</option></select></label>
+  </div>
+  <nav id="kindbar" class="kindbar" aria-label="Kinds of data" data-i18n-aria="data.kindbar">
+    <a href="/data?k=items" data-kind="items" data-i18n="data.kind.items">Items</a>
+    <a href="/data?k=augments" data-kind="augments" data-i18n="data.kind.augments">Augments</a>
+    <a href="/data?k=filigrees" data-kind="filigrees" data-i18n="data.kind.filigrees">Filigrees</a>
+    <a href="/data?k=sets" data-kind="sets" data-i18n="data.kind.sets">Sets</a>
+    <a href="/data?k=gearsets" data-kind="gearsets" data-i18n="data.kind.gearsets">Gear sets</a>
+    <a href="/data?k=feats" data-kind="feats" data-i18n="data.kind.feats">Feats</a>
+    <a href="/data?k=trees" data-kind="trees" data-i18n="data.kind.trees">Trees and destinies</a>
+    <a href="/data?k=classes" data-kind="classes" data-i18n="data.kind.classes">Classes</a>
+    <a href="/data?k=races" data-kind="races" data-i18n="data.kind.races">Races</a>
+    <a href="/data?k=spells" data-kind="spells" data-i18n="data.kind.spells">Spells</a>
+    <a href="/data?k=monsters" data-kind="monsters" data-i18n="data.kind.monsters">Monsters</a>
+    <a href="/data?k=reaper" data-kind="reaper" data-i18n="data.kind.reaper">Reaper</a>
+    <a href="/data?k=updates" data-kind="updates" data-i18n="data.kind.updates">Updates</a>
+  </nav>
+  <div id="problem" class="problem" role="alert" hidden></div>
+  <p id="busy" class="loading" role="status" data-i18n="data.loading" hidden>Reading the game data…</p>
+  <section id="home" class="home" aria-labelledby="home-title">
+    <h1 id="home-title" data-i18n="data.title">Game data</h1>
+    <p id="stamp-data" class="hint"></p>
+    <noscript><p>Searching and reading the tables needs JavaScript. The kinds of data held are listed here.</p></noscript>
+    <div id="found"></div>
+    <div id="kinds-home"><ul class="index">
+      <li><a href="/data?k=items" data-i18n="data.kind.items">Items</a><b></b><span data-i18n="data.about.items">By slot, weapon type, level, stat, set, pack and raid</span></li>
+      <li><a href="/data?k=augments" data-i18n="data.kind.augments">Augments</a><b></b><span data-i18n="data.about.augments">What goes in a socket, by color and level</span></li>
+      <li><a href="/data?k=filigrees" data-i18n="data.kind.filigrees">Filigrees</a><b></b><span data-i18n="data.about.filigrees">Sentient weapon and artifact filigrees, with their rare effect</span></li>
+      <li><a href="/data?k=sets" data-i18n="data.kind.sets">Sets</a><b></b><span data-i18n="data.about.sets">Bonuses by number of pieces, and the pieces</span></li>
+      <li><a href="/data?k=gearsets" data-i18n="data.kind.gearsets">Gear sets</a><b></b><span data-i18n="data.about.gearsets">Ready-made gear sets by combat style and level</span></li>
+      <li><a href="/data?k=feats" data-i18n="data.kind.feats">Feats</a><b></b><span data-i18n="data.about.feats">How each is taken, what it needs and brings</span></li>
+      <li><a href="/data?k=trees" data-i18n="data.kind.trees">Trees and destinies</a><b></b><span data-i18n="data.about.trees">Enhancement trees and destinies, tier by tier</span></li>
+      <li><a href="/data?k=classes" data-i18n="data.kind.classes">Classes</a><b></b><span data-i18n="data.about.classes">Hit die, saves, spells by level, trees and feats</span></li>
+      <li><a href="/data?k=races" data-i18n="data.kind.races">Races</a><b></b><span data-i18n="data.about.races">Ability modifiers, racial feats and trees</span></li>
+      <li><a href="/data?k=spells" data-i18n="data.kind.spells">Spells</a><b></b><span data-i18n="data.about.spells">By class, school, element and spell level</span></li>
+      <li><a href="/data?k=monsters" data-i18n="data.kind.monsters">Monsters</a><b></b><span data-i18n="data.about.monsters">Estimated hit points, Armor Class, saves and damage by level and skull</span></li>
+      <li><a href="/data?k=reaper" data-i18n="data.kind.reaper">Reaper</a><b></b><span data-i18n="data.about.reaper">What each skull changes</span></li>
+      <li><a href="/data?k=updates" data-i18n="data.kind.updates">Updates</a><b></b><span data-i18n="data.about.updates">The updates of the game read into this data</span></li>
+    </ul></div>
+  </section>
+  <div id="view" class="view" data-mode="table" hidden>
+    <div class="main-col">
+      <div id="toolbar" class="toolbar">
+        <div class="t-head"><p id="kind-title" role="heading" aria-level="1"></p><p id="count"></p><p id="also" class="also"></p>
+          <button type="button" id="filters-toggle" class="key" data-act="filters" aria-expanded="false" aria-controls="filters" data-i18n="data.filters">Filters</button></div>
+        <p id="kind-note" class="kind-note" hidden></p>
+        <div id="filters" class="filters"></div>
+      </div>
+      <div id="table-wrap" class="table-wrap"><div id="rows" class="vt"></div><p id="none" class="none" data-i18n="data.nothing.table" hidden>No row matches. Clear a filter or shorten the search.</p></div>
+      <div id="tree-pane" class="tree-pane" hidden></div>
+      <div id="sheet" class="sheet-pane" hidden></div>
+    </div>
+    <aside id="detail" class="detail" aria-label="Detail"></aside>
+  </div>
+  <div id="tray" class="tray" hidden></div>
+  <dialog id="cmp-dialog" class="open-dialog big" aria-labelledby="cmp-title"></dialog>
+  <dialog id="try-dialog" class="open-dialog" aria-labelledby="try-title"></dialog>
+  <p id="live" class="vh" role="status"></p>
+</main>
+<footer class="site">
+  <p id="footer-line">Hearthgauge is an unofficial fan project, not affiliated with or endorsed by Standing Stone Games, Daybreak Game Company, Wizards of the Coast or the author of DDO Builder.</p>
+  <p id="credit"></p>
+  <p id="takedown"></p>
+  <p id="refreshed" class="note"></p>
+  <nav aria-label="Site" data-i18n-aria="nav.label">
+    <ul class="foot-nav">
+      <li><a href="/model" data-i18n="nav.model">How it works</a></li>
+      <li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li>
+      <li><a href="/terms" data-i18n="nav.terms">Terms</a></li>
+      <li><a href="/takedown" data-i18n="nav.takedown">Takedown</a></li>
+      <li><a href="/credits" data-i18n="nav.credits">Credits</a></li>
+    </ul>
+  </nav>
+</footer>
+</body>
+</html>

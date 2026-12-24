@@ -17,6 +17,7 @@ def main(argv=None) -> int:
     import threading
 
     from gateway import errors
+    import service.importer  # noqa: F401 - loaded now, not during the first visitor's upload
     from gateway.config import Config, ConfigError, check_runtime_secrets, load_release
     from gateway.flags import AdminServer
     from gateway.server import App, Server

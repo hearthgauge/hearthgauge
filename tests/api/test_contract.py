@@ -84,7 +84,7 @@ class Shapes(unittest.TestCase):
         for k, t in (("release_id", str), ("engine_version", str), ("schema", dict), ("scenarios", list), ("engines", list), ("roles", list), ("limits", dict),
                      ("mode", str), ("freshness", (dict, type(None)))):
             self.assertIsInstance(m[k], t, k)
-        self.assertEqual(set(m["limits"]), {"max_body_bytes", "pass_ttl_s"})
+        self.assertEqual(set(m["limits"]), {"max_body_bytes", "pass_ttl_s", "leveling_per_hour", "leveling_per_day"})
         self.assertEqual(m["schema"]["report"], "1.3")
         self.assertEqual(m["mode"], "normal")
         self.assertNotIn("staging_token", json.dumps(m))

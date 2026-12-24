@@ -16,11 +16,11 @@ test('letters map to the three badge words', () => {
   assert.equal(badgeState('?'), 'guess');
 });
 
-test('tooltip text comes from the catalogue; the button is a word, the letter lives in the tooltip', () => {
+test('tooltip text comes from the dictionary; the button is a word, the letter lives in the tooltip', () => {
   resetIds();
   const html = toHTML(fig('R5 to R10', 'C'));
   assert.match(html, /role="tooltip"/);
-  assert.match(html, /fitted to a few player reports/);
+  assert.match(html, /set from a few player reports/);
   assert.match(html, /<button type="button" class="ev ev-C"[^>]*aria-label="estimate: what this means">estimate<\/button>/);
   assert.doesNotMatch(legendText('C'), /calibrated/i);
   assert.match(legendText('C'), /^C: /);                                    // where the letter is shown, the legend says how word and letter relate
@@ -28,7 +28,7 @@ test('tooltip text comes from the catalogue; the button is a word, the letter li
 
 test('evidence words: one per letter, an unknown letter is the roughest, and a word is never a bare letter', () => {
   const word = (letter) => toHTML(fig('1', letter)).match(/<button[^>]*>([^<]*)<\/button>/)[1];
-  assert.deepEqual(['E', 'M', 'C', 'D'].map(word), ['exact', 'modelled', 'estimate', 'rough']);
+  assert.deepEqual(['E', 'M', 'C', 'D'].map(word), ['exact', 'modeled', 'estimate', 'rough']);
   assert.equal(word('?'), 'rough');
   assert.equal(word(undefined), 'rough');
   assert.match(toHTML(fig('1', '?')), /class="ev ev-D"/);
@@ -129,12 +129,12 @@ test('wireTooltips: leaving the word does not close a bubble that another word o
 
 test('where a letter is still shown, the page says how it relates to the word: in the tooltip and in the legend of "All the figures"', () => {
   resetIds();
-  assert.match(toHTML(fig('R5', 'C')), /role="tooltip" hidden>estimate = C: fitted to a few player reports\./);
-  assert.match(toHTML(fig('R5', 'E')), /role="tooltip" hidden>exact = E: established\./);
-  assert.match(toHTML(fig('R5', '?')), /role="tooltip" hidden>rough = D: deduced\./);   // an unknown letter is the roughest, in the button and in the tooltip
+  assert.match(toHTML(fig('R5', 'C')), /role="tooltip" hidden>estimate = C: set from a few player reports\./);
+  assert.match(toHTML(fig('R5', 'E')), /role="tooltip" hidden>exact = E: read from the game data or your file\./);
+  assert.match(toHTML(fig('R5', '?')), /role="tooltip" hidden>rough = D: our own assumption, not checked in game\./);   // an unknown letter is the roughest, in the button and in the tooltip
   const text = textOf(renderVerdict(adaptReport(fixture('melee_c')), ctx()));
   const legend = text.slice(text.indexOf('What the words mean'), text.indexOf('All scenarios'));
-  assert.match(legend, /exact is E, modelled is M, estimate is C, rough is D\./);
-  for (const [word, letter] of [['exact', 'E'], ['modelled', 'M'], ['estimate', 'C'], ['rough', 'D']]) assert.match(legend, new RegExp(`${word} = ${letter}: `));
+  assert.match(legend, /exact is E, modeled is M, estimate is C, rough is D\./);
+  for (const [word, letter] of [['exact', 'E'], ['modeled', 'M'], ['estimate', 'C'], ['rough', 'D']]) assert.match(legend, new RegExp(`${word} = ${letter}: `));
   assert.doesNotMatch(text, /Evidence letters/);
 });

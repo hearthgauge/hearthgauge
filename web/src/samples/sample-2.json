@@ -3,7 +3,7 @@
  "service_version": "1",
  "kind": "report",
  "absolute_reliable": false,
- "engine_version": "0e344db9e0424edd",
+ "engine_version": "934fd3e7abbb251f",
  "data_version": {
   "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
   "game_update": "82.2",
@@ -120,9 +120,9 @@
   "status": "computed",
   "difficulty": "R1",
   "G": {
-   "value": 30.0229,
-   "lo": 18.3714,
-   "hi": 49.7233,
+   "value": 27.8577,
+   "lo": 16.6696,
+   "hi": 47.0536,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "model leveling index, 0 to 100 (assumption)",
@@ -132,9 +132,9 @@
    {
     "level": 1,
     "S_final": {
-     "value": 42.873,
-     "lo": 30.3717,
-     "hi": 55.3652,
+     "value": 41.217,
+     "lo": 28.3993,
+     "hi": 54.2517,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -147,9 +147,9 @@
    {
     "level": 2,
     "S_final": {
-     "value": 43.4506,
-     "lo": 20.6064,
-     "hi": 50.7356,
+     "value": 42.0287,
+     "lo": 19.6931,
+     "hi": 49.7773,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -162,9 +162,9 @@
    {
     "level": 3,
     "S_final": {
-     "value": 54.5263,
-     "lo": 39.9525,
-     "hi": 62.1344,
+     "value": 53.0468,
+     "lo": 38.4904,
+     "hi": 61.0766,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -177,9 +177,9 @@
    {
     "level": 4,
     "S_final": {
-     "value": 52.1157,
-     "lo": 39.7077,
-     "hi": 61.094,
+     "value": 50.4366,
+     "lo": 38.1421,
+     "hi": 59.9152,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -192,9 +192,9 @@
    {
     "level": 5,
     "S_final": {
-     "value": 47.6596,
-     "lo": 30.2348,
-     "hi": 57.7913,
+     "value": 45.8362,
+     "lo": 28.6966,
+     "hi": 56.3427,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -207,9 +207,9 @@
    {
     "level": 6,
     "S_final": {
-     "value": 41.0744,
-     "lo": 25.5492,
-     "hi": 55.8509,
+     "value": 37.9802,
+     "lo": 22.3897,
+     "hi": 53.43,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -222,9 +222,9 @@
    {
     "level": 7,
     "S_final": {
-     "value": 49.8138,
-     "lo": 32.5957,
-     "hi": 58.76,
+     "value": 47.2698,
+     "lo": 30.4261,
+     "hi": 56.8633,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -237,9 +237,9 @@
    {
     "level": 8,
     "S_final": {
-     "value": 43.7714,
-     "lo": 29.1891,
-     "hi": 56.6465,
+     "value": 41.4131,
+     "lo": 27.1454,
+     "hi": 54.563,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -252,9 +252,9 @@
    {
     "level": 9,
     "S_final": {
-     "value": 37.7298,
-     "lo": 27.7656,
-     "hi": 55.7662,
+     "value": 35.4541,
+     "lo": 25.5763,
+     "hi": 53.5751,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -283,9 +283,9 @@
    {
     "level": 12,
     "S_final": {
-     "value": 45.3305,
-     "lo": 29.4722,
-     "hi": 57.5414,
+     "value": 42.2525,
+     "lo": 26.8645,
+     "hi": 54.7676,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -298,9 +298,9 @@
    {
     "level": 13,
     "S_final": {
-     "value": 45.8819,
-     "lo": 25.5583,
-     "hi": 57.7029,
+     "value": 42.9646,
+     "lo": 23.4263,
+     "hi": 54.854,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -313,9 +313,9 @@
    {
     "level": 14,
     "S_final": {
-     "value": 34.2844,
-     "lo": 20.6826,
-     "hi": 54.4846,
+     "value": 31.9019,
+     "lo": 18.7935,
+     "hi": 51.6423,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -328,9 +328,9 @@
    {
     "level": 15,
     "S_final": {
-     "value": 35.9273,
-     "lo": 19.3828,
-     "hi": 54.2245,
+     "value": 33.6033,
+     "lo": 17.7209,
+     "hi": 51.8203,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -343,9 +343,9 @@
    {
     "level": 16,
     "S_final": {
-     "value": 31.8861,
-     "lo": 19.9581,
-     "hi": 53.9934,
+     "value": 29.7264,
+     "lo": 18.1974,
+     "hi": 51.7515,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -358,9 +358,9 @@
    {
     "level": 17,
     "S_final": {
-     "value": 31.1797,
-     "lo": 20.7398,
-     "hi": 54.2264,
+     "value": 28.9212,
+     "lo": 18.7642,
+     "hi": 52.0564,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -373,9 +373,9 @@
    {
     "level": 18,
     "S_final": {
-     "value": 33.3421,
-     "lo": 20.364,
-     "hi": 56.7553,
+     "value": 30.3733,
+     "lo": 17.9008,
+     "hi": 53.9989,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -388,9 +388,9 @@
    {
     "level": 19,
     "S_final": {
-     "value": 25.6438,
-     "lo": 15.3196,
-     "hi": 51.1783,
+     "value": 22.4983,
+     "lo": 11.9744,
+     "hi": 48.0766,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -403,24 +403,24 @@
    {
     "level": 20,
     "S_final": {
-     "value": 24.9232,
-     "lo": 13.9091,
-     "hi": 52.6304,
+     "value": 20.8058,
+     "lo": 11.2658,
+     "hi": 49.0829,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
      "unit_key": "unit.leveling_index"
     },
-    "driver": "K3",
+    "driver": "K1",
     "masked": false,
     "reason": null
    },
    {
     "level": 21,
     "S_final": {
-     "value": 21.421,
-     "lo": 11.3505,
-     "hi": 51.5851,
+     "value": 17.026,
+     "lo": 9.86158,
+     "hi": 47.8816,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -433,24 +433,24 @@
    {
     "level": 22,
     "S_final": {
-     "value": 24.1283,
-     "lo": 13.1342,
-     "hi": 50.7426,
+     "value": 19.8268,
+     "lo": 11.0262,
+     "hi": 47.0001,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
      "unit_key": "unit.leveling_index"
     },
-    "driver": "K3",
+    "driver": "K1",
     "masked": false,
     "reason": null
    },
    {
     "level": 23,
     "S_final": {
-     "value": 24.169,
-     "lo": 11.2475,
-     "hi": 50.7527,
+     "value": 21.0511,
+     "lo": 9.8203,
+     "hi": 47.2332,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -463,9 +463,9 @@
    {
     "level": 24,
     "S_final": {
-     "value": 16.489,
-     "lo": 8.17614,
-     "hi": 48.2205,
+     "value": 13.852,
+     "lo": 5.69777,
+     "hi": 44.6022,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -478,9 +478,9 @@
    {
     "level": 25,
     "S_final": {
-     "value": 14.3955,
-     "lo": 6.72133,
-     "hi": 44.4739,
+     "value": 12.0863,
+     "lo": 4.033,
+     "hi": 40.5322,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -493,9 +493,9 @@
    {
     "level": 26,
     "S_final": {
-     "value": 16.5162,
-     "lo": 8.94485,
-     "hi": 42.9149,
+     "value": 13.4679,
+     "lo": 6.97212,
+     "hi": 39.414,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -508,9 +508,9 @@
    {
     "level": 27,
     "S_final": {
-     "value": 12.8397,
-     "lo": 6.50902,
-     "hi": 38.8118,
+     "value": 10.772,
+     "lo": 3.88957,
+     "hi": 35.3818,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -523,9 +523,9 @@
    {
     "level": 28,
     "S_final": {
-     "value": 8.43779,
+     "value": 6.25902,
      "lo": 3.57992,
-     "hi": 34.9381,
+     "hi": 31.5393,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -540,7 +540,7 @@
     "S_final": {
      "value": 6.05093,
      "lo": 3.33567,
-     "hi": 33.7543,
+     "hi": 30.1876,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -555,7 +555,7 @@
     "S_final": {
      "value": 5.63551,
      "lo": 2.96922,
-     "hi": 33.0022,
+     "hi": 29.7579,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -570,7 +570,7 @@
     "S_final": {
      "value": 5.54948,
      "lo": 2.82044,
-     "hi": 34.9249,
+     "hi": 31.7594,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -585,7 +585,7 @@
     "S_final": {
      "value": 5.17589,
      "lo": 2.49302,
-     "hi": 31.5939,
+     "hi": 28.4676,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -600,7 +600,7 @@
     "S_final": {
      "value": 5.06015,
      "lo": 2.32032,
-     "hi": 29.2811,
+     "hi": 26.095,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -615,7 +615,7 @@
     "S_final": {
      "value": 5.36733,
      "lo": 2.518,
-     "hi": 31.4138,
+     "hi": 28.1095,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -630,7 +630,7 @@
     "S_final": {
      "value": 5.32383,
      "lo": 2.45005,
-     "hi": 29.247,
+     "hi": 25.8047,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -645,7 +645,7 @@
     "S_final": {
      "value": 5.30831,
      "lo": 2.40272,
-     "hi": 27.3133,
+     "hi": 23.6557,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -691,15 +691,6 @@
    {
     "levels": [
      11,
-     11
-    ],
-    "driver": "K1",
-    "masked": false,
-    "reason": null
-   },
-   {
-    "levels": [
-     14,
      36
     ],
     "driver": "K1",
@@ -1006,9 +997,9 @@
  "scenarios": {
   "P_played": {
    "dps_rel": {
-    "value": 0.264539,
-    "lo": 0.233245,
-    "hi": 0.295832,
+    "value": 0.234739,
+    "lo": 0.212201,
+    "hi": 0.257278,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -1230,21 +1221,8 @@
     "element": "Physical",
     "note": "effective 0 % after the U81.4 soft cap",
     "value": {
-     "value": 0.0,
+     "value": -2.84217e-14,
      "evidence": "M",
-     "absolute_reliable": false,
-     "unit": "model unit (not absolute)",
-     "unit_key": "unit.model"
-    }
-   },
-   {
-    "rank": 10,
-    "name": "Imbues",
-    "element": "Elemental (imbue element not described)",
-    "note": "no crit unless damage param imbue_crits",
-    "value": {
-     "value": 0.0,
-     "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
@@ -1324,12 +1302,12 @@
     },
     {
      "name": "Doublestrike",
-     "category": "weapon",
-     "status": "neutral",
+     "category": "displacement",
+     "status": "priced",
      "share": {
-      "value": 0.0,
-      "lo": 0.0,
-      "hi": 0.0,
+      "value": -0.0,
+      "lo": -0.0,
+      "hi": -0.0,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1337,26 +1315,8 @@
      },
      "evidence": "M",
      "unsourced": false,
-     "reason": "the engine computed zero for this build",
+     "reason": null,
      "origin": "simparse source row 'Doublestrike'"
-    },
-    {
-     "name": "Imbues",
-     "category": "imbue",
-     "status": "neutral",
-     "share": {
-      "value": 0.0,
-      "lo": 0.0,
-      "hi": 0.0,
-      "evidence": "D",
-      "basis": "engine_term",
-      "absolute_reliable": false,
-      "unit": "fraction of the figure"
-     },
-     "evidence": "D",
-     "unsourced": false,
-     "reason": "the engine computed zero for this build",
-     "origin": "simparse source row 'Imbues'"
     },
     {
      "name": "Sneak attack",
@@ -1635,14 +1595,14 @@
    "upper_source": "ledger",
    "interval": {
     "low": {
-     "value": 1649.05,
+     "value": 1463.29,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
     },
     "high": {
-     "value": 2488.89,
+     "value": 2185.3,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1715,7 +1675,7 @@
   "gear_band": "own",
   "kit_engine": null,
   "dps_model_units": {
-   "value": 1649.05,
+   "value": 1463.29,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "model unit (not absolute)",
@@ -1725,9 +1685,9 @@
   "play_note": "dps_rel is the ratio to the engine's own reference; compare builds of different engines on dps_model_units only when both have the same gear_band and a comparable ledger"
  },
  "dps_played": {
-  "value": 1649.05,
-  "lo": 1649.05,
-  "hi": 2488.89,
+  "value": 1463.29,
+  "lo": 1463.29,
+  "hi": 2185.3,
   "evidence": "D",
   "absolute_reliable": false,
   "unit": "model unit (not absolute)",

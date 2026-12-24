@@ -71,6 +71,9 @@ PARAM_RANGES: dict = {
 }
 
 MAX_HORIZON_S = 3600.0
+#: Tolerance on the two ends of an animation window. actives.py reports ``animation_s`` rounded to 4 decimals and, by default, it is one swing slot (60 / APM):
+#: without it the swing at the end of a rounded-up window was lost too (two swings per active on a 36 / min repeater, engine loop 148).
+ANIM_EPS_S = 1e-3
 Event = tuple          # (t: float, kind: str, amount: float, source: str)
 
 
@@ -541,7 +544,7 @@ def _run_physical(m: Model, rng: random.Random, horizon: float) -> list:
 
     def suspended(t: float) -> bool:
         for (s0, s1) in susp:
-            if s0 - 1e-12 <= t < s1:
+            if s0 - ANIM_EPS_S <= t < s1 - ANIM_EPS_S:
                 return True
         return False
 

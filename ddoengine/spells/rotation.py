@@ -522,8 +522,9 @@ def _spell_rotation(build, sheet: dict, duration: float | None = None, n_targets
     alt_shape = P.pop("_eb_alt_shape", None) if not P.get("_eb_shape_pass") else None
     if alt_shape:
         # the table kept the Eldritch Aura (5 s blocking cast, standalone dps): solve it and the best other shape, keep the higher rotation dps (engine loop 104)
+        # no ``_win`` here: a run that fills ``_win`` returns {}, and these two runs are read for their DPS (engine loop 148)
         kw = dict(scenario=scenario_arg, owned=owned, class_levels=class_levels, extra_owned=extra_owned, rotation=rotation, window_s=window_s, sp_regen=sp_regen,
-                  cantrips=cantrips, interval=False, _fast=True, _win=_win)
+                  cantrips=cantrips, interval=False, _fast=True)
         d_aura = _spell_rotation(build, sheet_in, duration, n_targets, params=dict(params or {}, _eb_shape_pass=True), **kw)["dps"]
         d_alt = _spell_rotation(build, sheet_in, duration, n_targets, params=dict(params or {}, eb_shape=alt_shape, _eb_shape_pass=True), **kw)["dps"]
         if d_alt > d_aura:

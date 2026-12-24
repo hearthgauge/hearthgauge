@@ -24,9 +24,9 @@ test('tool jargon is out of the page texts: no "Engine", "Model warnings", "What
   for (const [k, v] of shown) assert.doesNotMatch(v, /\bengine\b|Model warnings|What changed in the model|Model note/i, k);
 });
 
-test('DPS is only ever named to deny it, and the relative index label does not say DPS', () => {
+test('DPS is the workbench\'s "Estimated DPS" (owner decision of 2026-12-24, docs/bench.md); the relative index of a result and of the library is never called DPS', () => {
   assert.doesNotMatch(en['index.label'], /DPS/i);
-  for (const [k, v] of Object.entries(en)) if (/DPS/.test(v)) assert.match(v, /not DPS|not predict DPS|does not predict DPS/i, k);
+  for (const [k, v] of Object.entries(en)) if (/DPS/.test(v) && !/^(desk|start|data)\./.test(k)) assert.match(v, /not DPS|not predict DPS|does not predict DPS/i, k);
 });
 
 test('"legal" appears only as "under the rules we check" (or in the Release 0 not-legal sentence)', () => {
@@ -60,11 +60,10 @@ test('the rendered verdict of every fixture, with and without an author, names n
   }
 });
 
-test('the home page asks for the file and names what comes back; there is no link field and no group word on it', () => {
-  assert.match(en['home.lead'], /Drop your DDO Builder file/);
-  assert.match(en['home.lead'], /how hard the build hits.*how it levels.*how far it solos in Reaper.*which rules it breaks/);
+test('the start page asks for the file and offers the library and examples; there is no link field and no group word on it', () => {
+  assert.match(en['start.drop'], /\.DDOBuild file/);
   assert.ok(!Object.keys(en).some((k) => k.startsWith('importer.link')));
   assert.equal(en['report.title'], 'This is not what I see in game');
   const home = readFileSync(fileURLToPath(new URL('../../web/index.html', import.meta.url)), 'utf8');
-  assert.doesNotMatch(home, /paste a link|link-form|link-row/i);
+  assert.doesNotMatch(home, /paste a link|link-form|link-row|\bgroup of builds\b/i);
 });

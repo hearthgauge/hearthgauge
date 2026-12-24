@@ -14,13 +14,13 @@ FRENCH_WORDS = re.compile(
 
 def files():
     # web/kb/** is the public KB export (tools/kb_public.py): data, with links to the sources by design; not site code.
-    return [p for p in WEB.rglob("*") if p.is_file() and p.suffix in TEXT_EXT and (WEB / "kb") not in p.parents]
+    return [p for p in WEB.rglob("*") if p.is_file() and p.suffix in TEXT_EXT and (WEB / "kb") not in p.parents and (WEB / "data") not in p.parents]
 
 
 def dictionary():
     """The page dictionary: en.json + en.build.json + en.kb.json + en.improve.json (a key in two files is an error)."""
     out = {}
-    for name in ("en.json", "en.build.json", "en.kb.json", "en.improve.json"):
+    for name in ("en.json", "en.build.json", "en.kb.json", "en.improve.json", "en.bench.json", "en.data.json"):
         path = WEB / "src" / "i18n" / name
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
         for k, v in (json.loads(text) if text.strip() else {}).items():
@@ -35,13 +35,13 @@ def read(rel):
 
 class Scaffold(unittest.TestCase):
     def test_required_files(self):
-        for rel in ["index.html", "r.html", "method.html", "privacy.html", "terms.html", "takedown.html", "credits.html",
-                    "_headers", "_redirects", "favicon.svg", "config/site.json", "src/app.js", "src/api.js", "src/catalogue.js",
+        for rel in ["index.html", "r.html", "model.html", "privacy.html", "terms.html", "takedown.html", "credits.html",
+                    "_headers", "_redirects", "favicon.svg", "config/site.json", "src/start.js", "src/start.css", "src/shell.css", "src/library_row.js", "src/start_demo.json", "src/api.js", "src/catalogue.js",
                     "src/i18n.js", "src/precheck.js", "src/styles.css", "src/pass.js", "src/transport.js", "src/permalink.js",
                     "src/chrome.js", "src/page.js", "src/report_link.js", "src/result.js", "src/myshares.js",
                     "src/i18n/en.json", "src/i18n/en.build.json", "src/i18n/en.kb.json", "src/i18n/catalogue.en.json",
-                    "build.html", "kb.html", "sources.html", "calibration.html", "improve.html", "src/improve.js", "src/improve.css", "src/i18n/en.improve.json", "src/build_page.js", "src/kb.js",
-                    "src/build.css", "src/kb.css"]:
+                    "build.html", "kb.html", "improve.html", "src/improve.js", "src/improve.css", "src/i18n/en.improve.json", "src/build_page.js", "src/kb.js",
+                    "src/build.css", "src/kb.css", "bench.html", "src/desk.css", "src/desk/app.js", "src/i18n/en.bench.json"]:
             self.assertTrue((WEB / rel).is_file(), rel)
 
     def test_product_name(self):
@@ -67,18 +67,17 @@ class Scaffold(unittest.TestCase):
         h = read("index.html")
         ids = re.findall(r'\bid="([^"]+)"', h)
         self.assertEqual(len(ids), len(set(ids)), "duplicate ids")
-        for need in ["dropzone", "file-input", "status", "error", "error-message", "error-fix",
-                     "result", "result-body", "credit", "takedown"]:
+        for need in ["dropzone", "file-input", "open-status", "find-input", "found", "demo", "credit", "takedown"]:
             self.assertIn(need, ids)
-        used = set(re.findall(r"\$\('([\w-]+)'\)", read("src/app.js")))
-        made_by_views = {"verdict-title", "compare-title", "level-answer"}      # created by verdict.js, compare.js and answers.js, looked up after render
-        self.assertFalse(used - set(ids) - made_by_views, used - set(ids))
+        used = set(re.findall(r"getElementById\('([\w-]+)'\)", read("src/start.js")))
+        self.assertFalse(used - set(ids), used - set(ids))
 
     def test_no_external_urls(self):
         # The credit link (site.json), the fan-site link to ddo.com in the footer, the links the legal pages take from
         # policy/legal (credit to DDO Builder, wiki), the JSON-LD context, and the one third-party script (pass.js).
         allowed = {"https://ddobuilder.com/", "https://www.ddo.com/", "https://github.com/Maetrim/DDOBuilderV2", "https://ddowiki.com",
                    "https://www.ddobuildhub.com/", "https://forums.ddo.com/",          # the library page names its sources in its no-script text
+                   "https://github.com/hearthgauge/hearthgauge", "https://claude.com/claude-code",    # How it works: the public engine and the tool that drives it
                    "https://schema.org", "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"}
         own = json.loads(read("config/site.json"))["siteUrl"]                      # canonical links, share image, sitemap: the site's own address
         for p in files():
@@ -94,9 +93,10 @@ class Scaffold(unittest.TestCase):
             if p.suffix == ".html":
                 # links to other sites are fine; nothing is loaded from another origin (the one script is added by pass.js)
                 self.assertNotRegex(re.sub(r'<link rel="canonical"[^>]*>', "", p.read_text(encoding="utf-8")), r'(<script[^>]+src|<link[^>]+href|<img[^>]+src)="(https?:)?//', p)
-        # No @import; the only url() in the stylesheet are the self-hosted fonts next to it (src/fonts/*.woff2, OFL)
-        css = read("src/styles.css")
-        self.assertNotIn("@import", css)
+        # The only @import is the shell, next to the sheet; the only url() of the shell is the self-hosted font (src/fonts/*.woff2, OFL)
+        for sheet in ("src/styles.css", "src/desk.css"):
+            self.assertEqual(re.findall(r"@import[^;]*;", read(sheet)), ['@import url("shell.css");'], sheet)
+        css = read("src/shell.css")
         urls = re.findall(r"url\(([^)]*)\)", css)
         self.assertTrue(urls)
         for u in urls:
@@ -171,13 +171,14 @@ class Scaffold(unittest.TestCase):
     def test_fonts_are_self_hosted_small_and_licensed(self):
         fonts = sorted((WEB / "src" / "fonts").glob("*.woff2"))
         self.assertTrue(fonts)
-        self.assertLessEqual(sum(f.stat().st_size for f in fonts), 150 * 1024)      # top-notch font budget
-        for family in ("cinzel", "source-serif-4", "ibm-plex"):
-            self.assertTrue((WEB / "src" / "fonts" / f"OFL-{family}.txt").is_file(), family)
+        # Design 2 (web/DESIGN-2.md): one variable family on every page.
+        self.assertEqual([f.name for f in fonts], ["archivo-latin-wdth-normal.woff2"])
+        self.assertLessEqual(fonts[0].stat().st_size, 100 * 1024)
+        self.assertTrue((WEB / "src" / "fonts" / "OFL-archivo.txt").is_file())
 
     def test_phone_layout(self):
         css = read("src/styles.css")
-        self.assertIn("padding:0 16px", css)
+        self.assertIn("padding:12px 16px", css)
         self.assertNotRegex(css, r"min-width:\s*\d{3,}px")
 
 

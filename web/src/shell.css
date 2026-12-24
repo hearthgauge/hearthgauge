@@ -1,0 +1,60 @@
+/* The shell every page shares (web/DESIGN-2.md): tokens of the desk in both themes, base, keys, header with the five
+   places, footer. desk.css (workbench, start page) and styles.css (the other pages) import this file. */
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--desk:#c9cfd1;--panel:#e8ebec;--strip:#dde1e2;--sel:#f7f9f9;--tape:#fdfefd;--tape2:#ffe58a;--ink:#14181b;--mut:#363f45;--rule:#8b969b;--soft:#b9c2c5;
+--green:#1c7a45;--up:#0d5128;--amber:#c98500;--amber-t:#664100;--red:#b02a20;--down:#86170f;--blue:#14528f;--face:#f8faf9;--key-ink:#14181b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--desk:#14171a;--panel:#1d2124;--strip:#252a2e;--sel:#30363b;--tape:#e9ece9;--ink:#eef1f2;--mut:#c0c9cd;--rule:#5d686f;--soft:#3a4247;--green:#4fc57e;--up:#7fe0a5;--amber:#e2a634;--amber-t:#f3c468;--red:#ff7a6e;--down:#ffa69d;--blue:#93c5f8;--face:#0f1214;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+/* a page that scrolls and one that does not keep the header at the same place */
+html{scrollbar-gutter:stable}
+html{-webkit-text-size-adjust:100%}
+body{font:14px/1.35 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--desk);color:var(--ink);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-wrap:break-word}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button{background:none;border:0;cursor:pointer;text-align:inherit}
+button:disabled{cursor:default;opacity:.55}
+a{color:inherit}
+ul,ol{list-style:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:var(--tape);color:#14181b;padding:8px 12px;z-index:40}.skip:focus{top:8px}
+.key{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:2px 10px;border:1px solid var(--rule);border-bottom:2px solid var(--mut);border-radius:2px;background:var(--panel);text-decoration:none;font-weight:600;white-space:nowrap}
+.key:hover:not(:disabled){background:var(--sel)}
+.key:active:not(:disabled),.key[aria-pressed=true]{transform:translateY(1px);border-bottom-width:1px;background:var(--sel)}
+.link{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:var(--rule)}
+.link:hover{text-decoration-color:currentColor;text-decoration-thickness:2px}
+/* the header sets its own type: a page's body size never moves the logo or the places */
+.top{font-size:14px;line-height:1.35;display:flex;align-items:center;gap:16px;min-height:52px;padding:4px 16px;background:var(--panel);border-bottom:1px solid var(--rule)}
+.top .brand{margin:0}
+.brand a{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:750;font-stretch:112%;font-size:16px}
+.brand svg{width:30px;height:23px}.brand .n{stroke:var(--red)}
+.places{display:flex;gap:2px}
+.places a{display:inline-flex;align-items:center;min-height:36px;padding:0 9px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.places a:hover{background:var(--sel)}.places a[aria-current=page]{border-bottom-color:var(--ink)}
+.banner{padding:8px 16px;background:var(--tape2);color:#14181b;font-weight:600}
+footer.site{padding:14px 16px 18px;color:var(--mut);border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:4px}
+footer.site p:empty{display:none}
+/* the two lines written by the script keep their room, so that a short page does not move when they arrive */
+footer.site #credit,footer.site #takedown{display:block;min-height:1.35em}
+@media (max-width:760px){footer.site #credit,footer.site #takedown{min-height:2.7em}}
+.foot-nav{display:flex;flex-wrap:wrap;gap:0 14px}.foot-nav a{display:inline-block;padding:5px 0}
+/* header: the places sit at the right, and take a line of their own on a narrow screen */
+.places{margin-left:auto;flex-wrap:wrap}
+.places a{white-space:nowrap}
+@media (max-width:900px){.top{flex-wrap:wrap}.places{order:5;width:100%}}
+@media (max-width:760px){
+  .places{justify-content:space-between;gap:0}
+  .places a{min-height:44px;padding:0 3px;font-size:13.5px;font-stretch:96%}
+  .key{min-height:44px}
+  .foot-nav a{padding:10px 0;min-width:44px}
+}
+@media (max-width:760px){.top[data-shell] .brand span{display:inline}.top[data-shell] .places{display:flex}.top[data-shell] .brand svg{width:30px}}
+@media (max-width:760px){.top[data-shell]{gap:0;padding:4px 10px 0}.top[data-shell] .brand a{min-height:44px}}
+@media (max-width:360px){.top{padding-left:6px;padding-right:6px}.places a{font-size:12px;letter-spacing:-.01em;font-stretch:92%;padding:0 1px}}
+/* One width and one left edge for every page but the workbench, which takes the whole screen (web/DESIGN-2.md): the header's
+   contents, the page's own column and the footer start at the same place. */
+:root{--wide:1440px;--gut:24px}
+@media (max-width:760px){:root{--gut:12px}}
+body:not([data-section]) .top[data-shell],body:not([data-section]) footer.site{padding-inline:max(var(--gut),calc((100% - var(--wide))/2 + var(--gut)))}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

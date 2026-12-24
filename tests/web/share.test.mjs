@@ -38,7 +38,7 @@ test('forum text shape for a melee build, with no library figures and no levelin
   const lines = forumText(adaptReport(fixture('melee_c')), URL_, ctx()).split('\n');
   assert.equal(lines[0], '**Synthetic Melee** - Human, Barbarian 20, Level 30');
   assert.equal(lines[1], 'Read as melee, two-handed fighting');
-  assert.equal(lines[2], 'Reaper solo: Below R1 (margin 3 skulls)');
+  assert.equal(lines[2], 'Reaper solo: Most likely below R1, R3 at the very most (margin 3 skulls)');
   assert.equal(lines[3], 'Legal under the rules we check. Checked against DDO Builder rules, not tested in game.');
   assert.match(lines[4], /^Data: game update /);
   assert.equal(lines.at(-1), URL_);
@@ -197,13 +197,10 @@ test('the shared page puts the delete question above the report, and moves focus
   assert.match(src, /card\.focus\(\)/);
 });
 
-test('the start page has a small link to the first example under the drop zone, a real anchor that works without a script', () => {
+test('the start page\'s examples are real links to the workbench, and each names a sample that exists', () => {
   const idx = readFileSync(new URL('../../web/index.html', import.meta.url), 'utf8');
-  const link = idx.match(/<a id="example-link" href="#samples"[^>]*>([^<]*)<\/a>/);
-  assert.ok(link, 'link present');
-  assert.equal(link[1], 'No file? See an example');
-  assert.ok(idx.indexOf('id="dropzone"') < idx.indexOf('id="example-link"'));
-  assert.ok(idx.indexOf('id="example-link"') < idx.indexOf('id="privacy-line"'));
-  const css = readFileSync(new URL('../../web/src/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /\.see-example a\{[^}]*min-height:44px/);
+  const ids = [...idx.matchAll(/<a class="key" href="\/bench\?example=([\w-]+)"/g)].map((m) => m[1]);
+  const samples = JSON.parse(readFileSync(new URL('../../web/src/samples/index.json', import.meta.url), 'utf8')).map((s) => s.id);
+  assert.ok(ids.length >= 3);
+  for (const id of ids) assert.ok(samples.includes(id), id);
 });

@@ -1,23 +1,23 @@
 /* Improve (/improve): one question on a sheet, the others beside it. Colours and type come from styles.css tokens. */
-.imp h1{font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.06;letter-spacing:-.02em;margin:24px 0 12px;max-width:20ch}
+.imp h1{font-size:28px;font-stretch:108%;margin:8px 0 8px;max-width:32ch}
 .imp .lead{max-width:58ch;margin-bottom:26px}
 .imp-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:40px;align-items:start}
 .ask{padding:26px clamp(18px,3vw,34px) 22px}
 #ask-box{min-height:53rem}
 #ask-list{min-height:37rem}
 #report-box{min-height:27rem}
-.ask h2{font-size:clamp(1.45rem,2.6vw,2rem);line-height:1.2;margin:8px 0 18px;max-width:30ch}
+.ask h2{font-size:22px;line-height:1.2;margin:8px 0 18px;max-width:30ch}
 .ask h2:focus,#report-title:focus{outline:0}
 .steps summary{cursor:pointer;margin:0;padding:6px 0}
 .steps ol{margin:6px 0 22px;padding-left:20px;max-width:56ch}
 .steps li{margin:5px 0;padding-left:4px}
-.steps li::marker{font:500 13px var(--mono);color:var(--muted)}
+.steps li::marker{font:600 13px var(--sans);color:var(--muted)}
 .field{margin:0 0 16px}
 .field label,.choices legend,.ctx-t{display:block;margin:0 0 6px;padding:0;font-weight:600;font-size:1rem}
 .field-row{display:flex;align-items:center;gap:12px}
-.field input,.field textarea{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:2px;background:var(--bg)}
+.field input,.field textarea{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:2px;background:var(--face)}
 .field textarea{resize:vertical}
-.field input.big{width:9rem;min-height:58px;font:500 1.6rem/1 var(--mono)}
+.field input.big{width:9rem;min-height:58px;font:600 1.6rem/1 var(--sans)}
 .unit{color:var(--muted)}
 .field [aria-invalid]{border-color:var(--err);box-shadow:0 0 0 1px var(--err)}
 .field-err{margin:6px 0 0;color:var(--err);font-weight:600;font-size:.9375rem}
@@ -25,7 +25,7 @@
 .choice-row{display:flex;flex-wrap:wrap;gap:8px}
 .choice{position:relative;display:inline-flex}
 .choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.choice span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:2px;line-height:1.3;transition:background-color .18s var(--ease),color .18s var(--ease)}
+.choice span{display:inline-flex;align-items:center;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:2px;line-height:1.3;transition:background-color .18s var(--ease),color .18s var(--ease)}
 .choice:hover span{background:var(--wash)}
 .choice input:checked+span{background:var(--fg);color:var(--card)}
 .choice input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
@@ -44,22 +44,22 @@
 #ask-filter{min-height:46px;margin:0 0 18px}
 #ask-filter .pick{background:var(--card)}
 .side-t{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 6px}
-.side-t h2{font-size:1.35rem}
-.pick{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:2px;font:500 13px/1.2 var(--mono)}
+.side-t h2{font-size:18px}
+.pick{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:2px;font:600 13px/1.2 var(--sans)}
 .pick:hover{background:var(--card)}
 .pick>span{padding-left:12px;color:var(--muted)}
 .pick select{min-height:42px;padding:0 8px;border:0;background:transparent;color:var(--fg);font:inherit;cursor:pointer}
 .pick select option{background:var(--card);color:var(--fg)}
-.qs{list-style:none;margin:0;padding:0;max-height:38rem;overflow-y:auto;border-top:1.5px solid var(--line);background:linear-gradient(var(--bg),var(--bg)) bottom/100% 1.4rem no-repeat local,linear-gradient(#0000,color-mix(in srgb,var(--fg) 16%,#0000)) bottom/100% 1.4rem no-repeat scroll}
+.qs{list-style:none;margin:0;padding:0 8px;max-height:38rem;overflow-y:auto;scrollbar-width:thin;border:1.5px solid var(--line);border-radius:2px}
 .qs li{border-bottom:1px solid var(--hair)}
 .qs a{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:11px 8px 11px 0;text-decoration:none;transition:padding-left .18s var(--ease),background-color .18s var(--ease)}
 .qs a:hover{padding-left:8px;background:var(--card)}
 .qs a[aria-current]{padding-left:12px;font-weight:600;background:var(--card)}
 .qs a:focus-visible{outline-offset:-2px}
-.qs-n{flex:none;color:var(--muted);font:400 .8125rem var(--mono)}
+.qs-n{flex:none;color:var(--muted);font:400 .8125rem var(--sans)}
 .band{margin:64px 0 0;padding-top:22px;border-top:1.5px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 40px}
 .band>div:first-child p{color:var(--muted);max-width:30ch}
-.band h2{font-size:clamp(1.5rem,2.6vw,2rem)}
+.band h2{font-size:22px}
 .changes{list-style:none;margin:0;padding:0}
 .changes li{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--hair)}
 .changes h3{font-size:1.2rem;margin:4px 0}
@@ -72,4 +72,8 @@
 #report-box{min-height:40rem}
 .band{margin-top:44px}
 }
-@media (max-width:30rem){.imp h1{margin-top:12px}.ctx{grid-template-columns:minmax(0,1fr)}.send .btn-primary{flex:1}}
+@media (max-width:30rem){.ctx{grid-template-columns:minmax(0,1fr)}.send .btn-primary{flex:1}}
+.steps ol{list-style:decimal}
+.imp .btn-primary{background:var(--ink);color:var(--panel)}
+.choice span,.choice input:checked+span{border-color:var(--mut)}
+@media (max-width:30rem){.imp h1{font-size:24px}}

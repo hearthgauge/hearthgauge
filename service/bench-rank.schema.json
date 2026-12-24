@@ -1,0 +1,212 @@
+{
+ "title": "Workbench view \"rank\" (docs/bench.md)",
+ "type": "object",
+ "required": [
+  "kind",
+  "schema",
+  "engine_version",
+  "slot",
+  "what",
+  "base",
+  "screened",
+  "priced",
+  "partial",
+  "notes",
+  "rows",
+  "candidates",
+  "computed",
+  "of",
+  "cursor",
+  "note_codes"
+ ],
+ "properties": {
+  "kind": {
+   "const": "bench-rank"
+  },
+  "schema": {
+   "const": 1
+  },
+  "engine_version": {
+   "type": "string"
+  },
+  "slot": {
+   "type": "string"
+  },
+  "what": {
+   "enum": [
+    "item",
+    "augment",
+    "filigree"
+   ]
+  },
+  "base": {
+   "type": "object",
+   "required": [
+    "dps",
+    "ehp"
+   ],
+   "properties": {
+    "dps": {
+     "type": "number"
+    },
+    "ehp": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "screened": {
+   "type": "integer"
+  },
+  "priced": {
+   "type": "integer"
+  },
+  "partial": {
+   "type": "boolean"
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "rows": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "name",
+     "min_level",
+     "dps",
+     "dps_pct",
+     "ehp_pct",
+     "sets_gained",
+     "sets_lost",
+     "rules_ok",
+     "note",
+     "source",
+     "note_codes"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "min_level": {
+      "type": "integer"
+     },
+     "dps": {
+      "type": "number"
+     },
+     "dps_pct": {
+      "type": "number"
+     },
+     "ehp_pct": {
+      "type": "number"
+     },
+     "sets_gained": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "sets_lost": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "rules_ok": {
+      "type": "boolean"
+     },
+     "note": {
+      "type": "string"
+     },
+     "source": {
+      "type": "object",
+      "required": [
+       "where",
+       "pack",
+       "raid"
+      ],
+      "properties": {
+       "where": {
+        "type": "string"
+       },
+       "pack": {
+        "type": "string"
+       },
+       "raid": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "augments": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "name",
+        "level",
+        "socket"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "level": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "socket": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "note_codes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "dropped": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "candidates": {
+   "type": "integer"
+  },
+  "computed": {
+   "type": "integer"
+  },
+  "of": {
+   "type": "integer"
+  },
+  "cursor": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "note_codes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "additionalProperties": false
+}

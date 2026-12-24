@@ -11,6 +11,11 @@ from typing import Optional
 from . import spool as spool_mod
 
 KEEP_DONE_S = 600          # a finished job can be polled for 10 minutes (5.1)
+# workbench results are 100 to 500 KB and the page asks again when it needs one: they leave memory soon
+KEEP_BENCH_S = 60          # a finished workbench job that nobody fetched
+DELIVERED_GRACE_S = 10     # after a poll fetched it, in case that answer was lost
+KEEP_BENCH_MAX = 32        # finished workbench results held at once; the oldest goes first
+KEEP_FILES_MAX = 4         # of which downloads of a build file (up to 4 MB each)
 EWMA_ALPHA = 0.2
 SERVICE_FAILURES = frozenset({"busy", "job_timeout", "internal_error"})     # the service failed, not the visitor: the free follow-up is given back (once)
 
@@ -24,7 +29,7 @@ class Busy(Exception):
 
 
 class Job:
-    __slots__ = ("id", "kind", "state", "event", "result", "created", "started", "finished", "key", "tag", "primary", "followers", "handle", "joined", "release_id", "refund", "lane")
+    __slots__ = ("id", "kind", "state", "event", "result", "created", "started", "finished", "key", "tag", "primary", "followers", "handle", "joined", "release_id", "refund", "lane", "ttl")
 
     def __init__(self, job_id: str, kind: str, key: Optional[str] = None, tag: Optional[str] = None):
         self.id, self.kind, self.key, self.tag = job_id, kind, key, tag
@@ -33,7 +38,8 @@ class Job:
         self.handle: Optional[str] = None          # report jobs: this caller's own handle id, minted at completion
         self.joined = False
         self.release_id: Optional[str] = None
-        self.lane = "fast"                         # "leveling" for a report that asks for the leveling option: its own spool lane and CPU share
+        self.lane = "fast"                         # spool lane: "leveling" for a report with that option, "bench" or "rank" for the workbench
+        self.ttl = KEEP_BENCH_S if kind == "bench" else KEEP_DONE_S     # seconds a finished job stays in memory
         self.refund = None                         # callable(): gives back the free follow-up of this caller when the service itself failed the job
         self.state = "queued"
         self.event = threading.Event()
@@ -68,13 +74,13 @@ class JobTable:
         return max(2, min(60, -(-int(depth * self.ewma_job_s * 1000) // (alive * 1000))))
 
     def submit(self, kind: str, body: bytes, *, release_id: str, options: Optional[dict] = None, key: Optional[str] = None,
-               tag: Optional[str] = None, gate=None, refund=None) -> Job:
+               tag: Optional[str] = None, gate=None, refund=None, lane: Optional[str] = None) -> Job:
         """Enqueue a job, or with a ``key`` join the job already running for that key (single-flight: one worker run, one job id per caller).
 
         ``gate`` is called (under the submit lock, only when a NEW job would be enqueued) before the queue check; it may raise ``ApiError``
         (the CPU breaker). A joiner skips both the gate and the queue limit: it adds no work.
         """
-        lane = "leveling" if kind == "report" and (options or {}).get("leveling") else "fast"
+        lane = lane or ("leveling" if kind == "report" and (options or {}).get("leveling") else "fast")
         with self._submit_lock:
             if key is not None:
                 with self._lock:
@@ -115,6 +121,21 @@ class JobTable:
         with self._lock:
             return sum(1 for j in self._jobs.values() if j.tag == tag and j.state in ("queued", "running") and (kind is None or j.kind == kind))
 
+    def active(self, kind: str, lane: str, tag: Optional[str] = None) -> list:
+        """The queued and running jobs of one kind and lane, of one caller or of everybody."""
+        with self._lock:
+            return [j for j in self._jobs.values() if j.kind == kind and j.lane == lane and (tag is None or j.tag == tag) and j.state in ("queued", "running")]
+
+    def discard(self, job: Job) -> None:
+        """Forget a finished job whose answer was sent."""
+        with self._lock:
+            self._jobs.pop(job.id, None)
+
+    def delivered(self, job: Job) -> None:
+        """A poll fetched a finished workbench job: keep it a few seconds more, no longer."""
+        if job.kind == "bench" and job.finished is not None:
+            job.ttl = min(job.ttl, time.monotonic() - job.finished + DELIVERED_GRACE_S)
+
     def get(self, job_id: str) -> Optional[Job]:
         with self._lock:
             return self._jobs.get(job_id)
@@ -139,7 +160,7 @@ class JobTable:
             group = [job] + list(job.followers)
         now = time.monotonic()
         self.last_job_done = time.time()
-        if result.get("ok"):
+        if result.get("ok") and job.kind != "bench":          # Retry-After of reports is not pulled down by short workbench jobs
             wall = result.get("wall_ms")
             if isinstance(wall, (int, float)):
                 self.ewma_job_s = (1 - EWMA_ALPHA) * self.ewma_job_s + EWMA_ALPHA * (wall / 1000.0)
@@ -162,6 +183,13 @@ class JobTable:
                 except Exception as exc:  # noqa: BLE001 - a refund failure must not leave a waiter hanging
                     self.log(event="refund_failed", level="error", error=exc.__class__.__name__, job=member.id)
             member.event.set()
+        if job.kind == "bench":
+            with self._lock:
+                done = [j for j in self._jobs.values() if j.kind == "bench" and j.state in ("done", "error")]
+                done.sort(key=lambda j: j.finished or now)
+                files = [j for j in done if (j.result or {}).get("file_name")]
+                for old in done[:max(0, len(done) - KEEP_BENCH_MAX)] + files[:max(0, len(files) - KEEP_FILES_MAX)]:
+                    self._jobs.pop(old.id, None)
 
     def tick(self, now: Optional[float] = None) -> None:
         """One dispatcher cycle: collect results, mark running jobs, time out stuck ones, prune old ones."""
@@ -175,7 +203,7 @@ class JobTable:
             jobs = list(self._jobs.values())
         for job in jobs:
             if job.primary is not None:
-                if job.state in ("done", "error") and job.finished is not None and mono - job.finished > KEEP_DONE_S:
+                if job.state in ("done", "error") and job.finished is not None and mono - job.finished > job.ttl:
                     with self._lock:
                         self._jobs.pop(job.id, None)
                 continue                                   # followers are settled with their primary
@@ -183,13 +211,14 @@ class JobTable:
                 job.state, job.started = "running", mono
                 for f in list(job.followers):
                     f.state, f.started = "running", mono
-            elif job.state == "running" and job.started is not None and self.job_wall_s and mono - job.started > self.job_wall_s:   # 0 = no wall limit
+            elif (job.state == "running" and job.started is not None and self.job_wall_s                        # 0 = no wall limit
+                  and mono - job.started > self.job_wall_s * (spool_mod.RANK_WALL_FACTOR if job.lane == "rank" else 1.0)):
                 self.log(event="worker_stuck", job=job.id, kind=job.kind, level="error")
                 self.spool.drop_marker(job.id)             # a dead worker never runs finish(): the marker would inflate position() for good
                 self._complete(job, {"ok": False, "job": job.id, "kind": job.kind,
                                      "error": {"code": "job_timeout", "message": "The calculation took too long and was stopped.",
                                                "fix": "Try again; if it repeats, report the request id."}})
-            elif job.state in ("done", "error") and job.finished is not None and mono - job.finished > KEEP_DONE_S:
+            elif job.state in ("done", "error") and job.finished is not None and mono - job.finished > job.ttl:
                 with self._lock:
                     self._jobs.pop(job.id, None)
 

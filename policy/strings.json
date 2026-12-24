@@ -4,7 +4,7 @@
   "credit_line": "Rules data from DDO Builder by Maetrim (https://github.com/Maetrim/DDOBuilderV2).",
   "takedown_line": "Removal and privacy requests: direct message to {{TAKEDOWN_CONTACT}}",
   "disclaimer_short": "A relative index, not DPS. Estimates from game rules data; they can be out of date after a game update.",
-  "upload_notice": "Your file is processed on our server and deleted when the job ends. It is not stored unless you click Share.",
+  "upload_notice": "Your file is sent to our server to be computed, again after each change. The file is not stored. The computed report is kept for 7 days, longer if you share it. This tab keeps a copy of the file until you close it.",
   "share_notice": "Anyone with the link can read the shared report, which may include your build or character name. You get a delete code.",
   "wrong_number_warning": "Issues on GitHub are public. Do not attach a file that contains data you do not want public."
 }

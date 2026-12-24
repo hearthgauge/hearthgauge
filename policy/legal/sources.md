@@ -14,11 +14,11 @@ Where the facts on this site come from, and what we do and do not do with each s
 | Source | What we do | What we do not do |
 |---|---|---|
 | ddobuildhub | Read the data of community builds to compute our estimate. Show the title, the author, the link, the dates and the update. | Copy or republish a build page. Collect pages in bulk for anyone else. |
-| DDO Builder | Read its rules data files to check a build. Read the .DDOBuild file you drop on the start page. | Serve its data files. Claim any approval from its author. |
+| DDO Builder | Read its data files to check builds and to fill the Game data pages. Read the .DDOBuild file you drop on the start page. | Serve its data files. Claim any approval from its author. |
 | DDO forums | Link to a thread, with our own short summary, its date and its number of replies. A short quote, with the author and the date, where we use one. | Show posts again on this site. |
 | DDO wiki | Use facts and link to the page. Text under the CC BY-SA 2.5 licence appears only where we credit it. | Copy pages. |
 | DDO Compendium | Cite it for facts, with a link to the page. | Copy pages. |
-| DDO Audit | Call it when you ask, one request at a time. | Make calls in bulk. |
+| DDO Audit | The local command-line tool asks it for one character when you run it. | Make calls in bulk. |
 | Shared documents and videos | Link to them, with our own short summary. Show the figure the author states, in at most 15 words, as the author's own claim. | Copy their content. |
 | Standing Stone Games, Daybreak Game Company | Say on every page that this site is not connected to them. | Use their logos or artwork. Present the site as anything other than a fan project. |
 
@@ -30,12 +30,12 @@ A build row shows the game update the author says it was written for. When the a
 
 Every figure on a result and on a build page carries one of four words, behind the figure: exact, modelled, estimate or rough. The same four marks are printed as letters by the service and by the local tool: exact is E, modelled is M, estimate is C, rough is D.
 
-- E: established. Read from the game's data or from your file.
-- M: measured or sourced. Comes from a cited source, not fitted.
-- C: fitted to a few player reports. Read it with the stated margin.
-- D: deduced. An assumption of the model, not checked against in-game numbers.
+- exact (E): read from the game data or your file.
+- modelled (M): worked out from those rules or from a cited source, with simplifications.
+- estimate (C): set from a few player reports.
+- rough (D): our own assumption, not checked in game.
 
-The Calibration page says how far the model has been compared with parses posted by players.
+[How it works](/model#checks) says how far the model has been compared with what players post.
 
 ## If you are an author
 

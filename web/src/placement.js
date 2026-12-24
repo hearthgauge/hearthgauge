@@ -4,6 +4,9 @@
 // position number, never "best". A style with too few builds, or figures of another engine version, gives no placement.
 export const THIRDS = ['lower', 'middle', 'upper'];
 
+// The dictionary key of a placement's words: one third, two, or too close to call.
+export const thirdsKey = ([a, b]) => 'hit.third.' + (a === b ? THIRDS[a] : a === 0 && b === 2 ? 'any' : a === 0 ? 'lower_middle' : 'middle_upper');
+
 const num = (x) => (Number.isFinite(x) ? x : null);
 
 // styles: styles.json; style: the report's engine; index: {value, lo, hi} of the report; engineVersion: its stamp.

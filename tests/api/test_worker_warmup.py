@@ -66,15 +66,18 @@ class WarmWorker(unittest.TestCase):
         w = WorkerProc(self.root, "--warmup-s", "40")
         self.addCleanup(w.close)
         self.assertTrue(w.wait_ready(), w.log_text())             # alive from the first beat, before the warm-up ends
-        job = w.submit("report", fixture_bytes("synthetic-melee.DDOBuild"))   # arrives meanwhile: waits its turn
+        job = w.submit("report", fixture_bytes("synthetic-melee.DDOBuild"))   # arrives meanwhile: served between two warm-up runs
         res = w.result(job, timeout=120)
         self.assertTrue(res["ok"], res)
+        end = time.monotonic() + 90
+        while not events(w, "worker_warm") and time.monotonic() < end:
+            time.sleep(0.1)
         warm = events(w, "worker_warm")
         self.assertEqual(len(warm), 1, w.log_text())
         self.assertIn(warm[0]["stopped"], ("done", "budget"))     # "budget" on a machine so loaded that 40 s do not suffice: the worker still serves
         self.assertGreaterEqual(warm[0]["runs"], 1)
         if warm[0]["stopped"] == "done":
-            self.assertGreaterEqual(warm[0]["runs"], 6)           # 4 builds without the option, melee and ranged with it (the caster is left out)
+            self.assertGreaterEqual(warm[0]["runs"], 9)           # 4 reports, 3 workbench states, melee and ranged with the leveling option (not the caster)
         self.assertGreater(warm[0]["rss_mb_after"], warm[0]["rss_mb_before"])
         self.assertLess(warm[0]["rss_mb_after"], 400)             # under the default recycle threshold: a warmed worker is not recycled at once
         self.assertEqual(events(w, "worker_start")[0]["worker"], "1")
@@ -85,6 +88,9 @@ class WarmWorker(unittest.TestCase):
         self.assertTrue(w.wait_ready(), w.log_text())
         res = w.result(w.submit("report", fixture_bytes("synthetic-melee.DDOBuild")), 120)
         self.assertTrue(res["ok"], res)
+        end = time.monotonic() + 60                                                 # the job may be served between two warm-up runs
+        while not events(w, "worker_warm") and time.monotonic() < end:
+            time.sleep(0.1)
         warm = events(w, "worker_warm")
         self.assertEqual(warm[0]["stopped"], "budget", warm)
         self.assertGreaterEqual(warm[0]["skipped"], 1)

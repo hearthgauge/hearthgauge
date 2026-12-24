@@ -30,11 +30,11 @@ Confidence
 medium. Technical note
 model not calibrated on post-81.4 parses: relative numbers only
 What the words mean
-Each figure carries a word. The local tool and the service print the same four marks as letters: exact is E, modelled is M, estimate is C, rough is D.
-exact = E: established. Read from the game's data or from your file.
-modelled = M: measured or sourced. Comes from a cited source, not fitted.
-estimate = C: fitted to a few player reports. Read it with the stated margin.
-rough = D: deduced. An assumption of the model, not checked against in-game numbers.
+Each figure carries a word. The local tool and the service print the same four marks as letters: exact is E, modeled is M, estimate is C, rough is D.
+exact = E: read from the game data or your file.
+modeled = M: worked out from those rules or from a cited source, with simplifications.
+estimate = C: set from a few player reports.
+rough = D: our own assumption, not checked in game.
 Data
 Data from DDO Builder version aaaaaaa, game update 82.0.1, refreshed on 2026-11-18.
 Reaper fit based on a few player reports, game update 81.3 (before later balance passes).

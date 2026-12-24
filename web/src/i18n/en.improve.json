@@ -1,6 +1,6 @@
 {
   "improve.title": "Played it? Help us get it right",
-  "improve.lead": "Some of DDO's rules are written nowhere. Check one in game, tell us what you saw, and every build here is judged better.",
+  "improve.lead": "Some of DDO's rules are written nowhere. Check one in game, tell us what you saw, and the figures for every build here get closer to the game.",
   "improve.for": "I play",
   "improve.for.all": "Anything",
   "improve.for.melee": "Melee",
@@ -85,6 +85,6 @@
   "improve.changes.players": "no written source, players only",
   "improve.changes.source": "confirmed by {source}",
   "improve.changes.thanks": "Thanks to {names}",
-  "improve.changes.refused.one": "1 other answer set was checked and changed nothing.",
-  "improve.changes.refused.many": "{n} other answer sets were checked and changed nothing."
+  "improve.changes.refused.one": "1 other set of answers was checked and changed nothing.",
+  "improve.changes.refused.many": "{n} other sets of answers were checked and changed nothing."
 }

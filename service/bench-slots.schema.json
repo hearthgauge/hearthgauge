@@ -1,0 +1,284 @@
+{
+ "title": "Workbench view \"slots\" (docs/bench.md)",
+ "type": "object",
+ "required": [
+  "kind",
+  "schema",
+  "engine_version",
+  "base",
+  "partial",
+  "notes",
+  "rows",
+  "filigrees",
+  "not_emptied",
+  "computed",
+  "of",
+  "cursor",
+  "note_codes"
+ ],
+ "properties": {
+  "kind": {
+   "const": "bench-slots"
+  },
+  "schema": {
+   "const": 1
+  },
+  "engine_version": {
+   "type": "string"
+  },
+  "base": {
+   "type": "object",
+   "required": [
+    "dps",
+    "ehp"
+   ],
+   "properties": {
+    "dps": {
+     "type": "number"
+    },
+    "ehp": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "partial": {
+   "type": "boolean"
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "rows": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "slot",
+     "note",
+     "dps",
+     "dps_pct",
+     "ehp_pct",
+     "lost",
+     "sets_lost",
+     "note_codes"
+    ],
+    "properties": {
+     "slot": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "dps": {
+      "type": "number"
+     },
+     "dps_pct": {
+      "type": "number"
+     },
+     "ehp_pct": {
+      "type": "number"
+     },
+     "lost": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "label",
+        "value"
+       ],
+       "properties": {
+        "label": {
+         "type": "string"
+        },
+        "value": {
+         "type": "number"
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "sets_lost": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "note_codes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "filigrees": {
+   "type": "object",
+   "required": [
+    "weapon",
+    "artifact"
+   ],
+   "properties": {
+    "weapon": {
+     "anyOf": [
+      {
+       "type": "object",
+       "required": [
+        "dps",
+        "dps_pct",
+        "ehp_pct",
+        "lost",
+        "sets_lost"
+       ],
+       "properties": {
+        "dps": {
+         "type": "number"
+        },
+        "dps_pct": {
+         "type": "number"
+        },
+        "ehp_pct": {
+         "type": "number"
+        },
+        "lost": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "label",
+           "value"
+          ],
+          "properties": {
+           "label": {
+            "type": "string"
+           },
+           "value": {
+            "type": "number"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "sets_lost": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "artifact": {
+     "anyOf": [
+      {
+       "type": "object",
+       "required": [
+        "dps",
+        "dps_pct",
+        "ehp_pct",
+        "lost",
+        "sets_lost"
+       ],
+       "properties": {
+        "dps": {
+         "type": "number"
+        },
+        "dps_pct": {
+         "type": "number"
+        },
+        "ehp_pct": {
+         "type": "number"
+        },
+        "lost": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "label",
+           "value"
+          ],
+          "properties": {
+           "label": {
+            "type": "string"
+           },
+           "value": {
+            "type": "number"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "sets_lost": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "not_emptied": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "slot",
+     "deals",
+     "note",
+     "note_code"
+    ],
+    "properties": {
+     "slot": {
+      "type": "string"
+     },
+     "deals": {
+      "type": "number"
+     },
+     "note": {
+      "type": "string"
+     },
+     "note_code": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "computed": {
+   "type": "integer"
+  },
+  "of": {
+   "type": "integer"
+  },
+  "cursor": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "note_codes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "additionalProperties": false
+}

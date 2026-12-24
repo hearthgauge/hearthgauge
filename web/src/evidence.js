@@ -2,7 +2,6 @@
 // Badge words come from the letter (D5); the letters live in a tooltip and in the detail panel.
 import { h, hasClass, textOf } from './vdom.js';
 import { t } from './i18n.js';
-import { lookup } from './catalogue.js';
 
 export const LETTERS = ['E', 'M', 'C', 'D'];
 // state: verified | estimate | guess. Each badge draws its own icon shape in CSS (filled check, half disc,
@@ -14,7 +13,7 @@ export function badgeWord(state) { return t('badge.' + state); }
 // The word that stands for a letter on the site: exact, modelled, estimate, rough. An unknown letter is the roughest.
 export const evidenceWord = (letter) => t('evidence.word.' + (LETTERS.includes(letter) ? letter : 'D'));
 // An unknown letter reads as the roughest one, in its tooltip as in its button.
-export function legendText(letter) { return lookup('evidence.legend.' + (LETTERS.includes(letter) ? letter : 'D')) || t('error.fallback'); }
+export function legendText(letter) { return t('legend.word.' + (LETTERS.includes(letter) ? letter : 'D')); }
 
 // Badge node. `state` overrides the letter's own state (band_badge of the claims registry, C-SURV).
 export function badge(letter, state = badgeState(letter)) {

@@ -1,0 +1,220 @@
+/* How it works (/model): the inspector of the workbench written large. Tokens, base, header and footer come from
+   shell.css through desk.css; only what this page draws is here. */
+body.model{padding-bottom:0;background:var(--panel)}
+.model main{width:100%;max-width:var(--wide);margin:0 auto;font-size:15px;line-height:1.45;padding:0 var(--gut) 40px}
+.model main p{max-width:74ch}
+.model h1{font-size:34px;font-weight:750;font-stretch:112%;line-height:1.1}
+.model h2{font-size:22px;font-weight:750;font-stretch:106%;border-bottom:2px solid var(--ink);padding-bottom:4px;line-height:1.2}
+.model h3{font-size:16px;font-weight:750}
+.model h4{font-size:14px;font-weight:750}
+.model code{font:13.5px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--face);border:1px solid var(--soft);border-radius:2px;padding:0 4px;overflow-wrap:anywhere}
+.model .note{color:var(--mut);font-size:13.5px}
+.intro{padding:18px 0 12px;display:flex;flex-direction:column;gap:6px}
+.intro .lead{font-size:18px;line-height:1.4;max-width:70ch}
+.jump{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;background:var(--panel);border-block:1px solid var(--rule);padding:6px 0}
+.find{position:relative;flex:0 1 300px}
+.find input,.tools input,.tools select{width:100%;min-height:36px;border:1px solid var(--mut);border-radius:2px;background:var(--face);color:var(--ink);padding:4px 8px}
+.find-list{position:absolute;top:100%;left:0;width:min(460px,90vw);max-height:min(420px,60vh);overflow:auto;background:var(--face);border:1px solid var(--ink);border-radius:2px;z-index:30}
+.find-list li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;min-height:44px;padding:8px 10px;border-bottom:1px solid var(--soft);cursor:pointer}
+.find-list li small{display:inline;white-space:nowrap}
+.find-list li[aria-selected=true],.find-list li:hover{background:var(--ink);color:var(--panel)}
+.find-list li[aria-selected=true] small,.find-list li:hover small{color:inherit}
+.find-list .none{cursor:default}
+#toc-key{display:none}
+.toc{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px}
+.toc a{display:inline-block;flex:none;padding:7px 0;font-weight:600;text-decoration:none}
+.toc a:hover{text-decoration:underline;text-underline-offset:4px}
+.sec{padding-top:28px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:52px}
+.sec [id],.sec{scroll-margin-top:64px}
+
+/* Without scripts the search and the key of the sections do nothing. With scripts the sample figures arrive after the
+   first paint: what they would push down stays unpainted until then (and is shown anyway if the script never answers). */
+@media (scripting:none){#find,#toc-key{display:none!important}}
+@media (scripting:enabled){
+  body.model:not(.ready) #walk-note,body.model:not(.ready) .fgrid{visibility:hidden;animation:shown 0s 5s forwards}
+}
+@keyframes shown{to{visibility:visible}}
+@media (prefers-reduced-motion:reduce){body.model:not(.ready) #walk-note,body.model:not(.ready) .fgrid{animation:shown 0s 5s forwards!important}}
+
+/* the figure */
+.walk{display:flex;flex-direction:column;gap:10px}
+.walk-pick{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;max-width:none!important}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg .key{min-height:36px}
+.seg .key[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.eq{background:var(--face);border:1px solid var(--rule);border-radius:2px;padding:10px 14px}
+.eq p{max-width:none!important}
+.eq-who{color:var(--mut)}
+.eq-line{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 10px;list-style:none;padding:8px 0}
+.eq-t{display:flex;flex-direction:column;line-height:1.15;max-width:170px}
+.eq-t b{font-size:28px;font-weight:750;font-stretch:88%}
+.eq-t span{font-size:12.5px;color:var(--mut)}
+.eq-op{font-size:22px;color:var(--mut);line-height:32px}
+.eq-sum{border-bottom:4px solid var(--green)}
+.eq-sum b{font-size:34px;line-height:1}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px;align-items:start}
+.formulas,#others{display:flex;flex-direction:column;gap:18px;min-width:0}
+.fx{min-width:0;border-top:1px solid var(--ink);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.fx-about{color:var(--mut)}
+.fx-steps{list-style:none}
+.fx-steps>li{border-bottom:1px solid var(--soft);padding:6px 0}
+.fx-t{display:flex;justify-content:space-between;gap:16px;align-items:baseline;max-width:none!important}
+.fx-t span{font-weight:650}
+.fx-v{font-size:21px;font-weight:750;white-space:nowrap}
+.fx-e,.fx-n{font-size:14px;line-height:1.9;max-width:none!important;overflow-wrap:anywhere}
+.fx-e var{font-style:normal}
+.fx-e .res,.fx-n .res{font-weight:750}
+.fx-n{color:var(--mut)}
+.sym{display:inline-block;min-width:20px;padding:0 4px;text-align:center;border:1px solid var(--rule);border-bottom:2px solid var(--mut);border-radius:2px;background:var(--face);color:var(--ink);text-decoration:none;line-height:1.5}
+.sym:hover{background:var(--sel);border-color:var(--ink)}
+.sym[aria-current]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.fx-then{font-weight:650;border-left:4px solid var(--green);padding-left:8px}
+.fx-key summary,.text summary{cursor:pointer;min-height:32px;padding:5px 0;font-weight:600}
+.fx-key dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 20px}
+.fx-key dl>div{display:flex;gap:10px;border-bottom:1px solid var(--soft);padding:5px 0;font-size:14px}
+.fx-key dt{font-weight:750;min-width:76px;overflow-wrap:anywhere}
+.fx-key dl>div:target{background:var(--tape2);color:#14181b}
+.fx-key dl>div:target a{color:#14181b}
+
+/* what a letter stands for */
+.ins{background:var(--face);border:1px solid var(--ink);border-radius:2px;padding:12px 14px;min-width:0}
+.ins-inline{margin:6px 0 10px;scroll-margin-top:64px}
+.ins-body{display:flex;flex-direction:column;gap:8px}
+.ins-h{display:flex;justify-content:space-between;gap:12px;align-items:start;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.ins-v b{font-size:30px;font-weight:750}
+.bridged{border-left:4px solid var(--green);padding-left:8px}
+.ledger-box,.par-box{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--rule);padding-top:8px}
+.led{list-style:none}
+.led li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--soft);padding:3px 0;font-size:14px}
+.led small{display:block}
+.led b{white-space:nowrap}
+.led-beaten .led-s,.led-inactive .led-s{color:var(--mut)}
+.led-beaten{border-left:4px solid var(--amber);padding-left:6px!important}
+.led-counted{border-left:4px solid var(--green);padding-left:6px!important}
+.led-inactive,.led-step{border-left:4px solid var(--soft);padding-left:6px!important}
+.ins .link{min-height:36px}
+
+.ev-key>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;border-bottom:1px solid var(--soft);padding:5px 0;font-size:14px}
+.ev-key dt{font-weight:750}
+.ins.rest{display:none;gap:8px}
+
+/* tables */
+.tools{display:flex;flex-wrap:wrap;gap:8px 16px}
+.tools label{display:flex;flex-direction:column;gap:2px;font-size:13.5px;font-weight:650;flex:0 1 260px;min-width:0}
+.count{color:var(--mut);padding:8px 0 4px}
+.m-table{width:100%;font-size:14px}
+.m-table th,.m-table td{padding:5px 12px 5px 0;vertical-align:top;overflow-wrap:anywhere}
+.m-table th:last-child,.m-table td:last-child{padding-right:0}
+.m-table tfoot th,.m-table tfoot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:750;text-align:left}
+.m-table tfoot td.n{text-align:right}
+.rows-t{max-width:760px}
+.rows-t th{overflow-wrap:break-word}
+.rows-t .minus>*{color:var(--down)}
+.par-t{table-layout:fixed}
+.par-t thead th:nth-child(1){width:40%}
+.par-t thead th:nth-child(2){width:24%}
+.par-t thead th:nth-child(3){width:17%}
+.par-t thead th:nth-child(4){width:9%}
+.par-t .grp th{padding-top:18px;border-bottom:2px solid var(--ink);font-size:15px;font-weight:750;text-align:left}
+.par-t .grp-b{display:block;width:100%;min-height:32px;text-align:left;font-weight:750}
+.grp-b::before{content:"+";display:inline-block;width:1.2em}
+.grp-b[aria-expanded=true]::before{content:"\2212"}
+.par-t .par:hover{background:var(--sel);cursor:pointer}
+.par-t .par.open{background:var(--sel)}
+.par-name{font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule);min-height:26px}
+.par-t .v{font-weight:750}
+.par-d td{background:var(--face);padding:8px 12px 12px!important;border-bottom:2px solid var(--ink)}
+.par-more{display:flex;flex-direction:column;gap:6px}
+.nc-l{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:0 24px}
+.nc-l li{border-bottom:1px solid var(--soft);padding:8px 0;min-width:0;overflow-wrap:anywhere}
+.fix-t thead th:nth-child(1){width:22%}
+.fix-t thead th:nth-child(3){width:20%}
+
+/* text */
+.text h3{margin-top:14px}
+.text h4{margin-top:8px}
+.text ul,.text ol:not(.fx-steps){padding-left:22px;max-width:74ch}
+.text ul{list-style:square}
+.text ol:not(.fx-steps){list-style:decimal}
+.text li{margin:2px 0}
+.text a:not(.sym){text-decoration:underline;text-underline-offset:3px}
+.text .scroll{overflow-x:auto;max-width:100%}
+.text table{width:auto;max-width:100%;min-width:min(100%,520px);font-size:14px}
+.text th,.text td{padding:5px 16px 5px 0;vertical-align:top}
+.text details>*+*{margin-top:8px}
+.text .source{color:var(--mut);font-size:13px}
+.text div[id]>*+*{margin-top:8px}
+.verdict{display:inline-block;font-size:13px;font-weight:700;border:1px solid var(--ink);border-radius:2px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.v-weak,.v-not{background:var(--tape2);color:#14181b}
+.cmds{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:4px 16px;max-width:900px}
+.cmds dt{font-weight:650}
+
+@media (min-width:1100px){
+  .fgrid{grid-template-columns:minmax(0,1fr) 400px}
+  .fgrid>.ins.rest{display:flex;flex-direction:column}
+  body.model #walk-note{display:none}
+  .fgrid>.ins{position:sticky;top:60px;max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow:auto;grid-column:2;grid-row:1}
+  .fgrid>.formulas{grid-column:1;grid-row:1}
+}
+@media (min-width:1700px){.fgrid{grid-template-columns:minmax(0,1fr) 480px}}
+@media (max-width:760px){
+  .model main{padding:0 var(--gut) 32px}
+  .model h1{font-size:28px}
+  .intro .lead{font-size:16px}
+  .jump{position:static;gap:6px}
+  .sec,.sec [id]{scroll-margin-top:8px}
+  .find{flex:1 1 100%}
+  .par-t .grp-b{min-height:44px}
+  .find input,.tools input,.tools select{min-height:44px}
+  .tools label{flex:1 1 100%}
+  .toc{gap:0 18px;max-width:100%}
+  .toc a{padding:12px 0;min-width:44px}
+  .eq{padding:8px 10px}
+  .eq-line{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 6px}
+  .eq-t{grid-column:2;flex-direction:row;align-items:baseline;gap:8px;max-width:none}
+  .eq-t b{font-size:22px;min-width:78px}.eq-sum b{font-size:30px}
+  .eq-op{grid-column:1;font-size:18px;line-height:25px}
+  .seg{width:100%}
+  .seg .key{flex:1 1 auto;min-height:44px}
+  /* a letter is drawn small and takes a 44 px touch */
+  .fx-e,.fx-n{line-height:3}
+  .sym{position:relative;min-width:34px;line-height:30px;padding:0 5px}
+  .sym::after{content:"";position:absolute;inset:-7px -5px}
+  .fx-key summary,.text summary{min-height:44px;padding:11px 0}
+  .ins .key,.ins .link{min-height:44px}
+  .model main .link{padding:0}
+  .model main button.link,.model main .par-more a,.model main .fx-key a{display:inline-block;min-height:44px;padding:11px 0}
+  .fx-key dl{grid-template-columns:minmax(0,1fr)}
+  .par-t,.par-t tbody,.par-t tr,.par-t th,.par-t td{display:block;width:auto}
+  .par-t thead{display:none}
+  .par-t .par{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;border-bottom:1px solid var(--rule);padding:4px 0}
+  .par-t .par>*{border:0;padding:0}
+  .par-t .par>th{grid-column:1/-1;grid-row:1}
+  .par-t .par>.v{grid-row:2}.par-t .par>.e{grid-row:2}
+  .par-name{min-height:44px;width:100%}
+  .par-t .v{grid-column:1}
+  .par-t .e{grid-column:2;text-align:right}
+  .par-t .r:not(:empty)::before,.par-t .m:not(:empty)::before{content:attr(data-l) ": ";color:var(--mut)}
+  .par-t .r,.par-t .m{grid-column:1/-1;text-align:left;font-size:13.5px}
+  .par-t .r:empty,.par-t .m:empty{display:none}
+  .par-d td{padding:8px 8px 12px!important}
+  .fix-t,.fix-t tbody,.fix-t tr,.fix-t th,.fix-t td{display:block;width:auto}
+  .fix-t thead{display:none}
+  .fix-t tr{border-bottom:1px solid var(--rule);padding:6px 0}
+  .fix-t th,.fix-t td{border:0;padding:1px 0}
+  .rows-t th,.rows-t td{padding-right:8px}
+  .rows-t{font-size:13px}
+  .cmds{grid-template-columns:minmax(0,1fr)}
+  .cmds dd{margin-bottom:6px}
+}
+/* on a phone, with scripts, the bar holds the search and the key of the sections from the first paint */
+@media (max-width:760px) and (scripting:enabled){
+  .jump{position:sticky;flex-wrap:nowrap;align-items:center}
+  .jump .find{flex:1 1 auto;min-width:0}
+  .jump #toc-key{display:block;flex:none;min-height:44px}
+  .jump .toc{display:none}
+  .jump.open{flex-wrap:wrap}
+  .jump.open .toc{display:grid;grid-template-columns:1fr 1fr;width:100%;max-height:60vh;overflow:auto;white-space:normal}
+  .jump~.sec,.jump~.sec [id]{scroll-margin-top:66px}
+}
+/* desk.css hides the places and the name on the workbench of a phone; this page keeps them */

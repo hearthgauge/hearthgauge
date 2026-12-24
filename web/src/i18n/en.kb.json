@@ -1,7 +1,7 @@
 {
   "kb.loading": "Loading the list.",
   "kb.error": "The list could not be loaded. Try again later.",
-  "kb.title": "Builds, guides and forum threads",
+  "kb.title": "Library",
   "lib.tabs": "What to search",
   "lib.tab.builds": "Builds",
   "lib.tab.threads": "Forum threads",
@@ -23,10 +23,9 @@
   "lib.col.update": "Written",
   "lib.col.author": "Author",
   "lib.below": "below R1",
+  "lib.unplaced": "not compared",
+  "lib.key": "Damage in its style: further right hits harder among the builds of the same style, and the green band is how unsure the model is. A level is written only when a build file stops below 36.",
   "lib.few": "too few to compare",
-  "lib.mini.lower": "Lower part of its style",
-  "lib.mini.middle": "Middle of its style",
-  "lib.mini.upper": "Upper part of its style",
   "lib.reply": "1 reply",
   "lib.replies": "{n} replies",
   "lib.before": "before Update 81.4",
@@ -48,5 +47,11 @@
   "lib.clear": "Clear the search",
   "lib.why.text": "no file to read",
   "lib.why.unread": "not read yet",
-  "lib.why.role": "not scored for this role"
+  "lib.why.role": "not scored for this role",
+  "lib.col.classes": "Classes",
+  "lib.col.open": "Workbench",
+  "lib.open": "Open on the workbench",
+  "lib.data": "Game data: Update {update}, read on {on}.",
+  "lib.open.name": "Open on the workbench: {name}",
+  "lib.caption": "Builds of the library"
 }
