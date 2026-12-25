@@ -2,19 +2,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { walk, textOf, toHTML } from '../../web/src/vdom.js';
-import { addressOf, canonGear, decodeChanges, encodeChanges, sameGear, sourceFromSearch } from '../../web/src/desk/address.js';
+import { canonGear, sameGear, sourceFromSearch } from '../../web/src/desk/address.js';
+import { addressOf, decodeChanges, encodeChanges } from '../../web/src/desk/encode.js';
 import * as fmt from '../../web/src/desk/format.js';
-import { START, back, explain, targetOfFigure, visit } from '../../web/src/desk/inspect.js';
+import { START, back, explain, loadMore, targetOfFigure, visit } from '../../web/src/desk/inspect.js';
 import { clearTabs, getTab, lazyTab, listTabs, registerTab } from '../../web/src/desk/registry.js';
 import { lineChanges, stripFigure, stripList, strips, tally } from '../../web/src/desk/strips.js';
 import { angle, arc, niceScale, scaleMarks } from '../../web/src/desk/gauge.js';
-import { moved, versions } from '../../web/src/desk/head.js';
+import { atRest } from '../../web/src/desk/head.js';
+import { moved, movedLine, versions } from '../../web/src/desk/since.js';
 import { foldLine, foldStrips } from '../../web/src/desk/fold.js';
 import { benchBody } from '../../web/src/desk/client.js';
 import { chip, damageView } from '../../web/src/desk/tabs/damage.js';
 import { BASE, docFor, loadWords } from './desk_helpers.mjs';
 
 loadWords();
+await loadMore();
 const doc = docFor({ gear: null, conditions: {} });
 const attrs = (node, name) => { const out = []; walk(node, (n) => { if (n.attrs[name] !== undefined) out.push(n.attrs[name]); }); return out; };
 
@@ -90,9 +93,11 @@ test('inspector: a stat is a ledger, the beaten entry struck through with what b
   assert.ok(html.indexOf('Feat A') < html.indexOf('Item B') && html.indexOf('Item B') < html.indexOf('Buff C'));
 });
 
-test('inspector: a change against the pinned version is said on the figure', () => {
+test('inspector: the DPS, its range and its change stand in the head, so the panel starts at what it is made of', () => {
   const before = docFor({ gear: { slots: { Goggles: BASE.slots.Goggles }, weapon_filigrees: [], artifact_filigrees: [] }, conditions: {} });
-  assert.match(textOf(explain(doc, START, { pinned: before, label: 'A' }).node), /\+2,000 \(\+200 %\) against A/);
+  const view = explain(doc, START, { pinned: before, label: 'A' });
+  assert.equal(view.title, 'What it is made of');
+  assert.doesNotMatch(textOf(view.node), /against A/);
   assert.equal(moved(doc, doc).length, 0);
   assert.deepEqual(moved(before, doc).map((m) => m.label).slice(0, 2), ['DPS', 'Melee power']);
 });
@@ -187,10 +192,10 @@ test('strips: a line that starts or stops counting is told, with the old count s
 
 test('head: before the first change the versions block shows the version at rest, its keys not acting', () => {
   const fresh = { canUndo: false, canRedo: false, versions: [], changed: false, pinned: doc, doc, label: 'A', pin: 'A', work: { gear: null, conditions: {} }, docOf: () => doc };
-  const block = { tag: 'div', attrs: {}, children: versions(fresh, true) };
+  const block = { tag: 'div', attrs: {}, children: atRest(fresh) };
   assert.deepEqual(attrs(block, 'data-act'), []);
   assert.deepEqual(attrs(block, 'disabled'), [true, true]);
-  assert.match(textOf(block), /As opened.*Undo.*Keep as B/s);
+  assert.match(textOf(block), /Gear as opened.*Undo.*Keep as B/s);
 });
 
 test('folded head: name, DPS, versions and undo in one line; one button per strip that opens its slot', () => {
@@ -201,4 +206,28 @@ test('folded head: name, DPS, versions and undo in one line; one button per stri
   assert.ok(textOf(line).includes(fmt.dps(doc.damage.total.value)));
   const row = foldStrips(doc, { slots: { status: 'wait' }, pinned: doc });
   assert.deepEqual(attrs(row, 'data-open'), stripList(doc).map((s) => s.slot));
+});
+
+test('folded head: the gear changes are said beside the character ones', () => {
+  const gear = { slots: { Gloves: { item: 'A', augments: [] } }, weapon_filigrees: [], artifact_filigrees: [] };
+  const store = { canUndo: true, canRedo: false, versions: [], changed: true, label: '', pin: 'A', work: { gear: { ...gear, slots: {} }, conditions: {} }, baseGear: gear };
+  assert.match(textOf(foldLine(doc, doc, store)), /1 gear change/);
+});
+
+test('a strip that gains without its item while the build loses spell points says so under the figure', () => {
+  const row = { slot: 'Cloak', dps: 228, dps_pct: 0.4, ehp_pct: 0, lost: [{ label: 'Spell Points', value: -280 }] };
+  const figure = stripFigure({ slot: 'Cloak', item: 'X' }, { status: 'ok', data: { rows: [row] } }, doc);
+  assert.equal(figure.sub, '−280 spell points');
+  assert.match(figure.title, /280 fewer spell points/);
+});
+
+test('under the figures, the changed slots are one row each, three rows at most', () => {
+  const worn = Object.fromEntries(['Goggles', 'Necklace', 'Helmet', 'Cloak', 'Belt'].map((s) => [s, { item: 'X ' + s, augments: [] }]));
+  const before = docFor({ gear: { slots: worn, weapon_filigrees: [], artifact_filigrees: [] }, conditions: {} });
+  const after = structuredClone(before);
+  for (const s of after.gear.slots) s.lines.push({ text: 'b', state: 'counted' });
+  const html = movedLine(after, before, 'A').filter(Boolean).map((n) => toHTML(n)).join('');
+  assert.match(html, /class="lines-moved by-row"/);
+  assert.equal(html.match(/counted<\/b>/g).length, 2);
+  assert.match(html, /<span>and 3 more slots<\/span>/);
 });

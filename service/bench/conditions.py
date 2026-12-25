@@ -4,7 +4,7 @@ The defaults add no override at all, so the state of an unchanged build is price
 from __future__ import annotations
 
 from ..errors import ServiceError
-from . import texts
+from . import buffs, texts
 
 SCENARIO = "P_played"
 #: key -> (data/targets file, label, note)
@@ -18,6 +18,8 @@ TARGETS = {
     "ettin": ("ettin_test", "Ettin", "Fortification 175, assumed; single target."),
 }
 DEFAULTS = {"target": "dummy", "skull": 0, "fortification": None, "targets": 1, "fight_s": 60, "helpless": None, "toggles": {}}
+#: keys without a default: absent or empty they are left out of the conditions, which then read as before (:mod:`buffs`)
+OPTIONAL = ("buffs", "debuffs", "guild_level", "foe", "bonus")
 #: toggle name -> boost flag of the scenario
 BOOST_TOGGLES = {"Action Boost": "action_boost", "Haste Boost": "vistani_haste_boost", "Epic Moment": "epic_moment",
                  "Wellspring of Power": "wellspring"}
@@ -39,10 +41,11 @@ def normalise(value) -> dict:
     if value is not None and not isinstance(value, dict):
         raise ServiceError("bad_request", "conditions must be an object", "send an object or nothing")
     value = value or {}
-    unknown = sorted(set(value) - set(DEFAULTS))
+    unknown = sorted(set(value) - set(DEFAULTS) - set(OPTIONAL))
     if unknown:
-        raise ServiceError("bad_request", f"unknown condition {texts.shown(unknown[0])}", f"use {sorted(DEFAULTS)}")
-    out = dict(DEFAULTS, **value)
+        raise ServiceError("bad_request", f"unknown condition {texts.shown(unknown[0])}", f"use {sorted(DEFAULTS) + list(OPTIONAL)}")
+    out = dict(DEFAULTS, **{k: v for k, v in value.items() if k in DEFAULTS})
+    extra = buffs.normalise(value)
     if not isinstance(out["target"], str) or out["target"] not in TARGETS:
         raise ServiceError("bad_request", f"unknown target {texts.shown(out['target'])}", f"use one of {sorted(TARGETS)}")
     _number(out, "skull", 0, 10, True)
@@ -55,6 +58,7 @@ def normalise(value) -> dict:
         raise ServiceError("bad_request", "conditions.toggles must map names to true or false", 'send e.g. {"Rage": false}')
     out["toggles"] = dict(toggles)
     out["fight_s"] = int(out["fight_s"]) if out["fight_s"] == int(out["fight_s"]) else out["fight_s"]
+    out.update(extra)
     return out
 
 
@@ -73,7 +77,16 @@ def overrides(cond: dict) -> dict:
         ov["fight_s"] = float(cond["fight_s"])
     if cond["helpless"] is not None:
         ov["target"] = {"helpless_frac": cond["helpless"]}
+    extra = buffs.overrides(cond)
+    if "target" in extra:
+        extra["target"] = dict(ov.get("target") or {}, **extra["target"])
+    ov.update(extra)
     return ov
+
+
+def sheet_overrides(cond: dict) -> dict:
+    """The overrides of the conditions that change the sheet of any scenario: buffs, own bonuses and guild level."""
+    return {k: v for k, v in buffs.overrides(cond).items() if k in ("buffs", "guild_level")}
 
 
 def target_list() -> list:

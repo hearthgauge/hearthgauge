@@ -26,3 +26,9 @@ test('every page but the workbench carries the shared header, the same', () => {
   const headers = new Set(pages.map((n) => strip((readFileSync(new URL(n, web), 'utf8').match(/<header[\s\S]*?<\/header>/) || [n])[0])));
   assert.equal(headers.size, 1);
 });
+
+test('on a phone every place is in sight: the places wrap, nothing scrolls or fades', () => {
+  const shell = read('src/shell.css');
+  assert.match(shell, /\.places\{margin-left:auto;flex-wrap:wrap\}/);
+  assert.doesNotMatch(shell, /nowrap;justify-content|mask-image|\.places[^{}]*\{[^{}]*overflow/);
+});

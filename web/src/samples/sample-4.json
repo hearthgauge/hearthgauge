@@ -3,7 +3,7 @@
  "service_version": "1",
  "kind": "report",
  "absolute_reliable": false,
- "engine_version": "934fd3e7abbb251f",
+ "engine_version": "3b774bac5d0fecf2",
  "data_version": {
   "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
   "game_update": "82.2",
@@ -415,9 +415,9 @@
  "scenarios": {
   "P_played": {
    "dps_rel": {
-    "value": 1.30947,
-    "lo": 1.14539,
-    "hi": 1.47354,
+    "value": 1.26238,
+    "lo": 1.0983,
+    "hi": 1.42646,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -562,7 +562,7 @@
     "element": "Elemental (imbue element not described)",
     "note": "no crit unless damage param imbue_crits",
     "value": {
-     "value": 51.4377,
+     "value": 36.635,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -675,9 +675,9 @@
      "category": "weapon",
      "status": "priced",
      "share": {
-      "value": 0.469736,
-      "lo": 0.469736,
-      "hi": 0.469736,
+      "value": 0.485561,
+      "lo": 0.485561,
+      "hi": 0.485561,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -693,9 +693,9 @@
      "category": "other",
      "status": "priced",
      "share": {
-      "value": 0.265401,
-      "lo": 0.265401,
-      "hi": 0.265401,
+      "value": 0.274342,
+      "lo": 0.274342,
+      "hi": 0.274342,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -711,9 +711,9 @@
      "category": "imbue",
      "status": "priced",
      "share": {
-      "value": 0.11325,
-      "lo": 0.11325,
-      "hi": 0.11325,
+      "value": 0.083376,
+      "lo": 0.083376,
+      "hi": 0.083376,
       "evidence": "D",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -729,9 +729,9 @@
      "category": "sneak",
      "status": "priced",
      "share": {
-      "value": 0.120666,
-      "lo": 0.120666,
-      "hi": 0.120666,
+      "value": 0.124732,
+      "lo": 0.124732,
+      "hi": 0.124732,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -747,9 +747,9 @@
      "category": "proc",
      "status": "priced",
      "share": {
-      "value": 0.01389,
-      "lo": 0.01389,
-      "hi": 0.01389,
+      "value": 0.014357,
+      "lo": 0.014357,
+      "hi": 0.014357,
       "evidence": "D",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -765,9 +765,9 @@
      "category": "proc",
      "status": "priced",
      "share": {
-      "value": 0.00926,
-      "lo": 0.00926,
-      "hi": 0.00926,
+      "value": 0.009572,
+      "lo": 0.009572,
+      "hi": 0.009572,
       "evidence": "D",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -783,9 +783,9 @@
      "category": "proc",
      "status": "priced",
      "share": {
-      "value": 0.005848,
-      "lo": 0.005848,
-      "hi": 0.005848,
+      "value": 0.006045,
+      "lo": 0.006045,
+      "hi": 0.006045,
       "evidence": "D",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -801,9 +801,9 @@
      "category": "proc",
      "status": "priced",
      "share": {
-      "value": 0.001949,
-      "lo": 0.001949,
-      "hi": 0.001949,
+      "value": 0.002015,
+      "lo": 0.002015,
+      "hi": 0.002015,
       "evidence": "D",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1143,7 +1143,7 @@
    ],
    "totals": {
     "figure": {
-     "value": 454.198,
+     "value": 439.395,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1169,7 +1169,7 @@
     },
     "unsourced_count": 16,
     "excluded_share": {
-     "value": 0.144197,
+     "value": 0.115365,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "fraction of the figure",
@@ -1226,13 +1226,13 @@
   "headline_confidence": {
    "level": "low",
    "reasons": [
-    "unsourced mechanics may add up to 69% of the figure (upper bound, D)",
+    "unsourced mechanics may add up to 63% of the figure (upper bound, D)",
     "the upper share comes from unsourced mechanics (D interval): one step down",
     "the upper bound is far above the headline (interval flag wide)",
     "the rate is unmeasured: the point must not order builds, read the interval"
    ],
    "upper_unsourced_share": {
-    "value": 0.686844,
+    "value": 0.628634,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "fraction of the figure (upper bound)"
@@ -1246,14 +1246,14 @@
    "upper_source": "damage_interval",
    "interval": {
     "low": {
-     "value": 1572.44,
+     "value": 1504.05,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
     },
     "high": {
-     "value": 2947.01,
+     "value": 2793.32,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1283,7 +1283,7 @@
   "ledger_level": "low",
   "headline_level": "low",
   "upper_unsourced_share": {
-   "value": 0.686844,
+   "value": 0.628634,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "fraction of the figure (upper bound)"
@@ -1305,7 +1305,7 @@
   "unit": "fraction of the figure"
  },
  "excluded_share": {
-  "value": 0.144197,
+  "value": 0.115365,
   "evidence": "D",
   "absolute_reliable": false,
   "unit": "fraction of the figure",
@@ -1331,7 +1331,7 @@
   "gear_band": "own",
   "kit_engine": null,
   "dps_model_units": {
-   "value": 1901.82,
+   "value": 1833.43,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "model unit (not absolute)",
@@ -1341,9 +1341,9 @@
   "play_note": "dps_rel is the ratio to the engine's own reference; compare builds of different engines on dps_model_units only when both have the same gear_band and a comparable ledger"
  },
  "dps_played": {
-  "value": 1901.82,
-  "lo": 1572.44,
-  "hi": 2947.01,
+  "value": 1833.43,
+  "lo": 1504.05,
+  "hi": 2793.32,
   "evidence": "D",
   "absolute_reliable": false,
   "unit": "model unit (not absolute)",

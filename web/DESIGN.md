@@ -32,7 +32,7 @@ The metaphor stays in the drawing. Headings, buttons and captions use the player
 | Topic | Decision |
 |---|---|
 | Language | English only. |
-| Themes | Light and dark, both designed and AA, following the system (`color-scheme: light dark`). No manual switch in v1. |
+| Themes | Light and dark, both designed and AA, light by default whatever the system says (owner, 2026-12-24). The key in the header turns dark on and the browser keeps the choice (`src/theme.js`). |
 | Analytics | None in the front end (the server-side daily count is described on the privacy page). |
 | Print | `@media print` hides the header, actions, drop zones and footer navigation; keeps the sheet and the data stamps. |
 | Offline | No service worker. |
@@ -53,7 +53,7 @@ Not applicable: Lenis, ScrollTrigger, marquee, kinetic type, loader, idle motion
 ## Decisions taken after the distill and copy reviews (2026-11-25)
 
 - (Superseded on 2026-12-23: the caveat strip and the seal are gone, see "Release batch 2".)
-- The footer data stamp stays on every page (SAFE-1, tested).
+- The footer is one line (what the site is, whose data, who to write to) and two links, About and Privacy, the same on every page (`footer_html`, tested). A legal or caution sentence is said once: on About or Privacy, or in one sentence next to the button it concerns (upload, share).
 - Generated samples say so on the result ("Generated sample, not a player's build"); a what-if pair is one quiet line under the samples, not a sample of its own.
 - Phones: the drop zone stays before the samples (primary action first); trying samples first did not help the phone persona and the critic read it as a regression (pass 5).
 - Identical rows in the details table collapse into one "All fights" row; the three "your file does not give ..." notes collapse into one.

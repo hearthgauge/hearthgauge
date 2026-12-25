@@ -1,0 +1,27 @@
+/* The Tools page (/tools). Tokens, header, footer: shell.css; tables, keys, marks: desk.css. Each tool adds <key>.css. */
+#main{background:var(--face)}
+.tbar{display:flex;flex-wrap:wrap;gap:0 2px;padding:0 max(calc(var(--gut) - 9px),calc((100% - var(--wide))/2 + var(--gut) - 9px));background:var(--panel);border-bottom:1px solid var(--rule)}
+.tbar a{display:inline-flex;align-items:center;min-height:34px;padding:0 9px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.tbar a:hover{background:var(--sel)}
+.tbar a[aria-current=page]{border-bottom-color:var(--ink);background:var(--sel)}
+.tpage{width:100%;max-width:var(--wide);margin-inline:auto;padding:20px var(--gut) 40px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tpage h1{font-size:var(--h1);font-weight:750;font-stretch:108%}
+.tpage .hint{max-width:80ch}
+html[data-t] .home{display:none}
+.home{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.home .scroll{width:100%;max-width:900px;overflow-x:auto}
+.tlist th,.tlist td{padding:8px 12px 8px 0;vertical-align:baseline}
+.tlist thead th{border-bottom:1px solid var(--ink)}
+.tlist .grp th{font-size:13px;padding-top:18px;border-bottom:2px solid var(--ink)}
+.tlist tbody th[scope=row]{font-size:16px;font-weight:700;width:12em}
+.tlist tbody th a{display:inline-block;padding:4px 0}
+.tool{display:flex;flex-direction:column;gap:12px;min-width:0}
+.kept{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border-top:1px solid var(--soft);padding-top:12px;color:var(--mut)}
+@media (max-width:760px){
+  /* five tools: two rows show them all, none of them cut */
+  .tbar a{min-height:44px}
+  .tbar a:focus-visible{outline-offset:-2px}
+  .tlist tbody th a{padding:10px 0}
+}
+@media (max-width:420px){.tlist thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tlist tr{display:block}.tlist th,.tlist td{display:block;width:auto}
+  .tlist tbody th[scope=row]{width:auto;border:0;padding-bottom:0}.tlist td{padding-top:0}}

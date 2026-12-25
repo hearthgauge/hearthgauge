@@ -5,7 +5,7 @@ import { toDOM } from '../../vdom.js';
 import { t } from '../../i18n.js';
 import { registerTab } from '../registry.js';
 import { h, link, table } from '../ui.js';
-import { groupOfRow, rowName } from '../inspect.js';
+import { groupOfRow, rowName } from '../explain.js';
 import * as fmt from '../format.js';
 import { fortification } from '../head.js';
 
@@ -30,7 +30,7 @@ export function damageRows(doc, pinned, target = '') {
     // a group of one source is one line, not the same line twice
     if (rows.length === 1 && !gone.length) {
       const r = rows[0], name = rowName(r);
-      return h('tbody', null, h('tr', { class: cls('gr one ch', r), 'data-row': r.id },
+      return h('tbody', null, h('tr', { class: cls('gr one dmg-r', r), 'data-row': r.id },
         h('th', { scope: 'row' }, link('row:' + r.id, name.startsWith(g.label) ? name : g.label + ': ' + name), delta(g.value, before ? before.value : undefined)), cells(r)));
     }
     return h('tbody', null,
@@ -39,7 +39,7 @@ export function damageRows(doc, pinned, target = '') {
         h('td', { class: 'n' }, fmt.dps(g.value)), h('td', { class: 'n' }, fmt.share(g.value, total)), h('td', { class: 'bar' }), h('td', { class: 'n min' }), h('td', { class: 'n use' })),
       rows.map((r) => {
         const old = compare ? pinned.damage.rows.find((x) => x.name === r.name) : null;
-        return h('tr', { class: cls('ch', r), 'data-row': r.id },
+        return h('tr', { class: cls('dmg-r', r), 'data-row': r.id },
           h('th', { scope: 'row' }, link('row:' + r.id, rowName(r)), delta(r.value, old ? old.value : undefined)), cells(r));
       }),
       gone.map((r) => h('tr', { class: 'gone' }, h('th', { scope: 'row' }, h('s', null, rowName(r))), h('td', { class: 'n' }, h('s', null, fmt.dps(r.value))), h('td', { class: 'n' }, t('desk.gone')), h('td', { class: 'bar' }), h('td', { class: 'n min' }), h('td', { class: 'n use' }))));

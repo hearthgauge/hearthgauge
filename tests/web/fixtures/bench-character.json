@@ -1,0 +1,802 @@
+{
+ "kind": "bench-character",
+ "schema": 1,
+ "engine_version": "fixture",
+ "value": {
+  "name": "Fixture fighter",
+  "race": "Human",
+  "alignment": "Chaotic Good",
+  "level": 36,
+  "classes": [
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Fighter",
+   "Monk",
+   "Monk"
+  ],
+  "points": 36,
+  "scores": {
+   "Strength": 18,
+   "Dexterity": 8,
+   "Constitution": 18,
+   "Intelligence": 8,
+   "Wisdom": 8,
+   "Charisma": 8
+  },
+  "raises": {
+   "4": "Strength",
+   "8": "Strength",
+   "12": "Strength",
+   "16": "Strength",
+   "20": "Strength",
+   "24": "Strength",
+   "28": "Strength",
+   "32": "Strength",
+   "36": "Strength"
+  },
+  "tomes": {
+   "Strength": 8,
+   "Constitution": 8,
+   "racial_ap": 1,
+   "universal_ap": 1,
+   "destiny_points": 0
+  },
+  "past_lives": {
+   "class": {
+    "Fighter": 3
+   },
+   "race": {
+    "Human": 3
+   },
+   "epic": {
+    "Doublestrike": 3
+   },
+   "iconic": {}
+  },
+  "skills": {
+   "Balance": [
+    1,
+    1,
+    1
+   ],
+   "Intimidate": [
+    4,
+    1,
+    1,
+    1
+   ]
+  },
+  "feats": [
+   {
+    "level": 1,
+    "slot": "Standard",
+    "name": "Power Attack"
+   },
+   {
+    "level": 1,
+    "slot": "Fighter Bonus Feat",
+    "name": "Weapon Focus: Bludgeoning Weapons"
+   },
+   {
+    "level": 2,
+    "slot": "Fighter Bonus Feat",
+    "name": "Cleave"
+   },
+   {
+    "level": 3,
+    "slot": "Standard",
+    "name": "Great Cleave"
+   }
+  ],
+  "unlocks": [
+   "Legendary Dreadnought",
+   "Inherent Racial Action Point",
+   "Inherent Universal Action Point"
+  ],
+  "enhancements": [
+   {
+    "tree": "Kensei",
+    "id": "KenseiCore1",
+    "pick": "Kensei Focus: Archery",
+    "ranks": 1
+   },
+   {
+    "tree": "Kensei",
+    "id": "KenseiCore2",
+    "pick": null,
+    "ranks": 1
+   }
+  ],
+  "destinies": [],
+  "reaper": []
+ },
+ "removed": [
+  {
+   "what": "alignment",
+   "label": "Chaotic Good",
+   "why": "Your classes do not allow Chaotic Good: choose Lawful Good or Lawful Neutral.",
+   "code": "alignment.invalid"
+  },
+  {
+   "what": "feat",
+   "label": "Great Cleave (level 3)",
+   "why": "needs Base Attack Bonus 4",
+   "code": "feat.prereq"
+  }
+ ],
+ "changed": [
+  "name",
+  "level",
+  "classes",
+  "scores",
+  "raises",
+  "tomes",
+  "past_lives",
+  "skills",
+  "feats",
+  "unlocks",
+  "enhancements",
+  "destinies"
+ ],
+ "races": [
+  {
+   "name": "Human",
+   "iconic": false,
+   "points": [
+    28,
+    32,
+    34,
+    36
+   ],
+   "scores": {}
+  },
+  {
+   "name": "Warforged",
+   "iconic": false,
+   "points": [
+    28,
+    32,
+    34,
+    36
+   ],
+   "scores": {
+    "Constitution": 2,
+    "Wisdom": -2,
+    "Charisma": -2
+   }
+  },
+  {
+   "name": "Bladeforged",
+   "iconic": true,
+   "points": [
+    28,
+    32,
+    34,
+    36
+   ],
+   "scores": {
+    "Dexterity": -2,
+    "Constitution": 2,
+    "Wisdom": -2
+   }
+  }
+ ],
+ "alignments": [
+  {
+   "name": "Lawful Good",
+   "ok": true,
+   "why": "",
+   "why_code": ""
+  },
+  {
+   "name": "Neutral Good",
+   "ok": false,
+   "why": "Monk needs a lawful alignment",
+   "why_code": "alignment.invalid"
+  },
+  {
+   "name": "Chaotic Good",
+   "ok": false,
+   "why": "Monk needs a lawful alignment",
+   "why_code": "alignment.invalid"
+  },
+  {
+   "name": "Lawful Neutral",
+   "ok": true,
+   "why": "",
+   "why_code": ""
+  },
+  {
+   "name": "True Neutral",
+   "ok": false,
+   "why": "Monk needs a lawful alignment",
+   "why_code": "alignment.invalid"
+  },
+  {
+   "name": "Chaotic Neutral",
+   "ok": false,
+   "why": "Monk needs a lawful alignment",
+   "why_code": "alignment.invalid"
+  }
+ ],
+ "classes": [
+  {
+   "name": "Fighter",
+   "ok": true,
+   "why": "",
+   "why_code": "",
+   "base": null
+  },
+  {
+   "name": "Monk",
+   "ok": false,
+   "why": "needs a lawful alignment",
+   "why_code": "alignment.invalid",
+   "base": null
+  },
+  {
+   "name": "Barbarian",
+   "ok": false,
+   "why": "needs a non-lawful alignment",
+   "why_code": "alignment.none",
+   "base": null
+  },
+  {
+   "name": "Dragon Lord",
+   "ok": false,
+   "why": "cannot be mixed with Fighter",
+   "why_code": "class.archetype_with_base",
+   "base": "Fighter"
+  }
+ ],
+ "scores": [
+  {
+   "ability": "Strength",
+   "base": 18,
+   "race": 0,
+   "raises": 9,
+   "tome": 8,
+   "total": 35,
+   "cost": 16,
+   "next_cost": null
+  },
+  {
+   "ability": "Dexterity",
+   "base": 8,
+   "race": 0,
+   "raises": 0,
+   "tome": 0,
+   "total": 8,
+   "cost": 0,
+   "next_cost": 1
+  },
+  {
+   "ability": "Constitution",
+   "base": 18,
+   "race": 0,
+   "raises": 0,
+   "tome": 8,
+   "total": 26,
+   "cost": 16,
+   "next_cost": null
+  },
+  {
+   "ability": "Intelligence",
+   "base": 8,
+   "race": 0,
+   "raises": 0,
+   "tome": 0,
+   "total": 8,
+   "cost": 0,
+   "next_cost": 1
+  },
+  {
+   "ability": "Wisdom",
+   "base": 8,
+   "race": 0,
+   "raises": 0,
+   "tome": 0,
+   "total": 8,
+   "cost": 0,
+   "next_cost": 1
+  },
+  {
+   "ability": "Charisma",
+   "base": 8,
+   "race": 0,
+   "raises": 0,
+   "tome": 0,
+   "total": 8,
+   "cost": 0,
+   "next_cost": 1
+  }
+ ],
+ "budgets": {
+  "points": {
+   "spent": 32,
+   "of": 36
+  },
+  "enhancements": {
+   "spent": 2,
+   "of": 83,
+   "racial": 2,
+   "universal": 1,
+   "racial_spent": 0,
+   "universal_spent": 0,
+   "heroic_left": 78
+  },
+  "destinies": {
+   "spent": 0,
+   "of": 65
+  },
+  "reaper": {
+   "spent": 0,
+   "of": 147
+  },
+  "skills": {
+   "spent": 10,
+   "of": 50,
+   "by_level": [
+    {
+     "level": 1,
+     "spent": 5,
+     "of": 8
+    },
+    {
+     "level": 2,
+     "spent": 2,
+     "of": 2
+    },
+    {
+     "level": 3,
+     "spent": 2,
+     "of": 2
+    },
+    {
+     "level": 4,
+     "spent": 1,
+     "of": 2
+    },
+    {
+     "level": 5,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 6,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 7,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 8,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 9,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 10,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 11,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 12,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 13,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 14,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 15,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 16,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 17,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 18,
+     "spent": 0,
+     "of": 2
+    },
+    {
+     "level": 19,
+     "spent": 0,
+     "of": 4
+    },
+    {
+     "level": 20,
+     "spent": 0,
+     "of": 4
+    }
+   ]
+  }
+ },
+ "slots": [
+  {
+   "level": 1,
+   "slot": "Standard",
+   "label": "Any feat",
+   "name": "Power Attack",
+   "ok": true,
+   "why": "",
+   "why_code": "",
+   "at": 0,
+   "optional": false
+  },
+  {
+   "level": 1,
+   "slot": "Human Bonus Feat",
+   "label": "Human bonus feat",
+   "name": "",
+   "ok": true,
+   "why": "",
+   "why_code": "",
+   "at": null,
+   "optional": false
+  },
+  {
+   "level": 1,
+   "slot": "Fighter Bonus Feat",
+   "label": "Fighter bonus feat",
+   "name": "Weapon Focus: Bludgeoning Weapons",
+   "ok": true,
+   "why": "",
+   "why_code": "",
+   "at": 1,
+   "optional": false
+  },
+  {
+   "level": 2,
+   "slot": "Fighter Bonus Feat",
+   "label": "Fighter bonus feat",
+   "name": "Cleave",
+   "ok": true,
+   "why": "",
+   "why_code": "",
+   "at": 2,
+   "optional": false
+  },
+  {
+   "level": 3,
+   "slot": "Standard",
+   "label": "Any feat",
+   "name": "Great Cleave",
+   "ok": false,
+   "why": "needs Base Attack Bonus 4",
+   "why_code": "feat.prereq",
+   "at": 3,
+   "optional": false
+  },
+  {
+   "level": 4,
+   "slot": "Fighter Bonus Feat",
+   "label": "Fighter bonus feat",
+   "name": "",
+   "ok": true,
+   "why": "",
+   "why_code": "",
+   "at": null,
+   "optional": false
+  }
+ ],
+ "granted": [
+  {
+   "level": 1,
+   "name": "Heavy Armor Proficiency",
+   "from": "Fighter"
+  },
+  {
+   "level": 1,
+   "name": "Light Armor Proficiency",
+   "from": "Fighter"
+  },
+  {
+   "level": 1,
+   "name": "Martial Weapon Proficiency: Battle Axe",
+   "from": "Fighter"
+  },
+  {
+   "level": 1,
+   "name": "Attack",
+   "from": "Automatic"
+  }
+ ],
+ "skills": [
+  {
+   "name": "Balance",
+   "ability": "Dexterity",
+   "class_at": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "ranks": 1.5,
+   "max": 23
+  },
+  {
+   "name": "Intimidate",
+   "ability": "Charisma",
+   "class_at": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "ranks": 7,
+   "max": 23
+  },
+  {
+   "name": "Jump",
+   "ability": "Strength",
+   "class_at": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "ranks": 0,
+   "max": 23
+  }
+ ],
+ "trees": {
+  "enhancements": [
+   {
+    "tree": "Kensei",
+    "group": "class",
+    "open": true,
+    "why": "",
+    "why_code": "",
+    "spent": 2,
+    "tier5": false
+   },
+   {
+    "tree": "Stalwart Defender",
+    "group": "class",
+    "open": true,
+    "why": "",
+    "why_code": "",
+    "spent": 0,
+    "tier5": false
+   },
+   {
+    "tree": "Human",
+    "group": "racial",
+    "open": true,
+    "why": "",
+    "why_code": "",
+    "spent": 0,
+    "tier5": false
+   },
+   {
+    "tree": "Harper Agent",
+    "group": "universal",
+    "open": true,
+    "why": "",
+    "why_code": "",
+    "spent": 0,
+    "tier5": false
+   }
+  ],
+  "destinies": [
+   {
+    "tree": "Legendary Dreadnought",
+    "group": "destiny",
+    "open": true,
+    "why": "",
+    "why_code": "",
+    "spent": 0,
+    "tier5": false
+   }
+  ],
+  "reaper": [
+   {
+    "tree": "Dread Adversary",
+    "group": "reaper",
+    "open": true,
+    "why": "",
+    "why_code": "",
+    "spent": 0,
+    "tier5": false
+   }
+  ]
+ },
+ "buy": {
+  "Kensei": {
+   "KenseiExtraActionBoost": [
+    {
+     "pick": null,
+     "rank": 1,
+     "cost": 2
+    }
+   ],
+   "KenseiWeaponGroupSecializationI": [
+    {
+     "pick": "Kensei Focus: Archery",
+     "rank": 1,
+     "cost": 1
+    }
+   ],
+   "KenseiActionBoostI": [
+    {
+     "pick": "Attack Boost",
+     "rank": 1,
+     "cost": 1
+    },
+    {
+     "pick": "Haste Boost",
+     "rank": 1,
+     "cost": 1
+    }
+   ]
+  }
+ },
+ "past_lives": [
+  {
+   "group": "class",
+   "name": "Fighter",
+   "count": 3,
+   "max": 3,
+   "gives": "Each time you acquire this feat you gain +1 to attack rolls and +1 to the DC's of your tactical feats."
+  },
+  {
+   "group": "class",
+   "name": "Monk",
+   "count": 0,
+   "max": 3,
+   "gives": "Each time you acquire this feat you gain +1 to damage rolls."
+  },
+  {
+   "group": "race",
+   "name": "Human",
+   "count": 3,
+   "max": 3,
+   "gives": "Tier1: +1 Haggle Tier2: +1 Wisdom Tier3: +1 Racial Tree Action point"
+  },
+  {
+   "group": "epic",
+   "name": "Doublestrike",
+   "count": 3,
+   "max": 3,
+   "gives": "Martial Past Life Stance: +3% Doublestrike per stack of this Past Life. Passive Bonus: +1% Armor Class, +1 MRR and +1 MRR Cap per stack of this past life."
+  },
+  {
+   "group": "iconic",
+   "name": "Bladeforged",
+   "count": 0,
+   "max": 3,
+   "gives": "Iconic Past Life Stance: +10 Repair Spell Power per stack of this Past Life. Passive Bonus: +5% Fortification per stack of this Past Life."
+  }
+ ],
+ "problems": [
+  {
+   "code": "alignment.invalid",
+   "text": "Your classes do not allow Chaotic Good: choose Lawful Good or Lawful Neutral.",
+   "where": {
+    "part": "basics"
+   },
+   "fixable": true
+  },
+  {
+   "code": "feat.prereq",
+   "text": "Great Cleave needs Base Attack Bonus 4 at level 3.",
+   "where": {
+    "part": "feats",
+    "level": 3
+   },
+   "fixable": true
+  }
+ ],
+ "options": [
+  {
+   "name": "Toughness",
+   "ok": true,
+   "why": "",
+   "why_code": ""
+  },
+  {
+   "name": "Weapon Focus: Slashing Weapons",
+   "ok": true,
+   "why": "",
+   "why_code": ""
+  },
+  {
+   "name": "Improved Critical: Slashing Weapons",
+   "ok": false,
+   "why": "needs Base Attack Bonus 8",
+   "why_code": "feat.prereq"
+  }
+ ]
+}

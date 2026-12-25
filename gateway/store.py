@@ -1,4 +1,4 @@
-"""SQLite store of the gateway (03-api.md 5.6, 5.7): cache, handles, shares (results), tombstones, daily counters, purge.
+"""SQLite store of the gateway (03-api.md 5.6, 5.7): cache, handles, shares (results), short links, tombstones, daily counters, purge.
 
 WAL, one connection per thread, migrations by ``PRAGMA user_version``. Time is always passed in (``now``) so tests need no sleeping.
 Stdlib only, no engine import. Nothing here logs; counters hold no IP and no build hash.
@@ -18,7 +18,7 @@ from typing import Optional
 from .spool import new_handle_id
 import contextlib
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2       # 2: the table of short links. A release that knows only 1 opens the file as it is and never touches that table (rollback).
 CACHE_TTL_S = 7 * 86400
 COMPARE_TTL_S = 7 * 86400
 OLD_RELEASE_TTL_S = 86400
@@ -61,6 +61,10 @@ def share_cache_key(share_id: str, release_id: str) -> str:
 
 def new_share_id() -> str:
     return base64.b32encode(os.urandom(8)).decode("ascii").rstrip("=").lower()[:12]
+
+
+def new_link_id() -> str:
+    return base64.b32encode(os.urandom(7)).decode("ascii")[:10].lower()
 
 
 def new_delete_token() -> str:
@@ -254,6 +258,46 @@ class Store:
         c.execute("UPDATE handles SET share_id=NULL WHERE share_id=?", (share_id,))
         c.execute("DELETE FROM cache WHERE key=?", (share_cache_key(share_id, release_id),))
 
+    # ------------------------------------------------------------------ short links (lifetime, deletion and tombstones as for shares)
+    def link_count(self) -> int:
+        return self.conn().execute("SELECT COUNT(*) FROM links").fetchone()[0]
+
+    def link_create(self, packed: str, now: Optional[float] = None) -> tuple:
+        """Store the packed build of a long link -> ``(link_id, delete_token)``; only the hash of the token is kept."""
+        now = int(time.time() if now is None else now)
+        link_id, token = new_link_id(), new_delete_token()
+        self.conn().execute("INSERT INTO links(link_id,w,created,last_view,delete_token_hash) VALUES(?,?,?,?,?)",
+                            (link_id, packed, now, now, token_hash(token)))
+        return link_id, token
+
+    def link_get(self, link_id: str, now: Optional[float] = None) -> Optional[str]:
+        """The packed build of a link (opening it renews its lifetime), or ``None``."""
+        now = int(time.time() if now is None else now)
+        c = self.conn()
+        row = c.execute("SELECT w,last_view FROM links WHERE link_id=?", (link_id,)).fetchone()
+        if row is None:
+            return None
+        if now - row[1] > LAST_VIEW_THROTTLE_S:
+            c.execute("UPDATE links SET last_view=? WHERE link_id=?", (now, link_id))
+        return row[0]
+
+    def link_delete(self, link_id: str, token: str) -> str:
+        """-> ``deleted`` | ``forbidden`` | ``missing``; a hard delete, as for a share."""
+        row = self.conn().execute("SELECT delete_token_hash FROM links WHERE link_id=?", (link_id,)).fetchone()
+        if row is None:
+            return "missing"
+        if not hmac.compare_digest(token_hash(token), row[0]):
+            return "forbidden"
+        self.conn().execute("DELETE FROM links WHERE link_id=?", (link_id,))
+        return "deleted"
+
+    def purge_link(self, link_id: str) -> bool:
+        """Takedown of a short link by id: hard delete, no tombstone (404)."""
+        c = self.conn()
+        found = c.execute("DELETE FROM links WHERE link_id=?", (link_id,)).rowcount == 1
+        c.execute("DELETE FROM tombstones WHERE share_id=?", (link_id,))
+        return found
+
     # ------------------------------------------------------------------ purge (5.6)
     def purge(self, current_release: str, now: Optional[float] = None, share_ttl_s: int = SHARE_TTL_S) -> dict:
         now = int(time.time() if now is None else now)
@@ -269,6 +313,11 @@ class Store:
             c.execute("DELETE FROM cache WHERE key=?", (share_cache_key(share_id, release_id),))
             c.execute("INSERT OR REPLACE INTO tombstones(share_id,removed,reason) VALUES(?,?,?)", (share_id, now, "ttl"))
         out["shares"] = len(old)
+        idle = c.execute("SELECT link_id FROM links WHERE last_view<?", (now - share_ttl_s,)).fetchall()
+        for (link_id,) in idle:
+            c.execute("DELETE FROM links WHERE link_id=?", (link_id,))
+            c.execute("INSERT OR REPLACE INTO tombstones(share_id,removed,reason) VALUES(?,?,?)", (link_id, now, "ttl"))
+        out["links"] = len(idle)
         out["tombstones"] = c.execute("DELETE FROM tombstones WHERE removed<?", (now - TOMBSTONE_TTL_S,)).rowcount
         c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         c.execute("PRAGMA optimize")

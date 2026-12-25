@@ -51,13 +51,16 @@ export function tryItem(gear, slot, item, meta, augByName, offItem, table) {
 
 // ---------------------------------------------------------------- what the player owns
 
-export const isFiltering = (own) => !!(own.raid || own.rare || own.packs.length || own.list.trim());
+// own.mine: only what the imported list holds; own.has is that list (owned/has.js), absent when nothing was imported.
+export const onlyMine = (own) => !!(own.mine && own.has);
+export const isFiltering = (own) => !!(own.raid || own.rare || own.packs.length || own.list.trim() || onlyMine(own));
 
 // Whether the filter leaves a thing in. thing: {name, pack, raid, rare}; a pasted list speaks of items only.
 export function owns(own, thing, names = namesOf(own.list)) {
   if (own.raid && thing.raid) return false;
   if (own.rare && thing.rare) return false;
   if (thing.pack && own.packs.includes(thing.pack)) return false;
+  if (onlyMine(own) && !own.has(thing.name)) return false;
   return !names.size || !thing.item || names.has(low(thing.name));
 }
 export const itemThing = (row) => ({ item: true, name: row.n, pack: (row.o || {}).p || '', raid: !!(row.o || {}).r, rare: !!(row.o || {}).c });

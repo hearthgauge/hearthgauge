@@ -190,7 +190,7 @@ test('a build row with no figures is marked and says so with dashes; an unknown 
   assert.match(textOf(bare), /WrittenJan 2025/);
   assert.doesNotMatch(textOf(bare), /U\d/);
   assert.match(textOf(buildRow(row('q', 'Q', { written_for_update: null, created: '' }), axes)), /Written-/);
-  assert.match(textOf(buildRow(row('q', 'Q', { style: undefined, style_label: undefined }), axes)), /Stylenot read yet/);
+  assert.match(textOf(buildRow(row('q', 'Q', { style: undefined, style_label: undefined }), axes)), /Style-/);
 });
 
 test('a stale row says its update: the update it was written for, in its own column, even when the filter hides nothing', () => {

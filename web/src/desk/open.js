@@ -24,7 +24,23 @@ export function openView(samples) {
     samples.length ? h('h3', null, t('desk.open.examples')) : null,
     h('ul', { class: 'examples' }, samples.map((s) => h('li', null, h('button', { type: 'button', class: 'key', 'data-example': s.id }, /^sample-\d$/.test(s.id) ? t('start.ex.' + s.id.slice(7)) : s.label)))),
     h('p', null, h('a', { href: '/kb' }, t('desk.open.library'))),
+    h('p', null, h('a', { href: '/#new' }, t('desk.ch.scratch'))),
   ];
+}
+
+// The dialog with its examples and its own place for the visitor check. pick(source) opens what was chosen.
+export async function createDialog(node, { onShow, pick }) {
+  const list = await import('../samples.js').then((m) => m.loadSamples()).catch(() => []);
+  const dialog = mountDialog(node, {
+    samples: list.filter((s) => s.source && /^sample-/.test(s.id)),
+    onShow,
+    onFile: (name, bytes) => pick({ kind: 'file', id: '', name, bytes }),
+    onExample: (id) => pick({ kind: 'example', id }),
+  });
+  const box = document.createElement('div');
+  box.id = 'pass-box-dialog';
+  node.append(box);
+  return dialog;
 }
 
 export function mountDialog(dialog, { samples, onFile, onExample, onShow }) {

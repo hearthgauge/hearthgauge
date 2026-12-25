@@ -11,7 +11,7 @@ import { keyOf } from '../session.js';
 import { stable } from '../address.js';
 import { placeBuild } from '../../placement.js';
 import { levelBars, levelSentence, levelTable, thirdsText, readable, lower1 } from '../../answers.js';
-import { REAPER_MAX, REAPER_MIN, assessedAs, bandText, bandView, reachText, reachTwin, staleBanner, stampLines } from '../../verdict.js';
+import { REAPER_MAX, REAPER_MIN, assessedAs, bandView, forumReaper, reachText, reachTwin, staleBanner, stampLines } from '../../verdict.js';
 import { fmtIndex, fmtSkull, evidenceWord, legendText, LETTERS } from '../../evidence.js';
 import { groupFindings, ruleState, leastCertain, withNotes } from '../../rules.js';
 import { msgNode } from '../../messages.js';
@@ -112,6 +112,7 @@ export function reportFor(ctx, changed = () => ctx.refresh()) {
   const fetchIt = async () => {
     entry.common = await loadCommon(service);
     done();
+    if (source.kind === 'new') { entry.status = 'ok'; return; }      // no file and no library entry: the desk's own figures
     if (source.kind === 'library') {
       const kb = await getKbBuild(source.id, { base: (service.site && service.site.kbBase) || undefined });
       Object.assign(entry, libraryFigures(kb), { status: 'ok' });
@@ -165,7 +166,8 @@ const waiting = (entry) => entry.status === 'pending';
 const failed = (entry) => [line(t('desk.ov.failed'), 'ov-small'), sub(h('button', { type: 'button', class: 'key', 'data-k': 'ov:retry', onclick: entry.retry }, t('desk.retry')))];
 
 // A library entry that publishes no figure: the answers say so, and Reaper comes from the desk's own survival view.
-export const unrated = (entry) => entry.status === 'ok' && !!entry.source && entry.source.kind === 'library' && !entry.kb;
+export const unrated = (entry) => entry.status === 'ok' && !!entry.source && (entry.source.kind === 'new' || (entry.source.kind === 'library' && !entry.kb));
+const isNew = (entry) => !!entry.source && entry.source.kind === 'new';
 // The words for a build the library rated with a reference kit, by whether the entry lists gear of its own.
 const kitText = (entry, doc, key) => t(entry.listed || (doc && doc.gear.slots.some((s) => s.item)) ? key + '.listed' : key);
 // No weapon worn: the figure assumes one (or counts none), so it is not placed among real builds.
@@ -182,7 +184,7 @@ export function placedIndex(entry, doc, docA, work, source) {
   // a library figure belongs to the style the library priced, whatever style the desk reads now
   const style = entry.vm ? entry.vm.engine && entry.vm.engine.value : libraryStyle(entry) || doc.build.engine.value;
   const engineVersion = entry.kb ? entry.kb.engine_version : entry.vm.stamps.engineVersion;
-  const ratio = !entry.kit && work.gear && docA && docA.damage.total.value > 0 ? doc.damage.total.value / docA.damage.total.value : 1;
+  const ratio = !entry.kit && (work.gear || work.character) && docA && docA.damage.total.value > 0 ? doc.damage.total.value / docA.damage.total.value : 1;
   const index = { value: own.value * ratio, lo: own.lo * ratio, hi: own.hi * ratio, evidence: own.evidence };
   return { index, opened: own, ratio, engine: style, engineVersion, source: source.kind };
 }
@@ -221,7 +223,7 @@ export function hitAnswer(doc, docA, work, entry, styles) {
   if (entry.status === 'failed') return answer('hit', q, failed(entry), dps(), acts);
   const vm = entry.vm;
   if (unarmed(doc) >= 0 && !entry.kit) return answer('hit', q, line(t('desk.ov.unarmed'), 'ov-small'), [sub(doc.warnings[unarmed(doc)], 'ov-flag'), dps()], acts);
-  if (unrated(entry)) return answer('hit', q, line(t('desk.ov.unrated'), 'ov-small'), [sub(t('desk.ov.unrated.hit')), dps()], acts);
+  if (unrated(entry)) return answer('hit', q, line(t(isNew(entry) ? 'desk.ch.ov.new' : 'desk.ov.unrated'), 'ov-small'), [sub(t(isNew(entry) ? 'desk.ch.ov.new.hit' : 'desk.ov.unrated.hit')), dps()], acts);
   if (vm && !vm.scored) return answer('hit', q, line(t('notscored.title'), 'ov-small'), [sub(vm.notScored ? msgNode(vm.notScored) : t('notscored.generic')), dps()], acts);
   const at = placedIndex(entry, doc, docA, work, entry.source);
   if (!at) return answer('hit', q, line(t('hit.none'), 'ov-small'), dps(), acts);
@@ -242,20 +244,21 @@ export function hitAnswer(doc, docA, work, entry, styles) {
   const see = style ? h('a', { class: 'link', href: '/kb?style=' + encodeURIComponent(at.engine) }, t('hit.see', { style })) : null;
   const level = Number(doc.build.level) < 34 ? ' ' + t('hit.level', { level: doc.build.level }) : '';
   const note = [];
-  if (work.gear !== null && Math.abs(at.ratio - 1) >= 0.0005) note.push(sub(t('desk.ov.hit.changed', { change: fmt.signed((at.ratio - 1) * 100, 1) }), 'ov-flag'));
-  else if (work.gear !== null && !entry.kit) note.push(sub(t('desk.ov.hit.still'), 'ov-flag'));
-  else if (work.gear === null && Object.keys(work.conditions).length) note.push(sub(t('desk.ov.hit.default')));
+  const edited = work.gear !== null || !!work.character;
+  if (edited && Math.abs(at.ratio - 1) >= 0.0005) note.push(sub(t(work.character ? 'desk.ch.ov.hit.changed' : 'desk.ov.hit.changed', { change: fmt.signed((at.ratio - 1) * 100, 1) }), 'ov-flag'));
+  else if (edited && !entry.kit) note.push(sub(t(work.character ? 'desk.ch.ov.hit.still' : 'desk.ov.hit.still'), 'ov-flag'));
+  else if (!edited && Object.keys(work.conditions).length) note.push(sub(t('desk.ov.hit.default')));
   if (entry.kit) note.push(sub(kitText(entry, doc, 'desk.ov.kit'), 'ov-flag'));
   if (entry.kit && unarmed(doc) >= 0) note.push(sub(doc.warnings[unarmed(doc)], 'ov-flag'));
   if (work.engine && at.source === 'library') note.push(sub(t('desk.ov.engine'), 'ov-flag'));
   if (p.status === 'placed') {
     const where = thirdsText(p.thirds);
     return answer('hit', q, line([where, ' ', word(at.index.evidence)]),
-      [sub([t('hit.of', { n: p.n, style }), level]), placeDrawing(p, was, t('hit.aria', { where: where.toLowerCase(), n: p.n, style })), note, dps()], [acts, see]);
+      [sub([t('hit.of', { n: p.n, style }), level]), placeDrawing(p, was, t('hit.aria', { where: where.toLowerCase(), n: p.n, style })), note], [acts, see]);
   }
   const few = p.status === 'few';
   return answer('hit', q, line(few && p.points ? [t('hit.few.title', { n: p.n }), ' ', word(at.index.evidence)] : t('hit.not_placed'), 'ov-small'),
-    [sub(few ? t(p.n === 1 ? 'hit.few.one' : p.n ? 'hit.few' : 'hit.few.none', { n: p.n, style }) : t('hit.ref')), p.points ? placeDrawing(p, was, t('hit.few.aria', { n: p.n, style })) : null, note, dps()],
+    [sub(few ? t(p.n === 1 ? 'hit.few.one' : p.n ? 'hit.few' : 'hit.few.none', { n: p.n, style }) : t('hit.ref')), p.points ? placeDrawing(p, was, t('hit.few.aria', { n: p.n, style })) : null, note],
     [acts, few && p.n ? see : null]);
 }
 
@@ -266,16 +269,17 @@ const pastWords = (node, level) => {
   return node && node.children ? { ...node, children: pastWords(node.children, level) } : node;
 };
 
-export function levelAnswer(doc, entry) {
+export function levelAnswer(doc, entry, characterChanged = false) {
   const q = t('level.q');
   const acts = [go('leveling', t('desk.ov.see.leveling'))];
   if (waiting(entry)) return answer('level', q, line(t('desk.ov.wait'), 'ov-small wait'), null, acts);
   if (entry.status === 'failed') return answer('level', q, failed(entry), null, acts);
-  if (unrated(entry)) return answer('level', q, line(t('desk.ov.unrated'), 'ov-small'), sub(t('desk.ov.unrated.level')), acts);
+  if (unrated(entry)) return answer('level', q, line(t(isNew(entry) ? 'desk.ch.ov.new' : 'desk.ov.unrated'), 'ov-small'), sub(t(isNew(entry) ? 'desk.ch.ov.new.level' : 'desk.ov.unrated.level')), acts);
+  const asOpened = characterChanged ? sub(t('desk.ch.ov.level'), 'ov-flag') : null;
   if (entry.kb) {
     const s = entry.kb.leveling;
     return answer('level', q, s ? line([h('b', null, String(Math.round(s.value))), ' ' + t('level.of'), ' ', word(s.evidence)]) : line(t('level.none'), 'ov-small'),
-      [s ? sub([t('level.on'), ' ', t('desk.ov.level.range', { lo: Math.round(s.lo), hi: Math.round(s.hi) })]) : null, sub(t('desk.ov.level.library')), s ? sub(t('desk.ov.level.vs')) : null], acts);
+      [s ? sub([t('level.on'), ' ', t('desk.ov.level.range', { lo: Math.round(s.lo), hi: Math.round(s.hi) })]) : null, sub(t('desk.ov.level.library')), s ? sub(t('desk.ov.level.vs')) : null, asOpened], acts);
   }
   const L = entry.vm.leveling;
   if (L && L.status === 'pending') return answer('level', q, line(t('level.wait'), 'ov-small wait'), h('div', { class: 'levels levels-wait', 'aria-hidden': 'true' }), acts);
@@ -294,7 +298,7 @@ export function levelAnswer(doc, entry) {
   return answer('level', q, line([h('b', null, String(Math.round(L.score.value))), ' ' + t('level.of'), ' ', word(L.score.evidence)]),
     [sub([t('level.on'), ' ', said]), pastWords(levelBars(L.rows, upTo, t('level.aria', { score: Math.round(L.score.value), said })), upTo),
       upTo < 36 && L.rows.some((r) => r.level > upTo && Number.isFinite(r.value)) ? sub(t('desk.ov.level.left', { level: upTo, next: upTo + 1 })) : null,
-      sub(t('desk.ov.level.gear')), sub(t('desk.ov.level.vs')),
+      asOpened, sub(t('desk.ov.level.gear')), sub(t('desk.ov.level.vs')),
       h('details', { class: 'ov-more' }, h('summary', { 'data-k': 'ov:levels' }, t('level.table')), levelTable(L.rows, 36))], acts);
 }
 
@@ -309,7 +313,7 @@ const aboutList = (c) => (c.about.length ? h('small', null, c.about.slice(0, 6).
 const findings = (list) => h('ul', { class: 'ov-findings' }, list.map((c) => h('li', { class: 'ov-f-' + c.severity }, msgNode(c.msg), aboutList(c))));
 
 // gearChanged: the report describes the build as opened, so the rules of the version on screen are the document's.
-export function ruleAnswer(doc, entry, gearChanged) {
+export function ruleAnswer(doc, entry, gearChanged, characterChanged = false) {
   const q = t('rule.q');
   const acts = [go('rules', t('desk.ov.see.rules'))];
   const report = !gearChanged && entry.vm && entry.vm.rules;
@@ -334,7 +338,7 @@ export function ruleAnswer(doc, entry, gearChanged) {
     : line(!checked ? t('rule.unknown') : notes.length ? t(notes.length === 1 ? 'desk.ru.warnonly.one' : 'desk.ru.warnonly.n', { n: notes.length }) : t('rule.ok')),
   [ruleMarks(errors.length, checked ? notes.length : 0), errors.length ? h('ul', { class: 'ov-findings' }, errors.map((x) => h('li', { class: 'ov-f-error' }, text(x)))) : sub(t('desk.ov.rules.how')),
     notes.length ? h('details', { class: 'ov-more' }, h('summary', { 'data-k': 'ov:rules' }, t(errors.length ? 'rule.also' : 'rule.read')), h('ul', { class: 'ov-findings' }, notes.map((x) => h('li', null, text(x))))) : null,
-    gearChanged ? sub(t('desk.ov.rules.changed'), 'ov-flag') : null], acts);
+    gearChanged ? sub(t(characterChanged ? 'desk.ch.ov.rules.changed' : 'desk.ov.rules.changed'), 'ov-flag') : null], acts);
 }
 
 // Ten skulls: filled for an estimate, hatched for a rough guess; a range is a run of them. Under R1 the filled cell is
@@ -361,7 +365,7 @@ export function reachAnswer(doc, entry, survival, c, role) {
   if (survival && survival.status === 'ok') {
     const held = survival.data.held;
     skull = held && held.solo !== null ? { value: held.solo, evidence: held.evidence } : null;
-    note = sub(t(survival.opened ? 'desk.ov.unrated.reach' : 'desk.ov.reach.changed'), 'ov-flag');
+    note = sub(t(!survival.opened ? 'desk.ov.reach.changed' : isNew(entry) ? 'desk.ch.ov.new.reach' : 'desk.ov.unrated.reach'), 'ov-flag');
   } else if (survival && survival.status === 'pending') return answer('reach', q, line(t('desk.ov.reach.wait'), 'ov-small wait'), null, acts);
   else {
     if (survival) note = sub(t('desk.ov.reach.opened'), 'ov-flag');
@@ -393,7 +397,7 @@ export function libraryLines(entry, doc, c) {
   if (Number.isFinite(k.rules_errors)) out.push(k.rules_errors ? t(k.rules_errors === 1 ? 'rule.one' : 'rule.many', { n: k.rules_errors }) : t('desk.share.rules.ok'));
   if (k.reaper) {
     const b = bandView({ scored: true, skull: k.reaper }, c);
-    if (b.mode !== 'none' && b.mode !== 'wide') add(t(b.mode === 'around' ? 'forum.reaper.around' : 'forum.reaper', { band: b.below && b.mode !== 'around' ? reachTwin(b) : bandText(b), tol: b.tolerance }), b.state === 'guess' ? 'D' : k.reaper.evidence);
+    if (b.mode !== 'none' && b.mode !== 'wide') add(forumReaper(b), b.state === 'guess' ? 'D' : k.reaper.evidence);
   }
   if (entry.kit) out.push(kitText(entry, doc, 'desk.share.kit'));
   return out;
@@ -491,14 +495,14 @@ export function behind(doc, entry, c) {
 export function overview(state) {
   const { doc, docA, work, entry, survival, slots, c } = state;
   const stale = entry.vm ? staleBanner(entry.vm, c.today) : null;
-  const gearChanged = work.gear !== null;
+  const gearChanged = work.gear !== null || !!work.character;
   const role = entry.vm && entry.vm.role ? assessedAs({ engine: { value: entry.vm.role.value }, role: entry.vm.role }) : '';
   return h('div', { class: 'ov' },
     stale ? h('p', { class: 'ov-stale' }, stale) : null,
     h('div', { class: 'ov-answers' },
       hitAnswer(doc, docA, work, entry, c.styles),
-      levelAnswer(doc, entry),
-      ruleAnswer(doc, entry, gearChanged),
+      levelAnswer(doc, entry, !!work.character),
+      ruleAnswer(doc, entry, gearChanged, !!work.character),
       reachAnswer(doc, entry, survival, c, (entry.vm && entry.vm.role && entry.vm.role.value) || role)),
     gainSection(doc, slots),
     behind(doc, entry, c));
@@ -512,9 +516,10 @@ let reach = { key: '', status: 'idle', data: null }, timer = 0;
 function survivalOf(ctx, entry) {
   const { store, doc } = ctx;
   const w = store.work;
-  const opened = w.gear === null && !w.engine && !w.conditions.toggles;
+  // a carried build opens with stances of its own (source.opened): they are not the reader's change
+  const opened = w.gear === null && !w.character && !w.engine && stable(w.conditions.toggles || {}) === stable(store.source.opened?.toggles || {});
   if (opened && !unrated(entry)) return null;
-  const key = keyOf(store.source) + stable({ g: w.gear, t: w.conditions.toggles || null, e: w.engine });
+  const key = keyOf(store.source) + stable({ g: w.gear, c: w.character || null, t: w.conditions.toggles || null, e: w.engine });
   if (reach.key === key) return reach;
   if (store.status !== 'idle' || !doc) return { key, status: 'pending' };
   reach = { key, status: 'pending', data: null, opened };

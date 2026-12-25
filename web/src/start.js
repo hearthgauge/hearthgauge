@@ -5,7 +5,8 @@ import { bootChrome } from './chrome.js';
 import { extendDictionary, t } from './i18n.js';
 import { h, toDOM } from './vdom.js';
 import { createShelf, keyOf } from './desk/session.js';
-import { EMPTY_WORK, encodeChanges } from './desk/address.js';
+import { EMPTY_WORK } from './desk/address.js';
+import { encodeChanges } from './desk/encode.js';
 import { readFile } from './desk/open.js';
 import { PIVOT, angle, arc, gaugeShell, niceScale, scaleMarks } from './desk/gauge.js';
 import { strip, stripList } from './desk/strips.js';
@@ -134,7 +135,7 @@ function rowList(rows, { styles, facts, lib }) {
     const level = facts[row.id] && facts[row.id].level !== 36 && facts[row.id].level;
     return h('li', null, h('a', { href: open ? lib.benchHref(row) : '/build/' + encodeURIComponent(row.id) },
       h('span', { class: 'found-name' }, row.name),
-      h('span', { class: 'found-sub' }, [row.style_label, level ? t('start.level', { n: level }) : '', row.split, open ? '' : lib.whyNot(row)].filter(Boolean).join(' · ')),
+      h('span', { class: 'found-sub' }, [row.style_label, level ? t('start.level', { n: level }) : '', row.split, open ? (row.figures ? '' : t('lib.unplaced')) : lib.whyNot(row)].filter(Boolean).join(' · ')),
       lib.miniNode(row, styles)));
   }));
 }
@@ -190,6 +191,47 @@ function wireFind(site) {
   }).catch(() => { /* the library did not load: the search says so when used */ });
 }
 
+// ---------------------------------------------------------------- from nothing
+
+// The way of fighting offered first when a class is chosen; any can be picked.
+export const STYLE_OF = { Alchemist: 'caster', 'Arcane Trickster': 'caster', Artificer: 'repeater', Bard: 'melee-swf', 'Blight Caster': 'caster', Cleric: 'caster',
+  'Dark Apostate': 'caster', 'Dark Hunter': 'bow', Druid: 'caster', 'Favored Soul': 'caster', Monk: 'handwraps', Ranger: 'bow', Rogue: 'melee-twf', 'Sacred Fist': 'handwraps',
+  Sorcerer: 'caster', Stormsinger: 'caster', Warlock: 'warlock-eb', 'Acolyte of the Skin': 'warlock-eb', 'Wild Mage': 'caster', Wizard: 'caster' };
+const NOT_CLASSES = new Set(['Epic', 'Legendary']);
+
+// The names of the game data, from the same files the Game data page reads. Without them the form keeps its one choice.
+export async function raceAndClassNames(fetchImpl = globalThis.fetch) {
+  const names = async (file) => {
+    const res = await fetchImpl(new URL('../data/' + file, import.meta.url));
+    if (!res.ok) throw new Error('data');
+    return (await res.json()).rows.map((r) => r.n).filter((n) => !NOT_CLASSES.has(n));
+  };
+  const [races, classes] = await Promise.all([names('ref-races.json'), names('ref-classes.json')]);
+  return { races, classes };
+}
+
+function wireScratch() {
+  const box = document.getElementById('scratch');
+  if (!box) return;
+  const form = box.querySelector('form');
+  const { race, class: cls, style } = form.elements;
+  let filled = false;
+  const fill = async () => {
+    if (filled || !box.open) return;
+    filled = true;
+    try {
+      const names = await raceAndClassNames();
+      for (const [select, list] of [[race, names.races], [cls, names.classes]]) {
+        const now = select.value;
+        select.replaceChildren(...list.map((n) => toDOM(h('option', { selected: n === now }, n))));
+      }
+    } catch (e) { filled = false; }
+  };
+  box.addEventListener('toggle', fill);
+  cls.addEventListener('change', () => { style.value = STYLE_OF[cls.value] || 'melee-thf'; });
+  if (location.hash === '#new') { box.open = true; box.querySelector('summary').focus(); }
+}
+
 // ---------------------------------------------------------------- the file
 
 function wireFile(ready) {
@@ -228,6 +270,7 @@ async function main() {
   let done;
   const ready = new Promise((ok) => { done = ok; });
   wireFile(ready);
+  wireScratch();
   const boot = await bootChrome();
   done();
   if (!boot.ok && boot.why === 'dictionary') { document.getElementById('open-status').textContent = 'The page could not load its text. Reload to try again.'; return; }

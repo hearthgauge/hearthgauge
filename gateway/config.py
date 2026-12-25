@@ -21,6 +21,8 @@ LIMIT_DEFAULTS = {
     "share_per_hour": 10, "pass_per_hour": 30, "queue_depth": 32, "connections": 64, "daily_cpu_s": 60000,
     "job_wall_s": 40, "worker_alarm_s": 30, "max_body_report": 4194304, "max_body_json": 65536, "results_rows": 200000,
     "wait_s": 8,
+    # short links (docs/api.md "Short links"): made per visitor and hour and day, and stored in all (at most 24 KB each)
+    "links_per_hour": 10, "links_per_day": 30, "links_rows": 20000,
     # player answers (docs/api.md, jobs of release batch 3): per visitor and hour, per hour on a degraded pass, per day for the whole service,
     # deletions per visitor and hour, body cap, row cap and size cap of answers.db
     "answers_per_hour": 30, "answers_per_hour_degraded": 6, "answers_per_day": 5000, "answers_reports_per_day": 1000, "answers_per_network_day": 200, "answers_delete_per_hour": 30,
@@ -31,7 +33,7 @@ LIMIT_DEFAULTS = {
     # the workbench, POST /v1/bench (docs/bench.md): states per visitor and hour and day, state jobs of one visitor at once, ranks, slot scans and downloads per visitor and hour (one budget),
     # ranks queued or running on the server before the next is refused, the CPU seconds one visitor's workbench jobs may use per hour and day (0 = no cap),
     # and the workbench's own daily CPU share (on top of daily_cpu_s)
-    "bench_per_hour": 600, "bench_per_day": 2000, "bench_inflight_per_ip": 1, "rank_per_hour": 90, "rank_waiting": 4, "bench_cpu_s_per_hour": 600, "bench_cpu_s_per_day": 3000, "bench_bodies_total": 4, "bench_waiting": 8, "daily_cpu_bench_s": 30000,
+    "bench_per_hour": 600, "bench_per_day": 2000, "bench_inflight_per_ip": 1, "rank_per_hour": 90, "character_per_hour": 3000, "download_per_hour": 60, "rank_waiting": 4, "bench_cpu_s_per_hour": 600, "bench_cpu_s_per_day": 3000, "bench_bodies_total": 4, "bench_waiting": 8, "daily_cpu_bench_s": 30000,
 }
 
 

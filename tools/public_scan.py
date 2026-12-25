@@ -57,7 +57,7 @@ _RAW_PATTERNS = [
     ("dangling-provenance", r"(?:^|[^A-Za-z0-9_])(?:res" "earch|know" "ledge)/", "reference to a folder the public repo does not have"),
     ("dangling-provenance", r"data/(?:for" "um|gdocs|wi" "ki|annotations|builds|validation)/", "reference to a withheld data folder"),
     ("dangling-provenance", r"(?<![A-Za-z0-9_./-])jo" "bs/", "reference to the private job output folder"),
-    ("dangling-provenance", r"(?<![A-Za-z0-9_./-])do" r"cs/(?!api\.md|api-errors\.json|bench\.md|companion\.md|maintainers/|runbook-legal\.md|account-profile\.example\.json|engine-loop/)", "reference to a private docs file (the allow-listed docs files are exempt)"),
+    ("dangling-provenance", r"(?<![A-Za-z0-9_./-])do" r"cs/(?!api\.md|api-errors\.json|bench\.md|companion\.md|editor\.md|tools-api\.md|builds-and-buffs\.md|maintainers/|runbook-legal\.md|account-profile\.example\.json|engine-loop/)", "reference to a private docs file (the allow-listed docs files are exempt)"),
     ("dangling-provenance", "claude/as" "-played", "reference to a private branch"),
     ("dangling-provenance", "NO" r"TES-[A-Za-z]", "reference to a private notes file"),
     ("secret", "sk-" "ant-", "API key prefix"),

@@ -3,6 +3,7 @@ import { t } from '../../i18n.js';
 import { h, slotLabel } from '../ui.js';
 import * as fmt from '../format.js';
 import { btn, minLevel } from './item.js';
+import { haveMark } from './mark.js';
 import { craftedNote, flagWords, setTitle } from './words.js';
 
 // Those of the build's level first (a band that holds it, else the endgame ones), then the others.
@@ -26,7 +27,7 @@ function lookView(look, id) {
     look.warning ? h('span', { class: 'down' }, look.warning) : null);
 }
 
-export function setsView(rows, level, own, open, missing, looks = {}) {
+export function setsView(rows, level, own, open, missing, looks = {}, has = null) {
   return [
     h('p', { class: 'hint' }, t('desk.sl.sets.note', { level })),
     craftedNote(rows),
@@ -40,8 +41,9 @@ export function setsView(rows, level, own, open, missing, looks = {}) {
         flagWords(r.flags).map((f) => h('p', { class: 'hint' }, f)),
         lookView(looks[r.id], r.id),
         h('p', { class: 'row-b' }, looks[r.id] && looks[r.id].status !== 'error' ? null : btn('set-look', 'sl:' + r.id, t('desk.sl.sets.look'), { 'data-id': r.id, 'aria-label': t('desk.sl.sets.look.name', { title: setTitle(r) }) }), btn('set-put', 'sp:' + r.id, t('desk.sl.sets.put'), { 'data-id': r.id, 'data-nav': '1' }),
+          btn('set-want', 'sw:' + r.id, t('desk.sl.want.set'), { 'data-id': r.id }),
           btn('set-open', 'so:' + r.id, t(open === r.id ? 'desk.sl.sets.hide' : 'desk.sl.sets.show'), { 'data-id': r.id, 'aria-expanded': open === r.id ? 'true' : 'false' })),
-        open === r.id ? h('ul', { class: 'st-items' }, r.slots.map((s) => h('li', null, h('b', null, slotLabel(s.slot)), h('div', null, h('span', null, s.item),
+        open === r.id ? h('ul', { class: 'st-items' }, r.slots.map((s) => h('li', null, h('b', null, slotLabel(s.slot)), h('div', null, h('span', null, s.item, ' ', haveMark(has, s.item)),
           h('small', null, [minLevel(s.ml, s.item), (s.aug || []).join(', '), s.source ? [s.source.d, [].concat(s.source.p || []).join(', ')].filter(Boolean).join(' · ') : '', s.swap ? t('desk.sl.sets.swap', { level: s.swap.level, item: s.swap.item }) : ''].filter(Boolean).join(' · ')))))) : null,
         open === r.id && r.filigrees ? h('p', { class: 'hint' }, t('desk.sl.sets.fil') + ' ' + [...r.filigrees, ...(r.artifact_filigrees || [])].map((f) => f.n).join(', ')) : null);
     })),

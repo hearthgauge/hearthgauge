@@ -11,6 +11,7 @@ The static front end. No build step for the browser: the folder is deployed as i
 | Workbench | `bench.html` | `src/desk/` |
 | Library | `kb.html` | `src/kb.js` (state, table, filters), `src/library_row.js`, `src/library_search.js` (search), `src/kb.css` |
 | One library build | `build.html` | `src/build_page.js`, `src/build.css` |
+| Tools | `tools.html` (`/tools?t=<key>`) | `src/tools/`, one lazy module per tool (`src/tools/README.md`) |
 | Method, legal, 404 | generated | `scripts/build_pages.py` from `policy/legal/*.md` and the validation data |
 
 The library files are static, written by `tools/kb_public.py` (private repository) into `web/kb/` (`index.json`, `styles.json`, `threads.json`, `documents.json`, `meta.json`, `builds/<id>.json`); the page never calls the API for them. Tests: `node --test tests/web/*.test.mjs` and `tests/web/test_*.py`.

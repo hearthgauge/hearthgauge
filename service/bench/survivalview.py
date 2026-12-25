@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import dataclasses
 
-from . import exportview, state, texts
+from . import buffs, conditions, exportview, state, texts
 
 DEFAULT_SKULL = 6
 _HEAL = (("self", "Your own healing"), ("regen", "Regeneration and fast healing"), ("lifesteal", "Life your weapons steal"),
@@ -23,22 +23,22 @@ def _num(x) -> float:
     return float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) else 0.0
 
 
-def _sheet(build, engine: str, skull: int, on: tuple) -> tuple:
+def _sheet(build, engine: str, skull: int, on: tuple, cond: dict) -> tuple:
     """``(sheet, scenario)`` of the "defence" block at ``skull``."""
     from ddoengine import scenario, score
-    sc = scenario.get("P_reaper", skull=skull)
+    sc = scenario.get("P_reaper", skull=skull, **conditions.sheet_overrides(cond))
     if on:
         sc["stances"] = set(sc["stances"]) | set(on)
     sheet, sc_t = score._tank_view(build, sc, score.compute_sheet(build, sc), engine, False)
     return sheet, sc_t
 
 
-def _margins(build, engine: str, role: str, on: tuple) -> tuple:
+def _margins(build, engine: str, role: str, on: tuple, cond: dict) -> tuple:
     """``(skull held (lo, mid, hi), {skull: (margin, lo, hi)})`` on the basis of the report's skull held."""
     from ddoengine import scenario, score, survival
-    sheet, sc = _sheet(build, engine, DEFAULT_SKULL, on)
+    sheet, sc = _sheet(build, engine, DEFAULT_SKULL, on, cond)
     scored = score.score_scenario(build, "P_reaper", sheet=sheet, engine=engine,
-                                  overrides={"stances": set(sc["stances"])})
+                                  overrides=dict(buffs.overrides(cond), stances=set(sc["stances"])))
     idx = scored["dps_idx"]["mid"] or 0.0
     p = survival.resolve_params({"role": role})
     inp = survival.read_inputs(sheet, p)
@@ -157,7 +157,8 @@ def _elements(sheet: dict, rep: dict, magical: float) -> list:
     return out
 
 
-def _points(build, engine: str, role: str, skull: int, on: tuple, sheet: dict, held: tuple | None, from_file: bool) -> dict:
+def _points(build, engine: str, role: str, skull: int, on: tuple, sheet: dict, held: tuple | None, from_file: bool,
+            cond: dict) -> dict:
     from ddoengine import score
     spent = sum(int(e.get("ap") or e.get("ranks") or 0) for e in build.reaper or [])
     subject = "Your file" if from_file else "This build"
@@ -166,7 +167,7 @@ def _points(build, engine: str, role: str, skull: int, on: tuple, sheet: dict, h
                 "note": f"{subject} holds no Reaper points, so none are counted. A character who has spent Reaper points is "
                         "tougher than these figures.", "note_code": "no_reaper_points"}
     bare = dataclasses.replace(build, reaper=[])
-    without, _ = _sheet(bare, engine, skull, on)
+    without, _ = _sheet(bare, engine, skull, on, cond)
     rows = []
     for key, label in _REAPER_STATS:
         a, b = _num(without["values"].get(key)), _num(sheet["values"].get(key))
@@ -177,7 +178,7 @@ def _points(build, engine: str, role: str, skull: int, on: tuple, sheet: dict, h
         if round(a[key]) != round(b[key]):
             rows.append({"label": label, "without": round(a[key]), "with": round(b[key])})
     if held is not None:
-        bare_held = _margins(bare, engine, role, on)[0]
+        bare_held = _margins(bare, engine, role, on, cond)[0]
         if bare_held[1] != held[1]:
             rows.append({"label": "Skull held", "without": bare_held[1], "with": held[1]})
     note = f"{subject} holds {spent} Reaper points, and they are counted."
@@ -198,13 +199,13 @@ def survival(raw, request: dict) -> dict:
         build, engine = run.build, run.engine
         role = score.ROLE_OF_ENGINE.get(engine, "melee")
         skull = w.cond["skull"] or DEFAULT_SKULL
-        sheet, sc = _sheet(build, engine, skull, run.on)
+        sheet, sc = _sheet(build, engine, skull, run.on, w.cond)
         unrated_kind = engine in ("tank", "healer") or role == "tank"
         emptied = _emptied(run)
         rated = not unrated_kind and not emptied
         held, margins, held_doc = None, {}, None
         if rated:
-            held, margins = _margins(build, engine, role, run.on)
+            held, margins = _margins(build, engine, role, run.on, w.cond)
             evidence = skull_evidence(role, "solo_current")
             held = _band(held, evidence)
             held_doc = {"solo": held[1], "lo": held[0], "hi": held[2], "evidence": evidence, "note": _held_note(role, evidence),
@@ -232,8 +233,8 @@ def survival(raw, request: dict) -> dict:
                 row.update(held=s <= held[1], state="held" if s <= held[0] else "depends" if s <= held[2] else "not held",
                            margin=round(mid, 3), margin_lo=round(lo, 3), margin_hi=round(hi, 3))
             skulls.append(row)
-        from_file = (request.get("build") or {}).get("kind", "file") == "file"
-        points = _points(build, engine, role, skull, run.on, sheet, held, from_file)
+        from_file = (request.get("build") or {}).get("kind", "file") == "file" and w.original is w.opened
+        points = _points(build, engine, role, skull, run.on, sheet, held, from_file, w.cond)
         magical = score.ehp_at(sheet, skull, role)["mag"]
 
     healing, healing_note = _healing(chosen, skull)

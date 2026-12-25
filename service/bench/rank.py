@@ -115,7 +115,7 @@ class _Ranking:
             raise _bad(f"unknown fighting style {texts.shown(engine)}", "use a value of build.engine.choices")
         self.engine = engine
         self.cond = conditions.normalise(request.get("conditions"))
-        self.file_build = source.load(raw, request.get("build"))
+        self.file_build = source.load_request(raw, request)[1]
         self.data = gearview.item_data(self.file_build)
         self.view = gearview.read(self.file_build, self.data, _worn_set(self.file_build, engine))
         self.original = gearview.value_of(self.view)
@@ -388,11 +388,19 @@ _KEPT_MAX = 2000
 
 
 def build_key(raw: bytes | None, request: dict) -> str:
-    """Which build a request names: the content of its file, or the library or example id."""
+    """Which build a request names: the content of its file, or the library or example id, and the character put on it."""
     spec = request.get("build") or {}
     if spec.get("kind", "file") == "file":
-        return hashlib.sha256(raw or b"").hexdigest()
-    return f"{spec.get('kind')}:{spec.get('id')}"
+        named = hashlib.sha256(raw or b"").hexdigest()
+    else:
+        named = f"{spec.get('kind')}:{spec.get('id')}"
+    pick = source.pick_of(spec)
+    if pick:
+        named += f":{json.dumps(pick, sort_keys=True)}"
+    if request.get("character") is None:
+        return named
+    text = json.dumps(request["character"], sort_keys=True, default=str)
+    return f"{named}:{hashlib.sha256(text.encode('utf-8')).hexdigest()}"
 
 
 def kept(key: tuple, make):

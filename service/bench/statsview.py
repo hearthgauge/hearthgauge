@@ -140,9 +140,10 @@ def _raise_stat(stat: dict, label: str, delta: float) -> None:
     stat["value"] = _num(stat["value"] + delta)
 
 
-def build(ex: Explainer, sheet: dict, elements: list, caster: bool, priced: dict, switched: list) -> dict:
+def build(ex: Explainer, sheet: dict, elements: list, caster: bool, priced: dict, switched: list, named: tuple = ()) -> dict:
     """``stats`` of the answer. ``elements``: the spell damage types this build uses or raises, shown one by one; ``priced`` and
-    ``switched``: the values the damage evaluation used and the toggles it switched on."""
+    ``switched``: the values the damage evaluation used and the toggles it switched on; ``named``: stats shown even when this build
+    would not list them (a bonus of the request names them)."""
     from ddoengine.stats.helpers import _item_in
     values, levels, breakdowns = sheet["values"], sheet["levels"], sheet["breakdowns"]
     out: dict = {}
@@ -167,8 +168,10 @@ def build(ex: Explainer, sheet: dict, elements: list, caster: bool, priced: dict
         out[key] = _stat(label, group, unit, value, levels.get(_LEVEL_KEY.get(key, vkey)), rows, steps, rest)
     _weapon(ex, sheet, out)
     _in_fight(out, values, priced, switched)
-    _spells(ex, sheet, elements, caster, out, _item_in)
-    _skills(ex, values, levels, out, _item_in)
+    elements = list(dict.fromkeys(list(elements) + [k.split(".", 1)[1] for k in named
+                                                     if k.startswith(("spell_power.", "spell_crit.", "spell_crit_damage."))]))
+    _spells(ex, sheet, elements, caster, out, _item_in, named)
+    _skills(ex, values, levels, out, _item_in, named)
     return out
 
 
@@ -187,7 +190,7 @@ def _weapon(ex: Explainer, sheet: dict, out: dict) -> None:
     out["crit_mult"] = _stat("Critical multiplier", "weapon", "x", w.get("crit_mult") or 0, ev, [], [], "From the weapon and its bonuses")
 
 
-def _spells(ex: Explainer, sheet: dict, elements: list, caster: bool, out: dict, item_in) -> None:
+def _spells(ex: Explainer, sheet: dict, elements: list, caster: bool, out: dict, item_in, named: tuple = ()) -> None:
     values, levels, bd = sheet["values"], sheet["levels"], sheet["breakdowns"]
     power, crit, damage = (values.get(k) or {} for k in ("spell_power", "spell_crit", "spell_crit_damage"))
     skills = values.get("skills") or {}
@@ -208,11 +211,11 @@ def _spells(ex: Explainer, sheet: dict, elements: list, caster: bool, out: dict,
                  "spell_crit_damage")):
             rows = _rows(ex, _pool_rows(ex, (types, item_in(*names)), (universal_type, None)))
             out[f"{key}.{el}"] = _stat(f"{el} {label}", "spell", "%", table.get(el) or 0, levels.get(level), rows, [])
-    if caster:
+    if caster or any(k.startswith("spell_dc.") for k in named):
         dc = values.get("spell_dc") or {}
         global_rows = _rows(ex, bd.get("spell_dc.Global") or [])
         for school, value in dc.items():
-            if school in ("Fear", "Rune Arm") or not value:
+            if school in ("Fear", "Rune Arm") or not (value and caster) and f"spell_dc.{school}" not in named:
                 continue
             rows = _rows(ex, bd.get(f"spell_dc.{school}") or []) + global_rows
             out[f"spell_dc.{school}"] = _stat(f"{school} DC bonus", "spell", "", value, levels.get("spell_dc"), rows, [])
@@ -221,13 +224,13 @@ def _spells(ex: Explainer, sheet: dict, elements: list, caster: bool, out: dict,
                                                "Class levels and bonuses")
 
 
-def _skills(ex: Explainer, values: dict, levels: dict, out: dict, item_in) -> None:
+def _skills(ex: Explainer, values: dict, levels: dict, out: dict, item_in, named: tuple = ()) -> None:
     from ddoengine.stats.consts import SKILL_ABILITY
     skills, engine = values.get("skills") or {}, ex.e
     for skill in SKILLS:
         total = skills.get(skill)
         ranks = engine.ranks.get(skill) or 0
-        if total is None or not (ranks or skill in ("Intimidate", "Spellcraft") and total):
+        if total is None or not (ranks or skill in ("Intimidate", "Spellcraft") and total or f"skill.{skill}" in named):
             continue
         ability = SKILL_ABILITY.get(skill)
         names = (skill, ability) if ability else (skill,)

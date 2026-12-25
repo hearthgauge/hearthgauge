@@ -12,9 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-# The page reads these four: the footer non-affiliation line, the notice shown with the upload, the notice shown
-# before a share, the public-issue warning shown with the wrong-number link. Other strings of the file (credit and takedown lines, disclaimers) are not used by the page.
-POLICY_KEYS = ("footer_line", "upload_notice", "share_notice", "wrong_number_warning")
+# The page reads these three: the notice shown with the upload, the notice shown
+# before a share, the public-issue warning shown with the wrong-number link. Other strings of the file (credit and takedown lines, disclaimers) are not read by the page; the footer line is written into it by build_pages.py.
+POLICY_KEYS = ("upload_notice", "share_notice", "wrong_number_warning")
 
 
 #: What web/src reads of the registry (src/claims.js: state, band_badge, band_display.max_width, claims['C-SURV'].allowed). The method page is written at build time

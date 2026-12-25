@@ -73,70 +73,100 @@
         <LevelTrainedAt>0</LevelTrainedAt>
       </TrainedFeat>
       <TrainedFeat>
-      <FeatName>Past Life: Sorcerer</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Sorcerer</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Sorcerer</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Wizard</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Wizard</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Wizard</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Half-Elf</FeatName>
-      <Type>RacialPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Half-Elf</FeatName>
-      <Type>RacialPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Half-Elf</FeatName>
-      <Type>RacialPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Arcane Sphere: Energy Criticals</FeatName>
-      <Type>EpicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Arcane Sphere: Energy Criticals</FeatName>
-      <Type>EpicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Arcane Sphere: Energy Criticals</FeatName>
-      <Type>EpicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-  </SpecialFeats>
-    <Life>
+        <FeatName>Past Life: Sorcerer</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Sorcerer</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Sorcerer</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Wizard</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Wizard</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Wizard</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Half-Elf</FeatName>
+        <Type>RacialPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Half-Elf</FeatName>
+        <Type>RacialPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Half-Elf</FeatName>
+        <Type>RacialPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Arcane Sphere: Energy Criticals</FeatName>
+        <Type>EpicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Arcane Sphere: Energy Criticals</FeatName>
+        <Type>EpicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Arcane Sphere: Energy Criticals</FeatName>
+        <Type>EpicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+    </SpecialFeats>
+    <SkillTomes>
+      <Balance>0</Balance>
+      <Bluff>0</Bluff>
+      <Concentration>0</Concentration>
+      <Diplomacy>0</Diplomacy>
+      <DisableDevice>0</DisableDevice>
+      <Haggle>0</Haggle>
+      <Heal>0</Heal>
+      <Hide>0</Hide>
+      <Intimidate>0</Intimidate>
+      <Jump>0</Jump>
+      <Listen>0</Listen>
+      <MoveSilently>0</MoveSilently>
+      <OpenLock>0</OpenLock>
+      <Perform>0</Perform>
+      <Repair>0</Repair>
+      <Search>0</Search>
+      <SpellCraft>0</SpellCraft>
+      <Spot>0</Spot>
+      <Swim>0</Swim>
+      <Tumble>0</Tumble>
+      <UMD>0</UMD>
+    </SkillTomes>
+    <Life version="1">
       <Name>Sample Sorcerer</Name>
       <Race>Half-Elf</Race>
       <Alignment>Neutral Good</Alignment>
+      <SpecialFeats>
+        <TrainedFeat>
+          <FeatName>Harper Agent Tree</FeatName>
+          <Type>UniversalTree</Type>
+          <LevelTrainedAt>0</LevelTrainedAt>
+        </TrainedFeat>
+      </SpecialFeats>
       <Build version="1">
         <Level>30</Level>
         <Class1>Sorcerer</Class1>
@@ -576,7 +606,7 @@
           <TrainedEnhancement>
             <EnhancementName>U51MagusSelfOrSummons</EnhancementName>
             <Selection>Great Summoner</Selection>
-            <Ranks>3</Ranks>
+            <Ranks>1</Ranks>
           </TrainedEnhancement>
           <TrainedEnhancement>
             <EnhancementName>U51MagusOfTheEclipseCore2</EnhancementName>
@@ -634,19 +664,60 @@
             <EnhancementName>U51MagusNullmagicStrike</EnhancementName>
             <Ranks>1</Ranks>
           </TrainedEnhancement>
+          <TrainedEnhancement>
+            <EnhancementName>U51MagusLunarPower</EnhancementName>
+            <Ranks>1</Ranks>
+          </TrainedEnhancement>
         </DestinySpendInTree>
         <ActiveStances>
           <Stances>Empower Spell</Stances>
           <Stances>Maximize Spell</Stances>
         </ActiveStances>
+        <Destiny_SelectedTrees>
+          <TreeName>Magus of the Eclipse</TreeName>
+          <TreeName>No selection</TreeName>
+          <TreeName>No selection</TreeName>
+          <TreeName>No selection</TreeName>
+          <Tier5Tree>Magus of the Eclipse</Tier5Tree>
+        </Destiny_SelectedTrees>
+        <Enhancement_SelectedTrees>
+          <TreeName>Half-Elf</TreeName>
+          <TreeName>Fire Savant</TreeName>
+          <TreeName>Harper Agent</TreeName>
+          <TreeName>No selection</TreeName>
+          <TreeName>No selection</TreeName>
+          <TreeName>No selection</TreeName>
+          <TreeName>No selection</TreeName>
+        </Enhancement_SelectedTrees>
+        <Reaper_SelectedTrees>
+          <TreeName>Dire Thaumaturge</TreeName>
+          <TreeName>Dread Adversary</TreeName>
+          <TreeName>Grim Barricade</TreeName>
+        </Reaper_SelectedTrees>
+        <ActiveAttackChain />
+        <ActiveGear>Standard</ActiveGear>
         <EquippedGear>
           <Name>Standard</Name>
           <Helmet>
+            <NoAutoUpdate />
             <Name>Perfected Darkstorm Helm</Name>
+            <Icon>Helmet_11c</Icon>
+            <Description>Helms such as this, forged from some dark and glittering metal, are worn by
+drow spellcasters both arcane and divine to heighten the power of their spells.
+This helm can channel enough energy to start a brief thunderstorm.</Description>
+            <DropLocation>Lahar, Turn in Nebula Fragment</DropLocation>
             <MinLevel>30</MinLevel>
             <EquipmentSlot>
-              <Helmet/>
+              <Helmet />
             </EquipmentSlot>
+            <Material>Gold</Material>
+            <Effect>
+              <Type>ItemClickie</Type>
+              <Bonus>Equipment</Bonus>
+              <Item>Call Lightning Storm</Item>
+              <AType>SLA</AType>
+              <Amount size="3">30 3 3</Amount>
+            </Effect>
             <Buff>
               <Type>AlchemicalAirAttunement</Type>
             </Buff>
@@ -667,11 +738,13 @@
               <Type>Magnetism</Type>
               <Value1>157</Value1>
               <BonusType>Equipment</BonusType>
+              <Description1>Electric</Description1>
             </Buff>
             <Buff>
               <Type>Nullification</Type>
               <Value1>157</Value1>
               <BonusType>Equipment</BonusType>
+              <Description1>Negative</Description1>
             </Buff>
             <ItemAugment>
               <Type>Yellow</Type>
@@ -688,13 +761,21 @@
               <SelectedAugment>Diamond of Exceptional Charisma</SelectedAugment>
               <SelectedLevelIndex>0</SelectedLevelIndex>
             </ItemAugment>
+            <MinorArtifact />
           </Helmet>
           <Necklace>
+            <NoAutoUpdate />
             <Name>Epic Locus of Vol</Name>
+            <Icon>Necklace_3d</Icon>
+            <Description>This amulet looks nearly identical to the symbol of Vol, with a vial of real
+blood flowing in the center. Rumors persist that these ancient amulets allowed
+Vol to influence her followers directly.</Description>
+            <DropLocation>Desecrated Temple of Vol (epic), end chest</DropLocation>
             <MinLevel>27</MinLevel>
             <EquipmentSlot>
-              <Necklace/>
+              <Necklace />
             </EquipmentSlot>
+            <Material>Leather</Material>
             <Buff>
               <Type>TaintOfEvil</Type>
             </Buff>
@@ -716,20 +797,49 @@
               <Type>SkillBonus</Type>
               <Value1>20</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Intimidate</Description1>
+              <Item>Intimidate</Item>
             </Buff>
             <ItemAugment>
               <Type>Upgradeable - Primary Augment</Type>
+              <Augment>
+                <Name>Blue Augment Slot</Name>
+                <Description>Add a Blue augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Blue</GrantAugment>
+              </Augment>
+              <Augment>
+                <Name>Yellow Augment Slot</Name>
+                <Description>Add a Yellow augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Yellow</GrantAugment>
+              </Augment>
             </ItemAugment>
             <ItemAugment>
               <Type>Upgradeable - Secondary Augment</Type>
+              <Augment>
+                <Name>Green Augment Slot</Name>
+                <Description>Add a Green augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Green</GrantAugment>
+              </Augment>
             </ItemAugment>
           </Necklace>
           <Trinket>
+            <NoAutoUpdate />
             <Name>Epic Blasting Chime</Name>
+            <Icon>Trinket_26</Icon>
+            <Description>A small set of chimes that greatly amplifies any sonic energy channeled through
+it.</Description>
+            <DropLocation>Vaults of the Artificers, Turn in various ingredients</DropLocation>
             <MinLevel>20</MinLevel>
             <EquipmentSlot>
-              <Trinket/>
+              <Trinket />
             </EquipmentSlot>
+            <Material>Gem (material)</Material>
             <Buff>
               <Type>Weaken Construct Defense</Type>
             </Buff>
@@ -745,32 +855,88 @@
               <Type>Resonance</Type>
               <Value1>110</Value1>
               <BonusType>Equipment</BonusType>
+              <Description1>Sonic</Description1>
+              <Item>Sonic</Item>
             </Buff>
             <Buff>
               <Type>SchoolFocusNumber</Type>
               <Value1>2</Value1>
               <BonusType>Equipment</BonusType>
+              <Description1>Evocation</Description1>
+              <Item>Evocation</Item>
             </Buff>
             <Buff>
               <Type>Anthem</Type>
+              <Description1>All</Description1>
+              <Item>All</Item>
             </Buff>
             <ItemAugment>
               <Type>Tier 2</Type>
+              <Augment>
+                <Name>Upgrades Sonic Lore to 17% and Resonance to 116 and a Colorless augment slot</Name>
+                <Description>Sonic Lore +17: Passive: Your Sonic spells gain a 17% Equipment bonus to their
+chance to critical hit.
+Resonance +116: Passive: +116 Equipment bonus to Sonic Spell Power.</Description>
+                <MinLevel>20</MinLevel>
+                <Icon>Upgrade</Icon>
+                <GrantAugment>Colorless</GrantAugment>
+                <Effect>
+                  <Type>SpellLore</Type>
+                  <Bonus>Equipment</Bonus>
+                  <Item>Sonic</Item>
+                  <AType>Simple</AType>
+                  <Amount size="1">17</Amount>
+                </Effect>
+                <Effect>
+                  <Type>SpellPower</Type>
+                  <Bonus>Equipment</Bonus>
+                  <Item>Sonic</Item>
+                  <AType>Simple</AType>
+                  <Amount size="1">116</Amount>
+                </Effect>
+              </Augment>
             </ItemAugment>
             <ItemAugment>
               <Type>Tier 3</Type>
+              <Augment>
+                <Name>Upgrades Sonic Lore to 18% and Resonance to 122 and a Green augment slot</Name>
+                <Description>Adds a Purple augment slot to this item</Description>
+                <MinLevel>20</MinLevel>
+                <Icon>Upgrade</Icon>
+                <GrantAugment>Green</GrantAugment>
+                <Effect>
+                  <Type>SpellLore</Type>
+                  <Bonus>Equipment</Bonus>
+                  <Item>Sonic</Item>
+                  <AType>Simple</AType>
+                  <Amount size="1">18</Amount>
+                </Effect>
+                <Effect>
+                  <Type>SpellPower</Type>
+                  <Bonus>Equipment</Bonus>
+                  <Item>Sonic</Item>
+                  <AType>Simple</AType>
+                  <Amount size="1">122</Amount>
+                </Effect>
+              </Augment>
             </ItemAugment>
           </Trinket>
           <Cloak>
             <Name>Legendary Hermia's Owlfeather Cloak</Name>
+            <Icon>Cloak_21a</Icon>
+            <Description>This cloak of beautiful owlfeather is soft and light against your skin.</Description>
+            <DropLocation>Through the Tulgey Wood, end chest</DropLocation>
             <MinLevel>29</MinLevel>
             <EquipmentSlot>
-              <Cloak/>
+              <Cloak />
             </EquipmentSlot>
+            <Material>Cloth</Material>
             <Buff>
               <Type>SchoolFocusNumber</Type>
               <Value1>7</Value1>
               <BonusType>Equipment</BonusType>
+              <Description1>Illusion</Description1>
+              <Item>Illusion</Item>
             </Buff>
             <Buff>
               <Type>SpellResistance</Type>
@@ -786,6 +952,8 @@
               <Type>SkillBonus</Type>
               <Value1>20</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Jump</Description1>
+              <Item>Jump</Item>
             </Buff>
             <Buff>
               <Type>FeatherFalling</Type>
@@ -803,11 +971,17 @@
             </ItemAugment>
           </Cloak>
           <Belt>
+            <NoAutoUpdate />
             <Name>Epic Belt of Thoughtful Rememberance</Name>
+            <Icon>Belt_3</Icon>
+            <Description>This belt is said to protect the wielder from dark energies, and conjure images
+of a soothing nature.</Description>
+            <DropLocation>Flesh Maker's Laboratory (epic), end chest</DropLocation>
             <MinLevel>27</MinLevel>
             <EquipmentSlot>
-              <Belt/>
+              <Belt />
             </EquipmentSlot>
+            <Material>Leather</Material>
             <Buff>
               <Type>Deathblock VII</Type>
             </Buff>
@@ -815,11 +989,15 @@
               <Type>AbilityBonus</Type>
               <Value1>11</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Constitution</Description1>
+              <Item>Constitution</Item>
             </Buff>
             <Buff>
               <Type>SkillBonus</Type>
               <Value1>20</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Concentration</Description1>
+              <Item>Concentration</Item>
             </Buff>
             <Buff>
               <Type>Resistance</Type>
@@ -836,17 +1014,44 @@
             </Buff>
             <ItemAugment>
               <Type>Upgradeable - Primary Augment</Type>
+              <Augment>
+                <Name>Blue Augment Slot</Name>
+                <Description>Add a Blue augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Blue</GrantAugment>
+              </Augment>
+              <Augment>
+                <Name>Yellow Augment Slot</Name>
+                <Description>Add a Yellow augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Yellow</GrantAugment>
+              </Augment>
             </ItemAugment>
             <ItemAugment>
               <Type>Upgradeable - Secondary Augment</Type>
+              <Augment>
+                <Name>Green Augment Slot</Name>
+                <Description>Add a Green augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Green</GrantAugment>
+              </Augment>
             </ItemAugment>
           </Belt>
           <Goggles>
+            <NoAutoUpdate />
             <Name>Legendary Amethyst Loupe</Name>
+            <Icon>Goggles_2c</Icon>
+            <Description>This single, jeweled Jewelers Loupe is able to magnify up to 100 times more
+than your bare eye.</Description>
+            <DropLocation>The Haunting of Saltmarsh, end chest, or Legendary version of Epic Amethyst Loupe</DropLocation>
             <MinLevel>30</MinLevel>
             <EquipmentSlot>
-              <Goggles/>
+              <Goggles />
             </EquipmentSlot>
+            <Material>Steel</Material>
             <Buff>
               <Type>Eversight</Type>
             </Buff>
@@ -859,17 +1064,22 @@
               <Type>SkillBonus</Type>
               <Value1>20</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Search</Description1>
+              <Item>Search</Item>
             </Buff>
             <Buff>
               <Type>SkillBonus</Type>
               <Value1>20</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Spot</Description1>
+              <Item>Spot</Item>
             </Buff>
             <Buff>
               <Type>ReflexSave</Type>
               <Value1>12</Value1>
               <BonusType>Resistance</BonusType>
             </Buff>
+            <SetBonus>Legendary Saltmarsh Explorer</SetBonus>
             <ItemAugment>
               <Type>Green</Type>
               <SelectedAugment>Diamond of Exceptional Charisma</SelectedAugment>
@@ -882,15 +1092,24 @@
             </ItemAugment>
           </Goggles>
           <Gloves>
+            <NoAutoUpdate />
             <Name>Sanctified Gages</Name>
+            <Icon>Gloves_10a</Icon>
+            <Description>Maldetto's former gloves have holes in the center of the palms that radiate
+with Divine energy, a remnant of the sacrifice made to purge them of dark magic.
+The blade may be gone, but its conviction endures.</Description>
+            <DropLocation>The Mark of Death, Warded chest</DropLocation>
             <MinLevel>26</MinLevel>
             <EquipmentSlot>
-              <Gloves/>
+              <Gloves />
             </EquipmentSlot>
+            <Material>Leather</Material>
             <Buff>
               <Type>SkillBonus</Type>
               <Value1>5</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Use Magic Device</Description1>
+              <Item>Use Magic Device</Item>
             </Buff>
             <Buff>
               <Type>Scorching Sun</Type>
@@ -910,17 +1129,45 @@
             </Buff>
             <ItemAugment>
               <Type>Upgradeable - Primary Augment</Type>
+              <Augment>
+                <Name>Blue Augment Slot</Name>
+                <Description>Add a Blue augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Blue</GrantAugment>
+              </Augment>
+              <Augment>
+                <Name>Yellow Augment Slot</Name>
+                <Description>Add a Yellow augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Yellow</GrantAugment>
+              </Augment>
             </ItemAugment>
             <ItemAugment>
               <Type>Upgradeable - Secondary Augment</Type>
+              <Augment>
+                <Name>Green Augment Slot</Name>
+                <Description>Add a Green augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Green</GrantAugment>
+              </Augment>
             </ItemAugment>
           </Gloves>
           <Boots>
+            <NoAutoUpdate />
             <Name>Epic Boots of the Innocent</Name>
+            <Icon>Boots_1</Icon>
+            <Description>These boots belonged to an ancient nobleman's son. Kidnapped from Stormreach,
+he was sacrificed to Vol in this shrine. His ghost haunts the remains of the
+shrine.</Description>
+            <DropLocation>Desecrated Temple of Vol (epic), end chest</DropLocation>
             <MinLevel>27</MinLevel>
             <EquipmentSlot>
-              <Boots/>
+              <Boots />
             </EquipmentSlot>
+            <Material>Gold</Material>
             <Buff>
               <Type>Resistance</Type>
               <Value1>11</Value1>
@@ -929,7 +1176,9 @@
             <Buff>
               <Type>SpeedRomanNumeral</Type>
               <Value1>30</Value1>
+              <Value2>15</Value2>
               <BonusType>Enhancement</BonusType>
+              <Item>XV</Item>
             </Buff>
             <Buff>
               <Type>Vertigo</Type>
@@ -951,17 +1200,44 @@
             </Buff>
             <ItemAugment>
               <Type>Upgradeable - Primary Augment</Type>
+              <Augment>
+                <Name>Blue Augment Slot</Name>
+                <Description>Add a Blue augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Blue</GrantAugment>
+              </Augment>
+              <Augment>
+                <Name>Yellow Augment Slot</Name>
+                <Description>Add a Yellow augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Yellow</GrantAugment>
+              </Augment>
             </ItemAugment>
             <ItemAugment>
               <Type>Upgradeable - Secondary Augment</Type>
+              <Augment>
+                <Name>Green Augment Slot</Name>
+                <Description>Add a Green augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Green</GrantAugment>
+              </Augment>
             </ItemAugment>
           </Boots>
           <Bracers>
+            <NoAutoUpdate />
             <Name>Legendary Bracers of the Demon's Consort</Name>
+            <Icon>Bracers_23a</Icon>
+            <Description>These jagged, spiked leather bracers are covered in barbs and wicked-looking
+blades that protrude from the wrists and forearms.</Description>
+            <DropLocation>Legendary version of Epic Bracers of the Demon's Consort</DropLocation>
             <MinLevel>30</MinLevel>
             <EquipmentSlot>
-              <Bracers/>
+              <Bracers />
             </EquipmentSlot>
+            <Material>Leather</Material>
             <Buff>
               <Type>Legendary Demonic Curse</Type>
             </Buff>
@@ -983,7 +1259,10 @@
               <Type>AbilityBonus</Type>
               <Value1>14</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Strength</Description1>
+              <Item>Strength</Item>
             </Buff>
+            <SetBonus>The Legendary Desert's Starless Nights</SetBonus>
             <ItemAugment>
               <Type>Blue</Type>
               <SelectedAugment>Diamond of Exceptional Charisma</SelectedAugment>
@@ -997,10 +1276,33 @@
           </Bracers>
           <Armor>
             <Name>Robe of the Celestial Sage</Name>
+            <Icon>Cloth_1f</Icon>
+            <Description>This robe, once belonging to the Archons, was scattered through time and space
+by Arraetrikos.</Description>
+            <DropLocation>Legendary Hound of Xoriat, Raid chest, Legendary Tempest's Spine, Raid chest</DropLocation>
             <MinLevel>27</MinLevel>
             <EquipmentSlot>
-              <Armor/>
+              <Armor />
             </EquipmentSlot>
+            <Requirements>
+              <RequiresNoneOf>
+                <Requirement>
+                  <Type>Race</Type>
+                  <Item>Bladeforged</Item>
+                  <Value>1</Value>
+                </Requirement>
+                <Requirement>
+                  <Type>Race</Type>
+                  <Item>Warforged</Item>
+                  <Value>1</Value>
+                </Requirement>
+              </RequiresNoneOf>
+            </Requirements>
+            <Armor>Cloth</Armor>
+            <MaximumDexterityBonus>0</MaximumDexterityBonus>
+            <ArmorCheckPenalty>0</ArmorCheckPenalty>
+            <ArcaneSpellFailure>0</ArcaneSpellFailure>
+            <Material>Cloth</Material>
             <Buff>
               <Type>ArmorEnchantment</Type>
               <Value1>14</Value1>
@@ -1056,10 +1358,27 @@
           </Armor>
           <MainHand>
             <Name>Legendary Magnetic Resonating Quarterstaff</Name>
+            <Icon>Quarterstaff_1d</Icon>
+            <Description>This quarterstaff is fused from two separate sceptres.</Description>
+            <DropLocation>Cauldron of Sora Katra, Legendary Fusible Sceptre of Magnetism + Legendary Malleable Sceptre of Resonation</DropLocation>
             <MinLevel>29</MinLevel>
             <EquipmentSlot>
-              <Weapon1/>
+              <Weapon1 />
             </EquipmentSlot>
+            <Weapon>Quarterstaff</Weapon>
+            <AttackModifier>Strength</AttackModifier>
+            <DamageModifier>Strength</DamageModifier>
+            <DRBypass>Bludgeon</DRBypass>
+            <DRBypass>Magic</DRBypass>
+            <WeaponDamage>4.8</WeaponDamage>
+            <BaseDice>
+              <Number>1</Number>
+              <Sides>6</Sides>
+              <Bonus>4</Bonus>
+            </BaseDice>
+            <CriticalMultiplier>2</CriticalMultiplier>
+            <CriticalThreatRange>1</CriticalThreatRange>
+            <Material>Wood</Material>
             <Buff>
               <Type>SpellcastingImplement</Type>
               <Value1>29</Value1>
@@ -1104,6 +1423,8 @@
               <Type>SchoolFocusNumber</Type>
               <Value1>7</Value1>
               <BonusType>Equipment</BonusType>
+              <Description1>Evocation</Description1>
+              <Item>Evocation</Item>
             </Buff>
             <Buff>
               <Type>MagicalSheltering</Type>
@@ -1125,13 +1446,20 @@
               <SelectedAugment>Diamond of Exceptional Charisma</SelectedAugment>
               <SelectedLevelIndex>0</SelectedLevelIndex>
             </ItemAugment>
+            <IsAcceptsSentience />
           </MainHand>
           <Ring1>
+            <NoAutoUpdate />
             <Name>Legendary Perfect Pinnacle</Name>
+            <Icon>Ring_5</Icon>
+            <Description>Dance, like the wind, like the flames, like the sun. Dance with your bare feet
+touching the earth and water.</Description>
+            <DropLocation>An Invitation to Dinner, end chest, Challenge Strahd Again optional chest</DropLocation>
             <MinLevel>29</MinLevel>
             <EquipmentSlot>
-              <Ring/>
+              <Ring />
             </EquipmentSlot>
+            <Material>Steel</Material>
             <Buff>
               <Type>GreaterReinforcedFists</Type>
             </Buff>
@@ -1160,6 +1488,7 @@
             <Buff>
               <Type>Beyond the Soul of Tide</Type>
             </Buff>
+            <SetBonus>Adherent of the Mists Set (Legendary)</SetBonus>
             <ItemAugment>
               <Type>Yellow</Type>
               <SelectedAugment>Diamond of Exceptional Charisma</SelectedAugment>
@@ -1168,10 +1497,14 @@
           </Ring1>
           <Ring2>
             <Name>Clouded Dreams</Name>
+            <Icon>Ring_18</Icon>
+            <Description>It's so hard to get a good night's sleep these days...</Description>
+            <DropLocation>Killing Time, warded chest</DropLocation>
             <MinLevel>28</MinLevel>
             <EquipmentSlot>
-              <Ring/>
+              <Ring />
             </EquipmentSlot>
+            <Material>Steel</Material>
             <Buff>
               <Type>UniversalSpellLore</Type>
               <Value1>5</Value1>
@@ -1209,34 +1542,34 @@
               <SelectedLevelIndex>0</SelectedLevelIndex>
             </ItemAugment>
           </Ring2>
+          <NumFiligrees>6</NumFiligrees>
           <Filigree>
             <Name>Elemental Avatar: +9 Fire Spell Power</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
           <Filigree>
             <Name>Otto's Irrevocable Power: +6 Universal Spell Power</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
           <Filigree>
             <Name>Angelic Wings: +6 Universal Spell Power</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
           <Filigree>
             <Name>Lunar Magic: +9 Force Spell Power</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
           <Filigree>
             <Name>Elemental Avatar: +1 Constitution</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
           <Filigree>
             <Name>Otto's Irrevocable Power: +1 Constitution</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
         </EquippedGear>
-        <ActiveGear>Standard</ActiveGear>
-        <FavorFeats/>
-        <Notes/>
+        <FavorFeats />
+        <Notes />
         <Level4>Charisma</Level4>
         <Level8>Charisma</Level8>
         <Level12>Charisma</Level12>
@@ -1244,6 +1577,9 @@
         <Level20>Charisma</Level20>
         <Level24>Constitution</Level24>
         <Level28>Constitution</Level28>
+        <Level32>Constitution</Level32>
+        <Level36>Constitution</Level36>
+        <Level40>Constitution</Level40>
       </Build>
     </Life>
     <GuildLevel>0</GuildLevel>

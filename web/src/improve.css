@@ -1,5 +1,5 @@
 /* Improve (/improve): one question on a sheet, the others beside it. Colours and type come from styles.css tokens. */
-.imp h1{font-size:28px;font-stretch:108%;margin:8px 0 8px;max-width:32ch}
+.imp h1{font-size:var(--h1);font-stretch:108%;margin:8px 0 8px;max-width:32ch}
 .imp .lead{max-width:58ch;margin-bottom:26px}
 .imp-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:40px;align-items:start}
 .ask{padding:26px clamp(18px,3vw,34px) 22px}
@@ -15,7 +15,7 @@
 .field{margin:0 0 16px}
 .field label,.choices legend,.ctx-t{display:block;margin:0 0 6px;padding:0;font-weight:600;font-size:1rem}
 .field-row{display:flex;align-items:center;gap:12px}
-.field input,.field textarea{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:2px;background:var(--face)}
+.field input,.field textarea{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--mut);border-radius:2px;background:var(--face)}
 .field textarea{resize:vertical}
 .field input.big{width:9rem;min-height:58px;font:600 1.6rem/1 var(--sans)}
 .unit{color:var(--muted)}
@@ -45,7 +45,7 @@
 #ask-filter .pick{background:var(--card)}
 .side-t{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 6px}
 .side-t h2{font-size:18px}
-.pick{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:2px;font:600 13px/1.2 var(--sans)}
+.pick{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--mut);border-radius:2px;font:600 13px/1.2 var(--sans)}
 .pick:hover{background:var(--card)}
 .pick>span{padding-left:12px;color:var(--muted)}
 .pick select{min-height:42px;padding:0 8px;border:0;background:transparent;color:var(--fg);font:inherit;cursor:pointer}
@@ -76,4 +76,3 @@
 .steps ol{list-style:decimal}
 .imp .btn-primary{background:var(--ink);color:var(--panel)}
 .choice span,.choice input:checked+span{border-color:var(--mut)}
-@media (max-width:30rem){.imp h1{font-size:24px}}

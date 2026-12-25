@@ -5,6 +5,7 @@ import { socketsOf, itemThing, owns } from './gear.js';
 import { namesOf } from './model.js';
 import { forward, gains, search } from './search.js';
 import { btn, minLevel } from './item.js';
+import { haveMark, wantBtn } from './mark.js';
 
 const field = (label, control, cls = '') => h('label', { class: 'fl ' + cls }, h('span', null, label), control);
 const select = (key, value, options, label) => field(label, h('select', { 'data-s': 'f', 'data-f': key, 'data-k': 'f:' + key },
@@ -31,14 +32,52 @@ export function filtersView(f, meta, rows, slot, types, { words = true } = {}) {
     words ? select('pack', f.pack, [['', t('desk.sl.any')], ...packs.map((p) => [p, p])], t('desk.sl.pack')) : null);
 }
 
-export function ownedView(own, packs, open) {
+// What, taken off alone, would bring items back: [{key, label, n}]; all: the one way out when none does by itself.
+export function blockers(rows, f, labels, own) {
+  const tries = [
+    own.mine && own.has && ['mine', t('desk.sl.own.mine'), f, { ...own, mine: false }],
+    own.list.trim() && ['list', t('desk.sl.drop.list'), f, { ...own, list: '' }],
+    own.raid && ['raid-own', t('desk.sl.own.raid'), f, { ...own, raid: false }],
+    own.rare && ['rare', t('desk.sl.own.rare'), f, { ...own, rare: false }],
+    own.packs.length && ['packs', t('desk.sl.own.packs'), f, { ...own, packs: [] }],
+    f.q && ['q', t('desk.sl.chip.q', { v: f.q }), { ...f, q: '' }, own],
+    f.stat && ['stat', t('desk.sl.chip.stat', { v: labels[f.stat] || f.stat }), { ...f, stat: '' }, own],
+    f.set && ['set', t('desk.sl.set.of', { name: f.set }), { ...f, set: '' }, own],
+    f.pack && ['pack', t('desk.sl.chip.pack', { v: f.pack }), { ...f, pack: '' }, own],
+    f.raid && ['raid', t(f.raid === 'raid' ? 'desk.sl.raid.only' : 'desk.sl.raid.no'), { ...f, raid: '' }, own],
+    (f.min > 0 || f.max < 40) && ['levels', t('desk.sl.drop.levels', { lo: f.min, hi: f.max }), { ...f, min: 0, max: 40 }, own],
+  ].filter(Boolean);
+  return tries.map(([key, label, ff, oo]) => ({ key, label, n: search(rows, ff, labels, oo).length })).filter((x) => x.n);
+}
+export function noneView(list) {
+  return [h('p', { class: 'hint' }, t('desk.sl.none')),
+    list.length ? h('p', { class: 'row-b' }, list.map((x) => btn('drop-filter', 'drop:' + x.key, t(x.n === 1 ? 'desk.sl.drop.one' : 'desk.sl.drop', { what: x.label, n: x.n }), { 'data-f': x.key })))
+      : h('p', { class: 'row-b' }, btn('drop-filter', 'drop:all', t('desk.sl.drop.all'), { 'data-f': 'all' }))];
+}
+
+// The filters with one taken off (all of them: 'all'): {own, f}.
+export function without(own, f, k) {
+  const all = k === 'all';
+  let o = own;
+  const g = { ...f };
+  const off = { mine: { mine: false }, list: { list: '' }, 'raid-own': { raid: false }, rare: { rare: false }, packs: { packs: [] } };
+  for (const [name, patch] of Object.entries(off)) if (all || k === name) o = { ...o, ...patch };
+  for (const name of ['q', 'stat', 'set', 'pack', 'raid']) if (all || k === name) g[name] = '';
+  if (all || k === 'levels') Object.assign(g, { min: 0, max: 40 });
+  return { own: o, f: g };
+}
+
+export function ownedView(own, packs, open, count = 0) {
   const box = (key, text) => h('label', { class: 'tog' }, h('input', { type: 'checkbox', 'data-s': 'own', 'data-o': key, 'data-k': 'own:' + key, checked: own[key] }), h('span', null, text));
   const list = [...new Set([...packs, ...own.packs])].sort((a, b) => a.localeCompare(b));
-  const n = (own.raid ? 1 : 0) + (own.rare ? 1 : 0) + own.packs.length + (own.list.trim() ? 1 : 0);
+  const n = (own.raid ? 1 : 0) + (own.rare ? 1 : 0) + own.packs.length + (own.list.trim() ? 1 : 0) + (own.mine && own.has ? 1 : 0);
   return h('details', { class: 'owned', open },
-    h('summary', { 'data-k': 'owned' }, t('desk.sl.own'), n ? h('em', null, ' ' + t('desk.sl.own.on', { n })) : null),
+    h('summary', { 'data-k': 'owned' }, t('desk.sl.own'), n ? h('em', null, ' ' + t(n === 1 ? 'desk.sl.own.on.one' : 'desk.sl.own.on', { n })) : null),
     h('div', { class: 'owned-b' },
       h('p', { class: 'hint' }, t('desk.sl.own.note')),
+      own.has ? box('mine', t('desk.sl.own.mine')) : null,
+      h('p', { class: 'hint' }, own.has ? h('a', { href: '/tools?t=items' }, t(count === 1 ? 'desk.sl.own.count.one' : 'desk.sl.own.count', { n: count }))
+        : [t('desk.sl.own.nolist') + ' ', h('a', { href: '/tools?t=items' }, t('desk.sl.own.import'))]),
       box('raid', t('desk.sl.own.raid')), box('rare', t('desk.sl.own.rare')),
       list.length ? h('fieldset', null, h('legend', null, t('desk.sl.own.packs')),
         h('div', { class: 'owned-packs' }, list.map((p) => h('label', { class: 'tog' }, h('input', { type: 'checkbox', 'data-s': 'own-pack', 'data-pack': p, 'data-k': 'pk:' + p, checked: own.packs.includes(p) }), h('span', null, p))))) : null,
@@ -47,7 +86,7 @@ export function ownedView(own, packs, open) {
 
 const whereText = (o) => [o.d, o.p, o.r ? t('desk.sl.raid') : '', o.c ? t('desk.sl.rare') : ''].filter(Boolean).join(' · ') || t('desk.sl.drop.unknown');
 
-function resultRow(row, doc, slot, meta, level, worn) {
+function resultRow(row, doc, slot, meta, level, worn, has) {
   const chips = gains(row, doc, slot, meta.stats);
   const unread = new Set(row.u || []);
   const lines = forward((row.e || []).map((text, i) => ({ text, i })), chips).map((x) => x.text);
@@ -57,7 +96,9 @@ function resultRow(row, doc, slot, meta, level, worn) {
     h('div', { class: 'res-h' },
       h('span', { class: 'res-l' }, minLevel(row.l, row.n)),
       h('h4', null, row.n),
-      wearing ? h('em', null, t('desk.sl.worn')) : btn('try-item', 'try:' + row.n, t('desk.sl.tryit'), { 'data-name': row.n, 'data-nav': '1', 'aria-label': t('desk.sl.tryit.name', { name: row.n }) })),
+      haveMark(has, row.n),
+      wearing ? h('em', null, t('desk.sl.worn')) : btn('try-item', 'try:' + row.n, t('desk.sl.tryit'), { 'data-name': row.n, 'data-nav': '1', 'aria-label': t('desk.sl.tryit.name', { name: row.n }) }),
+      wantBtn(has, row.n)),
     (row.l || 0) > level ? h('p', { class: 'res-over' }, t('desk.sl.over', { n: level })) : null,
     chips.some((c) => c.kind) ? h('p', { class: 'chips' }, chips.filter((c) => c.kind).map((c) => h('span', { class: 'gchip g-' + c.kind, title: t('desk.sl.gain.' + c.kind, { n: c.have }) },
       h('b', null, c.label + (c.amount > 1 ? ' ' + c.amount : '')), h('small', null, t('desk.sl.gain.' + c.kind + '.short', { n: c.kind === 'less' ? c.here : c.have }))))) : null,
@@ -68,12 +109,13 @@ function resultRow(row, doc, slot, meta, level, worn) {
     h('p', { class: 'res-w' }, whereText(row.o || {})));
 }
 
-export function resultsView(list, shown, doc, slot, meta, level) {
+// from: [rows, f, own], to say which filter left nothing.
+export function resultsView(list, shown, doc, slot, meta, level, has = null, from = null) {
   const worn = (doc.gear.slots.find((s) => s.slot === slot) || {}).item;
   return [
     h('h3', { class: 'vh' }, t('desk.sl.results')),
-    h('p', { class: 'hint count', role: 'status' }, t('desk.sl.found.items', { n: list.length })),
-    list.length ? h('ul', { class: 'results' }, list.slice(0, shown).map((r) => resultRow(r, doc, slot, meta, level, worn))) : h('p', { class: 'hint' }, t('desk.sl.none')),
+    h('p', { class: 'hint count', role: 'status' }, t(list.length === 1 ? 'desk.sl.found.item' : 'desk.sl.found.items', { n: list.length })),
+    list.length ? h('ul', { class: 'results' }, list.slice(0, shown).map((r) => resultRow(r, doc, slot, meta, level, worn, has))) : noneView(from ? blockers(from[0], from[1], meta.stats, from[2]) : []),
     list.length > shown ? btn('more', 'more', t('desk.sl.more', { n: list.length - shown })) : null,
   ];
 }

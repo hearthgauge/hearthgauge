@@ -42,7 +42,7 @@
    "thrower_81_4_factor": ["Thrown weapon speed change of Update 81.4", "x", "Multiplier for a speed change whose size was never published."],
    "bow_81_4_factor": ["Bow speed change of Update 81.4", "x", "Multiplier for a speed change whose size was never published."],
    "ranged_special_doubleshot": ["Doubleshot on ranged special attacks", "", "Whether ranged special attacks can fire a second time.", {"none": "only Cleave-type attacks", "all": "every weapon special"}],
-   "imbue_choice": ["Which imbue is used", "", "A build owning a control imbue cannot also use a damage imbue.", {"auto": "the declared one, else the damage imbue"}],
+   "imbue_choice": ["Which imbue is used", "", "One imbue is active at a time: a build owning a control imbue cannot also use a damage imbue.", {"auto": "the one switched on, else the damage imbue that adds the most"}],
    "thrower_apm_cap": ["Highest throw rate", "per minute", "The throwing animation cannot go faster than this."],
    "ranged_apm_by_type": ["Base attack rate by crossbow type", "per minute", "Heavier crossbows fire more slowly."],
    "cycle_bonus": ["Attack chain bonus", "x", "The third and fourth swings of a melee chain hit harder; this is the average."],

@@ -1,7 +1,7 @@
 """``assumptions``: the parameters that move the figure of this build, with a clean label, value, evidence letter and range."""
 from __future__ import annotations
 
-from . import texts
+from . import buffs, texts
 
 _PHYSICAL = ("cycle_bonus", "hit_chance", "p_confirm")
 _SPELL = ("cast_s", "cast_uptime", "spell_crit_form", "crit_applies_to_fort", "save_chance_default", "sp_regen_sustained_per_s",
@@ -41,11 +41,12 @@ def _entry(key: str, value, level: str, rng) -> dict:
             "note": note, "group": group}
 
 
-def assumptions(ev: dict, trace: dict, fight_s) -> list:
-    """The list of the answer, fight conditions first."""
+def assumptions(ev: dict, trace: dict, fight_s, cond: dict | None = None) -> list:
+    """The list of the answer, fight conditions first (those of ``cond`` that are switched on among them)."""
     from ddoengine import damage, spells
     out = [{"key": "fight_s", "label": "Length of the fight", "value": f"{texts.number(fight_s)} seconds", "evidence": "D",
             "range": "10 to 600", "note": "Cooldowns, boosts and spell points are spread over this time.", "group": "fight"}]
+    out += buffs.assumption_rows(cond or {})
     params = trace["params"]
     if trace["spec"]["kind"] == "caster":
         table, ranges, given = spells.PARAMS, spells.PARAM_RANGES, params.get("spells_params") or {}

@@ -3,7 +3,7 @@
  "service_version": "1",
  "kind": "comparison",
  "absolute_reliable": false,
- "engine_version": "934fd3e7abbb251f",
+ "engine_version": "3b774bac5d0fecf2",
  "data_version": {
   "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
   "game_update": "82.2",
@@ -78,16 +78,16 @@
    "name": "Spell: Iceberg",
    "direction": "a_higher",
    "delta_rank": 6,
-   "rank_a": 8,
-   "rank_b": 8,
+   "rank_a": 7,
+   "rank_b": 7,
    "evidence": "M"
   },
   {
    "name": "Spell: Eladar's Electric Surge",
    "direction": "a_higher",
    "delta_rank": 7,
-   "rank_a": 7,
-   "rank_b": 7,
+   "rank_a": 8,
+   "rank_b": 8,
    "evidence": "M"
   },
   {
@@ -115,7 +115,7 @@
    "evidence": "M"
   },
   {
-   "name": "Spell: Arcane Tempest",
+   "name": "Spell: Death Aura",
    "direction": "a_higher",
    "delta_rank": 11,
    "rank_a": 11,
@@ -123,27 +123,11 @@
    "evidence": "M"
   },
   {
-   "name": "Spell: Death Aura",
-   "direction": "a_higher",
+   "name": "Actives",
+   "direction": "equal",
    "delta_rank": 12,
    "rank_a": 12,
    "rank_b": 12,
-   "evidence": "M"
-  },
-  {
-   "name": "Spell: Horrid Wilting",
-   "direction": "a_higher",
-   "delta_rank": 13,
-   "rank_a": 13,
-   "rank_b": 13,
-   "evidence": "M"
-  },
-  {
-   "name": "Actives",
-   "direction": "equal",
-   "delta_rank": 14,
-   "rank_a": 14,
-   "rank_b": 14,
    "evidence": "D"
   }
  ],

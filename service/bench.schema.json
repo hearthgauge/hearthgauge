@@ -16,7 +16,8 @@
   "rules",
   "assumptions",
   "warnings",
-  "warning_codes"
+  "warning_codes",
+  "clickies"
  ],
  "properties": {
   "kind": {
@@ -54,6 +55,22 @@
     "engine"
    ],
    "properties": {
+    "contents": {
+     "type": "object",
+     "required": ["lives", "gear_sets", "pick"],
+     "properties": {
+      "lives": {"type": "array", "items": {"type": "object", "required": ["name", "builds"], "properties": {"name": {"type": "string"},
+        "builds": {"type": "array", "items": {"type": "object", "required": ["name", "race", "classes", "level"], "properties": {
+          "name": {"type": "string"}, "race": {"type": "string"}, "level": {"type": "integer", "minimum": 0},
+          "classes": {"type": "array", "items": {"type": "object", "required": ["name", "levels"], "properties": {
+            "name": {"type": "string"}, "levels": {"type": "integer", "minimum": 0}}, "additionalProperties": false}}},
+          "additionalProperties": false}}}, "additionalProperties": false}},
+      "gear_sets": {"type": "array", "items": {"type": "string"}},
+      "pick": {"type": "object", "required": ["life", "build", "gear_set"], "properties": {"life": {"type": "integer", "minimum": 0},
+        "build": {"type": "integer", "minimum": 0}, "gear_set": {"type": ["string", "null"]}}, "additionalProperties": false}
+     },
+     "additionalProperties": false
+    },
     "name": {
      "type": "string"
     },
@@ -128,7 +145,8 @@
    "required": [
     "value",
     "targets",
-    "toggles"
+    "toggles",
+    "buffs", "debuffs", "guild", "bonus_stats", "bonus_types", "notes", "note_codes"
    ],
    "properties": {
     "value": {
@@ -174,10 +192,22 @@
        "additionalProperties": {
         "type": "boolean"
        }
-      }
+      },
+      "buffs": {"type": "array", "items": {"type": "string"}},
+      "debuffs": {"type": "array", "items": {"type": "string"}},
+      "guild_level": {"type": "integer", "minimum": 0},
+      "foe": {"type": "object", "properties": {"ac": {"type": "number"}, "prr": {"type": "number"}, "mrr": {"type": "number"}, "vulnerability": {"type": "number"}}, "additionalProperties": false},
+      "bonus": {"type": "array", "items": {"type": "object", "required": ["stat", "type", "amount"], "properties": {"stat": {"type": "string"}, "type": {"type": "string"}, "amount": {"type": "number"}}, "additionalProperties": false}}
      },
      "additionalProperties": false
     },
+    "buffs": {"type": "array", "items": {"type": "object", "required": ["name", "label", "group", "gives", "on", "already"], "properties": {"name": {"type": "string"}, "label": {"type": "string"}, "group": {"enum": ["party", "bard", "spell", "potion", "food", "other"]}, "gives": {"type": "array", "items": {"type": "string"}}, "on": {"type": "boolean"}, "already": {"type": "boolean"}, "lines": {"type": "array", "items": {"type": "object", "required": ["text", "state", "by", "stat"], "properties": {"text": {"type": "string"}, "state": {"type": "string"}, "by": {"type": "string"}, "stat": {"type": "string"}}, "additionalProperties": false}}, "changes": {"type": "boolean"}, "note": {"type": "string"}, "note_code": {"type": "string"}}, "additionalProperties": false}},
+    "debuffs": {"type": "array", "items": {"type": "object", "required": ["key", "label", "note", "evidence", "on"], "properties": {"key": {"type": "string"}, "label": {"type": "string"}, "note": {"type": "string"}, "evidence": {"enum": ["E", "M", "C", "D"]}, "on": {"type": "boolean"}}, "additionalProperties": false}},
+    "guild": {"type": "object", "required": ["level", "from", "gives"], "properties": {"level": {"type": "integer", "minimum": 0}, "from": {"enum": ["file", "default", "you"]}, "gives": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": false},
+    "bonus_stats": {"type": "array", "items": {"type": "object", "required": ["key", "label"], "properties": {"key": {"type": "string"}, "label": {"type": "string"}}, "additionalProperties": false}},
+    "bonus_types": {"type": "array", "items": {"type": "string"}},
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "note_codes": {"type": "array", "items": {"type": "string"}},
     "targets": {
      "type": "array",
      "items": {
@@ -207,6 +237,7 @@
       "type": "object",
       "required": [
        "name",
+       "label",
        "group",
        "on",
        "auto",
@@ -214,6 +245,9 @@
       ],
       "properties": {
        "name": {
+        "type": "string"
+       },
+       "label": {
         "type": "string"
        },
        "group": {
@@ -1278,6 +1312,7 @@
    },
    "additionalProperties": false
   },
+  "clickies": {"type": "array", "items": {"type": "object", "required": ["name", "from", "source", "slot", "uses", "recharge_per_day", "cooldown_s", "caster_level", "spell_points", "gives"], "properties": {"name": {"type": "string"}, "from": {"enum": ["item", "augment", "feat", "enhancement"]}, "source": {"type": "string"}, "slot": {"type": "string"}, "uses": {"type": ["integer", "null"]}, "recharge_per_day": {"type": ["integer", "null"]}, "cooldown_s": {"type": ["number", "null"]}, "caster_level": {"type": ["integer", "null"]}, "spell_points": {"type": ["integer", "null"]}, "gives": {"type": "string"}}, "additionalProperties": false}},
   "assumptions": {
    "type": "array",
    "items": {

@@ -23,8 +23,7 @@ test('the anchors of the former pages still exist, once each', () => {
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length, ids.filter((x, i) => ids.indexOf(x) !== i).join());
   for (const id of ['verdict', 'what-it-does', 'how-to-export', 'faq', 'data', 'wrong-number',
-    'the-short-version', 'what-was-compared', 'the-limit', 'what-this-means-on-the-site', 'what-we-keep-and-what-we-do-not', 'source-by-source',
-    'dates-and-updates', 'evidence-letters', 'if-you-are-an-author']) assert.ok(ids.includes(id), id);
+    'the-short-version', 'what-was-compared', 'the-limit', 'what-this-means-on-the-site', 'evidence-letters']) assert.ok(ids.includes(id), id);
   for (const m of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(m[1]), 'no target for #' + m[1]);
 });
 

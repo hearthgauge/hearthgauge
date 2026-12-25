@@ -73,70 +73,94 @@
         <LevelTrainedAt>0</LevelTrainedAt>
       </TrainedFeat>
       <TrainedFeat>
-      <FeatName>Past Life: Barbarian</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Barbarian</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Barbarian</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Fighter</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Fighter</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Fighter</FeatName>
-      <Type>HeroicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Human</FeatName>
-      <Type>RacialPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Human</FeatName>
-      <Type>RacialPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Human</FeatName>
-      <Type>RacialPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Martial Sphere: Doublestrike</FeatName>
-      <Type>EpicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Martial Sphere: Doublestrike</FeatName>
-      <Type>EpicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-    <TrainedFeat>
-      <FeatName>Past Life: Martial Sphere: Doublestrike</FeatName>
-      <Type>EpicPastLife</Type>
-      <LevelTrainedAt>0</LevelTrainedAt>
-    </TrainedFeat>
-  </SpecialFeats>
-    <Life>
+        <FeatName>Past Life: Barbarian</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Barbarian</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Barbarian</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Fighter</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Fighter</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Fighter</FeatName>
+        <Type>HeroicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Human</FeatName>
+        <Type>RacialPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Human</FeatName>
+        <Type>RacialPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Human</FeatName>
+        <Type>RacialPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Martial Sphere: Doublestrike</FeatName>
+        <Type>EpicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Martial Sphere: Doublestrike</FeatName>
+        <Type>EpicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+      <TrainedFeat>
+        <FeatName>Past Life: Martial Sphere: Doublestrike</FeatName>
+        <Type>EpicPastLife</Type>
+        <LevelTrainedAt>0</LevelTrainedAt>
+      </TrainedFeat>
+    </SpecialFeats>
+    <SkillTomes>
+      <Balance>0</Balance>
+      <Bluff>0</Bluff>
+      <Concentration>0</Concentration>
+      <Diplomacy>0</Diplomacy>
+      <DisableDevice>0</DisableDevice>
+      <Haggle>0</Haggle>
+      <Heal>0</Heal>
+      <Hide>0</Hide>
+      <Intimidate>0</Intimidate>
+      <Jump>0</Jump>
+      <Listen>0</Listen>
+      <MoveSilently>0</MoveSilently>
+      <OpenLock>0</OpenLock>
+      <Perform>0</Perform>
+      <Repair>0</Repair>
+      <Search>0</Search>
+      <SpellCraft>0</SpellCraft>
+      <Spot>0</Spot>
+      <Swim>0</Swim>
+      <Tumble>0</Tumble>
+      <UMD>0</UMD>
+    </SkillTomes>
+    <Life version="1">
       <Name>Sample Two-Hander</Name>
       <Race>Human</Race>
       <Alignment>Chaotic Good</Alignment>
+      <SpecialFeats />
       <Build version="1">
         <Level>30</Level>
         <Class1>Barbarian</Class1>
@@ -636,18 +660,49 @@
           <Stances>Two Handed Fighting</Stances>
           <Stances>Power Attack</Stances>
         </ActiveStances>
+        <Destiny_SelectedTrees>
+          <TreeName>Legendary Dreadnought</TreeName>
+          <TreeName>No selection</TreeName>
+          <TreeName>No selection</TreeName>
+          <TreeName>No selection</TreeName>
+          <Tier5Tree>Legendary Dreadnought</Tier5Tree>
+        </Destiny_SelectedTrees>
+        <Enhancement_SelectedTrees>
+          <TreeName>Human</TreeName>
+          <TreeName>Frenzied Berserker</TreeName>
+          <TreeName>Ravager (Barbarian)</TreeName>
+          <TreeName>No selection</TreeName>
+          <TreeName>No selection</TreeName>
+          <TreeName>No selection</TreeName>
+          <TreeName>No selection</TreeName>
+        </Enhancement_SelectedTrees>
+        <Reaper_SelectedTrees>
+          <TreeName>Dire Thaumaturge</TreeName>
+          <TreeName>Dread Adversary</TreeName>
+          <TreeName>Grim Barricade</TreeName>
+        </Reaper_SelectedTrees>
+        <ActiveAttackChain />
+        <ActiveGear>Standard</ActiveGear>
         <EquippedGear>
           <Name>Standard</Name>
           <Helmet>
+            <NoAutoUpdate />
             <Name>Mythic Emerald Gaze</Name>
+            <Icon>Helmet_32</Icon>
+            <Description>It is said, the only way to obtain a helm of the Emerald Claw is to join their
+ranks... or to remove their head.</Description>
+            <DropLocation>Desecrated Temple of Vol (epic), End chest</DropLocation>
             <MinLevel>27</MinLevel>
             <EquipmentSlot>
-              <Helmet/>
+              <Helmet />
             </EquipmentSlot>
+            <Material>Steel</Material>
             <Buff>
               <Type>SkillBonus</Type>
               <Value1>20</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Intimidate</Description1>
+              <Item>Intimidate</Item>
             </Buff>
             <Buff>
               <Type>Shatter</Type>
@@ -666,6 +721,8 @@
               <Type>AbilityBonus</Type>
               <Value1>11</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Strength</Description1>
+              <Item>Strength</Item>
             </Buff>
             <Buff>
               <Type>Tendon Slice</Type>
@@ -680,20 +737,51 @@
               <Type>AbilityBonus</Type>
               <Value1>4</Value1>
               <BonusType>Insightful</BonusType>
+              <Description1>Strength</Description1>
+              <Item>Strength</Item>
             </Buff>
+            <SetBonus>Unbreakable Adamancy</SetBonus>
             <ItemAugment>
               <Type>Upgradeable - Primary Augment</Type>
+              <Augment>
+                <Name>Blue Augment Slot</Name>
+                <Description>Add a Blue augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Blue</GrantAugment>
+              </Augment>
+              <Augment>
+                <Name>Yellow Augment Slot</Name>
+                <Description>Add a Yellow augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Yellow</GrantAugment>
+              </Augment>
             </ItemAugment>
             <ItemAugment>
               <Type>Upgradeable - Secondary Augment</Type>
+              <Augment>
+                <Name>Green Augment Slot</Name>
+                <Description>Add a Green augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Green</GrantAugment>
+              </Augment>
             </ItemAugment>
           </Helmet>
           <Necklace>
+            <NoAutoUpdate />
             <Name>Epic Locus of Vol</Name>
+            <Icon>Necklace_3d</Icon>
+            <Description>This amulet looks nearly identical to the symbol of Vol, with a vial of real
+blood flowing in the center. Rumors persist that these ancient amulets allowed
+Vol to influence her followers directly.</Description>
+            <DropLocation>Desecrated Temple of Vol (epic), end chest</DropLocation>
             <MinLevel>27</MinLevel>
             <EquipmentSlot>
-              <Necklace/>
+              <Necklace />
             </EquipmentSlot>
+            <Material>Leather</Material>
             <Buff>
               <Type>TaintOfEvil</Type>
             </Buff>
@@ -715,24 +803,63 @@
               <Type>SkillBonus</Type>
               <Value1>20</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Intimidate</Description1>
+              <Item>Intimidate</Item>
             </Buff>
             <ItemAugment>
               <Type>Upgradeable - Primary Augment</Type>
+              <Augment>
+                <Name>Blue Augment Slot</Name>
+                <Description>Add a Blue augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Blue</GrantAugment>
+              </Augment>
+              <Augment>
+                <Name>Yellow Augment Slot</Name>
+                <Description>Add a Yellow augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Yellow</GrantAugment>
+              </Augment>
             </ItemAugment>
             <ItemAugment>
               <Type>Upgradeable - Secondary Augment</Type>
+              <Augment>
+                <Name>Green Augment Slot</Name>
+                <Description>Add a Green augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Green</GrantAugment>
+              </Augment>
             </ItemAugment>
           </Necklace>
           <Trinket>
+            <NoAutoUpdate />
             <Name>Epic Brawn's Spirits</Name>
+            <Icon>Trinket_27a</Icon>
+            <Description>A powerful draught of the giant Brawn's spirits. One swig will give you great
+battle prowess and allow you to intimidate your foes, but it does make you
+a bit addle-brained.</Description>
+            <DropLocation>Epic version of Brawn's Spirits</DropLocation>
             <MinLevel>20</MinLevel>
             <EquipmentSlot>
-              <Trinket/>
+              <Trinket />
             </EquipmentSlot>
+            <Material>Gem (material)</Material>
+            <Effect>
+              <Type>ItemClickie</Type>
+              <Bonus>Equipment</Bonus>
+              <Item>Rage</Item>
+              <AType>SLA</AType>
+              <Amount size="3">15 5 5</Amount>
+            </Effect>
             <Buff>
               <Type>SkillBonus</Type>
               <Value1>17</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Intimidate</Description1>
+              <Item>Intimidate</Item>
             </Buff>
             <Buff>
               <Type>Incite</Type>
@@ -743,19 +870,27 @@
               <Type>AbilityBonus</Type>
               <Value1>4</Value1>
               <BonusType>Insightful</BonusType>
+              <Description1>Strength</Description1>
+              <Item>Strength</Item>
             </Buff>
             <Buff>
               <Type>AbilityBonus</Type>
               <Value1>4</Value1>
               <BonusType>Insightful</BonusType>
+              <Description1>Constitution</Description1>
+              <Item>Constitution</Item>
             </Buff>
             <Buff>
               <Type>CurseOfFoolishness</Type>
               <BonusType>Penalty</BonusType>
+              <Description1>Wisdom</Description1>
+              <Item>Wisdom</Item>
             </Buff>
             <Buff>
               <Type>CurseOfDullness</Type>
               <BonusType>Penalty</BonusType>
+              <Description1>Intelligence</Description1>
+              <Item>Intelligence</Item>
             </Buff>
             <ItemAugment>
               <Type>Green</Type>
@@ -765,18 +900,25 @@
           </Trinket>
           <Cloak>
             <Name>Legendary Sailcloth Cloak</Name>
+            <Icon>Cloak_24a</Icon>
+            <Description>This cloak appears to have been fashioned from the sail of a seaworthy vessel.</Description>
+            <DropLocation>Under the Cover of Darkness, end chest, or Legendary version of Epic Sailcloth Cloak</DropLocation>
             <MinLevel>30</MinLevel>
             <EquipmentSlot>
-              <Cloak/>
+              <Cloak />
             </EquipmentSlot>
+            <Material>Cloth</Material>
             <Buff>
               <Type>AbilityBonus</Type>
               <Value1>13</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Dexterity</Description1>
+              <Item>Dexterity</Item>
             </Buff>
             <Buff>
               <Type>Deception</Type>
               <Value1>5</Value1>
+              <Value2>8</Value2>
               <BonusType>Insightful</BonusType>
             </Buff>
             <Buff>
@@ -793,6 +935,7 @@
               <Type>FeatWindThroughTheTrees</Type>
               <BonusType>Enhancement</BonusType>
             </Buff>
+            <SetBonus>Legendary Saltmarsh Explorer</SetBonus>
             <ItemAugment>
               <Type>Green</Type>
               <SelectedAugment>Diamond of Exceptional Strength</SelectedAugment>
@@ -805,15 +948,22 @@
             </ItemAugment>
           </Cloak>
           <Belt>
+            <NoAutoUpdate />
             <Name>Epic Snakeskin Belt</Name>
+            <Icon>Belt_14a</Icon>
+            <Description>The fangs on this belt buckle are a little sharper than they need to be.</Description>
+            <DropLocation>Epic version of Snakeskin Belt</DropLocation>
             <MinLevel>20</MinLevel>
             <EquipmentSlot>
-              <Belt/>
+              <Belt />
             </EquipmentSlot>
+            <Material>Steel</Material>
             <Buff>
               <Type>AbilityBonus</Type>
               <Value1>4</Value1>
               <BonusType>Insightful</BonusType>
+              <Description1>Dexterity</Description1>
+              <Item>Dexterity</Item>
             </Buff>
             <Buff>
               <Type>ParryingNumber</Type>
@@ -833,6 +983,7 @@
             <Buff>
               <Type>Swim Like a Fish</Type>
             </Buff>
+            <SetBonus>Epic Saltmarsh Explorer</SetBonus>
             <ItemAugment>
               <Type>Green</Type>
               <SelectedAugment>Diamond of Exceptional Strength</SelectedAugment>
@@ -845,11 +996,16 @@
             </ItemAugment>
           </Belt>
           <Goggles>
+            <NoAutoUpdate />
             <Name>Epic Glimpse of the Soul</Name>
+            <Icon>Goggles_1</Icon>
+            <Description>These goggles allow the wearer to see the true nature of someone's soul.</Description>
+            <DropLocation>Inferno of the Damned (epic), End chest</DropLocation>
             <MinLevel>27</MinLevel>
             <EquipmentSlot>
-              <Goggles/>
+              <Goggles />
             </EquipmentSlot>
+            <Material>Glass</Material>
             <Buff>
               <Type>TrueSeeing</Type>
             </Buff>
@@ -857,6 +1013,8 @@
               <Type>SkillBonus</Type>
               <Value1>20</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Diplomacy</Description1>
+              <Item>Diplomacy</Item>
             </Buff>
             <Buff>
               <Type>Intercession Ward</Type>
@@ -865,6 +1023,8 @@
               <Type>SkillBonus</Type>
               <Value1>20</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Bluff</Description1>
+              <Item>Bluff</Item>
             </Buff>
             <Buff>
               <Type>IllusionSave</Type>
@@ -880,24 +1040,56 @@
               <Type>AbilityBonus</Type>
               <Value1>11</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Wisdom</Description1>
+              <Item>Wisdom</Item>
             </Buff>
             <ItemAugment>
               <Type>Upgradeable - Primary Augment</Type>
+              <Augment>
+                <Name>Blue Augment Slot</Name>
+                <Description>Add a Blue augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Blue</GrantAugment>
+              </Augment>
+              <Augment>
+                <Name>Yellow Augment Slot</Name>
+                <Description>Add a Yellow augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Yellow</GrantAugment>
+              </Augment>
             </ItemAugment>
             <ItemAugment>
               <Type>Upgradeable - Secondary Augment</Type>
+              <Augment>
+                <Name>Green Augment Slot</Name>
+                <Description>Add a Green augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Green</GrantAugment>
+              </Augment>
             </ItemAugment>
           </Goggles>
           <Gloves>
+            <NoAutoUpdate />
             <Name>Sanctified Gages</Name>
+            <Icon>Gloves_10a</Icon>
+            <Description>Maldetto's former gloves have holes in the center of the palms that radiate
+with Divine energy, a remnant of the sacrifice made to purge them of dark magic.
+The blade may be gone, but its conviction endures.</Description>
+            <DropLocation>The Mark of Death, Warded chest</DropLocation>
             <MinLevel>26</MinLevel>
             <EquipmentSlot>
-              <Gloves/>
+              <Gloves />
             </EquipmentSlot>
+            <Material>Leather</Material>
             <Buff>
               <Type>SkillBonus</Type>
               <Value1>5</Value1>
               <BonusType>Competence</BonusType>
+              <Description1>Use Magic Device</Description1>
+              <Item>Use Magic Device</Item>
             </Buff>
             <Buff>
               <Type>Scorching Sun</Type>
@@ -917,36 +1109,69 @@
             </Buff>
             <ItemAugment>
               <Type>Upgradeable - Primary Augment</Type>
+              <Augment>
+                <Name>Blue Augment Slot</Name>
+                <Description>Add a Blue augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Blue</GrantAugment>
+              </Augment>
+              <Augment>
+                <Name>Yellow Augment Slot</Name>
+                <Description>Add a Yellow augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Yellow</GrantAugment>
+              </Augment>
             </ItemAugment>
             <ItemAugment>
               <Type>Upgradeable - Secondary Augment</Type>
+              <Augment>
+                <Name>Green Augment Slot</Name>
+                <Description>Add a Green augment slot to this item</Description>
+                <MinLevel>27</MinLevel>
+                <Icon>Heroism</Icon>
+                <GrantAugment>Green</GrantAugment>
+              </Augment>
             </ItemAugment>
           </Gloves>
           <Boots>
             <Name>Goatskin Boots (Level 28)</Name>
+            <Icon>Boots_7</Icon>
+            <Description>Before it met its end, this animal had only one thought. Escape.</Description>
+            <DropLocation>What Goes Up, end chest, jeweled key chest (epic elite)</DropLocation>
             <MinLevel>28</MinLevel>
             <EquipmentSlot>
-              <Boots/>
+              <Boots />
             </EquipmentSlot>
+            <Material>Leather</Material>
             <Buff>
               <Type>SpeedRomanNumeral</Type>
               <Value1>30</Value1>
+              <Value2>15</Value2>
               <BonusType>Enhancement</BonusType>
+              <Item>XV</Item>
             </Buff>
             <Buff>
               <Type>AbilityBonus</Type>
               <Value1>8</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Constitution</Description1>
+              <Item>Constitution</Item>
             </Buff>
             <Buff>
               <Type>AbilityBonus</Type>
               <Value1>8</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Dexterity</Description1>
+              <Item>Dexterity</Item>
             </Buff>
             <Buff>
               <Type>AbilityBonus</Type>
               <Value1>8</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Strength</Description1>
+              <Item>Strength</Item>
             </Buff>
             <Buff>
               <Type>Fortification</Type>
@@ -957,26 +1182,36 @@
               <Type>EnergyResistance</Type>
               <Value1>40</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Acid</Description1>
+              <Item>Acid</Item>
             </Buff>
             <Buff>
               <Type>EnergyResistance</Type>
               <Value1>40</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Cold</Description1>
+              <Item>Cold</Item>
             </Buff>
             <Buff>
               <Type>EnergyResistance</Type>
               <Value1>40</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Electric</Description1>
+              <Item>Electric</Item>
             </Buff>
             <Buff>
               <Type>EnergyResistance</Type>
               <Value1>40</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Fire</Description1>
+              <Item>Fire</Item>
             </Buff>
             <Buff>
               <Type>EnergyResistance</Type>
               <Value1>40</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Sonic</Description1>
+              <Item>Sonic</Item>
             </Buff>
             <ItemAugment>
               <Type>Green</Type>
@@ -990,11 +1225,17 @@
             </ItemAugment>
           </Boots>
           <Bracers>
+            <NoAutoUpdate />
             <Name>Epic Jidz-Tet'ka</Name>
+            <Icon>Bracers_15</Icon>
+            <Description>Thri-kreen runes carved into these chitin bracers read 'The shell of the seeker
+of enlightenment.'</Description>
+            <DropLocation>Epic version of Jidz-Tet'ka</DropLocation>
             <MinLevel>20</MinLevel>
             <EquipmentSlot>
-              <Bracers/>
+              <Bracers />
             </EquipmentSlot>
+            <Material>Bone</Material>
             <Buff>
               <Type>ArmorBonus</Type>
               <Value1>9</Value1>
@@ -1004,6 +1245,8 @@
               <Type>AbilityBonus</Type>
               <Value1>1</Value1>
               <BonusType>Exceptional</BonusType>
+              <Description1>Wisdom</Description1>
+              <Item>Wisdom</Item>
             </Buff>
             <Buff>
               <Type>WillSave</Type>
@@ -1019,16 +1262,16 @@
               <Type>Tet-zik, The Enlightened Change</Type>
             </Buff>
             <Buff>
-              <Type>Kos-zik, The Air-Change</Type>
+              <Type>Kos-zik, The Air-Change </Type>
             </Buff>
             <Buff>
-              <Type>Riik-zik, The Fire-Change</Type>
+              <Type>Riik-zik, The Fire-Change </Type>
             </Buff>
             <Buff>
-              <Type>Thok-zik, The Earth-Change</Type>
+              <Type>Thok-zik, The Earth-Change </Type>
             </Buff>
             <Buff>
-              <Type>Sed-zik, The Water-Change</Type>
+              <Type>Sed-zik, The Water-Change </Type>
             </Buff>
             <ItemAugment>
               <Type>Colorless</Type>
@@ -1043,10 +1286,24 @@
           </Bracers>
           <Armor>
             <Name>Leathers of the Celestial Sage</Name>
+            <Icon>LightArmor_1e</Icon>
+            <Description>This piece of Armor, once belonging to the Archons, was scattered through time
+and space by Arraetrikos.</Description>
+            <DropLocation>Legendary Hound of Xoriat, Raid chest, Legendary Tempest's Spine, Raid chest</DropLocation>
             <MinLevel>27</MinLevel>
             <EquipmentSlot>
-              <Armor/>
+              <Armor />
             </EquipmentSlot>
+            <Requirements>
+              <Requirement>
+                <Type>NotConstruct</Type>
+              </Requirement>
+            </Requirements>
+            <Armor>Light</Armor>
+            <ArmorBonus>8</ArmorBonus>
+            <MaximumDexterityBonus>18</MaximumDexterityBonus>
+            <ArcaneSpellFailure>10</ArcaneSpellFailure>
+            <Material>Leather</Material>
             <Buff>
               <Type>ArmorEnchantment</Type>
               <Value1>14</Value1>
@@ -1101,10 +1358,35 @@
           </Armor>
           <MainHand>
             <Name>Legendary Antique Greataxe</Name>
+            <Icon>GreatAxe_2e</Icon>
+            <Description>Lamden Wynn of the Golden Wing Inn kept this greataxe behind the bar in case
+of trouble. It's an old family heirloom, but he offered it to you as compensation
+for your efforts.</Description>
+            <DropLocation>Legendary version of Epic Antique Greataxe</DropLocation>
             <MinLevel>30</MinLevel>
             <EquipmentSlot>
-              <Weapon1/>
+              <Weapon1 />
             </EquipmentSlot>
+            <Weapon>Great Axe</Weapon>
+            <AttackModifier>Strength</AttackModifier>
+            <DamageModifier>Strength</DamageModifier>
+            <DRBypass>Adamantine</DRBypass>
+            <DRBypass>Byeshk</DRBypass>
+            <DRBypass>Cold</DRBypass>
+            <DRBypass>Good</DRBypass>
+            <DRBypass>Magic</DRBypass>
+            <DRBypass>Mithral</DRBypass>
+            <DRBypass>Silver</DRBypass>
+            <DRBypass>Slash</DRBypass>
+            <WeaponDamage>5</WeaponDamage>
+            <BaseDice>
+              <Number>1</Number>
+              <Sides>12</Sides>
+              <Bonus>4</Bonus>
+            </BaseDice>
+            <CriticalMultiplier>3</CriticalMultiplier>
+            <CriticalThreatRange>1</CriticalThreatRange>
+            <Material>Adamantine</Material>
             <Buff>
               <Type>WeaponEnchantment</Type>
               <Value1>15</Value1>
@@ -1112,6 +1394,8 @@
             </Buff>
             <Buff>
               <Type>Force Blast 6</Type>
+              <Description1>All</Description1>
+              <Item>All</Item>
             </Buff>
             <Buff>
               <Type>Metalline</Type>
@@ -1122,6 +1406,8 @@
             <Buff>
               <Type>Holy Burst 6</Type>
               <BonusType>Enhancement</BonusType>
+              <Description1>All</Description1>
+              <Item>All</Item>
             </Buff>
             <Buff>
               <Type>Evil Characters</Type>
@@ -1129,6 +1415,8 @@
             <Buff>
               <Type>Adamantine</Type>
               <BonusType>Equipment</BonusType>
+              <Description1>All</Description1>
+              <Item>All</Item>
             </Buff>
             <ItemAugment>
               <Type>Red</Type>
@@ -1140,13 +1428,20 @@
               <SelectedAugment>Diamond of Exceptional Strength</SelectedAugment>
               <SelectedLevelIndex>0</SelectedLevelIndex>
             </ItemAugment>
+            <IsAcceptsSentience />
           </MainHand>
           <Ring1>
+            <NoAutoUpdate />
             <Name>Legendary Perfect Pinnacle</Name>
+            <Icon>Ring_5</Icon>
+            <Description>Dance, like the wind, like the flames, like the sun. Dance with your bare feet
+touching the earth and water.</Description>
+            <DropLocation>An Invitation to Dinner, end chest, Challenge Strahd Again optional chest</DropLocation>
             <MinLevel>29</MinLevel>
             <EquipmentSlot>
-              <Ring/>
+              <Ring />
             </EquipmentSlot>
+            <Material>Steel</Material>
             <Buff>
               <Type>GreaterReinforcedFists</Type>
             </Buff>
@@ -1175,6 +1470,7 @@
             <Buff>
               <Type>Beyond the Soul of Tide</Type>
             </Buff>
+            <SetBonus>Adherent of the Mists Set (Legendary)</SetBonus>
             <ItemAugment>
               <Type>Yellow</Type>
               <SelectedAugment>Diamond of Exceptional Strength</SelectedAugment>
@@ -1182,15 +1478,30 @@
             </ItemAugment>
           </Ring1>
           <Ring2>
+            <NoAutoUpdate />
             <Name>Legendary Ring of Baphomet</Name>
+            <Icon>Ring_5a</Icon>
+            <Description>A large brass ring bearing demonic script. The metal is warm to the touch and
+appears to shrink to fit your finger.</Description>
+            <DropLocation>Legendary version of Epic Ring of Baphomet</DropLocation>
             <MinLevel>30</MinLevel>
             <EquipmentSlot>
-              <Ring/>
+              <Ring />
             </EquipmentSlot>
+            <Material>Gold</Material>
+            <Effect>
+              <Type>ItemClickie</Type>
+              <Bonus>Equipment</Bonus>
+              <Item>Bestow Curse</Item>
+              <AType>SLA</AType>
+              <Amount size="3">5 5 5</Amount>
+            </Effect>
             <Buff>
               <Type>AbilityBonus</Type>
               <Value1>13</Value1>
               <BonusType>Enhancement</BonusType>
+              <Description1>Strength</Description1>
+              <Item>Strength</Item>
             </Buff>
             <Buff>
               <Type>PhysicalSheltering</Type>
@@ -1208,11 +1519,16 @@
             <Buff>
               <Type>CurseOfFoolishness</Type>
               <BonusType>Penalty</BonusType>
+              <Description1>Wisdom</Description1>
+              <Item>Wisdom</Item>
             </Buff>
             <Buff>
               <Type>CurseOfRepulsiveness</Type>
               <BonusType>Penalty</BonusType>
+              <Description1>Charisma</Description1>
+              <Item>Charisma</Item>
             </Buff>
+            <SetBonus>The Legendary Desert's Starless Nights</SetBonus>
             <ItemAugment>
               <Type>Blue</Type>
               <SelectedAugment>Diamond of Exceptional Strength</SelectedAugment>
@@ -1224,34 +1540,34 @@
               <SelectedLevelIndex>0</SelectedLevelIndex>
             </ItemAugment>
           </Ring2>
+          <NumFiligrees>6</NumFiligrees>
           <Filigree>
             <Name>Dreadbringer: +3 Melee Power</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
           <Filigree>
             <Name>Prowess: +3 Melee Power</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
           <Filigree>
             <Name>Next Fall: +3 Melee Power</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
           <Filigree>
             <Name>Dreadbringer: +1 Strength</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
           <Filigree>
             <Name>Prowess: +1 Strength</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
           <Filigree>
             <Name>One Against Many: +1 Strength</Name>
-            <Rare/>
+            <Rare />
           </Filigree>
         </EquippedGear>
-        <ActiveGear>Standard</ActiveGear>
-        <FavorFeats/>
-        <Notes/>
+        <FavorFeats />
+        <Notes />
         <Level4>Strength</Level4>
         <Level8>Strength</Level8>
         <Level12>Strength</Level12>
@@ -1259,6 +1575,9 @@
         <Level20>Strength</Level20>
         <Level24>Constitution</Level24>
         <Level28>Constitution</Level28>
+        <Level32>Constitution</Level32>
+        <Level36>Constitution</Level36>
+        <Level40>Constitution</Level40>
       </Build>
     </Life>
     <GuildLevel>0</GuildLevel>

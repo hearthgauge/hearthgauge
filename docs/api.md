@@ -229,35 +229,39 @@ request is refused. The texts are in `web/src/i18n/en.json`, chosen by `web/src/
 The contract of the request and of the answers is `docs/bench.md`. This section says what the gateway adds.
 
 **Request.** `Content-Type: application/octet-stream`, `Content-Length` required, header `X-Pass` (checked before the body is read, as for a report).
-The body is one line of JSON (at most 64 KB), a line break, then the file (at most 4 MB). A `file` build needs the file; a `library` or `example`
+The body is one line of JSON (at most 64 KB), a line break, then the file (at most 4 MB). A `file` build needs the file; a `library`, `example` or `new`
 build takes none. The file part passes the same checks as a report upload (`check_upload`). The worker then refuses (`422 input_rejected`), for a report
 and for the workbench alike, a file with an item of more than 100 effects or 30 sockets, or a gear set of more than 600 effects (`service/bench/weight.py`).
 
 | Field of the request line | Accepted |
 |---|---|
-| top level | `v` (the number 1), `view` (`state`, `rank`, `slots`, `fight`, `survival`, `export`, `ddobuild`), `build`, `gear`, `conditions`, `rank`, `engine`, `cursor`; no other key, no key twice |
-| `cursor` | views `rank` and `slots`: the `cursor` of an answer that stopped at its budget, or of a complete ranking that left candidates out, at most 40000 characters |
-| `build` | `kind` (`file`, `library`, `example`), `id` (letters, digits, `_`, `-`, at most 64) |
+| top level | `v` (the number 1), `view` (`state`, `rank`, `slots`, `fill`, `fight`, `survival`, `export`, `ddobuild`, `character`), `build`, `gear`, `conditions`, `rank`, `fill`, `engine`, `cursor`, `character`, `ask`; no other key, no key twice |
+| `cursor` | views `rank`, `slots` and `fill`: the `cursor` of an answer that stopped at its budget, or of a complete ranking that left candidates out, at most 40000 characters |
+| `build` | `kind` (`file`, `library`, `example`, `new`), `id` (letters, digits, `_`, `-`, at most 64); a `new` build has no `id` and needs `character` |
+| `character` | `null`, or the keys of `docs/editor.md`: at most 40 levels and classes, 60 feats, 100 unlocks, 400 entries over `enhancements`, `destinies` and `reaper` together, 40 skills of 20 numbers, 80 `stances`, 40 `skill_tomes`; `race`, `level` and `classes` are required |
+| `build.pick` | `file` and `example` only: `life`, `build` (0 to 1000), `gear_set` (0 to 1000, or a name), each optional (`docs/bench.md`) |
+| `fill` | required with view `fill`: `what` (at most `augment` and `filigree`), `goal` (at most 64 characters), `keep`, `only`, `skip` (at most 6000 names), `min_level` |
+| `ask` | view `character` only: `feat` (`level`, `slot`), `fix` (true or false), `take` (`tree`, `id`, `pick`), `draft` (`race`, `classes`, `level`, `style`, `account`), `trees` (at most 64 names) |
 | `engine` | optional text: a value of `build.engine.choices` of a state |
 | `gear` | `null`, or `slots` (at most 24; each `null` or `item` with at most 24 `augments` of `name`, `level` 0 to 60, `socket`), `weapon_filigrees` and `artifact_filigrees` (at most 24 each, `name`, `rare`) |
-| `conditions` | `null`, or any of `target`, `skull`, `fortification`, `targets`, `fight_s`, `helpless`, `toggles` (at most 60 names to true or false); the engine side checks the ranges again |
+| `conditions` | `null`, or any of `target`, `skull`, `fortification`, `targets`, `fight_s`, `helpless`, `toggles` (at most 60 names to true or false), `buffs` (at most 60 names), `debuffs` (at most 8 keys), `guild_level` (0 to 200), `foe` (`ac` 0 to 500, `prr` and `mrr` -100 to 1000, `vulnerability` 0 to 0.2, each a number or null), `bonus` (at most 20 of `{stat, type, amount}`, amount -10000 to 10000); the engine side checks the ranges and names again |
 | `rank` | required with view `rank`: `slot`, `what` (`item`, `augment`, `filigree`), optionally `index`, `types` (at most 64), `min_level`, `no_raid`, `bare`, `limit` (1 to 50), `only`, `skip` |
 
 Texts are at most 200 characters (64 for slot names, sockets, targets and types) and hold no control or formatting character. A refusal is
 `400 bad_request` and names the field, never the text that was sent. Names are matched against the game data by the worker: an unknown name is
 `400 bad_request` with a message that names it.
 
-**Views.** `state`, `fight`, `survival` and `export` are short jobs of the fast lane, each charged like a state. `rank`, `slots` and `ddobuild` are
-long jobs of the slow lane and share one hourly budget. `rank` and `slots` need the ranking part of the engine side (`service/bench/rank.py` in the
+**Views.** `state`, `fight`, `survival`, `export` and `character` are short jobs of the fast lane, charged like a state (`character` has a count of its own). `rank`, `slots`, `fill` and `ddobuild` are
+long jobs of the slow lane; the first three share one hourly budget, downloads have their own. `rank`, `slots` and `fill` need the ranking part of the engine side (`service/bench/rank.py` in the
 release). A release without it answers `400 bad_request` ("Rankings of a slot are not available yet."): no job is queued and nothing is counted
 against the visitor.
 
-**Download.** View `ddobuild` (build kind `file` only) answers `200` with the changed build file itself, `Content-Type: application/octet-stream` and
+**Download.** View `ddobuild` (every build kind) answers `200` with the build file itself, `Content-Type: application/octet-stream` and
 `Content-Disposition: attachment; filename="<build name>-workbench.DDOBuild"` (ASCII letters, digits and dashes). After a `202`, `GET /v1/jobs/<job>`
 gives the same bytes and headers once the job is done, without a JSON envelope; an error is the usual JSON. The file is written in memory, sent once and
 not stored (at most 4 finished files are held).
 
-**Answer.** `200` with the document itself (`kind` `bench` or `bench-<view>`), not wrapped and without an id, when it is ready within `wait_s`;
+**Answer.** `200` with the document itself (`kind` `bench` or `bench-<view>`, schema `service/bench.schema.json` or `service/bench-<view>.schema.json`), not wrapped and without an id, when it is ready within `wait_s`;
 otherwise `202 {job, state, position, poll_after_ms}` as for a report, and `GET /v1/jobs/<job>` gives the document with `state: "done"` added.
 Nothing is cached, stored or shareable. A result leaves the gateway's memory when it is sent in the first answer, 10 seconds after a poll fetched
 it, or after 60 seconds if nobody does (at most 32 are held); a later poll answers `404 not_found`, and the page sends the request again.
@@ -267,11 +271,13 @@ it, or after 60 seconds if nobody does (at most 32 are held); a later poll answe
 | Limit | Default | Over it |
 |---|---|---|
 | `bench_per_hour`, `bench_per_day` | 600, 2000 | states: `429 rate_limited`, reason `hour` or `day`, with `Retry-After` |
-| `rank_per_hour` | 90 | ranks, slot scans and downloads together: `429 rate_limited`, reason `hour` |
+| `rank_per_hour` | 90 | ranks and slot scans together: `429 rate_limited`, reason `hour` |
+| `character_per_hour` | 3000 | view `character` (rules only) |
+| `download_per_hour` | 60 | downloads of a build file |
 | `bench_inflight_per_ip` | 1 | state jobs, and apart from them rank jobs, queued or running. There is no queue: the request waits up to 1 second for the earlier one, then `429 rate_limited`, reason `inflight`, `Retry-After: 1`. A visitor has at most one request waiting per kind of job |
 | `bench_bodies_total` | 4 | workbench bodies being read and checked at once, everybody together: `503 busy`, reason `queue`. `report_bodies_per_caller` (2) caps one visitor: `429 rate_limited`, reason `inflight` |
 | `bench_waiting` | 8 | requests waiting for the visitor's earlier one, everybody together: the next answers `429 rate_limited`, reason `inflight`, without waiting |
-| `rank_waiting` | 4 | slow views (`rank`, `slots`, `ddobuild`) queued or running on the server, everybody together: `503 busy`, reason `queue` |
+| `rank_waiting` | 4 | slow views (`rank`, `slots`, `fill`, `ddobuild`) queued or running on the server, everybody together: `503 busy`, reason `queue` |
 | `bench_cpu_s_per_hour`, `bench_cpu_s_per_day` | 600, 3000 | CPU seconds the visitor's workbench jobs used, counted when they finish (0 = no cap): `429 rate_limited`, reason `hour` or `day`, with `Retry-After`. Memory only |
 | `daily_cpu_bench_s` | 30000 | CPU seconds of the workbench per UTC day, on top of `daily_cpu_s`: `503 busy`, reason `daily_cap`. Neither share can use the other. If only `daily_cpu_s` is set, this one is half of it |
 
@@ -286,6 +292,22 @@ the worker, 80 at the gateway), after which the job ends with `job_timeout`. A r
 **Compression.** The gateway does not compress. Cloudflare already sends these JSON answers to the browser with `br` or `gzip` (seen on
 2026-12-24 on `api.hearthgauge.app`, including `Cache-Control: no-store` answers); compressing in the gateway would only shorten the tunnel, which
 is not the constraint, and would cost CPU in a unit limited to half a core.
+
+## Short links
+
+A short address for a long `#w=` link of the workbench (`/bench?l=<id>`, `docs/builds-and-buffs.md` F). The long link stays the first choice; a short one is stored only when asked.
+
+| Route | Request | Answer |
+|---|---|---|
+| `POST /v1/links` | header `X-Pass`; body `{"v": 1, "w": "<the packed string of web/src/desk/link.js>"}` | `201 {"id": "<10 characters a-z, 2-7>", "delete_token": "<26>"}` |
+| `GET /v1/links/<id>` | | `200 {"w": "..."}`, `Cache-Control: public, max-age=300` |
+| `DELETE /v1/links/<id>` | header `X-Delete-Token` | `204` |
+
+**What is accepted.** `w` is at most 24576 characters of base64url, unpacks (raw deflate) to at most 262144 bytes of UTF-8, and holds one JSON object with the key `d` (an object) and, optionally, `ch` and `b` (objects) and `s` (text or null); no other key. Anything else is `400 bad_request`. The unpacked content is not kept, read further or logged; the string is stored as received.
+
+**Refusals.** `401 pass_required`; `429 rate_limited` with reason `hour` (`links_per_hour`, 10) or `day` (`links_per_day`, 30): every well-formed request counts, also one whose string is then refused; `503 busy` when `links_rows` (20000) links are stored (`Retry-After: 3600`) or while the flag file `links_closed` is there (`Retry-After: 600`); `503 read_only`, `unmaintained` and `stopped` as for the other POST routes. Reading has no limit of its own (nor has a shared report): `404 not_found` for an unknown or deleted id, `410 gone` after removal for age, `403 forbidden` for a wrong delete code.
+
+**Lifetime and storage.** As a shared report: removed by the daily purge 90 days after it was last opened (the date is written at most once a day), then `410` for 30 days; a delete or a takedown (`purge.py --link ID`) answers `404`. A table `links` of the store (in the backups). Store schema version 2 adds it at start, with no manual step; an older release opens the same file, ignores the table and neither serves nor purges it until the newer one is back.
 
 ## Player answers
 
@@ -388,12 +410,13 @@ These are operator facts, not public API. None of them is a public route.
 |---|---|---|
 | flag file `kill` | every route except `GET /healthz` answers 503 | `stopped` |
 | flag file `answers_closed` | `POST /v1/answers` alone answers 503 (`DELETE /v1/answers/<id>` still works) | `answers_closed` |
-| `HEARTHGAUGE_MODE=archived` or `readonly` | `POST /v1/report`, `/v1/compare`, `/v1/share`, `/v1/pass`, `/v1/answers`, `/v1/bench` answer 503 | `unmaintained` |
-| flag file `read_only` | the same six POST routes answer 503 with `Retry-After: 600`; shared links, `/v1/meta` and `/healthz` still work | `read_only` |
+| `HEARTHGAUGE_MODE=archived` or `readonly` | `POST /v1/report`, `/v1/compare`, `/v1/share`, `/v1/pass`, `/v1/answers`, `/v1/bench`, `/v1/links` answer 503 | `unmaintained` |
+| flag file `links_closed` | `POST /v1/links` alone answers 503 (links already made still open and can be deleted) | `busy` |
+| flag file `read_only` | the same seven POST routes answer 503 with `Retry-After: 600`; shared links, `/v1/meta` and `/healthz` still work | `read_only` |
 | flag file `cache_only` | cache hits are served, misses answer 503 | `busy`, reason `queue` |
 | `HEARTHGAUGE_MODE=paused` | only the banner value `paused` in `mode` | none |
 
-Flag files are empty files in `HEARTHGAUGE_FLAGS_DIR` (default `/etc/hearthgauge/flags`); presence means on (`read_only`, `cache_only`, `kill`, `answers_closed`). The gateway looks at the directory at most once
+Flag files are empty files in `HEARTHGAUGE_FLAGS_DIR` (default `/etc/hearthgauge/flags`); presence means on (`read_only`, `cache_only`, `kill`, `answers_closed`, `links_closed`). The gateway looks at the directory at most once
 per second. `GET /v1/meta` and `GET /healthz` report the effective `mode`: `normal`, `cache_only`, `read_only`, `stopped`, `paused`, `readonly` or
 `archived`. `POST /v1/hit` is not one of the four guarded routes; `kill` stops it.
 
@@ -411,7 +434,7 @@ and the set and the salt are dropped at 00:00 UTC. The database receives only th
 
 **Takedown tool (quick removal).**
 
-    python3 -I gateway/purge.py --share ID [--share ID ...] [--with-source] [--handle ID ...] [--pause read_only|kill]
+    python3 -I gateway/purge.py --share ID [--share ID ...] [--with-source] [--handle ID ...] [--link ID ...] [--pause read_only|kill]
 
 `--share` deletes the share at once (404 afterwards, no tombstone). `--with-source` also deletes the report cache row of the build behind the share, every
 handle on that row, and the comparison cache. `--pause` sets a flag first, so nothing new is computed while the purge runs; alone it only pauses.

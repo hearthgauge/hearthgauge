@@ -57,6 +57,14 @@ class LayerTests(unittest.TestCase):
         d2 = SimpleNamespace(trees={"T": {"items": [{"name": "T: A", "effects": [dict(_eff(["UniversalSpellPower"], 0, "Enhancement"), display="per Core")]}]}})
         self.assertEqual([x["id"] for x in self.run_one(d2, entry)["skipped"]], ["x"])      # upstream is no longer 5
 
+    def test_augment_min_level_changes_only_the_expected_value(self):
+        entry = {"id": "x", "op": "set_augment_min_level", "augment": "A", "old": 318, "new": 18}
+        d = SimpleNamespace(augments={"A": {"name": "A", "min_level": 318}})
+        self.assertEqual(self.run_one(d, entry)["applied"], ["x"])
+        self.assertEqual(d.augments["A"]["min_level"], 18)
+        fixed = SimpleNamespace(augments={"A": {"name": "A", "min_level": 18}})
+        self.assertEqual([x["id"] for x in self.run_one(fixed, entry)["skipped"]], ["x"])          # upstream corrected it
+
     def test_feat_effect_amount_changes_only_the_matching_effect(self):
         d = SimpleNamespace(feats={"F": {"name": "F", "effects": [_eff(["SpellPower"], 40, "Feat", ["Negative"]), _eff(["SpellPower"], 40, "Feat", ["Fire"]),
                                                                   _eff(["UniversalSpellPower"], 40, "Feat")]}})

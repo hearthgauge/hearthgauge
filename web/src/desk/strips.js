@@ -15,6 +15,10 @@ export function stripList(doc) {
   const by = new Map(doc.gear.slots.map((s) => [s.slot, s]));
   const names = [...SLOT_ORDER.filter((n) => by.has(n)), ...doc.gear.slots.map((s) => s.slot).filter((n) => !SLOT_ORDER.includes(n))];
   const list = names.filter((n) => n !== 'Quiver' || by.get(n).item).map((n) => by.get(n));
+  // a bow or crossbow takes a quiver: its place stays in sight when empty, so that it can be filled again
+  if (!by.get('Quiver')?.item && /bow/i.test(by.get('Weapon1')?.weapon?.type || '')) {
+    list.splice(list.findIndex((s) => s.slot === 'Weapon2') + 1 || list.length, 0, { slot: 'Quiver', item: '', lines: [], sockets: [], weapon: null });
+  }
   const filled = doc.gear.filigrees.length;
   list.push({ slot: 'Filigrees', item: filled ? t('desk.filigrees.n', { n: filled }) : '', lines: doc.gear.filigrees.flatMap((f) => f.lines), sockets: [], weapon: null, count: filled });
   return list;
@@ -43,12 +47,14 @@ export function stripFigure(strip, slots, doc) {
   }
   const same = Math.abs(row.dps_pct || 0) < fmt.SAME_PCT;
   const ehp = row.ehp_pct || 0;
+  // more DPS without the item although it gives spell points: the spell rotation is what moves
+  const pool = !same && row.dps > 0 && (row.lost || []).find((l) => l.label === 'Spell Points');
   return {
     cls: same ? 'none' : row.dps < 0 ? 'loss' : 'gain',
     value: same ? '0' : fmt.signed(Math.abs(row.dps) >= 1000 ? fmt.sig3(row.dps) : Math.round(row.dps)),
     unit: t('desk.dps.short'),
-    sub: Math.abs(ehp) >= fmt.SAME_PCT && Math.abs(ehp) > Math.abs(row.dps_pct || 0) ? t('desk.loses.ehp', { n: fmt.signed(ehp, 1) }) : '',
-    title: t('desk.loses.title'),
+    sub: pool ? t('desk.loses.sp', { n: fmt.signed(pool.value) }) : Math.abs(ehp) >= fmt.SAME_PCT && Math.abs(ehp) > Math.abs(row.dps_pct || 0) ? t('desk.loses.ehp', { n: fmt.signed(ehp, 1) }) : '',
+    title: pool ? t('desk.loses.sp.title', { n: fmt.num(Math.abs(pool.value)) }) : t('desk.loses.title'),
   };
 }
 

@@ -73,6 +73,7 @@ select{min-height:30px;max-width:100%;border:1px solid var(--rule);border-radius
 .movedl b{white-space:nowrap}
 #moved .hint{font-size:13px}
 .lines-moved{font-size:12.5px;line-height:17px;color:var(--mut)}.lines-moved span{margin-right:14px}.lines-moved b{color:var(--ink)}
+.lines-moved.by-row{display:grid;grid-template-columns:minmax(0,1fr)}.by-row span{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note-bare{padding:8px 16px;background:var(--tape2);color:#14181b;font-weight:600}
 .figs{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.1fr);gap:0 14px;padding:6px 12px;align-content:center}
 .fgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content;gap:2px 8px}
@@ -81,7 +82,7 @@ select{min-height:30px;max-width:100%;border:1px solid var(--rule);border-radius
 .fg{display:flex;flex-direction:column;min-width:0;line-height:1.12;padding:2px 0}
 .fg:hover .fg-v{text-decoration:underline;text-underline-offset:3px}
 .fg-l{font-size:12.5px;font-stretch:80%;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fg-v{font-size:21px;font-weight:700;white-space:nowrap;display:flex;gap:4px;align-items:baseline}
+.fg-v{font-size:21px;font-weight:700;white-space:nowrap;display:flex;flex-wrap:wrap;gap:0 4px;align-items:baseline}
 .was{color:var(--mut);font-weight:500}
 .fg-v .was{font-size:13px}
 .fg-n{font-size:12.5px;font-weight:700;line-height:14px;min-height:14px;color:var(--mut)}
@@ -89,14 +90,16 @@ select{min-height:30px;max-width:100%;border:1px solid var(--rule);border-radius
 .fg.up .fg-n{color:var(--up)}.fg.down .fg-n{color:var(--down)}
 
 /* conditions */
-.cond{background:var(--panel);border-bottom:1px solid var(--rule)}
-.cond-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;width:100%;min-height:32px;padding:6px 16px 5px}
+.cond{display:flex;flex-wrap:wrap;align-items:center;background:var(--panel);border-bottom:1px solid var(--rule)}
+.cond>#cond-body{flex:1 0 100%;min-width:0}
+.cond-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;flex:1 1 0;min-width:0;min-height:32px;padding:6px 16px 5px}
 .cond-h b::before{content:"";display:inline-block;width:6px;height:6px;margin:0 8px 2px 0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
 .cond-h[aria-expanded=true] b::before{transform:rotate(45deg)}
 .cond-h span{color:var(--mut);min-width:0}
 .cond-h em{font-weight:700;background:var(--tape2);color:#14181b;padding:0 6px}
 #cond-body{padding:4px 16px 12px;display:flex;flex-direction:column;gap:8px}
 .cond-row{display:flex;flex-wrap:wrap;gap:8px 16px}
+.cond-more{margin:4px 14px 4px 0}
 .cond-f{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:650;min-width:0;max-width:100%}
 .cond-groups{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 32px;border-top:1px solid var(--soft);padding-top:8px}
 .cond fieldset{border:0;min-width:0}
@@ -156,10 +159,11 @@ select{min-height:30px;max-width:100%;border:1px solid var(--rule);border-radius
 .strip.changed .tape{background:var(--tape2);color:#14181b}
 .strip.sel{background:var(--sel);border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .strip.changed.sel{box-shadow:0 0 0 2px var(--ink),inset 0 4px 0 var(--blue)}
-.without{position:absolute;top:2px;right:2px;width:24px;height:22px;border:1px solid var(--rule);border-bottom:2px solid var(--mut);border-radius:2px;text-align:center;font-weight:800;font-size:11px;background:var(--face);opacity:0}
+.without{position:absolute;top:2px;right:2px;width:24px;height:24px;border:1px solid var(--rule);border-bottom:2px solid var(--mut);border-radius:2px;text-align:center;font-weight:800;font-size:11px;background:var(--face);opacity:0}
 .strip:hover .without,.strip:focus-within .without{opacity:1}
 .w-t{display:none}
 .without:hover{border-color:var(--red);color:var(--down)}
+.dps-buffs{display:none}
 @media (hover:none){.without{opacity:1}}
 
 /* working area and inspector */
@@ -186,8 +190,8 @@ th.n,td.n{text-align:right;white-space:nowrap}
 .rows th,.rows td{padding:1px 0 1px 8px;height:22px;vertical-align:middle}
 .rows th{padding-left:0}
 .rows .gr>*{font-weight:750;border-bottom:2px solid var(--ink);padding-top:8px}
-.rows .ch{cursor:pointer}
-.rows .ch:hover{background:var(--sel)}
+.rows .dmg-r{cursor:pointer}
+.rows .dmg-r:hover{background:var(--sel)}
 .rows tr.cur{background:var(--sel);box-shadow:inset 0 0 0 1px var(--ink)}
 .rows th .link{text-align:left}
 .rows th em{margin-left:8px;font-size:12px;font-weight:750;white-space:nowrap}
@@ -315,7 +319,11 @@ button.termb:hover{background:var(--sel)}button.termb:hover span{text-decoration
   html.stuck{scroll-padding-top:92px}
   .work{min-height:calc(100dvh - 56px)}.inspector{height:calc(100dvh - 56px)}
 }
-@media (min-width:901px) and (max-width:1120px){.brand span,.share-more{display:none}.top{gap:10px}}
+/* the workbench header holds the build's name and four keys as well: tighter, then with the places on their own line */
+@media (min-width:761px) and (max-width:1599px){.top:not([data-shell]){gap:6px}.top:not([data-shell]) .places a{padding:0 5px}.top:not([data-shell]) .key{padding:2px 7px}.top:not([data-shell]) .brand span,.share-more{display:none}}
+/* "Keep in My builds" is said whole where the header has the room */
+@media (min-width:761px) and (max-width:1279px),(min-width:1440px) and (max-width:1599px){.top:not([data-shell]) #keep-build .share-more{display:inline}}
+@media (min-width:761px) and (max-width:1279px){.top:not([data-shell]){flex-wrap:wrap}.top:not([data-shell]) .places{order:5;width:100%}}
 
 @media (min-width:1700px){
   body{font-size:15px}
@@ -371,11 +379,12 @@ button.termb:hover{background:var(--sel)}button.termb:hover span{text-decoration
   .brand span,.places,#fold-key,.share-more{display:none}
   .top{flex-wrap:wrap}
   /* the build's name has a line of its own, so that it is read whole */
-  .who{order:9;flex:1 0 100%;padding:0;border:0;height:66px}
+  .who{order:9;flex:1 0 100%;padding:0;border:0;height:auto;min-height:38px}
   .top .brand{margin-right:auto}
   .who h1{font-size:15px;line-height:17px;min-height:17px;-webkit-line-clamp:2;line-clamp:2}
   .who h1,.who p{-webkit-line-clamp:3;line-clamp:3}
   .what-n{min-height:2.7em}
+  .dps-buffs{display:inline-flex;grid-column:1/-1;justify-self:start}
   html.stuck{scroll-padding-top:52px}
   .fold{border-bottom-width:1px}
   .f-strips,.f-name,.f-moved,.f-cond,.f-keep,.f-v,.f-vs,.f-long{display:none}
@@ -438,13 +447,13 @@ button.termb:hover{background:var(--sel)}button.termb:hover span{text-decoration
   .cond legend{width:100%}
   .tog{min-height:44px}
   body[data-section] .sections{display:grid}
-  .sections{position:fixed;left:0;right:0;bottom:0;z-index:20;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+  .sections{position:fixed;left:0;right:0;bottom:0;z-index:20;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--panel);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom)}
   .sections button{min-height:54px;text-align:center;font-weight:700}
   .sections button[aria-current=true]{background:var(--ink);color:var(--panel)}
   .nodoc .sections{display:none!important}
   body:not([data-section=gear]) .desk,body:not([data-section=more]) .figs,body:not([data-section=more]) .cond,body:not([data-section=how]) .inspector,
-  body:is([data-section=gear],[data-section=how]) .deck,body:is([data-section=damage],[data-section=stats]) .tabs{display:none}
-  body[data-section=more] .tab:is([data-tab=damage],[data-tab=stats],[data-tab=slot]){display:none}
+  body:is([data-section=gear],[data-section=how]) .deck,body:is([data-section=damage],[data-section=stats],[data-section=character]) .tabs{display:none}
+  body[data-section=more] .tab:is([data-tab=damage],[data-tab=stats],[data-tab=slot],[data-tab=character]){display:none}
   footer.site{font-size:13px}
   .foot-nav a{padding:10px 0}
 }
@@ -453,12 +462,19 @@ button.termb:hover{background:var(--sel)}button.termb:hover span{text-decoration
   .master{grid-template-columns:minmax(0,1fr) 132px}.dps-v{font-size:38px}.dps-v.long{font-size:30px}
   .st-open{grid-template-columns:minmax(0,1fr) 92px}.hbar{width:92px}
   .fg-v{font-size:17px}.movedl{grid-template-columns:minmax(0,1fr)}
-  .sections button{font-size:13px}
+  .sections button{font-size:11.5px}
   .top .key{padding:2px 6px}.brand svg{width:24px}
 }
+@media (max-width:360px){.top:not([data-shell]){gap:4px;padding-inline:6px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media not all and (max-width:1699px){.tape-n{-webkit-line-clamp:3;line-clamp:3}}
 @media (max-width:760px){.sg-n .link{min-height:44px}}
 .dps-over,.st-over{color:var(--down);font-weight:750}
 .dps-over{font-size:13px;line-height:17px}
 @media (max-width:360px){body.resumed .console{min-height:235px}}
+/* below this width the sentence over the strips takes a line of its own from the first paint, so that it never moves down */
+@media (min-width:761px) and (max-width:1199px){.desk-h .what-n{flex-basis:100%;border:0;padding:0;min-height:1.4em}}
+@media (min-width:1440px) and (max-width:1599px){.who{height:auto;min-height:36px}.who p{-webkit-line-clamp:2;line-clamp:2}}
+.none-open{display:flex;flex-direction:column;gap:12px;align-items:flex-start;padding:32px var(--gut,16px)}
+.none-open h2{font-size:var(--h1)}
+.none-open ul{display:flex;flex-wrap:wrap;gap:8px}

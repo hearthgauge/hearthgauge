@@ -1,7 +1,7 @@
 """View "slots" of docs/bench.md: what each worn slot and each filigree group brings to the Estimated DPS and to survival.
 
-Each row is the state of the present gear with that one thing taken off, computed exactly as view "state" computes it (same fighting
-style as the present gear, same conditions). The stance and rotation memos are kept over all of them. The CPU budget stops the work
+Each row is the state of the present gear with that one thing taken off, computed exactly as view "state" computes it (same conditions, and the fighting
+style of the present gear, except for an emptied hand: a single weapon is not fought with as two). The stance and rotation memos are kept over all of them. The CPU budget stops the work
 cleanly: the answer says ``partial`` and holds a ``cursor`` that goes on from there."""
 from __future__ import annotations
 
@@ -65,15 +65,17 @@ class _Gear:
 
     def price(self, gear: dict) -> dict:
         """The figures of one gear, kept between requests: a slot of an unchanged gear is worked out once."""
-        key = (self.key, "slot", json.dumps([gear, self.w.cond, self.engine, self.w.engine], sort_keys=True))
-        return kept(key, lambda: self._price(gear))
+        hands = [s for s in ("Weapon1", "Weapon2") if s in self.w.after["slots"] and s not in gear["slots"]]
+        engine = self.w.engine if hands else self.engine          # an emptied hand: the style the state view finds for that gear
+        key = (self.key, "slot", json.dumps([gear, self.w.cond, engine, self.w.engine], sort_keys=True))
+        return kept(key, lambda: self._price(gear, engine))
 
-    def _price(self, gear: dict) -> dict:
+    def _price(self, gear: dict, engine) -> dict:
         t = time.thread_time()          # what one pricing costs; the budget below is read from the process clock
         w = self.w
         build = gearview.apply(w.original, w.view, w.before, gear)
         removed = frozenset(s for s in ("Weapon1", "Weapon2") if s in w.before["slots"] and s not in gear["slots"])
-        run = pricing.run(build, w.cond, self.engine, removed)
+        run = pricing.run(build, w.cond, engine, removed)
         defence = pricing.survival_block(run.build, w.cond, run.engine, run.on)
         return {"engine": run.engine, "auto": float(run.ev.get("terms", {}).get("auto") or 0), "kind": run.trace["spec"]["kind"],
                 "dps": damageview.r6(run.ev["dps_total"]), "ehp": defence["rows"][0]["ehp"],

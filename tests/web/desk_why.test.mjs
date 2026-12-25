@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { walk, textOf, toHTML } from '../../web/src/vdom.js';
-import { explain, ledger } from '../../web/src/desk/inspect.js';
+import { explain, loadMore } from '../../web/src/desk/inspect.js';
+import { ledger } from '../../web/src/desk/explain.js';
 import { readByDps, statList, statsView, readsView } from '../../web/src/desk/tabs/stats.js';
 import { NOT_CHECKED, budgets, rulesView } from '../../web/src/desk/tabs/rules.js';
 import { DRIVER_OF, movers, notCounted, togglesView, assumptionsView, statusText, view } from '../../web/src/desk/tabs/assumptions.js';
@@ -12,6 +13,7 @@ import { createStore } from '../../web/src/desk/state.js';
 import { docFor, fakeClock, flush, loadWords, manualClient } from './desk_helpers.mjs';
 
 loadWords();
+await loadMore();
 const source = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const attrs = (node, name) => { const out = []; [node].flat(9).filter(Boolean).forEach((x) => walk(x, (n) => { if (n.attrs[name] !== undefined) out.push(n.attrs[name]); })); return out; };
 const fresh = () => {
@@ -139,7 +141,7 @@ test('each tab stays under 14 KB gzip', () => {
   for (const f of ['tabs/stats.js', 'tabs/rules.js', 'tabs/assumptions.js', 'why.css']) assert.ok(gzipSync(source('web/src/desk/' + f), { level: 9 }).length < 14 * 1024, f);
 });
 
-test('switching a stance back to what is on by itself leaves no change, unless its group holds another choice', async () => {
+test('switching a stance back to what is on by itself leaves no change, and the last one switched on in a group wins', async () => {
   const client = manualClient(), store = createStore({ client, clock: fakeClock() });
   const done = store.open({ kind: 'example', id: 'sample-1' });
   await flush();
@@ -152,5 +154,15 @@ test('switching a stance back to what is on by itself leaves no change, unless i
   assert.equal(store.work.conditions.toggles, undefined);
   store.setToggle('Sun', true);
   store.setToggle('Wind', true);
-  assert.deepEqual(store.work.conditions.toggles, { Sun: true, Wind: true });
+  assert.equal(store.work.conditions.toggles, undefined);          // one stance of a group at a time: Wind is what is on by itself
+  store.setToggle('Sun', true);
+  assert.deepEqual(store.work.conditions.toggles, { Sun: true });
+  // a stance that came on because another was switched off can be switched off too, and metamagics add up
+  store.doc.conditions.toggles.push({ name: 'Quicken', group: 'Metamagics', default: false }, { name: 'Enlarge', group: 'Metamagics', default: false },
+    { name: 'Power Attack', group: 'Stances', default: false }, { name: 'Precision', group: 'Stances', default: false });
+  store.setToggle('Wind', false);
+  store.setToggle('Sun', false);
+  assert.deepEqual(store.work.conditions.toggles, { Sun: false, Wind: false });
+  for (const n of ['Quicken', 'Enlarge', 'Power Attack', 'Precision']) store.setToggle(n, true);
+  assert.deepEqual(store.work.conditions.toggles, { Sun: false, Wind: false, Quicken: true, Enlarge: true, Precision: true });
 });

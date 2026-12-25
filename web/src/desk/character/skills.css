@@ -1,0 +1,31 @@
+/* The "skills" part of the Character tab. Loaded after kit.css when the part is first opened. */
+.ch-note,.ch-over{border-left:3px solid var(--amber);padding-left:10px}
+.ch-over{color:var(--down)}
+.ch-levels{display:flex;flex-wrap:wrap;gap:3px}
+.ch-levels li{display:flex;flex-direction:column;align-items:center;min-width:28px;padding:1px 2px;border:1px solid var(--soft);border-radius:2px}
+.ch-levels small{color:var(--mut);font-size:12px}
+.ch-levels li.free{background:var(--face);border-color:var(--rule)}
+.ch-levels li.over{border-color:var(--red);color:var(--down)}
+.ch-skill-table{width:100%;border-collapse:collapse}
+.ch-skill-table th,.ch-skill-table td{padding:4px 6px;border-bottom:1px solid var(--soft);text-align:left;vertical-align:middle}
+.ch-skill-table thead th{font-size:12.5px;border-bottom:1px solid var(--ink)}
+.ch-skill-table .n{text-align:right}
+.ch-skill-n{display:block;font-weight:650}
+.ch-skill-table small{display:block;font-size:12.5px;font-weight:400;color:var(--mut)}
+.ch-skill-table tr.over small{color:var(--amber-t)}
+.ch-skill-table .ch-step-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ch-skill-t{font-weight:750}
+.ch-skill-a{white-space:nowrap}
+.ch-skill-a .key+.key{margin-left:4px}
+
+@container (max-width:600px){
+  .ch-skill-table,.ch-skill-table tbody{display:block}
+  .ch-skill-table thead{display:none}
+  .ch-skill-table tr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule)}
+  .ch-skill-table th,.ch-skill-table td{border:0}
+  .ch-skill-table th{flex:1 0 100%}
+  .ch-skill-t::before{content:attr(data-label) " ";font-weight:400;color:var(--mut)}
+}
+@media (max-width:760px){
+  .ch-skill-a .key{min-height:44px;min-width:44px}
+}

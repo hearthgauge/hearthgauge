@@ -1,0 +1,17 @@
+/* keep: see ../README.md "Places". Colors through the tokens of shell.css only. */
+dialog.kp{width:min(520px,calc(100vw - 24px))}
+.kp .place-b{display:flex;flex-direction:column;gap:12px}
+.kp-say{font-weight:600}
+.kp-acts{display:flex;flex-wrap:wrap;gap:8px}
+.kp-acts .key{white-space:normal}
+.kp-fields{display:flex;flex-wrap:wrap;gap:8px 16px}
+.kp-f{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:650;flex:1 1 180px;min-width:0}
+.kp-f input{width:100%;min-height:32px;padding:2px 6px;border:1px solid var(--rule);border-radius:2px;background:var(--face)}
+@media (max-width:760px){.kp-f input,.kp .tog{min-height:44px}}
+.kp-note{position:fixed;z-index:35;right:12px;top:60px;max-width:min(360px,calc(100vw - 24px));padding:8px 12px;background:var(--panel);border:1px solid var(--ink);border-radius:2px;font-weight:600;font-size:13.5px}
+.kp-note .link{display:inline-block;padding:4px 0}
+@media (max-width:760px){.kp-note .link{display:block;padding:12px 0}}
+.kp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 var(--gut,16px);padding:6px 10px;border-left:3px solid var(--red);background:var(--panel);font-weight:600}
+.kp-bar[hidden]{display:none}
+.key.kp-trouble{color:var(--red);border-color:var(--red)}
+@media (max-width:760px){.kp-bar .key{min-height:44px}}

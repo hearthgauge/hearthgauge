@@ -36,13 +36,15 @@ export function searchAll(index, q, per = 6) {
   return out.sort((a, b) => a.best - b.best);
 }
 
-// Rows of one kind under its filters and the text. filters: [{key, test(row, value)}], values: {key: value}.
+// Rows of one kind under its filters and the text. filters: [{key, prep?(value, values), test(row, value)}],
+// values: {key: value}; prep reads a value once before the rows are tested.
 export function filterRows(rows, filters, values, q) {
   const terms = words(q);
   const on = filters.filter((f) => values[f.key] !== undefined && values[f.key] !== '');
   if (!on.length && !terms.length) return rows.slice();
+  const ready = on.map((f) => [f, f.prep ? f.prep(values[f.key], values) : values[f.key]]);
   return rows.filter((r) => {
-    for (const f of on) if (!f.test(r, values[f.key])) return false;
+    for (const [f, v] of ready) if (!f.test(r, v)) return false;
     return !terms.length || matches(r._s, terms);
   });
 }

@@ -1,0 +1,66 @@
+/* Crafting: the styles of this tool only, every selector under .t-crafting. */
+.t-crafting .cr{display:flex;flex-direction:column;gap:18px;min-width:0}
+/* narrow: one column, the finished item right under the system and the base; wide: the item left, what comes of it right */
+.t-crafting .col{display:contents}
+.t-crafting .cr-plan{order:0}.t-crafting .pick{order:1}.t-crafting .done{order:2}.t-crafting .slots{order:3}.t-crafting .need{order:4}.t-crafting .src{order:5}
+@media (min-width:900px){
+  .t-crafting .cr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 40px;align-items:start}
+  .t-crafting .col{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .t-crafting .cr-plan,.t-crafting .src{grid-column:1/-1}
+}
+.t-crafting section{display:flex;flex-direction:column;gap:10px;min-width:0}
+.t-crafting h2{font-size:16px;border-bottom:2px solid var(--ink)}
+.t-crafting .cr-plan h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* every item of the plan stays in sight: they wrap, nothing scrolls sideways */
+.t-crafting .cr-plan ul{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--rule);padding:2px 2px 0}
+.t-crafting .cr-plan li{display:flex;min-width:0}
+.t-crafting .cr-plan button{display:flex;flex-direction:column;min-height:44px;padding:4px 14px;overflow-wrap:anywhere;text-align:left;border:1px solid transparent;border-bottom:4px solid transparent}
+.t-crafting .cr-plan button span{font-size:12.5px;color:var(--mut)}
+.t-crafting .cr-plan button:hover{background:var(--sel)}
+.t-crafting .cr-plan button[aria-pressed=true]{background:var(--tape);color:#14181b;border-color:var(--rule);border-bottom:4px solid var(--green)}
+.t-crafting .cr-plan button[aria-pressed=true] span{color:#14181b}
+.t-crafting .example{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:6px 10px;border:1px dashed var(--rule);font-weight:600}
+.t-crafting .row{display:flex;flex-wrap:wrap;gap:6px}
+.t-crafting .need>.key,.t-crafting .picker>.key{align-self:flex-start}
+.t-crafting .form{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.t-crafting .form>div{flex:1 1 16em;min-width:0}
+.t-crafting label:not(.tog){display:flex;flex-direction:column;gap:2px;min-width:0;max-width:100%;font-size:12.5px;font-weight:600}
+.t-crafting input:not([type=checkbox]),.t-crafting select,.t-crafting textarea{min-height:30px;width:100%;max-width:100%;min-width:0;border:1px solid var(--mut);border-radius:2px;background:var(--face);color:var(--ink);padding:0 6px;font-size:14px}
+.t-crafting textarea{padding:6px;font-family:monospace}
+.t-crafting input[type=number]{width:7em}
+.t-crafting .tog{display:inline-flex;gap:6px;align-items:center;min-height:30px}
+.t-crafting input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:var(--green)}
+/* one row per slot: its name, what is in it, the key that opens the list */
+.t-crafting .slots>ul>li{border-bottom:1px solid var(--soft)}
+.t-crafting .slot{display:grid;grid-template-columns:11em minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:6px 0}
+.t-crafting .sn{font-weight:700}
+.t-crafting .sv{overflow-wrap:anywhere}
+.t-crafting .sv.none{color:var(--mut)}
+.t-crafting .slot .key{min-width:6.5em}
+.t-crafting .picker{display:flex;flex-direction:column;gap:8px;padding:10px;margin-bottom:8px;background:var(--panel);border:1px solid var(--rule);border-radius:2px}
+.t-crafting .parts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.t-crafting .parts>span{flex:0 0 5.5em;font-size:12.5px;font-weight:700}
+.t-crafting .parts .key[aria-pressed=true],.t-crafting .opts button[aria-pressed=true]{background:var(--tape);color:#14181b;box-shadow:inset 4px 0 0 var(--green)}
+.t-crafting .opts{max-height:20em;overflow-y:auto;background:var(--face);border:1px solid var(--soft)}
+.t-crafting .opts button{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;width:100%;min-height:32px;padding:6px 8px;border-bottom:1px solid var(--soft)}
+.t-crafting .opts button:hover{background:var(--sel)}
+.t-crafting .opts button:focus-visible{outline-offset:-2px}
+.t-crafting .opts button span{color:var(--mut);font-size:13px}
+.t-crafting .opts button[aria-pressed=true] span{color:#14181b}
+.t-crafting .fx li{padding:2px 0;border-bottom:1px solid var(--soft);overflow-wrap:anywhere}
+.t-crafting .unknown{font-weight:600}
+.t-crafting summary{cursor:pointer;font-weight:600;padding:6px 0}
+.t-crafting table{width:100%}
+.t-crafting caption{text-align:left;font-weight:700;padding:4px 0}
+.t-crafting th,.t-crafting td{padding:2px 8px 2px 0;text-align:left;border-bottom:1px solid var(--soft)}
+.t-crafting tbody th{font-weight:500}
+.t-crafting .n{text-align:right;white-space:nowrap}
+.t-crafting .had li{color:var(--mut)}
+@media (max-width:760px){
+  .t-crafting input:not([type=checkbox]),.t-crafting select,.t-crafting .tog,.t-crafting summary,.t-crafting .opts button{min-height:44px}
+  .t-crafting .cr-plan li{flex:1 1 9.5em}
+  .t-crafting .cr-plan button{width:100%;padding-inline:8px}
+  .t-crafting .slot{grid-template-columns:minmax(0,1fr) auto}
+  .t-crafting .sv{grid-row:2;grid-column:1/-1}
+  .t-crafting .parts>span{flex-basis:100%}
+}

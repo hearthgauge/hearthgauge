@@ -1,0 +1,16 @@
+{
+  "desk.pk.title": "In this file",
+  "desk.pk.label.life": "Life",
+  "desk.pk.label.build": "Build",
+  "desk.pk.label.set": "Gear set",
+  "desk.pk.life": "Life {n}",
+  "desk.pk.build": "Build {n}",
+  "desk.pk.set": "Gear set {n}",
+  "desk.pk.what": "{race} {classes}, level {level}",
+  "desk.pk.said": "{what} chosen.",
+  "desk.pk.drops": "Choosing another life or build drops your changes of gear and character; Undo brings them back.",
+  "desk.pk.report": "The report parts of Overview and Leveling still describe what the file has active in DDO Builder.",
+  "desk.pk.empty": "{what} (empty)",
+  "desk.pk.numbered": "{n}. {name}",
+  "desk.pk.of": "{who}, {what}"
+}

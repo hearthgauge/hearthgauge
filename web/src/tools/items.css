@@ -1,0 +1,52 @@
+/* My items: the styles of this tool only, every selector under .t-items. */
+.t-items h2{font-size:18px;margin-bottom:6px}
+.t-items section,.t-items [data-r=rows]{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+.t-items section:empty{display:none}
+.t-items summary{cursor:pointer;font-weight:700;min-height:32px;padding:6px 0}
+.t-items .how ol{list-style:decimal;padding-left:22px;max-width:80ch;display:flex;flex-direction:column;gap:6px}
+.t-items code{overflow-wrap:anywhere;background:var(--panel);padding:0 3px}
+.t-items .imp{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.t-items .imp.over{outline:2px dashed var(--ink);outline-offset:6px;background:var(--sel)}
+.t-items .acts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.t-items .acts label{position:relative;cursor:pointer;min-height:36px}
+.t-items .acts label.link{display:inline-flex;align-items:center}
+.t-items .acts .main{background:var(--ink);color:var(--face);border-color:var(--ink);font-weight:750;padding:2px 16px}
+.t-items .acts .main:hover{background:var(--ink)}
+.t-items .acts label:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.t-items .status:empty{display:none}
+.t-items .f{display:flex;flex-direction:column;gap:2px;max-width:100%;min-width:0}
+.t-items .f span{font-size:12.5px;font-weight:600;color:var(--mut)}
+.t-items .count{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.t-items .m,.t-items .f.sort{display:none}
+.t-items .problem{border-left:4px solid var(--red);padding:4px 10px;max-width:80ch}
+.t-items .filters{display:flex;flex-wrap:wrap;gap:8px 12px;width:100%}
+.t-items .f input,.t-items .f select{min-height:32px;border:1px solid var(--mut);border-radius:2px;background:var(--face);color:var(--ink);padding:0 6px;max-width:100%}
+.t-items .f input[type=number]{width:6em}
+.t-items .scroll{max-width:100%;overflow-x:auto}
+.t-items .sum{width:auto}
+.t-items .sum th,.t-items .sum td{padding-right:14px}
+.t-items small{display:block;color:var(--mut);font-weight:400;font-size:12.5px}
+.t-items .owned th,.t-items .owned td{padding:5px 12px 5px 0;overflow-wrap:anywhere}
+.t-items thead button{font-weight:600;min-height:30px;padding:0}
+.t-items .missing{width:100%}
+.t-items .missing ul{columns:16em;column-gap:24px}
+@media (max-width:760px){
+  .t-items .acts label,.t-items .f input,.t-items .f select,.t-items summary{min-height:44px}
+  .t-items .f{flex:1 1 8em}
+  .t-items .f.sort{display:flex}
+  .t-items .sum th,.t-items .sum td{padding-right:8px;font-size:12.5px}
+  /* two lines per item: name and level, then who has it, where, and the count and binding when they say something */
+  .t-items .owned,.t-items .owned tbody{display:block;width:100%}
+  .t-items .owned thead{display:none}
+  .t-items .owned tr{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;padding:5px 0;border-bottom:1px solid var(--rule)}
+  .t-items .owned tbody th,.t-items .owned tbody td{border:0;padding:0;text-align:left}
+  .t-items .owned tbody th{flex:1 1 calc(100% - 4.5em);min-width:0}
+  .t-items .owned tbody th .link{display:inline-block;padding:4px 0}
+  .t-items .owned small{display:none}
+  .t-items .owned .m{display:inline;margin-right:2px}
+  .t-items .owned tbody td{color:var(--mut);font-size:13px}
+  .t-items .owned tbody .c-lv{flex:0 0 4em;text-align:right}
+  .t-items .owned .c-lv.none{visibility:hidden}
+  .t-items .owned :is(.c-place,.c-n,.c-bound)::before{content:"· "}
+  .t-items .owned :is(.c-n.one,.c-bound.unknown){display:none}
+}

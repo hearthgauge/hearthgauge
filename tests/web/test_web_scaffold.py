@@ -20,7 +20,7 @@ def files():
 def dictionary():
     """The page dictionary: en.json + en.build.json + en.kb.json + en.improve.json (a key in two files is an error)."""
     out = {}
-    for name in ("en.json", "en.build.json", "en.kb.json", "en.improve.json", "en.bench.json", "en.data.json"):
+    for name in ("en.json", "en.build.json", "en.kb.json", "en.improve.json", "en.bench.json", "en.data.json", "en.tools.json", "en.builds.json"):
         path = WEB / "src" / "i18n" / name
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
         for k, v in (json.loads(text) if text.strip() else {}).items():
@@ -35,13 +35,14 @@ def read(rel):
 
 class Scaffold(unittest.TestCase):
     def test_required_files(self):
-        for rel in ["index.html", "r.html", "model.html", "privacy.html", "terms.html", "takedown.html", "credits.html",
+        for rel in ["index.html", "r.html", "model.html", "privacy.html", "about.html",
                     "_headers", "_redirects", "favicon.svg", "config/site.json", "src/start.js", "src/start.css", "src/shell.css", "src/library_row.js", "src/start_demo.json", "src/api.js", "src/catalogue.js",
                     "src/i18n.js", "src/precheck.js", "src/styles.css", "src/pass.js", "src/transport.js", "src/permalink.js",
                     "src/chrome.js", "src/page.js", "src/report_link.js", "src/result.js", "src/myshares.js",
                     "src/i18n/en.json", "src/i18n/en.build.json", "src/i18n/en.kb.json", "src/i18n/catalogue.en.json",
                     "build.html", "kb.html", "improve.html", "src/improve.js", "src/improve.css", "src/i18n/en.improve.json", "src/build_page.js", "src/kb.js",
-                    "src/build.css", "src/kb.css", "bench.html", "src/desk.css", "src/desk/app.js", "src/i18n/en.bench.json"]:
+                    "src/build.css", "src/kb.css", "bench.html", "src/desk.css", "src/desk/app.js", "src/i18n/en.bench.json",
+                    "tools.html", "src/tools/app.js", "src/tools/index.js", "src/tools/tools.css", "src/i18n/en.tools.json"]:
             self.assertTrue((WEB / rel).is_file(), rel)
 
     def test_product_name(self):
@@ -67,7 +68,7 @@ class Scaffold(unittest.TestCase):
         h = read("index.html")
         ids = re.findall(r'\bid="([^"]+)"', h)
         self.assertEqual(len(ids), len(set(ids)), "duplicate ids")
-        for need in ["dropzone", "file-input", "open-status", "find-input", "found", "demo", "credit", "takedown"]:
+        for need in ["dropzone", "file-input", "open-status", "find-input", "found", "demo", "privacy-line", "footer-line"]:
             self.assertIn(need, ids)
         used = set(re.findall(r"getElementById\('([\w-]+)'\)", read("src/start.js")))
         self.assertFalse(used - set(ids), used - set(ids))
@@ -78,6 +79,7 @@ class Scaffold(unittest.TestCase):
         allowed = {"https://ddobuilder.com/", "https://www.ddo.com/", "https://github.com/Maetrim/DDOBuilderV2", "https://ddowiki.com",
                    "https://www.ddobuildhub.com/", "https://forums.ddo.com/",          # the library page names its sources in its no-script text
                    "https://github.com/hearthgauge/hearthgauge", "https://claude.com/claude-code",    # How it works: the public engine and the tool that drives it
+                   "https://creativecommons.org/licenses/by-sa/2.5/",                  # tools: licence of the wiki content
                    "https://schema.org", "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"}
         own = json.loads(read("config/site.json"))["siteUrl"]                      # canonical links, share image, sitemap: the site's own address
         for p in files():
@@ -103,8 +105,8 @@ class Scaffold(unittest.TestCase):
             self.assertRegex(u, r"^fonts/[a-z0-9-]+\.woff2$", u)
             self.assertTrue((WEB / "src" / u).is_file(), u)
         for p in files():
-            # localStorage is allowed in storage.js only (every access wrapped, listed on the privacy page)
-            banned = r"(?i)google-analytics|gtag\(|fonts\.googleapis|document\.cookie" + ("" if p.name == "storage.js" else r"|localStorage")
+            # localStorage is allowed in storage.js and theme.js only (every access wrapped, listed on the privacy page)
+            banned = r"(?i)google-analytics|gtag\(|fonts\.googleapis|document\.cookie" + ("" if p.name in ("storage.js", "theme.js") else r"|localStorage")
             self.assertNotRegex(p.read_text(encoding="utf-8"), banned, p)
 
     def test_no_french(self):
@@ -164,9 +166,6 @@ class Scaffold(unittest.TestCase):
         site = json.loads(read("config/site.json"))
         self.assertEqual(site["creditName"], "DDO Builder")
         self.assertTrue(site["contact"]["handle"])
-        en = json.loads(read("src/i18n/en.json"))
-        self.assertIn("{link}", en["footer.credit"])
-        self.assertIn("{email}", en["footer.takedown"])
 
     def test_fonts_are_self_hosted_small_and_licensed(self):
         fonts = sorted((WEB / "src" / "fonts").glob("*.woff2"))
@@ -195,8 +194,8 @@ class NoHandTypedPrivacy(unittest.TestCase):
     def test_no_retention_claims(self):
         en = dictionary()
         for k, v in en.items():
-            if k in {"stamp.stale", "share.delete_note", "share.copy_delete", "err.forbidden"} or k.startswith(("delete.", "mine.")):
-                continue                     # data age and the delete action itself, not retention statements
+            if k in {"stamp.stale", "share.delete_note", "share.copy_delete", "err.forbidden"} or k.startswith(("delete.", "mine.", "builds.")):
+                continue                     # data age, the delete action itself and My builds (its storage is on the privacy page), not retention statements
             self.assertNotRegex(v, r"(?i)\bkept\b|\bstored\b|retain|\bdays\b|delete", k)
         self.assertNotRegex(read("index.html"), r"(?i)nothing is kept")
 

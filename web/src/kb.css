@@ -16,7 +16,7 @@ main.lib{min-height:100vh}
 .filters>summary .n{margin-left:6px;padding:0 5px;background:var(--ink);color:var(--panel);border-radius:2px;font-size:13px}
 .filters-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pick{display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:14px;font-weight:650}
-.pick select{min-height:36px;max-width:13rem;padding:0 6px;border:1px solid var(--rule);border-radius:2px;background:var(--face);color:var(--ink);font:400 14px var(--sans)}
+.pick select{min-height:36px;max-width:13rem;padding:0 6px;border:1px solid var(--mut);border-radius:2px;background:var(--face);color:var(--ink);font:400 14px var(--sans)}
 .pick.on select{border-color:var(--ink);border-width:2px;font-weight:700}
 .chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-bottom:2px solid var(--mut);border-radius:2px;background:var(--panel);font-weight:600;font-size:14px;cursor:pointer}
 .chip:hover{background:var(--sel)}
@@ -85,4 +85,14 @@ main.lib{min-height:100vh}
   .pick-sort{margin-left:0}
   .chip{min-height:44px}
   .filters>summary{display:inline-flex}
+}
+/* tablet and narrow laptop: a build on two lines, the strip no wider than it reads */
+@media (min-width:47.5625rem) and (max-width:1100px){
+  .lib-table tr.row-build{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,220px) 9rem;gap:2px 12px;padding:8px 10px;align-items:start}
+  .lib-table .row-build .c-name{grid-column:1/4;grid-row:1}
+  .lib-table .row-build .c-hit{grid-column:4;grid-row:1}
+  .lib-table .row-build .c-open{grid-column:5;grid-row:1/span 2;align-self:center}
+  .lib-table .row-build .c-by,.lib-table .row-build .c-style,.lib-table .row-build .c-cls{grid-row:2;grid-column:auto}
+  .lib-table .row-build .c-num,.lib-table .row-build .c-up{grid-column:auto;grid-row:3}
+  .lib-table .row-build .c-num .c-l,.lib-table .row-build .c-up .c-l{display:inline;margin-right:6px}
 }

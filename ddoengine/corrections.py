@@ -15,7 +15,7 @@ Rules of the layer:
 * applied entries are listed in ``status(data)["applied"]``; an entry naming several items that matched only some of them is still
   applied but lists the others in ``status(data)["partial"]`` (``{"id", "unmatched": [...]}``); a corrected set carries ``"local_correction": true``.
 
-Operations (``op``): ``fill_set_tiers``, ``add_set_tier``, ``set_set_amount``, ``set_augment_amount``, ``set_itembuff_amount``, ``item_buff_field``,
+Operations (``op``): ``fill_set_tiers``, ``add_set_tier``, ``set_set_amount``, ``set_augment_amount``, ``set_augment_min_level``, ``set_itembuff_amount``, ``item_buff_field``,
 ``item_buff_exclude_items`` (applied only while upstream has no exclude list, engine loop 144), ``item_augment_slot``, ``tree_item_effect_amount``, ``tree_item_add_effect`` (enhancement tree items, Update 81.x audit,
 2026-12-13), ``tree_item_drop_duplicate_effect`` (an effect listed twice on one tree item, engine loop 44), ``tree_display_effect_amount`` (every effect of a tree that carries one display name, Pale Master audit, 2026-12-15),
 ``feat_effect_amount`` (an effect amount of one feat, same audit), ``tree_item_drop_effect_type`` (one type of an effect that carries several, engine loop 49),
@@ -132,6 +132,17 @@ def _op_set_augment_amount(data, c: dict) -> str | None:
     e["amount"] = [float(c["new"])]
     if c.get("description"):
         a["description"] = c["description"]
+    a["local_correction"] = True
+    return None
+
+
+def _op_set_augment_min_level(data, c: dict) -> str | None:
+    a = _dict(data, "augments").get(c["augment"])
+    if not a:
+        return f"augment {c['augment']!r} not in data"
+    if a.get("min_level") != c["old"]:
+        return f"upstream minimum level is {a.get('min_level')}, expected {c['old']}"
+    a["min_level"] = c["new"]
     a["local_correction"] = True
     return None
 
@@ -364,6 +375,8 @@ def _apply_one(data, c: dict) -> str | None:
         return _op_set_set_amount(data, c)
     if op == "set_augment_amount":
         return _op_set_augment_amount(data, c)
+    if op == "set_augment_min_level":
+        return _op_set_augment_min_level(data, c)
     if op == "set_itembuff_amount":
         return _op_set_itembuff_amount(data, c)
     if op in ("item_buff_field", "item_buff_exclude_items"):

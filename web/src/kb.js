@@ -50,7 +50,11 @@ export function queryOf(s, kinds = []) {
 // The rows on screen. Without a search or a chosen order, builds that carry figures come before those that have none (each part newest first).
 export function pageOf(found, s, limit) {
   let rows = found.rows;
-  if (s.tab === 'builds' && !s.q && !s.sort && !s.good) rows = [...rows.filter((r) => r.figures && r.figures.damage), ...rows.filter((r) => !(r.figures && r.figures.damage))];
+  if (s.tab === 'builds' && !s.sort && !s.good) {
+    // entries with no build file (forum posts, documents, videos) come last
+    const rank = (r) => (!canOpen(r) ? 2 : !s.q && !(r.figures && r.figures.damage) ? 1 : 0);
+    rows = [...rows].sort((a, b) => rank(a) - rank(b));
+  }
   return { total: found.total, rows: rows.slice(0, limit) };
 }
 
@@ -77,7 +81,7 @@ export function buildRow(row, styles, facts = {}) {
       h('span', { class: 'sub' }, row.race),
       row.summary ? h('span', { class: 'sub sum' }, row.summary) : null),
     cell('c-by', 'author', row.author),
-    cell('c-style', 'style', row.style_label || t(row.source_kind === 'ddobuildhub' ? 'lib.why.unread' : 'lib.why.text')),
+    cell('c-style', 'style', row.style_label || '-'),
     // nearly every build is level 36: a level is written only where the file stops earlier
     cell('c-cls', 'classes', row.split, known.level && known.level !== 36 ? h('span', { class: 'sub' }, t('start.level', { n: known.level })) : null),
     cell('c-hit', 'hit', miniNode(row, styles)),
@@ -201,7 +205,7 @@ async function main() {
     const found = pageOf(search(L.index, queryOf(s, (L.opts.kinds || []).map((k) => k.value))), s, limit);
     if (what !== 'list') {
       const onTab = $('lib-tabs').contains(document.activeElement);
-      mount('lib-tabs', tabsView(s, counts, set));
+      mount('lib-tabs', tabsView(s, { ...counts, [s.tab]: found.total }, set));      // the tab says what the list shows
       if (onTab) { const cur = $('lib-tabs').querySelector('[aria-current]'); if (cur) cur.focus(); }
       const focus = document.activeElement && document.activeElement.name;
       const label = document.activeElement && document.activeElement.classList.contains('chip') ? document.activeElement.textContent : null;
@@ -240,7 +244,8 @@ async function main() {
   const m = await meta;
   const c = (m && m.counts) || {};                                    // the other tabs say how much they hold before they load
   for (const tab of TABS) if (!counts[tab] && Number.isInteger(c[tab])) counts[tab] = c[tab];
-  mount('lib-tabs', tabsView(s, counts, set));
+  const shown = lists[s.tab] && search(lists[s.tab].index, queryOf(s, (lists[s.tab].opts.kinds || []).map((k) => k.value))).total;
+  mount('lib-tabs', tabsView(s, Number.isInteger(shown) ? { ...counts, [s.tab]: shown } : counts, set));
 }
 
 if (typeof document !== 'undefined' && document.getElementById('lib-list')) main();

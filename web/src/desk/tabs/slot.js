@@ -1,5 +1,4 @@
-// The Slot tab: everything about changing the gear. This module holds the tab's own state (what is open, filters,
-// answers of "try each" and of the scan) and the events; the views and the changes of gear are in ../slot/.
+// The Slot tab: the tab's own state and events; its views and changes of gear are in ../slot/.
 import { extendDictionary, t } from '../../i18n.js';
 import { toHTML } from '../../vdom.js';
 import { registerTab } from '../registry.js';
@@ -14,8 +13,7 @@ import { FIL_KEY, NOTHING_HIDDEN, groupSets, mergeLost, namesOf, ownChoices } fr
 import { btn, minLevel, chooserList, chooserResults, itemView, offered, setName, some } from '../slot/item.js';
 
 const PAGE = 30, PICKS = 40;
-// a pane's own code is fetched when the pane is first shown
-const LAZY = { find: () => import('../slot/find.js'), runner: () => import('../slot/runner.js'), sets: () => import('../slot/sets.js'), fil: () => import('../slot/fil.js'), change: () => import('../slot/change.js') };
+const LAZY = { find: () => import('../slot/find.js'), runner: () => import('../slot/runner.js'), sets: () => import('../slot/sets.js'), fil: () => import('../slot/fil.js'), change: () => import('../slot/change.js'), own: () => import('../slot/own.js') };
 const mods = {}, asked = {};
 function mod(name) {
   if (!mods[name] && !asked[name]) asked[name] = LAZY[name]().then((m) => { mods[name] = m; paint(); }, () => { asked[name] = null; });
@@ -36,7 +34,7 @@ const S = {
   run: null, scan: { status: 'idle', results: [], total: 0, done: 0, current: '', seconds: 0, error: '' },
   stored: null, open: '', own: { ...NOTHING_HIDDEN, ...readStore('bench.own', {}, tab) }, ownOpen: false,
   cat: { meta: null, augs: null, augRows: null, choices: null, own: null, fils: null, filRows: null, sets: null, rows: null, rowsKey: '', failed: false },
-  level: 36, gear: null,
+  level: 36, gear: null, have: null, held: () => true,
 };
 
 let ctx, root, parts, timer = 0;
@@ -45,9 +43,10 @@ let ctx, root, parts, timer = 0;
 
 const doc = () => ctx.doc;
 const workKey = () => JSON.stringify(ctx.store.work);
-const strip = (slot) => stripList(doc()).find((s) => s.slot === slot);
-const worn = (slot) => doc().gear.slots.find((s) => s.slot === slot);
-const slotNames = () => { const have = doc().gear.slots.map((s) => s.slot); return [...SLOT_ORDER.filter((n) => n === 'Filigrees' || (have.includes(n) && (n !== 'Quiver' || worn(n).item))), ...have.filter((n) => !SLOT_ORDER.includes(n))]; };
+const strip = (slot) => stripList(doc()).find((s) => s.slot === slot) || worn(slot);
+// no row when empty
+const worn = (slot) => doc().gear.slots.find((s) => s.slot === slot) || (slot === 'Quiver' ? { slot, item: '', sockets: [], lines: [] } : undefined);
+const slotNames = () => { const have = doc().gear.slots.map((s) => s.slot); return [...SLOT_ORDER.filter((n) => n === 'Filigrees' || n === 'Quiver' || have.includes(n)), ...have.filter((n) => !SLOT_ORDER.includes(n))]; };
 const isFil = () => S.slot === 'Filigrees';
 const typesOf = (slot) => {
   const m = S.cat.meta;
@@ -60,7 +59,7 @@ function syncFilters() {
   if (S.f.type === null) {
     const d = worn(S.slot);
     if (d && d.weapon) S.f.type = d.weapon.type;
-    else if (S.slot === 'Weapon1' || S.slot === 'Weapon2') S.f.type = typesOf(S.slot)[0] || null;
+    else if (S.slot === 'Weapon1') S.f.type = typesOf(S.slot)[0] || null;    // an empty off hand takes any of its types
     else S.f.type = '';
   }
 }
@@ -70,7 +69,6 @@ function choose(slot) {
   stopRun();
   S.slot = slot; S.socket = null; S.place = null; S.augQ = ''; S.tryFor = null; S.run = null; S.msg = null; S.shown = PAGE;
   S.f = { ...fresh(), min: S.f.min, raid: S.f.raid };
-  // a strip shows the item; the slot picker of the tab keeps what was being done
   if (!S.keepPane || (slot === 'Filigrees' && S.pane !== 'sets')) S.pane = 'item';
   S.keepPane = false;
 }
@@ -115,7 +113,7 @@ const rowsReady = () => S.cat.rows && S.cat.rowsKey === S.slot + '|' + (S.f.type
 
 // ---------------------------------------------------------------- painting
 
-// A region is written only when what it says has changed, so a field being typed in is left alone.
+// written only when it changed: a field being typed in is left alone
 function put(node, content) {
   const list = [content].flat(4).filter(Boolean);
   const text = list.map(toHTML).join('');
@@ -148,32 +146,33 @@ function headView() {
       btn('step', 'prev', '‹', { 'data-step': -1, 'aria-label': t('desk.sl.prev') }),
       h('label', null, h('span', { class: 'vh' }, t('desk.sl.which')), h('select', { 'data-s': 'slot', 'data-k': 'slotsel' }, names.map((n) => h('option', { value: n, selected: n === S.slot }, slotLabel(n))))),
       btn('step', 'next', '›', { 'data-step': 1, 'aria-label': t('desk.sl.next') }),
+      h('button', { type: 'button', class: 'key', 'data-place': 'improve', 'data-k': 's-improve' }, t('desk.im.open')),
       h('span', { class: 'sr-hint vh' }, (at + 1) + '/' + names.length)),
     h('div', { class: 'sl-name' },
       h('h2', { class: 'sl-tape' + (s.item ? '' : ' none'), tabindex: '-1', 'data-k': 's-h' }, h('span', { class: 'vh' }, slotLabel(S.slot) + ': '), s.item || t('desk.empty')),
       data && data.item ? h('span', { class: 'sl-facts' }, [minLevel(data.min_level, data.item), data.weapon ? [data.weapon.type, data.weapon.dice, data.weapon.crit].filter(Boolean).join(', ') : '', data.minor_artifact ? t('desk.sl.artifact') : ''].filter(Boolean).join(' · ')) : null),
-    s.item ? h('p', { class: 'sl-loses' },
+    s.item ? h('p', { class: 'sl-loses' }, x.cls === 'wait' || x.cls === 'load' ? h('span', { class: 'hint' }, x.title) : [
       h('span', null, t(x.cls === 'deals' ? 'desk.sl.deals' : 'desk.sl.without') + ' '),
       h('b', { class: 'f-' + x.cls }, x.cls === 'deals' ? x.hits + ' ' + t('desk.dps.short') : x.value + (x.value ? ' ' + x.unit : '')), ' ', link('dps', ev(doc().damage.total.evidence), 'link ev-l'),
-      x.sub && x.cls !== 'deals' ? h('span', null, ' · ' + x.sub + ' ', link('defence:phys', ev((doc().defence.rows[0] || {}).evidence), 'link ev-l')) : null,
-      x.cls === 'wait' || x.cls === 'load' ? h('span', { class: 'hint' }, ' ' + x.title) : null) : null,
+      x.sub && x.cls !== 'deals' ? h('span', null, ' · ' + x.sub + ' ', link('defence:phys', ev((doc().defence.rows[0] || {}).evidence), 'link ev-l')) : null]) : null,
     lost.length ? h('div', { class: 'hint sl-lost' }, t('desk.sl.also') + ' ', some(lost, 4, 'head')) : null,
     row && row.note ? h('p', { class: 'hint' }, row.note) : null,
     carried() ? h('p', { class: 'hint sl-carrier' }, carried()) : null,
     h('p', { class: 'row-b' },
       s.item ? h('button', { type: 'button', class: 'key', 'data-without': S.slot, 'data-k': 's-without' }, t('desk.without')) : null,
-      differs ? btn('putback', 'putback', fil ? t('desk.sl.putback.fil') : opened ? t('desk.sl.putback', { name: opened.item }) : t('desk.sl.putback.empty'), {}) : null),
+      differs ? btn('putback', 'putback', fil ? t('desk.sl.putback.fil') : opened ? t(opened.item === (data && data.item) ? 'desk.sl.putback.sockets' : 'desk.sl.putback', { name: opened.item }) : t('desk.sl.putback.empty'), {}) : null,
+      mods.own?.keys(fil, s.item)),
   ];
 }
 
-const PANES = () => [['item', isFil() ? 'desk.sl.pane.places' : 'desk.sl.pane.item'], isFil() ? null : ['find', 'desk.sl.pane.find'], ['try', 'desk.sl.pane.try'], ['scan', 'desk.sl.pane.scan'], ['sets', 'desk.sl.pane.sets']].filter(Boolean);
+const PANES = () => [['item', isFil() ? 'desk.sl.pane.places' : 'desk.sl.pane.item'], ['try', 'desk.sl.pane.try'], isFil() ? null : ['find', 'desk.sl.pane.find'], ['scan', 'desk.sl.pane.scan'], ['sets', 'desk.sl.pane.sets']].filter(Boolean);
 const paneBar = () => h('div', { class: 'sl-panes', role: 'group', 'aria-label': t('desk.sl.panes') }, PANES().map(([k, label]) => btn('pane', 'p:' + k, t(label), { 'data-p': k, 'aria-pressed': S.pane === k ? 'true' : 'false' })));
 
-const msgView = () => S.msg && [h('p', null, S.msg.text), S.msg.more ? h('p', { class: 'hint' }, S.msg.more) : null,
-  h('p', { class: 'row-b' }, h('button', { type: 'button', class: 'key', 'data-act': 'undo', 'data-k': 's-undo' }, t('desk.undo')), S.pane !== 'item' ? btn('pane', 'see', t('desk.sl.see'), { 'data-p': 'item' }) : null, btn('msg-close', 'mc', t('desk.close'), {}))];
+const msgView = () => S.msg && (S.msg.view || [h('p', null, S.msg.text), S.msg.more ? h('p', { class: 'hint' }, S.msg.more) : null,
+  h('p', { class: 'row-b' }, h('button', { type: 'button', class: 'key', 'data-act': 'undo', 'data-k': 's-undo' }, t('desk.undo')), S.pane !== 'item' ? btn('pane', 'see', t('desk.sl.see'), { 'data-p': 'item' }) : null, btn('msg-close', 'mc', t('desk.close'), {}))]);
 
 const packsNow = () => (rowsReady() ? [...new Set(S.cat.rows.map((r) => (r.o || {}).p).filter(Boolean))] : []);
-const owned = () => { const m = mod('find'); return m ? m.ownedView(S.own, packsNow(), S.ownOpen) : loading(); };
+const owned = () => { const m = mod('find'); return m ? m.ownedView(S.own, packsNow(), S.ownOpen, S.count) : loading(); };
 const loading = () => h('p', { class: 'hint', role: 'status' }, t(S.cat.failed ? 'desk.sl.nodata' : 'desk.sl.loading'));
 
 const tryWhat = () => {
@@ -189,7 +188,7 @@ function body() {
   if (box._pane !== S.pane + (isFil() ? 'f' : '')) {
     box._pane = S.pane + (isFil() ? 'f' : '');
     box.replaceChildren();
-    const regions = { item: ['main'], find: ['top', 'own', 'res'], try: ['intro', 'top', 'own', 'go', 'res'], scan: ['own', 'res'], sets: ['own', 'res'] }[S.pane];
+    const regions = { item: ['main'], find: ['cmp', 'top', 'own', 'res'], try: ['intro', 'top', 'own', 'go', 'res'], scan: ['own', 'res'], sets: ['own', 'res'] }[S.pane];
     parts.r = {};
     for (const name of regions) { const n = document.createElement('div'); n.className = 'sl-' + name; box.append(n); parts.r[name] = n; }
   }
@@ -202,20 +201,21 @@ function body() {
   } else if (S.pane === 'find') {
     const find = mod('find');
     if (!find || !c.meta || !rowsReady()) { put(r.res, loading()); if (!c.meta) put(r.top, null); return; }
+    put(r.cmp, h('p', { class: 'row-b' }, btn('pane', 'cmp', t('desk.sl.compare.these'), { 'data-p': 'try', 'data-again': '1' })));
     put(r.top, find.filtersView(S.f, c.meta, c.rows, S.slot, typesOf(S.slot)));
     results();
   } else if (S.pane === 'try') {
     const item = itemTry();
     const ready = !isFil() || S.tryFor;
     put(r.intro, h('h3', null, tryWhat()));
-    put(r.go, h('p', { class: 'row-b' }, ready ? btn('try-run', 'run', t('desk.sl.tryeach'), { 'data-nav': '1' }) : null, S.tryFor && !isFil() ? btn('try-items', 'items', t('desk.sl.try.items'), {}) : null));
+    put(r.go, h('p', { class: 'row-b' }, ready ? btn('try-run', 'run', t(S.run ? 'desk.sl.run.again' : 'desk.sl.run'), { 'data-nav': '1' }) : null, S.tryFor && !isFil() ? btn('try-items', 'items', t('desk.sl.try.items'), {}) : null));
     const find = mod('find');
     put(r.top, item && find && c.meta && rowsReady() ? tryTop() : null);
     ranked();
   } else if (S.pane === 'scan') {
     const m = mod('runner');
     const results = scanResults();
-    put(r.res, m ? m.scanView({ ...S.scan, results, total: S.scan.status === 'run' ? S.scan.total : scanSlots().length }, m.leading(results), d) : loading());
+    put(r.res, m ? m.scanView({ ...S.scan, results, total: S.scan.status === 'run' ? S.scan.total : scanSlots().length, has: S.have }, m.leading(results), d) : loading());
   } else stored();
 }
 const itemTry = () => !isFil() && !(S.tryFor && S.tryFor.what === 'augment');
@@ -226,7 +226,7 @@ function results() {
   const find = mods.find;
   if (S.pane !== 'find' || !find || !rowsReady()) return;
   const list = find.search(S.cat.rows, S.f, S.cat.meta.stats, S.own);
-  put(parts.r.res, find.resultsView(list, S.shown, doc(), S.slot, S.cat.meta, S.level));
+  put(parts.r.res, find.resultsView(list, S.shown, doc(), S.slot, S.cat.meta, S.level, S.have, [S.cat.rows, S.f, S.own]));
 }
 
 function ranked() {
@@ -236,7 +236,7 @@ function ranked() {
   if (!run) return put(node, isFil() && !S.tryFor ? null : h('p', { class: 'hint' }, t('desk.sl.try.note')));
   if (run.status === 'run') return put(node, m.progress({ label: run.label, seconds: run.seconds }));
   if (run.status === 'error') return put(node, h('p', { class: 'down', role: 'alert' }, run.error));
-  put(node, m.rankView(run.result, { stale: run.key !== workKey(), hidden: run.hidden, left: run.left, out: run.out, caption: run.label, doc: doc(), busy: run.busy, moreError: run.moreError }));
+  put(node, m.rankView(run.result, { stale: run.key !== workKey(), hidden: run.hidden, left: run.left, out: run.out, caption: run.label, doc: doc(), busy: run.busy, moreError: run.moreError, has: S.have }));
 }
 
 function chooser() {
@@ -247,12 +247,14 @@ function chooser() {
     const fil = mods.fil;
     if (!c.filRows || !fil) return;
     const taken = new Set(S.gear[FIL_KEY[S.place.kind]].map((f) => f.name));
-    put(node, fil.filResults(fil.filList(c.filRows, S.augQ, taken), S.picks));
+    put(node, fil.filResults(fil.filList(c.filRows, S.augQ, taken).filter((f) => S.held(f.n)), S.picks, S.have));
   } else {
     const d = worn(S.slot), s = d && d.sockets[S.socket];
     if (!s) return;
     if (!c.augRows || !c.own || c.own.item !== d.item) return put(node, loading());
-    put(node, chooserResults(chooserList(c.augRows, { type: s.type }, S.augQ, S.level, s.augment, offered(c, d.item, S.socket)), S.picks, S.augQ));
+    const own = offered(c, d.item, S.socket), mine = new Set(own.map((a) => a.n));          // what the item offers itself is held with it
+    const list = chooserList(c.augRows, { type: s.type }, S.augQ, S.level, s.augment, own).filter((a) => mine.has(a.n) || S.held(a.n));
+    put(node, chooserResults(list, S.picks, S.augQ, S.mark));
   }
 }
 
@@ -272,7 +274,7 @@ function stored() {
   if (!at.rows) return put(node, loading());
   if (!at.rows.length) return put(node, h('p', { class: 'hint' }, t('desk.sl.sets.none')));
   const names = namesOf(S.own.list);
-  put(node, views.setsView(at.rows, S.level, S.own, S.open, (r) => (names.size ? r.slots.filter((s) => !names.has(s.item.toLowerCase())).length : 0), S.looks && S.looks.key === workKey() ? S.looks.of : {}));
+  put(node, views.setsView(at.rows, S.level, S.own, S.open, (r) => mods.own?.lacking(r, names, S.have), S.looks && S.looks.key === workKey() ? S.looks.of : {}, S.have));
 }
 
 function paint() {
@@ -288,7 +290,6 @@ function paint() {
     if (title.getBoundingClientRect().bottom > innerHeight || title.getBoundingClientRect().top < 0) title.scrollIntoView({ block: 'center' });
   }
   put(parts.nav, paneBar());
-  // what was said holds for the version it made: another change (undo, "Without it") takes it away
   if (S.msg) { if (S.msg.at === undefined) S.msg.at = workKey(); else if (S.msg.at !== workKey()) S.msg = null; }
   put(parts.msg, msgView());
   body();
@@ -312,7 +313,6 @@ function stopScan() {
 }
 const scanSlots = () => doc().gear.slots.filter((s) => s.item || (s.slot !== 'Quiver' && !(s.slot === 'Weapon2' && (worn('Weapon1').weapon || {}).handed === 'two-handed'))).map((s) => s.slot);
 const tools = () => ({ S, store: ctx.store, root, parts, paint, announce, said, doc, isFil, worn, tryWhat, workKey, typesOf, scanSlots, stopRun, stopScan });
-// a change of gear: its code is fetched when the first one is asked for
 const change = (act) => use('change').then((m) => act(m, tools()));
 const runTry = () => use('runner').then((m) => m.runTry(tools()));
 const runScan = () => use('runner').then((m) => m.runScan(tools()));
@@ -322,12 +322,15 @@ const runScan = () => use('runner').then((m) => m.runScan(tools()));
 
 const focusKey = (k) => root.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus();
 
+const own = (w, d) => mods.own?.act(tools(), w, d);
 const ACT = {
+  want(d) { own('want', d); }, 'want-slot'() { own('want-slot'); }, 'want-gear'() { own('want-gear'); }, 'set-want'(d) { own('set-want', d); },
   pane(d) {
-    S.pane = d.p; S.socket = null; S.place = null; if (d.p !== 'try') stopRun(); if (d.p === 'item') S.msg = null; paint(); if (d.p === 'item') focusKey('s-p:item');
-    // "Try each" runs at once with the filters as they are, which stay above the results to be changed
+    if (d.again) S.run = null;
+    S.pane = d.p; S.socket = null; S.place = null; if (d.p !== 'try') stopRun(); if (d.p === 'item' || S.msg?.view) S.msg = null; paint(); if (d.p === 'item') focusKey('s-p:item');
+    // the comparison runs at once, with the filters as they are
     if (d.p === 'try' && !S.run && (!isFil() || S.tryFor)) runTry();
-    // and so does the first scan: the pane's name already said what it does
+    // and so does the first scan
     if (d.p === 'scan' && S.scan.status === 'idle') runScan();
   },
   step(d) { const n = slotNames(); S.keepPane = true; ctx.openSlot(n[(n.indexOf(S.slot) + Number(d.step) + n.length) % n.length]); },
@@ -356,6 +359,7 @@ const ACT = {
     change((c, k) => c.putFiligree(k, kind, index, d.name)).then(() => focusKey('s-fo:' + kind + index));
   },
   'fil-remove'(d) { S.place = null; change((c, k) => c.removeFiligree(k, d.kind, Number(d.i))).then(() => focusKey('s-fo:' + d.kind + d.i)); },
+  'drop-filter'(d) { ({ own: S.own, f: S.f } = mods.find.without(S.own, S.f, d.f)); keep(); S.shown = PAGE; paint(); focusKey('f:q'); },
   unfilter(d) { S.f[d.f] = d.f === 'max' ? S.level : ''; S.shown = PAGE; paint(); focusKey('s-run'); },
   'price-slot'(d) { use('runner').then((m) => m.repriceSlot(tools(), d.slot)).then(() => focusKey('s-stop')); },
   'fil-try'(d) { S.tryFor = { what: 'filigree', kind: d.kind, index: Number(d.i) }; S.pane = 'try'; S.place = null; runTry().then(() => focusKey('s-stop')); },
@@ -392,7 +396,7 @@ function onInput(e) {
   } else if (d.s === 'own-list') {
     S.own = { ...S.own, list: v };
     keep(); results();
-    seen(parts.r.own, mods.find.ownedView(S.own, packsNow(), S.ownOpen));
+    seen(parts.r.own, mods.find.ownedView(S.own, packsNow(), S.ownOpen, S.count));
   }
 }
 function onChange(e) {
@@ -405,7 +409,7 @@ function onChange(e) {
   else if (d.s === 'fil-rare') change((c, k) => c.rareFiligree(k, d.kind, Number(d.i), e.target.checked));
 }
 
-// Arrows move among the results, Escape goes back a step, Enter in a search field goes to the first result.
+// Arrows, Escape (a step back), Enter in a search field (first result).
 function onKey(e) {
   const nav = [...root.querySelectorAll('[data-nav], input[type=search]')];
   const at = nav.indexOf(e.target);
@@ -459,6 +463,7 @@ registerTab({
     node.addEventListener('submit', (e) => e.preventDefault());
     node.addEventListener('toggle', (e) => { if (e.target.classList.contains('owned')) S.ownOpen = e.target.open; }, true);
     document.addEventListener('keydown', onSlash);
+    use('own').then((m) => m.watch(S, paint));
     this.ready = false;
     words.then(() => { this.ready = true; this.update(ctx); }, () => { node.textContent = t('desk.err.network'); });
   },

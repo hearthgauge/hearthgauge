@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { setup, fixture, ctx } from './helpers.mjs';
 import { adaptReport } from '../../web/src/adapter.js';
 import { forumText, shareUrl, deleteUrl, copyText, renderSharePanel } from '../../web/src/share.js';
-import { load, save, rememberShare } from '../../web/src/storage.js';
+import { load, save, remove, rememberShare, forgetShare } from '../../web/src/storage.js';
 import { toHTML, textOf } from '../../web/src/vdom.js';
 import { ruleSection } from '../../web/src/answers.js';
 
@@ -25,7 +25,7 @@ for (const name of ['melee_c', 'caster_d', 'synth_handwraps', 'synth_fullgear', 
   test(`forum text: ${name} says its figures in words, with their margin or the lack of one, never a bare number or a letter`, () => {
     const text = forumText(adaptReport(fixture(name)), URL_, ctx());
     for (const line of text.split('\n')) {
-      if (/^Reaper solo/.test(line)) assert.match(line, /\((margin \d+ skulls|margin unknown)\)$/, line);
+      if (/^Reaper solo/.test(line)) assert.match(line, /\((margin \d+ skulls|rough guess|rough, could be up to R\d+)\)$/, line);
       assert.doesNotMatch(line, /\[(Verified rule|Estimate|Rough guess)\]|Relative index|times our reference|\b[EMCD]:/, line);
     }
     const path = gdir + 'forum_' + name + '.txt';
@@ -38,7 +38,7 @@ test('forum text shape for a melee build, with no library figures and no levelin
   const lines = forumText(adaptReport(fixture('melee_c')), URL_, ctx()).split('\n');
   assert.equal(lines[0], '**Synthetic Melee** - Human, Barbarian 20, Level 30');
   assert.equal(lines[1], 'Read as melee, two-handed fighting');
-  assert.equal(lines[2], 'Reaper solo: Most likely below R1, R3 at the very most (margin 3 skulls)');
+  assert.equal(lines[2], 'Reaper solo: below R1 (rough, could be up to R3)');
   assert.equal(lines[3], 'Legal under the rules we check. Checked against DDO Builder rules, not tested in game.');
   assert.match(lines[4], /^Data: game update /);
   assert.equal(lines.at(-1), URL_);
@@ -75,8 +75,8 @@ test('forum text: the reading is the engine the file was read as; with no engine
   assert.match(forumText(vmWith('melee_c'), URL_, ctx()), /\nRead as melee, two-handed fighting\n/);
 });
 
-test('forum text: a margin that is not known is said as such, a wide band is not a headline, and a build that is not rated has nothing else', () => {
-  assert.match(forumText(adaptReport(fixture('caster_d')), URL_, ctx()), /Reaper solo: .* \(margin unknown\)/);
+test('forum text: an answer that is only rough is said as such, a wide band is not a headline, and a build that is not rated has nothing else', () => {
+  assert.match(forumText(adaptReport(fixture('caster_d')), URL_, ctx()), /Reaper solo: .* \(rough guess\)/);
   const wide = vmWith('melee_c'); wide.skull.value = 5;
   assert.doesNotMatch(forumText(wide, URL_, ctx()), /Reaper solo/);
   const unrated = forumText(adaptReport(fixture('tank_unscored')), URL_, ctx()).split('\n');
@@ -138,6 +138,22 @@ test('storage: every access survives a throwing or absent store', () => {
   assert.equal(save('shares', [1], bad), false);
   assert.equal(rememberShare({ share_id: 'x', delete_token: 't', created: '2026-11-21' }, bad), false);
   assert.equal(load('k', 'f', undefined), 'f');
+});
+
+test('storage: a browser that blocks storage throws on reading globalThis.localStorage itself; nothing throws out of the module', () => {
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('SecurityError'); } });
+  try {
+    assert.equal(load('bench.own', 7, undefined), 7);
+    assert.equal(load('k'), null);
+    assert.equal(save('k', 1), false);
+    assert.equal(remove('k'), false);
+    assert.equal(rememberShare({ share_id: 'a' }), false);
+    assert.equal(forgetShare('a'), false);
+  } finally {
+    if (was) Object.defineProperty(globalThis, 'localStorage', was);
+    else delete globalThis.localStorage;
+  }
 });
 
 test('storage: shares are kept newest first, deduplicated and capped', () => {

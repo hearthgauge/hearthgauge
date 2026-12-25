@@ -1,6 +1,6 @@
 """The workbench: ``bench(raw, request)`` -> the document of one view of ``docs/bench.md``.
 
-Modules: ``source`` (which build), ``conditions`` (the fight), ``state`` (pricing, toggles, survival, rules), ``gearview`` (gear as
+Modules: ``source`` (which build), ``character`` (the character a request puts on it), ``charview`` (view "character"), ``conditions`` (the fight), ``state`` (pricing, toggles, survival, rules), ``gearview`` (gear as
 data, changes), ``gearlines`` (slots, sets, filigrees), ``explain`` (why an effect counts), ``damageview``, ``statsview``,
 ``assumptions``, ``texts`` (player-facing English), ``rank``, ``slots``, ``fight``, ``survivalview``, ``exportview`` (one
 view each). Nothing here changes a figure of the engine."""
@@ -10,7 +10,7 @@ import re
 
 from ..errors import ServiceError
 from ..report import BUILD_NAME_MAX, ENGINE_NAMES, data_version
-from . import assumptions, conditions, damageview, explain, gearlines, gearview, source, state, statsview, texts
+from . import assumptions, buffs, conditions, damageview, explain, gearlines, gearview, source, state, statsview, texts
 
 SCHEMA = 1
 __all__ = ["bench", "SCHEMA"]
@@ -40,6 +40,17 @@ def _elements(run: state.Run) -> list:
     return used
 
 
+#: damage types of weapons, which are no spell power to head the figures with
+_PHYSICAL = frozenset({"Bludgeon", "Bludgeoning", "Slash", "Slashing", "Pierce", "Piercing", "Physical"})
+
+
+def _headline_element(run: state.Run, elements: list) -> str:
+    """The spell damage type of the Spell Power figure: the first of ``elements`` the sheet gives a spell power to. A target's MRR can
+    put a weapon-like part of a spell ahead of the rest."""
+    power = run.sheet["values"].get("spell_power") or {}
+    return next((e for e in elements if e not in _PHYSICAL and (power.get(e) or 0) > 0), elements[0])
+
+
 def _figure(key, group, label, value, evidence="D", unit="", lo=None, hi=None, digits=0, good="up") -> dict:
     value = damageview.r6(value)
     return {"key": key, "group": group, "label": label, "value": value, "lo": value if lo is None else damageview.r6(lo),
@@ -56,7 +67,7 @@ def _figures(run: state.Run, damage_block: dict, defence: dict, elements: list) 
     priced = run.trace["vals"]
     kind = run.trace["spec"]["kind"]
     if kind == "caster" and elements:
-        el = elements[0]
+        el = _headline_element(run, elements)
         out.append(_figure("spell_power", "damage", f"{el} Spell Power", (priced.get("spell_power") or {}).get(el, 0),
                            levels.get("spell_power", "D")))
     elif kind != "caster":
@@ -142,7 +153,7 @@ def _unfit_weapons(build, data, original: dict, gear: dict) -> list:
 
 
 def bench(raw: bytes | None, request: dict) -> dict:
-    """The document of ``request['view']`` ("state", "rank", "slots", "fight", "survival" or "export") for ``request`` and the file bytes (None for a library build or an example).
+    """The document of ``request['view']`` ("state", "rank", "slots", "fight", "survival", "export" or "character") for ``request`` and the file bytes (None for a library build, an example or a new build).
 
     Raises :class:`service.errors.ServiceError` for a bad request or an unreadable file."""
     if not isinstance(request, dict):
@@ -152,6 +163,9 @@ def bench(raw: bytes | None, request: dict) -> dict:
     if request.get("view") == "rank":
         from .rank import rank
         return rank(raw, request)
+    if request.get("view") == "fill":
+        from .fill import fill
+        return fill(raw, request)
     if request.get("view") == "fight":
         from .fight import fight
         return fight(raw, request)
@@ -164,14 +178,18 @@ def bench(raw: bytes | None, request: dict) -> dict:
     if request.get("view") == "export":
         from .exportview import export
         return export(raw, request)
+    if request.get("view") == "character":
+        from .charview import view
+        return view(raw, request)
     if request.get("view", "state") != "state":
         raise ServiceError("bad_request", f"unknown view {texts.shown(request.get('view'))} for this function", 'use view "state"')
-    from ddoengine import damage, score
+    from ddoengine import cache, damage, score
     engine = request.get("engine")
     if engine is not None and (not isinstance(engine, str) or engine not in damage.ENGINES):
         raise ServiceError("bad_request", f"unknown fighting style {texts.shown(engine)}", "use a value of build.engine.choices")
     cond = conditions.normalise(request.get("conditions"))
-    build = source.load(raw, request.get("build"))
+    opened, build = source.load_request(raw, request)
+    baseline = None if (request.get("build") or {}).get("kind") == "new" else opened
     data = gearview.item_data(build)
 
     wanted, view, removed = request.get("gear"), None, frozenset()
@@ -197,7 +215,7 @@ def bench(raw: bytes | None, request: dict) -> dict:
     ex = explain.Explainer(run.stats)
     slots, sets, filigrees, missed = gearlines.build(ex, data, view, run.ev, build.level)
     elements = _elements(run)
-    damage_block = damageview.damage(run.ev, run.trace, missed, run.build, wider)
+    damage_block = damageview.damage(run.ev, run.trace, missed, run.build, wider, state.stances_on(run))
     defence = state.survival_block(build, cond, run.engine, run.on)
     caster = run.trace["spec"]["kind"] == "caster"
     value = gearview.value_of(view)
@@ -205,12 +223,16 @@ def bench(raw: bytes | None, request: dict) -> dict:
         value = dict(value, weapon_filigrees=checked["weapon_filigrees"], artifact_filigrees=checked["artifact_filigrees"])
         filigrees = filigrees + _left_out(data, view, checked, kept)
         filigrees.sort(key=lambda f: f["kind"] != "weapon")          # stable: each list keeps its order
+    contents = (opened.raw or {}).get("file_contents")
+    if contents:                # the set priced is the one said to be picked
+        contents = dict(contents, pick=dict(contents["pick"], gear_set=view["set"] if view["set"] is not None else contents["pick"]["gear_set"]))
     dv = data_version()
     warnings = _warnings(run, left_out)
     if checked is not None:
         warnings += _unfit_weapons(build, data, original, checked)
     read = [k.split(".", 1)[1] for step in damage_block["chain"] for k in step["stats"] if k.startswith("spell_power.")]
-    stats = statsview.build(ex, run.sheet, list(dict.fromkeys(elements + read)), caster, run.trace["vals"], [t["name"] for t in run.ev.get("toggles_on") or []])
+    stats = statsview.build(ex, run.sheet, list(dict.fromkeys(elements + read)), caster, run.trace["vals"], [t["name"] for t in run.ev.get("toggles_on") or []],
+                            tuple(b["stat"] for b in cond.get("bonus") or ()))
     for step in damage_block["chain"]:
         step["stats"] = [k for k in step["stats"] if k in stats]        # only stats this document holds
     return {
@@ -218,17 +240,29 @@ def bench(raw: bytes | None, request: dict) -> dict:
         "data": {"game_update": str(dv["game_update"]), "refreshed_on": dv["refreshed_on"]},
         "build": {"name": (build.name or "")[:BUILD_NAME_MAX], "race": build.race or "", "level": int(build.level or 0),
                   "classes": [{"name": k, "levels": int(v)} for k, v in sorted(dict(build.class_levels).items())],
-                  "engine": {"value": run.engine, "name": _engine_name(run.engine), "choices": _choices()}},
-        "conditions": {"value": cond, "targets": conditions.target_list(), "toggles": state.toggle_rows(run, cond)},
+                  "engine": {"value": run.engine, "name": _engine_name(run.engine), "choices": _choices()},
+                  **({"contents": contents} if contents else {})},
+        "conditions": _conditions(run, ex, cond, stats, list(dict.fromkeys(elements + read)), defence["rows"]),
         "gear": {"value": value, "slots": slots, "sets": sets, "filigrees": filigrees, "filigree_limits": gearview.FILIGREE_LIMITS},
         "figures": _figures(run, damage_block, defence, elements),
         "damage": damage_block,
         "stats": stats,
         "defence": defence,
-        "rules": state.rules_view(build, {s["slot"]: s["item"] for s in slots}, value),
-        "assumptions": assumptions.assumptions(run.ev, run.trace, cond["fight_s"]),
+        "rules": state.rules_view(build, {s["slot"]: s["item"] for s in slots}, value, state.over_caps(build, cache.load(), baseline)),
+        "assumptions": assumptions.assumptions(run.ev, run.trace, cond["fight_s"], cond),
         "warnings": warnings, "warning_codes": texts.codes(warnings),
+        "clickies": buffs.clickies(run, ex),
     }
+
+
+def _conditions(run: state.Run, ex, cond: dict, stats: dict, elements: list, defence: list) -> dict:
+    """``conditions`` of the state answer: the values, what can be switched on and what has no effect here."""
+    idle = [k for k in cond.get("debuffs") or () if state.without_effect(run, cond, "debuffs", k)]
+    unused = [k for k in cond.get("foe") or {} if state.without_effect(run, cond, "foe", k)]
+    notes = buffs.notes(cond, unused, idle, stats)
+    return {"value": cond, "targets": conditions.target_list(), "toggles": state.toggle_rows(run, cond), "buffs": buffs.buff_rows(run, ex, cond, elements, defence),
+            "debuffs": buffs.debuff_rows(cond), "guild": buffs.guild(run, ex, cond), "bonus_stats": buffs.bonus_stat_rows(),
+            "bonus_types": list(buffs.bonus_types()), "notes": notes, "note_codes": texts.codes(notes)}
 
 
 def _worn_set(build, engine: str | None) -> str | None:

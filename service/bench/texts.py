@@ -116,6 +116,11 @@ def driver_label(name: str) -> str:
     return "Another rule of the model that is not settled"
 
 
+#: stance names of DDO Builder that are not words a player reads, and what the page shows instead (the switch keeps the Builder name)
+STANCE_LABELS = {"Soul of the Dragon: [Selected Dragon Type]": "Draconic Arms", "DrowVenomedBlades Blades": "Venomed Blades (Drow)",
+                 "Battle Engineer: Imbue": "Thundershock"}
+
+
 def humanise(name: str) -> str:
     """'ConstructBane6' or 'DodgeBonus' -> 'Construct Bane 6'; a name that already has spaces is kept."""
     s = str(name or "").strip()
@@ -155,7 +160,7 @@ def effect_text(types, bonus: str, amount: float, items, percent: bool = False, 
         if "All" in (items or ()) and t in ALL_WORDS:
             w = ALL_WORDS[t]
         elif "%s" in w:
-            what = joined(plain) if len(plain) <= 4 else "several"
+            what = joined(plain)
             w = (w % what).strip() if what else " ".join(w.replace("%s", "").split()).rstrip(":")
             for tail in (" with", " to", " for", " a setting", " adds"):
                 w = w[: -len(tail)] if w.endswith(tail) and not what else w
@@ -200,6 +205,8 @@ def requirement_text(req: dict) -> str:
     items = [items] if isinstance(items, str) else [str(i) for i in items or ()]
     what = " ".join(items).strip()
     value = req.get("value")
+    if isinstance(value, float) and value.is_integer():          # the game data writes some levels as 12.0
+        value = int(value)
     if kind == "Stance":
         return what
     if kind == "AlignmentType":
@@ -284,3 +291,110 @@ def drop_place(text) -> str:
     """A drop location as one clean line; empty when the data names none. A leading comma means the quest is not named."""
     out = " ".join(game_text(text).split()).lstrip(" ,;:.-")
     return "" if out == "None" else out
+
+
+# --------------------------------------------------------------------------- the character editor
+
+def sentence(text: str) -> str:
+    """``text`` as a sentence: first letter capital, one full stop at the end."""
+    out = " ".join(str(text).split()).rstrip(" .")
+    return out[:1].upper() + out[1:] + "." if out else ""
+
+
+def slot_label(kind: str) -> str:
+    """The name of a feat slot kind of the game data as a player reads it."""
+    if kind == "Standard":
+        return "Any feat"
+    return kind.replace(" Bonus Feat", " bonus feat").replace(" Feat", " feat")
+
+
+def _need(req: dict, element=None) -> str:
+    """What one requirement of the game data asks for. ``element(id)`` names an enhancement."""
+    kind, value = req.get("type") or "", req.get("value")
+    items = req.get("item")
+    items = [items] if isinstance(items, str) else [str(i) for i in items or ()]
+    what = items[0] if items else ""
+    count = int(value) if isinstance(value, (int, float)) else 0
+    if kind in ("Class", "ClassMinLevel", "BaseClass", "BaseClassMinLevel", "ClassAtLevel", "BaseClassAtLevel"):
+        return f"{count or 1} {what} level{'s' if (count or 1) > 1 else ''}"
+    if kind == "Ability":
+        return f"{what} {count}"
+    if kind == "BAB":
+        return f"Base Attack Bonus {count}"
+    if kind == "Enhancement":
+        name = element(what) if element else ""
+        ranks = f" (rank {count})" if count > 1 else ""
+        pick = f" with {items[1]}" if len(items) > 1 else ""
+        return f"{name}{pick}{ranks}" if name else "another enhancement first"
+    if kind == "StartingWorld":
+        return f"a race that starts in {what}"
+    if kind == "Alignment":
+        return f"the {what} alignment"
+    return requirement_text(req)
+
+
+def needs(unmet: list, element=None) -> str:
+    """The unmet parts of a requirement block (``[("all", req) | ("one_of" | "none_of", [req...])]``) as one clause."""
+    asks, refused = [], []
+    for kind, req in unmet:
+        if kind == "all":
+            asks.append(_need(req, element))
+        elif kind == "one_of":
+            names = list(dict.fromkeys(_need(r, element) for r in req))
+            asks.append(("one of " if len(names) > 1 else "") + ", ".join(names[:6]) + (" or another" if len(names) > 6 else ""))
+        else:
+            refused += [_need(r, element) for r in req]
+    out = []
+    if asks:
+        out.append("needs " + joined(dict.fromkeys(asks)))
+    if refused:
+        out.append("cannot be taken with " + joined(dict.fromkeys(refused)))
+    return " and ".join(out)
+
+
+#: checker code -> what the player is told when the checker's own words are not for a player; ``{...}`` come from the finding
+PROBLEMS = {
+    "class.levels_total": "{have} class levels are set and your level asks for {expected}: give each heroic level one class.",
+    "class.max3": "A character holds at most 3 classes, and this one has {classes}.",
+    "class.unknown": "{subject} is not a class of the game data.",
+    "race.unknown": "{subject} is not a race of the game data.",
+    "alignment.none": "No alignment fits all your classes: change one of them.",
+    "alignment.invalid": "Your classes do not allow {subject}: choose {allowed}.",
+    "stats.range": "Creation scores go from 8 to 18.",
+    "stats.point_buy": "Your creation scores cost {cost} build points and you have {pool}.",
+    "stats.pool": "This race does not offer {pool} build points.",
+    "stats.levelups": "An ability raise is set at a level that gives none: raises come every fourth level up to your level.",
+    "stats.tome": "An ability tome goes from +0 to +8.",
+    "feat.unknown": "{subject} is not a feat of the game data.",
+    "feat.acquire": "{subject} cannot be picked in a feat slot.",
+    "feat.slot_missing": "{subject}: no free feat slot takes it at that level.",
+    "feat.group": "{subject} does not fit the kind of slot it is in.",
+    "feat.dupes": "{subject} is taken more times than the game allows.",
+    "feat.above_level": "{subject} is set at level {level}, above your level.",
+    "tree.unknown": "The tree {subject} is not in the game data.",
+    "tree.count_class_universal": "Points can go in at most 6 class and universal trees.",
+    "tree.count_racial": "Points can go in one racial tree only.",
+    "tree.count_destiny": "Points can go in at most 3 destiny trees.",
+    "reaper.trees": "Points can go in at most 3 Reaper trees.",
+    "tree.tier5": "Tier 5 can come from one tree only, and you have it in {trees}.",
+    "item.unknown": "{subject} is no longer in that tree.",
+    "item.rank": "{subject} has more ranks than the game allows.",
+    "item.selection": "{subject}: choose one of its options.",
+    "item.choice_link": "{name}: its choice does not go with the choice of an earlier rank.",
+    "item.exclusive": "Only one of these can be taken: {names}.",
+    "ap.budget": "You have spent more action points than you have: {used} of {avail}.",
+    "dp.budget": "You have spent {spent} destiny points and you have {avail}.",
+    "reaper.budget": "You have spent {spent} Reaper points and you have {avail}.",
+    "level.cap": "The game stops at level {max} and this character is set to level {have}.",
+    "skill.cap": "{subject} has {ranks} ranks at level {level}, and the most there is {max}.",
+    "skill.grid": "Level {level} spends {spent} skill points and gives {available}.",
+    "skill.points": "A feat of yours needs more skill ranks than your skill points allow.",
+}
+
+
+def problem(code: str, values: dict, fallback: str = "") -> Said:
+    """The sentence of one broken rule: the text of :data:`PROBLEMS` filled with ``values``, else the checker's own words."""
+    try:
+        return say(code, PROBLEMS[code].format(**values))
+    except (KeyError, IndexError):
+        return say(code, sentence(fallback))

@@ -144,7 +144,7 @@ class Takedown(unittest.TestCase):
 
     def test_daily_purge_still_works_without_arguments(self):
         out = self.run_tool()
-        self.assertEqual((out.returncode, set(json.loads(out.stdout))), (0, {"cache", "handles", "shares", "tombstones"}))
+        self.assertEqual((out.returncode, set(json.loads(out.stdout))), (0, {"cache", "handles", "links", "shares", "tombstones"}))
         self.assertEqual(out.stderr, "")
 
 

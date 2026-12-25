@@ -1,0 +1,58 @@
+/* The page /builds. Colors through the tokens of shell.css only. */
+#main{background:var(--face)}
+.tpage{width:100%;max-width:var(--wide);margin-inline:auto;padding:20px var(--gut) 40px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tpage h1{font-size:var(--h1);font-weight:750;font-stretch:108%}
+#builds{display:flex;flex-direction:column;gap:12px;min-width:0}
+#builds>div:empty{display:none}
+#builds input[type=text],#builds input[type=search],#builds select{min-height:32px;padding:2px 6px;border:1px solid var(--mut);border-radius:2px;background:var(--panel);width:100%;min-width:0}
+.bl-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end}
+.bl-f{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:650;flex:0 1 200px;min-width:0}
+.bl-search{flex:1 1 260px}
+.bl-io,.bl-sel,.bl-said,.bl-report{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bl-sel p,.bl-said p{font-weight:650}
+.bl-move{display:inline-flex;align-items:center;gap:6px}
+.bl-move input{max-width:180px}
+.bl-said,.bl-report{padding:8px 12px;background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--blue);border-radius:2px}
+.bl-report{flex-direction:column;align-items:flex-start}
+.bl-refused{max-height:240px;overflow:auto;align-self:stretch}
+.bl-refused li{border-bottom:1px solid var(--soft);padding:2px 0}
+.bl-problem{font-weight:650;border-left:3px solid var(--red);padding-left:8px}
+.bl-scroll{overflow-x:auto;min-width:0}
+table.bl{width:100%;border-collapse:collapse}
+.bl th,.bl td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--soft);vertical-align:top}
+.bl thead th{font-size:12.5px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--ink)}
+.bl th.n,.bl td.n{text-align:right;white-space:nowrap}
+.bl tr.on{background:var(--sel)}
+.bl tbody th{font-weight:700;max-width:34ch;overflow-wrap:anywhere}
+.bl tbody th a{display:inline-block;min-height:24px}
+.bl small{display:block;font-size:12.5px;font-weight:400;color:var(--mut)}
+.bl-pick label{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px}
+.bl-pick input{width:18px;height:18px;accent-color:var(--green)}
+.bl td.bl-acts{white-space:nowrap;text-align:right}
+.bl-acts .key{margin-left:4px}
+.bl-edit{display:flex;flex-direction:column;gap:6px;font-weight:400;min-width:220px}
+.bl-edit .bl-f{flex:none}
+.bl-edit .bl-acts .key{margin:0 4px 0 0}
+.bl-foot{display:flex;flex-direction:column;gap:6px;align-items:flex-start;color:var(--mut);border-top:1px solid var(--soft);padding-top:12px}
+.bl-empty{display:flex;flex-direction:column;gap:12px;align-items:flex-start;max-width:70ch}
+.bl-empty p{font-size:16px}
+.bl-empty p+p,.bl-empty p .link{font-size:14px}
+@media (max-width:1000px){
+  /* each build becomes a block, each figure says its name */
+  table.bl,.bl tbody,.bl tr,.bl th,.bl td{display:block}
+  .bl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .bl tr{display:grid;grid-template-columns:44px minmax(0,1fr);border-bottom:1px solid var(--rule);padding:6px 0}
+  .bl th,.bl td{grid-column:2;border:0;padding:1px 0}
+  .bl td.n{text-align:left}
+  .bl td.bl-pick{grid-column:1;grid-row:1/span 7}
+  .bl td[data-label]:not(:empty)::before{content:attr(data-label) ": ";color:var(--mut)}
+  .bl td[data-label]:empty{display:none}
+  .bl td.bl-acts{text-align:left;padding-top:4px}
+  .bl-acts .key{margin:0 6px 0 0}
+  .bl tbody th{max-width:none}
+}
+@media (max-width:760px){
+  #builds input[type=text],#builds input[type=search],#builds select,.bl tbody th a{min-height:44px}
+  .bl-pick label{width:44px;height:44px}
+  .bl-f{flex:1 1 140px}
+}

@@ -8,7 +8,7 @@ const PENDING = 'bench.pending';                // a file handed by the start pa
 
 // The identity of a build: a file is its name and its bytes, not the fact that it is a file.
 export function keyOf(source) {
-  if (source.kind !== 'file') return source.kind + ':' + source.id;
+  if (source.kind !== 'file') return source.kind + ':' + (source.nid || source.id);
   if (!source.key) {
     let x = 0x811c9dc5;
     for (const b of source.bytes) x = Math.imul(x ^ b, 16777619);
@@ -27,25 +27,39 @@ export function createShelf(storage) {
   const held = new Map();                       // for Back and Forward, as long as the page lives
   let packed = { bytes: null, text: '' };
 
-  // A stored entry back into a build, or null when it is damaged.
-  function read(name) {
-    const e = storage ? load(name, null, storage) : null;
-    if (!e || e.v !== 1 || !e.source) return null;
-    const { kind, id, name: file, b64 } = e.source;
-    let source = { kind, id };
-    if (kind === 'file') {
-      try { source = { kind, id: '', name: file, bytes: Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)) }; } catch (x) { return null; }
-    }
-    return { source, work: e.work, versions: e.versions || [], pin: e.pin || 'A' };
+  // a stored source back, or null when it is damaged
+  function sourceOf(stored) {
+    const { kind, id, name, b64 } = stored || {};
+    if (kind === 'new') return stored.nid && stored.character ? { kind, id: '', nid: stored.nid, character: stored.character, engine: stored.engine,
+      ...(stored.gear ? { gear: stored.gear } : {}), ...(stored.opened ? { opened: stored.opened } : {}) } : null;
+    if (kind !== 'file') return kind ? { kind, id } : null;
+    try { return { kind, id: '', name, bytes: Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)) }; } catch (x) { return null; }
   }
-
-  function write(name, { source, work, versions, pin }) {
+  function storedOf(source) {
     const src = { kind: source.kind, id: source.id || '', name: source.name || '' };
+    if (source.kind === 'new') Object.assign(src, { nid: source.nid, character: source.character, engine: source.engine, gear: source.gear, opened: source.opened });
     if (source.kind === 'file') {
       if (packed.bytes !== source.bytes) packed = { bytes: source.bytes, text: toB64(source.bytes) };
       src.b64 = packed.text;
     }
-    if (save(name, { v: 1, source: src, work, versions, pin }, storage)) return true;
+    return src;
+  }
+
+  // A stored entry back into a build, or null when it is damaged. other: the source of a second build.
+  function read(name) {
+    const e = storage ? load(name, null, storage) : null;
+    if (!e || e.v !== 1 || !e.source) return null;
+    const source = sourceOf(e.source);
+    if (!source) return null;
+    const other = e.other ? sourceOf(e.other) : null;
+    return { source, work: e.work, versions: e.versions || [], pin: e.pin || 'A', ...(other ? { other } : {}) };
+  }
+
+  function write(name, { source, work, versions, pin, other }) {
+    const entry = { v: 1, source: storedOf(source), work, versions, pin };
+    // a second file may be one too many for the tab: the build and its work are kept without it
+    if (other && save(name, { ...entry, other: storedOf(other) }, storage)) return true;
+    if (save(name, entry, storage)) return true;
     try { storage.removeItem(name); } catch (e) { /* blocked */ }
     return false;
   }
@@ -56,11 +70,12 @@ export function createShelf(storage) {
     offer: (entry) => !!storage && write(PENDING, entry),
     pending: () => read(PENDING),
     dropPending,
-    keep({ source, work, versions, pin }) {
+    keep({ source, work, versions, pin, other }) {
       const key = keyOf(source);
-      held.set(key, { source, work, versions, pin });
+      const entry = { source, work, versions, pin, ...(other ? { other } : {}) };
+      held.set(key, entry);
       // a file too large for the tab's storage is kept in memory only: a reload then asks for it again
-      for (const name of source.kind === 'file' ? [LAST, FILE] : [LAST]) write(name, { source, work, versions, pin });
+      for (const name of source.kind === 'file' ? [LAST, FILE] : [LAST]) write(name, entry);
       return key;
     },
     // The entry of this very build, or null.

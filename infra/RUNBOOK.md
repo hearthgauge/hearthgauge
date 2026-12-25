@@ -31,11 +31,12 @@ Flags are empty files; the gateway checks them on every request.
 | Goal | Command (on the host) | Effect |
 |---|---|---|
 | Pause calculations | `sudo touch /etc/hearthgauge/flags/read_only` | POST routes answer 503 `read_only`; saved reports and shared links still work |
+| Close new short links only | `sudo touch /etc/hearthgauge/flags/links_closed` | `POST /v1/links` answers 503 `busy`; links already made still open and can be deleted |
 | Cache hits only (spike) | `sudo touch /etc/hearthgauge/flags/cache_only` | misses answer 503 `busy` |
 | Back to normal | `sudo rm -f /etc/hearthgauge/flags/read_only /etc/hearthgauge/flags/cache_only` | |
 | Kill switch | `sudo touch /etc/hearthgauge/flags/kill && sudo systemctl stop hearthgauge-worker@1 hearthgauge-worker@2` | every route but `/healthz` answers 503 `stopped` |
 | Kill switch off | `sudo rm -f /etc/hearthgauge/flags/kill && sudo systemctl start hearthgauge-worker@1 hearthgauge-worker@2` | |
-| Full stop and wipe | kill switch, then `sudo systemctl stop hearthgauge-api cloudflared`, then wipe the store: `sudo -u ddoapi python3 -I -c "import sqlite3; c=sqlite3.connect('/var/lib/hearthgauge/store.db'); c.executescript('PRAGMA secure_delete=ON; DELETE FROM results; DELETE FROM cache; DELETE FROM handles; VACUUM;')"`, delete the backups on the host (`sudo rm -f /var/lib/hearthgauge/backup/store-* /var/lib/hearthgauge/backup/.store-tmp-*`) and on your machine (`rm -f ~/hearthgauge-backups/store-*`), then remove the DNS record and publish a maintenance page |
+| Full stop and wipe | kill switch, then `sudo systemctl stop hearthgauge-api cloudflared`, then wipe the store: `sudo -u ddoapi python3 -I -c "import sqlite3; c=sqlite3.connect('/var/lib/hearthgauge/store.db'); c.executescript('PRAGMA secure_delete=ON; DELETE FROM results; DELETE FROM links; DELETE FROM cache; DELETE FROM handles; VACUUM;')"`, delete the backups on the host (`sudo rm -f /var/lib/hearthgauge/backup/store-* /var/lib/hearthgauge/backup/.store-tmp-*`) and on your machine (`rm -f ~/hearthgauge-backups/store-*`), then remove the DNS record and publish a maintenance page |
 
 Never disable Turnstile to help a spike. The daily CPU budget breaker trips by itself and resets at 00:00 UTC.
 
@@ -43,7 +44,7 @@ Never disable Turnstile to help a spike. The daily CPU budget breaker trips by i
 
 A request arrives as a direct message to `{{TAKEDOWN_CONTACT}}` (a share link, a page, or the whole tool). Act first, discuss afterwards.
 
-1. Acknowledge within a few hours. Note the request time and the link or ids; the share id is the part after `/r/` in a shared link.
+1. Acknowledge within a few hours. Note the request time and the link or ids; the share id is the part after `/r/` in a shared link, a short link id the part after `/bench?l=` (remove it with `--link <id>` in the command of step 2; check `/v1/links/<id>` answers 404).
 2. Remove a share at once: `sudo -u ddoapi bash -c 'set -a; [ -r /etc/hearthgauge/python.env ] && . /etc/hearthgauge/python.env; HEARTHGAUGE_DB=/var/lib/hearthgauge/store.db exec "${PYTHON_BIN:-/usr/bin/python3.11}" -I /srv/hearthgauge/current/gateway/purge.py --share <share-id>'` (`PYTHON_BIN` comes from `/etc/hearthgauge/python.env` as in the units; several `--share` allowed; add `--with-source` to also remove the source report and its cache rows; `--handle <id>` for a result that was not shared). It prints one JSON line and exits 1 if an id was not found. To pause first, run the `read_only` flag command above as root; the purge login cannot write the flags directory. The link answers 404 afterwards, at most 5 minutes later because of the edge cache.
 3. Check: `curl -s -o /dev/null -w '%{http_code}\n' https://<api hostname>/v1/results/<share-id>` returns 404.
 4. Remove it from backups: `sudo rm -f /var/lib/hearthgauge/backup/store-* /var/lib/hearthgauge/backup/.store-tmp-*` (a killed backup leaves a `.store-tmp-<pid>.db` that still holds uploads; the next run and the unit's `ExecStartPost` delete it too), `sudo systemctl start hearthgauge-backup`, and on your machine `rm -f ~/hearthgauge-backups/store-*` then `bash infra/backup/pull.sh`. Do the same for any other copy you made.
@@ -77,7 +78,7 @@ Facts to know:
 
 ## Restore from backup
 
-Backups hold shares, tombstones and counters only, written nightly at 03:15 UTC; the host keeps 3, your machine keeps 14 in `~/hearthgauge-backups`.
+Backups hold shares, short links, tombstones and counters only, written nightly at 03:15 UTC; the host keeps 3, your machine keeps 14 in `~/hearthgauge-backups`.
 
 - Rehearse (anywhere, touches nothing, run it every three months): `bash infra/backup/restore.sh --drill ~/hearthgauge-backups/store-<date>.db` prints `drill: ok rows=...` with `cache` and `handles` at 0.
 - Real restore: copy the chosen file to the host, then `sudo bash infra/backup/restore.sh /path/store-<date>.db`. It checks the file, stops the API, swaps the database, starts the API. The replaced database stays as `store.db.before-restore-<time>`: delete it once healthy, and within 24 hours (it may hold uploads that were never shared). Then `deploy.sh <host> --status`.

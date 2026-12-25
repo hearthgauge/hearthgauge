@@ -56,6 +56,8 @@ def _auto_toggles(vals: dict, engine: str, spec: dict, tgt: dict, P: dict, rot: 
         clicks = actives_mod.timed_click_labels(build, data)
     groups: dict = {}
     for r in rows:
+        if r.get("name") == "Blocking":          # [E] a character that blocks does not attack
+            continue
         if r.get("name") in have or r.get("group") in taken or (clicks and clicks & actives_mod.stance_labels(r.get("name"))):
             continue
         groups.setdefault(r.get("group") or r.get("name"), []).append(r)

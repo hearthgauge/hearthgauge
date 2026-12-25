@@ -129,7 +129,7 @@ PARAMS: dict[str, tuple] = {
     "ranged_special_doubleshot_report": (True, "D", "with a build on a ranged engine: also price the 'all' reading of ranged_special_doubleshot and report the delta in extras['actives']['doubleshot_interval'] (one more actives.rotation_for call)"),
     "imbue_choice": ("auto", "D", "Imbue toggles are one exclusive stance group (Elf_ArcaneArcher.tree.xml: Force / Elemental / Terror / Banishing / Paralyzing / Smiting Arrows are all <Group>Imbue</Group> [E]). A build that owns a "
                                  "control imbue (control_imbues) cannot also run a damage imbue. 'auto' = control when the build declares it (stance, name or description names it), else the best damage imbue with a flag; "
-                                 "'damage' / 'control' force the reading. The other reading is reported in details['imbue_choice'] [D 2026-12-06]"),
+                                 "'damage' / 'control' force the reading, 'none' prices no imbue. An imbue stance that is on (build or scenario) prices that imbue alone under 'auto' [2026-12-25]. The other reading is reported in details['imbue_choice'] [D 2026-12-06]"),
     "control_imbues": (("Paralyzing Arrows", "Terror Arrows", "Banishing Arrows"), "E", "Elf_ArcaneArcher.tree.xml / Ranger_ArcaneArcher.tree.xml Stances of Group Imbue whose effect is control, not damage (Paralyzing: 'On Hit: Target is paralyzed'); "
                                                                                     "Smiting Arrows is a damage-vs-alignment imbue and is left out"),
     "thrower_apm_cap": (84.0, "M", "wiki Attack_speed (Ranged weapons anomaly): from 75 % thrown speed the throw animation runs 42 times per 30 s, "

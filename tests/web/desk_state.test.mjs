@@ -263,3 +263,42 @@ test('one request of a visitor at a time: a change waits for the view in flight 
   await clock.tick(600);
   assert.equal(client.sent.length, before + 1);
 });
+
+test('while the character is edited no slot scan is asked; leaving the editor asks one', async () => {
+  const { client, clock, store } = await opened();
+  store.holdSlots(true);
+  client.sent[0].done = true;
+  store.without('Necklace');
+  await flush();
+  await answerAll(client);
+  clock.tick(5000);
+  await flush();
+  assert.equal(client.sent.filter((x) => x.request.view === 'slots').length, 0);
+  assert.deepEqual(store.slots, { status: 'unavailable', data: null, why: 'held' });
+  store.holdSlots(false);
+  assert.equal(store.slots.status, 'wait');
+  clock.tick(5000);
+  await flush();
+  assert.equal(client.sent.filter((x) => x.request.view === 'slots').length, 1);
+});
+
+test('the character waits for the state in flight, and the next state for the character', async () => {
+  const { client, store } = await opened();
+  client.sent[0].done = true;
+  store.without('Necklace');
+  await flush();
+  const asked = store.query('character');
+  await flush();
+  const views = () => client.sent.slice(1).map((x) => x.request.view);
+  assert.deepEqual(views(), ['state'], 'one quick request at a time');
+  await client.sent[1].ok();
+  await flush();
+  assert.deepEqual(views(), ['state', 'character']);
+  store.without('Goggles');
+  await flush();
+  assert.deepEqual(views(), ['state', 'character']);
+  await client.sent[2].ok({ kind: 'bench-character' });
+  await asked;
+  await flush();
+  assert.deepEqual(views(), ['state', 'character', 'state']);
+});

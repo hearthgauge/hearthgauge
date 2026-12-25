@@ -73,7 +73,7 @@ export function togglesView(rows, c) {
     for (const x of list) (groups[x.group] = groups[x.group] || []).push(x);
     return h('div', { class: 'as-toggles' }, Object.entries(groups).map(([name, mine]) => h('fieldset', null, h('legend', null, groupName(name)),
       mine.map((x) => h('label', { class: 'tog' }, h('input', { type: 'checkbox', 'data-toggle': x.name, 'data-k': 'as:t:' + x.name, checked: isOn(x) }),
-        h('span', null, x.name), x.gain ? h('em', null, t(isOn(x) ? 'desk.cond.gain' : 'desk.cond.gain.off', { n: fmt.signed(x.gain * 100, 1) })) : null)))));
+        h('span', null, x.label || x.name), x.gain ? h('em', null, t(isOn(x) ? 'desk.cond.gain' : 'desk.cond.gain.off', { n: fmt.signed(x.gain * 100, 1) })) : null)))));
   };
   return [h('h4', null, t('desk.as.toggles')),
     first.length ? fields(first) : h('p', { class: 'hint' }, t('desk.as.toggles.none')),

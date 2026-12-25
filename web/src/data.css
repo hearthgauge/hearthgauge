@@ -23,7 +23,7 @@ html[data-k] body:not(.ready) .view[hidden]{display:grid!important;visibility:hi
 /* the page with no kind chosen */
 .home{padding:20px var(--gut) 40px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:var(--wide);margin-inline:auto}
 body:not([data-kind=home]) .home{display:none}
-.home h1{font-size:26px;font-weight:750;font-stretch:108%}
+.home h1{font-size:var(--h1);font-weight:750;font-stretch:108%}
 .index{columns:2 420px;column-gap:40px;border-top:2px solid var(--ink)}
 .index li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--soft);break-inside:avoid}
 .index a{font-size:18px;font-weight:750}
@@ -52,11 +52,33 @@ body:not([data-kind=home]) .home{display:none}
 #filters-toggle{display:none;margin-left:auto}
 .filters{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end;margin-top:4px}
 .f{display:flex;flex-direction:column;gap:1px;font-size:12.5px;font-weight:650;min-width:0}
-.f select,.f input{width:150px;min-height:30px;border:1px solid var(--rule);border-radius:2px;background:var(--face);padding:0 4px;font-weight:400;font-size:13.5px}
+.f select,.f input{width:150px;min-height:30px;border:1px solid var(--mut);border-radius:2px;background:var(--face);padding:0 4px;font-weight:400;font-size:13.5px}
 .f-number input{width:74px}
 .f.on select,.f.on input{border:2px solid var(--ink);font-weight:650}
 .colchips{display:flex;flex-wrap:wrap;gap:4px}
+.f-foot{display:contents}
+.f-foot .show{display:none}
 
+.applied{margin-top:6px}
+.f-multi{position:relative}
+.f-multi summary{display:flex;justify-content:space-between;gap:8px;align-items:center;min-width:150px;min-height:30px;padding:0 6px;border:1px solid var(--mut);border-radius:2px;background:var(--face);cursor:pointer;font-weight:400;font-size:13.5px}
+.f-multi summary span{font-weight:650}
+.f-multi.on summary{border:2px solid var(--ink)}
+.f-multi fieldset{position:absolute;z-index:20;top:100%;left:0;margin:0;min-width:100%;width:max-content;max-width:300px;max-height:min(50vh,360px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--ink);border-radius:2px;background:var(--face);padding:2px 0;font-weight:400;font-size:13.5px}
+.opt-row{display:flex;gap:8px;align-items:center;min-height:28px;padding:0 8px;cursor:pointer}
+.opt-row[hidden]{display:none}
+.opt-row span{flex:1}
+.opt-row small{color:var(--mut);font-variant-numeric:tabular-nums}
+.opt-row.none-left span{color:var(--mut)}
+.f .opt-row input{width:auto;min-height:0;accent-color:var(--ink)}
+.opt-row:focus-within,.opt-row:hover{background:var(--sel)}
+.f-check .opt-row{min-height:30px;padding:0 2px;font-size:13.5px}
+.f-check .link{font-weight:400;min-height:24px}
+.f-bonus{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:flex-end;border:0;padding:0;margin:0;min-width:0}
+.f-bonus legend{font-size:12.5px;font-weight:650;padding:0}
+.f-bonus .f[hidden]{display:none}
+.f-bonus [data-sort-pick]{flex-direction:row;gap:6px;align-items:center}
+.tag.own{background:var(--tape);color:#14181b;border-color:#14181b}
 .table-wrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 .vt{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .kind-note{font-size:13px;color:var(--mut);max-width:none}
@@ -207,9 +229,9 @@ body.has-tray{padding-bottom:54px}
   .home{padding:12px var(--gut) 32px}
   .index li{padding:6px 0}.index a{padding:8px 0}
   .found a{padding:10px 0 2px;min-height:34px}
-  .view{height:calc(100vh - 150px);height:calc(100dvh - 150px)}
-  .view[data-mode=sheet]{height:auto}
-  .view[data-mode=tree]{height:auto}
+  /* the page scrolls, and the table with it (data/table.js draws the rows on screen) */
+  .view{height:auto}
+  .vt{flex:none;overflow:visible;min-height:200px}
   .tree-pane{overflow:visible;padding:8px 10px 24px}
   .toolbar{padding:4px var(--gut) 6px}
   #kind-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -217,11 +239,23 @@ body.has-tray{padding-bottom:54px}
   #filters-toggle{display:inline-flex;min-height:44px}
   .also{order:5;width:100%}
   .also a{display:inline-block;padding:8px 0}
-  .filters{display:none;max-height:44vh;overflow:auto}
-  .filters.open{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+  /* the open panel is part of the page, not a box that scrolls in itself; its last row stays at the foot of the screen */
+  .filters{display:none}
+  .filters.open{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+  .filters.open>*{flex:1 1 calc(50% - 4px);min-width:0}
+  .filters.open>:is(.colchips,.f-bonus,.f-multi,.f-check,.f-foot){flex-basis:100%}
+  .f-foot{display:flex;gap:8px;position:sticky;bottom:0;z-index:21;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--ink)}
+  .f-foot .show{display:inline-flex;flex:1}
+  body.has-tray .f-foot{bottom:104px}
   .f select,.f input,.f-number input{width:100%;min-height:44px;font-size:16px}
   .filters .key{min-height:44px}
-  .colchips{grid-column:1/-1}
+  .f-multi summary{min-height:44px;font-size:16px}
+  .f-multi fieldset{position:static;width:auto;max-width:none;max-height:36vh;font-size:16px}
+  .opt-row,.f-check .opt-row{min-height:44px;font-size:16px}
+  .f-check .link{display:inline-block;padding:8px 0}
+  .f .opt-row input{width:20px;height:20px;min-height:0}
+  .f-bonus .f{flex:1 1 40%}
+  .applied .key{min-height:44px;max-width:100%;white-space:normal;text-align:left}
   /* two columns: the name with what it is, and the figure the table is read by (app.js) */
   .vt{scrollbar-gutter:auto}
   .vt table{width:100%}
@@ -268,3 +302,4 @@ body.has-tray{padding-bottom:54px}
 /* a table wider than its box: a shadow on the side that holds more */
 .wide{background:linear-gradient(90deg,var(--desk) 40%,transparent) 0 0/32px 100% no-repeat local,linear-gradient(270deg,var(--desk) 40%,transparent) 100% 0/32px 100% no-repeat local,linear-gradient(90deg,var(--rule),transparent) 0 0/8px 100% no-repeat scroll,linear-gradient(270deg,var(--rule),transparent) 100% 0/8px 100% no-repeat scroll}
 .detail .wide,dialog .wide{background:linear-gradient(90deg,var(--panel) 40%,transparent) 0 0/32px 100% no-repeat local,linear-gradient(270deg,var(--panel) 40%,transparent) 100% 0/32px 100% no-repeat local,linear-gradient(90deg,var(--rule),transparent) 0 0/8px 100% no-repeat scroll,linear-gradient(270deg,var(--rule),transparent) 100% 0/8px 100% no-repeat scroll}
+.try-actions .key{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px}

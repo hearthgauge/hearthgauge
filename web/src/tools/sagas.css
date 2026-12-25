@@ -1,0 +1,26 @@
+/* Sagas: the styles of this tool only, every selector under .t-sagas. */
+.t-sagas .sg{display:flex;flex-direction:column;gap:12px;min-width:0}
+.t-sagas h2{font-size:16px;margin-top:10px;border-bottom:2px solid var(--ink)}
+.t-sagas .chars,.t-sagas .form{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.t-sagas .chars label,.t-sagas .form label:not(.tog){display:flex;flex-direction:column;gap:2px;min-width:0;max-width:100%;font-size:12.5px;font-weight:600}
+.t-sagas input:not([type=checkbox]),.t-sagas select{min-height:30px;max-width:100%;border:1px solid var(--mut);border-radius:2px;background:var(--face);padding:0 6px;font-size:14px}
+.t-sagas .tog{display:inline-flex;gap:6px;align-items:center;min-height:30px}
+.t-sagas input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:var(--green)}
+.t-sagas .scroll{max-width:100%;overflow-x:auto}
+.t-sagas th,.t-sagas td{padding:5px 12px 5px 0}
+.t-sagas tbody th{font-weight:650;min-width:9em}
+.t-sagas tr.cur{background:var(--sel)}
+.t-sagas button.link{padding:4px 0}
+@media (max-width:760px){.t-sagas input:not([type=checkbox]),.t-sagas select,.t-sagas .tog{min-height:44px}.t-sagas button.link{min-height:44px}}
+.t-sagas .keys{display:flex;flex-wrap:wrap;gap:8px}
+.t-sagas progress{display:block;width:100%;min-width:64px;height:6px;accent-color:var(--green)}
+.t-sagas .quests{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0 16px}
+.t-sagas .quests label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;min-height:44px}
+.t-sagas .quests input{margin-top:2px}
+.t-sagas .quests small{font-size:12.5px}
+.t-sagas td input{display:block;width:20px;height:20px}
+.t-sagas summary{cursor:pointer;font-weight:600;padding:10px 0}
+.t-sagas .hits{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+.t-sagas .hits .key,.t-sagas .quests .key{white-space:normal}
+.t-sagas .quests li{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid var(--soft)}
+.t-sagas .quests label{flex:1;min-width:0;border:0}

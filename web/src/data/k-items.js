@@ -3,6 +3,8 @@ import { h, t, num, dash, to, toThing, section, lines, lamps, lamp, socketName, 
 import { distinct } from './find.js';
 import { load, rows } from './load.js';
 import { thing } from './url.js';
+import { countFacets, multi, paintCounts, split } from './facets.js';
+import * as mine from './mine.js';
 
 const own = (o, key) => (Object.hasOwn(o, key) ? o[key] : undefined);
 
@@ -12,13 +14,18 @@ export const slotName = (s) => (s === 'Weapon1' || s === 'Weapon2' ? t('data.slo
 
 // The files a filter needs: one weapon type is one group, a slot its groups, nothing all of them.
 export function filesFor(meta, { slot, type }) {
-  let groups = Object.keys(meta.groups);
-  if (slot) groups = slot === 'Ring' ? meta.slots.Ring1 : own(meta.slots, slot) || groups;
-  if (type && own(meta.types, type) && groups.includes(meta.types[type])) groups = [meta.types[type]];
+  const every = Object.keys(meta.groups);
+  const slots = split(slot);
+  let groups = slots.length ? [...new Set(slots.flatMap((s) => own(meta.slots, s === 'Ring' ? 'Ring1' : s) || every))] : every;
+  const wanted = split(type).map((x) => own(meta.types, x)).filter((g) => g && groups.includes(g));
+  if (wanted.length) groups = [...new Set(wanted)];
   return groups.flatMap((g) => meta.groups[g].files.map((f) => f.file));
 }
+// The data spells one weapon type two ways: the page reads them as one.
+const RUNE_ARM = 'RuneArm';
+const oneSpelling = (r) => { for (const part of [r.w, r.a]) if (part && part.t === RUNE_ARM) part.t = 'Rune Arm'; return r; };
 export async function allItems(meta, values = {}) {
-  return (await Promise.all(filesFor(meta, values).map((f) => rows(f, itemText)))).flat();
+  return (await Promise.all(filesFor(meta, values).map((f) => rows(f, (r) => itemText(oneSpelling(r)))))).flat();
 }
 
 const socketsOf = (r) => (r.k || []).map(socketName);
@@ -33,42 +40,170 @@ const dice = (w) => (w && w.d ? (w.x ? w.x + '[' + w.d + ']' : w.d) : '');
 const average = (w) => { const m = /^(\d+)d(\d+)(?:\+(\d+))?/.exec((w && w.d) || ''); return m ? (w.x || 1) * (m[1] * (Number(m[2]) + 1) / 2 + Number(m[3] || 0)) : null; };
 const threat = (w) => { const m = /^(\d+)(?:-20)? x(\d+)/.exec((w && w.c) || ''); return m ? (21 - Number(m[1])) * Number(m[2]) : null; };
 
-export function filters(meta, all, values) {
+// ---------------------------------------------------------------- bonuses with their type
+
+// A bonus asked for is "stat~type~least"; type and least may be empty. The address may hold anything: four at most.
+export const MAX_BONUSES = 4;
+export function bonusesOf(meta, value) {
+  return split(value).map((x) => { const [stat, type = '', least = ''] = x.split('~'); return { spec: x, stat, type, least: Number(least) || 0 }; })
+    .filter((b) => Object.hasOwn(meta.stats, b.stat)).slice(0, MAX_BONUSES);
+}
+let typed = null;              // {types: [name], of: Map(item -> Map("stat~type" -> amount))}, read when a type is asked for
+export async function loadTyped() {
+  if (!typed) {
+    const d = await load('bonuses.json');
+    const of = new Map();
+    for (const [name, ...v] of d.items) {
+      const m = new Map();
+      for (let i = 0; i < v.length; i += 3) m.set(d.stats[v[i]] + '~' + d.types[v[i + 1]], v[i + 2]);
+      of.set(name, m);
+    }
+    typed = { types: d.types.filter(Boolean), of };
+  }
+  return typed;
+}
+export const amount = (r, b) => (b.type ? typed && typed.of.get(r.n)?.get(b.stat + '~' + b.type) : (r.f || {})[b.stat]);
+const meets = (r, b) => { const v = amount(r, b); return v !== undefined && v >= b.least; };
+export const bonusName = (meta, b) => (b.type ? b.type + ' ' : '') + meta.stats[b.stat];
+const colKey = (b) => (b.type ? 'b:' + b.stat + '~' + b.type : 's:' + b.stat);
+const chosenBonuses = (meta, v) => [...bonusesOf(meta, v.bonus), ...(v.stat && Object.hasOwn(meta.stats, v.stat) ? [{ stat: v.stat, type: '', least: 0 }] : [])];
+
+// ---------------------------------------------------------------- the filters
+
+const socketChoices = (all) => distinct(all, socketsOf).map((x) => [x, x]);
+const anyOf = (get) => ({ type: 'multi', get, prep: (v) => new Set(split(v)), test: (r, set) => [].concat(get(r) ?? []).some((x) => set.has(x)),
+  chips: (v, f) => split(v).map((x) => [split(v).filter((y) => y !== x).join('|'), f.label + ': ' + ((f.options.find((o) => o[0] === x) || [x, x])[1])]) });
+const source = (r) => r.o || {};
+
+export function filters(meta, all) {
   const stats = Object.entries(meta.stats).sort((a, b) => a[1].localeCompare(b[1]));
-  const types = Object.keys(meta.types).filter((x) => !values.slot || (own(meta.slots, values.slot === 'Ring' ? 'Ring1' : values.slot) || []).includes(meta.types[x])).sort();
-  const weaponSlot = !values.slot || values.slot === 'Weapon1' || values.slot === 'Weapon2';
-  return [
-    { key: 'slot', label: t('data.f.slot'), options: SLOTS.map((s) => [s, slotName(s)]), test: (r, v) => (r.s || []).includes(v) },
-    weaponSlot ? { key: 'type', label: t('data.f.type'), options: types.map((x) => [x, x]), test: (r, v) => (r.w && r.w.t === v) || (r.a && r.a.t === v) } : null,
+  const bonus = {
+    key: 'bonus', type: 'bonus', label: t('data.f.bonus'), stats, get: (r) => Object.keys(r.f || {}), facet: 'stat',
+    // in "all of them", a further bonus narrows what is found; in "any of them", it adds to it
+    narrows: (values) => values.mode !== 'any',
+    prep: (v, values) => ({ list: bonusesOf(meta, v), some: values.mode === 'any' }),
+    test: (r, { list, some }) => !list.length || (some ? list.some((b) => meets(r, b)) : list.every((b) => meets(r, b))),
+    chips: (v) => { const list = bonusesOf(meta, v); return list.map((b) => [list.filter((x) => x !== b).map((x) => x.spec).join('|'), bonusName(meta, b) + (b.least ? ' ' + t('data.atleast', { n: b.least }) : '')]); },
+  };
+  bonus.render = () => bonusPicker(meta, stats);
+  const rare = (r) => (source(r).c ? 'only' : 'no');
+  const raid = (r) => (source(r).r ? 'only' : 'no');
+  const out = [
+    { key: 'slot', label: t('data.f.slot'), options: SLOTS.map((s) => [s, slotName(s)]), ...anyOf((r) => r.s) },
+    { key: 'type', label: t('data.f.type'), options: Object.keys(meta.types).filter((x) => x !== RUNE_ARM).sort().map((x) => [x, x]), ...anyOf((r) => (r.w || r.a || {}).t) },
     { key: 'min', label: t('data.f.min'), type: 'number', test: (r, v) => (r.l || 0) >= Number(v) },
     { key: 'max', label: t('data.f.max'), type: 'number', test: (r, v) => (r.l || 0) <= Number(v) },
-    { key: 'stat', label: t('data.f.stat'), options: stats, test: (r, v) => !!(r.f && r.f[v]) },
-    { key: 'set', label: t('data.f.set'), type: 'list', options: distinct(all, (r) => r.t).map((x) => [x, x]), test: (r, v) => (r.t || []).some((x) => x === v) },
-    { key: 'pack', label: t('data.f.pack'), options: distinct(all, (r) => (r.o || {}).p).map((x) => [x, x]), test: (r, v) => (r.o || {}).p === v },
-    { key: 'raid', label: t('data.f.raid'), options: [['only', t('data.raid.only')], ['no', t('data.raid.no')]], test: (r, v) => (v === 'only') === !!(r.o || {}).r },
-    { key: 'socket', label: t('data.f.socket'), options: distinct(all, socketsOf).map((x) => [x, x]), test: (r, v) => socketsOf(r).includes(v) },
-  ].filter(Boolean);
+    bonus,
+    { key: 'mode', label: t('data.f.mode'), type: 'hidden', options: [['any', t('data.mode.any')]], test: () => true, chips: () => [] },
+    { key: 'stat', label: t('data.f.stat'), type: 'hidden', options: stats, test: (r, v) => !!(r.f && r.f[v]) },
+    { key: 'set', label: t('data.f.set'), type: 'list', options: distinct(all, (r) => r.t).map((x) => [x, x]), get: (r) => r.t || [], test: (r, v) => (r.t || []).some((x) => x === v) },
+    { key: 'pack', label: t('data.f.pack'), options: distinct(all, (r) => source(r).p).map((x) => [x, x]), ...anyOf((r) => source(r).p) },
+    { key: 'raid', label: t('data.f.raid'), options: [['only', t('data.raid.only')], ['no', t('data.raid.no')]], get: raid, test: (r, v) => raid(r) === v },
+    { key: 'rare', label: t('data.rare'), options: [['only', t('data.rare.only')], ['no', t('data.rare.no')]], get: rare, test: (r, v) => rare(r) === v },
+    { key: 'socket', label: t('data.f.socket'), options: socketChoices(all), get: socketsOf, test: (r, v) => socketsOf(r).includes(v) },
+    mine.ownFilter(),
+  ];
+  for (const f of out) if (f.type === 'multi') f.render = (value) => multi(f, value);
+  return out;
+}
+
+function bonusPicker(meta, stats) {
+  return h('fieldset', { class: 'f-bonus' }, h('legend', null, t('data.f.bonus')),
+    h('label', { class: 'f' }, h('span', { class: 'vh' }, t('data.f.stat')), h('select', { 'data-pick': 'stat', 'data-k': 'p-stat' }, h('option', { value: '' }, t('data.pick')), stats.map(([v, label]) => h('option', { value: v }, label)))),
+    h('label', { class: 'f' }, h('span', { class: 'vh' }, t('data.f.btype')), h('select', { 'data-pick': 'type', 'data-facet': 'btype', 'data-k': 'p-type' }, h('option', { value: '' }, t('data.anytype')))),
+    h('label', { class: 'f f-number' }, h('span', { class: 'vh' }, t('data.f.least')), h('input', { type: 'number', min: '0', inputmode: 'numeric', placeholder: t('data.f.least'), 'data-pick': 'min', 'data-k': 'p-min' })),
+    h('button', { type: 'button', class: 'key', 'data-act': 'addbonus', 'data-k': 'p-add' }, t('data.addbonus')),
+    h('label', { class: 'f', 'data-mode-pick': '', hidden: true }, h('span', { class: 'vh' }, t('data.f.mode')), h('select', { 'data-filter': 'mode', 'data-k': 'p-mode' },
+      h('option', { value: '' }, t('data.mode.all')), h('option', { value: 'any' }, t('data.mode.any')))),
+    h('label', { class: 'f', 'data-sort-pick': '', hidden: true }, h('span', null, t('data.sortlist')), h('select', { 'data-sortpick': '', 'data-k': 'p-sort' })));
+}
+
+// The address with one more bonus, from what the picker holds; null when it holds no stat or four are asked for.
+export function addBonus(ctx, box, values) {
+  const pick = (name) => box.querySelector(`[data-pick="${name}"]`)?.value || '';
+  const stat = pick('stat'), list = bonusesOf(ctx.meta, values.bonus);
+  if (!stat) return null;
+  const least = Number(pick('min'));
+  const spec = [stat, pick('type'), least > 0 ? least : ''].join('~');
+  const rest = list.filter((b) => !(b.stat === stat && b.type === pick('type'))).map((b) => b.spec);
+  return rest.length >= MAX_BONUSES ? null : { ...values, bonus: [...rest, spec].join('|') };
+}
+
+// Slots chosen: the types no chosen slot takes are dropped from the search.
+const typeFits = (meta, slots, type) => !slots.length || slots.some((s) => (own(meta.slots, s === 'Ring' ? 'Ring1' : s) || []).includes(meta.types[type]));
+export function prune(ctx, values) {
+  if (!values.type) return values;
+  const slots = split(values.slot);
+  const type = split(values.type).filter((x) => !Object.hasOwn(ctx.meta.types, x) || typeFits(ctx.meta, slots, x)).join('|');
+  const out = { ...values, type };
+  if (!type) delete out.type;
+  return out;
+}
+
+async function after(ctx, box, { rows: all, filters: list, values, q, sort }) {
+  const meta = ctx.meta;
+  const picked = box.querySelector('[data-pick="stat"]');
+  if (picked && picked.value) await loadTyped();
+  const counts = countFacets(all, list, values, q);
+  const stat = picked ? picked.value : '';
+  const types = box.querySelector('[data-pick="type"]');
+  if (types) {
+    if (types.dataset.of !== stat) {
+      const of = new Set();
+      if (stat) for (const r of all) for (const key of typed.of.get(r.n)?.keys() || []) if (key.startsWith(stat + '~') && !key.endsWith('~')) of.add(key.slice(stat.length + 1));
+      types.replaceChildren(types.options[0], ...[...of].sort().map((x) => new Option(x, x)));
+      types.dataset.of = stat;
+    }
+    counts.btype = new Map();
+    if (stat) {
+      // the same rows as the count of the stat: those the other filters keep
+      const facet = { key: 'btype', get: (r) => [...(typed.of.get(r.n)?.keys() || [])].filter((k) => k.startsWith(stat + '~')).map((k) => k.slice(stat.length + 1)) };
+      const bonus = list.find((f) => f.key === 'bonus');
+      const rest = bonus.narrows(values) ? values : { ...values, bonus: '' };
+      counts.btype = countFacets(all, [...list, facet], rest, q).btype;
+    }
+  }
+  const slots = split(values.slot);
+  paintCounts(box, counts, values, (key, value) => key === 'type' && !typeFits(meta, slots, value));
+  const bonuses = chosenBonuses(meta, values);
+  const mode = box.querySelector('[data-mode-pick]');
+  if (mode) mode.hidden = bonuses.length < 2;
+  const order = box.querySelector('[data-sort-pick]');
+  if (order) {
+    order.hidden = !bonuses.length;
+    const select = order.querySelector('select');
+    const options = [...bonuses.map((b) => ['-' + colKey(b), bonusName(meta, b)]), ['-l', t('data.c.level')], ['n', t('data.c.name')]];
+    select.replaceChildren(...options.map(([v, label]) => new Option(label, v)));
+    select.value = sort;
+  }
+  mine.paintOwn(box, counts.own, values);
 }
 
 export function columns(meta, state) {
   const v = state.filters;
-  const weapons = v.slot === 'Weapon1' || (v.type && /Shields|Orbs|^((?!Armor).)*$/.test(own(meta.types, v.type) || ''));
+  const slots = split(v.slot), types = split(v.type);
+  const only = (...allowed) => slots.length > 0 && slots.every((s) => allowed.includes(s));
+  const weapons = only('Weapon1') || (types.length > 0 && types.every((x) => Object.hasOwn(meta.types, x) && !/Armor/.test(meta.types[x])));
   const out = [
-    { key: 'n', label: t('data.c.name'), w: 'name', val: (r) => r.n, href: (r) => thing('items', r.n, { filters: state.filters, q: state.q, sort: state.sort, cols: state.cols, cmp: state.cmp }),
+    { key: 'n', label: t('data.c.name'), w: 'name', val: (r) => r.n, cell: (r) => mine.named(r.n), href: (r) => thing('items', r.n, { filters: state.filters, q: state.q, sort: state.sort, cols: state.cols, cmp: state.cmp }),
       sub: (r) => [(r.w || r.a || {}).t || slotName((r.s || [''])[0]), where(r)].filter(Boolean).join(' · ') },
     { key: 'l', label: t('data.c.level'), num: true, w: 'xs', val: (r) => r.l || 0 },
   ];
-  const stats = [...new Set([v.stat, ...state.cols].filter((x) => x && Object.hasOwn(meta.stats, x)))];
-  for (const s of stats) out.push({ key: 's:' + s, label: meta.stats[s], num: true, w: 'stat', cls: 'stat', val: (r) => (r.f && r.f[s]) || null, cell: (r) => dash(r.f && r.f[s]) });
+  const shown = new Map();
+  for (const b of [...chosenBonuses(meta, v), ...state.cols.map((stat) => ({ stat, type: '' })).filter((b) => Object.hasOwn(meta.stats, b.stat))]) shown.set(colKey(b), b);
+  for (const [key, b] of shown) {
+    const val = (r) => amount(r, b) || null;
+    out.push({ key, label: bonusName(meta, b), num: true, w: 'stat', cls: 'stat', val, cell: (r) => dash(val(r)) });
+  }
   if (weapons) {
     out.push({ key: 'dice', label: t('data.c.dice'), w: 's', cls: 'opt', val: (r) => average(r.w), cell: (r) => dice(r.w) },
       { key: 'crit', label: t('data.c.crit'), w: 's', cls: 'opt', val: (r) => threat(r.w), cell: (r) => (r.w || {}).c || '' });
-  } else if (v.slot === 'Armor' || v.slot === 'Weapon2') {
+  } else if (only('Armor', 'Weapon2')) {
     out.push({ key: 'ac', label: t('data.c.ac'), num: true, w: 's', cls: 'opt', val: (r) => (r.a ? r.a.ac ?? r.a.sh ?? null : null) },
       { key: 'dex', label: t('data.c.dex'), num: true, w: 's', cls: 'opt', val: (r) => (r.a ? r.a.dex ?? null : null) });
   }
-  if (!v.slot) out.push({ key: 'slot', label: t('data.c.slot'), w: 's', cls: 'opt', val: (r) => slotName((r.s || [''])[0]) });
-  if (!v.type && (!v.slot || ['Weapon1', 'Weapon2', 'Armor'].includes(v.slot))) out.push({ key: 'type', label: t('data.c.type'), w: 'm', cls: 'opt2', val: (r) => (r.w || r.a || {}).t || '' });
+  if (slots.length !== 1) out.push({ key: 'slot', label: t('data.c.slot'), w: 's', cls: 'opt', val: (r) => slotName((r.s || [''])[0]) });
+  if (types.length !== 1 && (!slots.length || only('Weapon1', 'Weapon2', 'Armor'))) out.push({ key: 'type', label: t('data.c.type'), w: 'm', cls: 'opt2', val: (r) => (r.w || r.a || {}).t || '' });
   out.push({ key: 'k', label: t('data.c.sockets'), w: 'm', cls: 'opt', val: (r) => (r.k || []).length, cell: (r) => lamps(r.k) },
     { key: 'set', label: t('data.c.set'), w: 'l', cls: 'opt2', val: (r) => (r.t || []).join(', ') },
     { key: 'where', label: t('data.c.where'), w: 'l', cls: 'opt', val: where, cell: (r) => [(r.o || {}).r ? h('em', { class: 'tag first' }, t('data.raid')) : null, where(r)] });
@@ -93,11 +228,13 @@ export async function detail(r, ctx) {
         : named.map((n) => h('li', null, toThing('augments', n)))))
       : to(thing('augments', '', { filters: { socket: socketName(k) } }), t('data.fits'))));
   });
+  await mine.loadMine();
   return {
     title: r.n,
     sub: [r.l ? t('data.itemsub', { level: r.l }) : '', (w || a || {}).t || (r.s || []).map(slotName).join(', '), r.m ? t('data.minor') : '', r.v ? t('data.sentient') : ''].filter(Boolean).join(' · '),
-    actions: [{ act: 'try', label: t('data.try') }, { act: 'compare', label: ctx.compared(r.n) ? t('data.uncompare') : t('data.compare'), pressed: ctx.compared(r.n) }],
+    actions: [{ act: 'try', label: t('data.try') }, { act: 'compare', label: ctx.compared(r.n) ? t('data.uncompare') : t('data.compare'), pressed: ctx.compared(r.n) }, mine.wantAction()],
     body: [
+      mine.ownedSection(r.n),
       section(t('data.lines'), lines(r.e, r.u), legend()),
       w ? facts([[t('data.c.dice'), dice(w)], [t('data.c.crit'), w.c], [t('data.hands'), w.h], [t('data.material'), r.mt]]) : null,
       a ? facts([[t('data.c.ac'), a.ac ?? ''], [t('data.shieldac'), a.sh ?? ''], [t('data.c.dex'), a.dex ?? ''], [t('data.material'), r.mt]]) : null,
@@ -138,8 +275,14 @@ export function endgameFirst(rows) {
 export const kinds = {
   items: {
     order: endgameFirst, orderNote: 'data.order.items',
-    rows: (ctx, state) => allItems(ctx.meta, state.filters),
-    filters: (ctx, all, state) => filters(ctx.meta, all, state.filters),
+    // every file: the number next to a slot counts the items of the others
+    rows: async (ctx) => (await Promise.all([allItems(ctx.meta), mine.loadMine()]))[0],
+    dataKey: () => 'items',
+    filters: (ctx, all) => filters(ctx.meta, all),
+    prepare: (ctx, values) => (bonusesOf(ctx.meta, values.bonus).some((b) => b.type) ? loadTyped() : null),
+    defaultSort: (ctx, values) => { const first = chosenBonuses(ctx.meta, values)[0]; return first ? '-' + colKey(first) : ''; },
+    empty: (values) => mine.emptyText(values),
+    addBonus, prune, after,
     columns: (ctx, state) => columns(ctx.meta, state),
     sort: '-l', detail, addColumn: (ctx) => Object.entries(ctx.meta.stats).sort((a, b) => a[1].localeCompare(b[1])),
   },

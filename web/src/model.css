@@ -3,7 +3,7 @@
 body.model{padding-bottom:0;background:var(--panel)}
 .model main{width:100%;max-width:var(--wide);margin:0 auto;font-size:15px;line-height:1.45;padding:0 var(--gut) 40px}
 .model main p{max-width:74ch}
-.model h1{font-size:34px;font-weight:750;font-stretch:112%;line-height:1.1}
+.model h1{font-size:var(--h1);font-weight:750;font-stretch:112%;line-height:1.1}
 .model h2{font-size:22px;font-weight:750;font-stretch:106%;border-bottom:2px solid var(--ink);padding-bottom:4px;line-height:1.2}
 .model h3{font-size:16px;font-weight:750}
 .model h4{font-size:14px;font-weight:750}

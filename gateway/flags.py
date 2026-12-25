@@ -2,7 +2,7 @@
 
 Ops contract (never a public route):
 
-* **Flag files.** ``$HEARTHGAUGE_FLAGS_DIR`` (default ``/etc/hearthgauge/flags``) holds empty files ``read_only``, ``cache_only``, ``kill``, ``answers_closed``; presence
+* **Flag files.** ``$HEARTHGAUGE_FLAGS_DIR`` (default ``/etc/hearthgauge/flags``) holds empty files ``read_only``, ``cache_only``, ``kill``, ``answers_closed``, ``links_closed``; presence
   means on. The gateway looks at the directory at most once per second. ``python3 -I gateway/flags.py status|set NAME|clear NAME|clear-all``
   is the small CLI that creates and removes them (``hearthgaugectl`` and the takedown tool call it). It prints one JSON line, never anything else.
 * **Maintenance mode.** ``HEARTHGAUGE_MODE=normal|paused|readonly|archived`` (environment, read at start).
@@ -24,10 +24,10 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable, Optional
 
-FLAG_NAMES = ("read_only", "cache_only", "kill", "answers_closed")
+FLAG_NAMES = ("read_only", "cache_only", "kill", "answers_closed", "links_closed")
 MAINT_MODES = ("normal", "paused", "readonly", "archived")
 #: The POST routes that read_only / HEARTHGAUGE_MODE refuse (``POST /v1/hit`` is a beacon and is not one of them).
-GUARDED_ROUTES = frozenset({"POST /v1/report", "POST /v1/compare", "POST /v1/share", "POST /v1/pass", "POST /v1/answers", "POST /v1/bench"})
+GUARDED_ROUTES = frozenset({"POST /v1/report", "POST /v1/compare", "POST /v1/share", "POST /v1/pass", "POST /v1/answers", "POST /v1/bench", "POST /v1/links"})
 KILL_EXEMPT = frozenset({"GET /healthz"})
 FLAG_RECHECK_S = 1.0
 ADMIN_ROUTES = {"GET /metrics.json": "metrics"}      # the admin listener's own table (tests/api/test_flags.py)
@@ -237,7 +237,7 @@ class AdminServer(ThreadingHTTPServer):
 
 
 # ------------------------------------------------------------------------------------------- CLI
-USAGE = "usage: flags.py status | set NAME | clear NAME | clear-all   (NAME: read_only, cache_only, kill)"
+USAGE = "usage: flags.py status | set NAME | clear NAME | clear-all   (NAME: read_only, cache_only, kill, answers_closed, links_closed)"
 
 
 def main(argv=None, env=None) -> int:

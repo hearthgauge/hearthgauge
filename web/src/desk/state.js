@@ -1,4 +1,4 @@
-// The store of the desk: the build, the working version (gear, conditions, fighting style), the pinned and kept
+// The store of the desk: the build, the working version (gear, character, conditions, fighting style), the pinned and kept
 // versions, undo and redo, and the answers of POST /v1/bench. Pure of the DOM: the client, the clock and the
 // persistence are given.
 //
@@ -9,10 +9,24 @@
 //   - an error puts the working version, undo and redo back where the last good answer left them;
 //   - a comparison is made under the same conditions: the pinned and kept versions are priced again when those change.
 import { EMPTY_WORK, canonGear, copy, fullConditions, leanConditions, sameGear, stable } from './address.js';
+import { keyOf } from './session.js';
+
+// groups whose switches can be on together; the combat modes exclude each other without a group of their own (service/bench/state.py)
+const FREE_GROUPS = new Set(['', 'User', 'Stances', 'Boosts', 'Metamagics']);
+const COMBAT_MODES = new Set(['Power Attack', 'Precision', 'Combat Expertise', 'Defensive Fighting', 'Resilience']);
+const EXCLUDES = (a, b) => (a.group === b.group && !FREE_GROUPS.has(a.group || '')) || (COMBAT_MODES.has(a.name) && COMBAT_MODES.has(b.name));
 
 export const KEPT_LABELS = ['B', 'C', 'D', 'E'];
 const CACHE_MAX = 24;
 const RETRY_MS = 700;
+const PICKABLE = new Set(['file', 'example']);          // the builds whose file holds lives, builds and gear sets
+// the keys of an object that say something, or null
+const said = (o) => {
+  const list = Object.entries(o || {}).filter(([, v]) => v !== null && v !== undefined && v !== false && v !== '' && !(Array.isArray(v) && !v.length));
+  return list.length ? Object.fromEntries(list) : null;
+};
+// a part that says nothing is absent from the work, so that two equal versions are written alike
+const withPart = (work, name, value) => { const out = { ...work }; if (value) out[name] = value; else delete out[name]; return out; };
 
 const joinSlots = (a, b) => ({ ...b, rows: [...a.rows, ...b.rows], not_emptied: a.not_emptied,
   filigrees: { weapon: b.filigrees.weapon || a.filigrees.weapon, artifact: b.filigrees.artifact || a.filigrees.artifact },
@@ -26,6 +40,8 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
   const fresh = () => ({
     source: null, baseGear: null, work: EMPTY_WORK, doc: null, docWork: null, past: [], future: [], good: null,
     versions: [], pin: 'A', status: 'idle', error: null,
+    bases: new Map(), charBases: new Map(),            // per pick: the gear and the character as opened
+    others: new Map(),                                 // id -> source of a second build (work.other.id names one)
   });
   let cache = new Map();           // key -> state document
   let slotsCache = new Map();      // key -> slots document, or null when it could not be had
@@ -35,23 +51,29 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
   let opening = false;             // a build is being opened: the one on screen waits
   let slowTimer = null;
   let slotsTimer = null;
+  const holds = new Set();         // who holds the slot scans: the character tab being edited, a run of Improve
+  let held = false;
+  let stateOut = null, charOut = null;
   let slowLane = Promise.resolve();
   s = fresh();
 
-  const key = (work) => stable({ gear: canonGear(work.gear), conditions: leanConditions(work.conditions), engine: work.engine || null });
+  // what the figures depend on; the aims and the second build of a version are not part of it
+  const key = (work) => stable({ gear: canonGear(work.gear), character: work.character || null, conditions: leanConditions(work.conditions), engine: work.engine || null, pick: work.pick || null });
+  const whole = (work) => key(work) + stable([work.aims || null, work.other || null]);
+  const pickOf = (work) => stable((work && work.pick) || null);
   const emit = () => { for (const fn of listeners) fn(api); };
-  const save = () => persist({ source: s.source, work: s.work, versions: s.versions, pin: s.pin });
+  const save = () => persist({ source: s.source, work: s.work, versions: s.versions, pin: s.pin, other: (s.work.other && s.others.get(s.work.other.id)) || null });
   const put = (k, doc) => {
     cache.delete(k); cache.set(k, doc);
     for (const old of cache.keys()) { if (cache.size <= CACHE_MAX) break; cache.delete(old); }
   };
 
-  // A version is only gear: it is compared under the conditions of the working version.
-  const workOf = (gear) => ({ gear, conditions: s.work.conditions, engine: s.work.engine });
+  // A version is gear and character (of one pick): it is compared under the conditions of the working version.
+  const workOf = (gear, character, pick) => withPart({ ...s.work, gear, character }, 'pick', pick);
   const versionWork = (label) => {
-    if (label === 'A') return workOf(null);
+    if (label === 'A') return workOf(null, null, s.work.pick);
     const v = s.versions.find((x) => x.label === label);
-    return v ? workOf(v.gear) : null;
+    return v ? workOf(v.gear, v.character, v.pick) : null;
   };
   // The gear normalised against the build as opened: back to the same gear is back to "no change".
   const normal = (gear) => (!gear || (s.baseGear && sameGear(gear, s.baseGear)) ? null : canonGear(gear));
@@ -59,17 +81,26 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
   // The server takes one request of a visitor at a time: each waits for the one before, instead of being refused.
   // `still`: a state that nobody wants any more is not sent.
   let wire = null;
+  // A new character ("new" build) has no file: its own character and fighting style go with every request.
   const send = (view, work, extra, signal, source = s.source, still = null) => {
     const go = () => {
       if ((signal && signal.aborted) || (still && !still())) { const e = new Error('aborted'); e.name = 'AbortError'; throw e; }
+      const engine = work.engine || source.engine, character = work.character || source.character;
       return client.send({
-        view, build: { kind: source.kind, id: source.id || '' }, gear: work.gear, conditions: fullConditions(work.conditions),
-        ...(work.engine ? { engine: work.engine } : {}), ...extra,
+        view, build: { kind: source.kind, id: source.id || '', ...(work.pick && PICKABLE.has(source.kind) ? { pick: work.pick } : {}) }, gear: work.gear || source.gear || null, conditions: fullConditions(work.conditions),
+        ...(engine ? { engine } : {}), ...(character ? { character } : {}), ...extra,
       }, source.bytes || null, { signal });
     };
-    const out = wire ? wire.then(go) : new Promise((ok) => ok(go()));
-    const done = out.then(() => {}, () => {}).then(() => { if (wire === done) wire = null; });
-    wire = done;
+    // A state and the character wait for each other, not for slow views.
+    const before = view === 'character' ? stateOut : view === 'state' && charOut ? Promise.all([wire, charOut]) : wire;
+    const out = before ? before.then(go) : new Promise((ok) => ok(go()));
+    const done = out.then(() => {}, () => {}).then(() => {
+      if (wire === done) wire = null;
+      if (stateOut === done) stateOut = null;
+      if (charOut === done) charOut = null;
+    });
+    if (view === 'character') charOut = done; else wire = done;
+    if (view === 'state') stateOut = done;
     return out;
   };
 
@@ -109,6 +140,9 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
   function show(k, work) {
     s.doc = cache.get(k);
     s.docWork = work;
+    const pick = pickOf(work);
+    if (!work.gear && !s.bases.has(pick)) s.bases.set(pick, copy(s.doc.gear.value));
+    s.baseGear = s.bases.get(pick) || s.baseGear;
     s.status = 'idle';
     s.error = null;
     s.good = { work: s.work, past: s.past, future: s.future };
@@ -119,18 +153,18 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
 
   function askSlots(k, work) {
     if (slotsTimer !== null) { clock.clearTimeout(slotsTimer); slotsTimer = null; }
-    if (!slotsSupported || slotsCache.has(k)) return;
+    if (held || !slotsSupported || slotsCache.has(k)) return;
     const mine = session;
     slotsTimer = clock.setTimeout(() => {
       slotsTimer = null;
       lane(async () => {
-        if (mine !== session || key(s.work) !== k || slotsCache.has(k) || !slotsSupported) return;
+        if (held || mine !== session || key(s.work) !== k || slotsCache.has(k) || !slotsSupported) return;
         try {
           let d = await send('slots', work, {}, controller.signal);
           if (mine !== session) return;
           slotsCache.set(k, d);
           // a large build is stopped at the server's budget: what is left is asked twice at most
-          for (let n = 0; n < 2 && d.cursor && key(s.work) === k; n++) {
+          for (let n = 0; n < 2 && d.cursor && key(s.work) === k && !held; n++) {
             emit();
             const more = await send('slots', work, { cursor: d.cursor }, controller.signal).catch(() => null);
             if (!more || mine !== session) break;
@@ -140,7 +174,7 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
         } catch (e) {
           if (mine !== session || (e && e.name === 'AbortError')) return;
           if (e && e.code === 'bad_request') slotsSupported = false;     // a server without this view: the strips stay quiet
-          slotsCache.set(k, e && e.code === 'rate_limited' && e.reason !== 'inflight' ? 'limit' : null);
+          slotsCache.set(k, e && e.code === 'rate_limited' && e.reason !== 'inflight' ? { limit: e.retryAfter || 0 } : null);
         }
         emit();
       });
@@ -182,7 +216,7 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
 
   // A new working version, undoable. Same content: nothing happens.
   function commit(next) {
-    if (!s.source || key(next) === key(s.work)) return;
+    if (!s.source || whole(next) === whole(s.work)) return;
     s.past = [...s.past, s.work].slice(-50);
     s.future = [];
     s.work = next;
@@ -201,6 +235,15 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
     pump();
   }
 
+  // A part that changes no figure of the build is no step of undo: every step of the history carries the present one.
+  function carry(part, value) {
+    const at = (w) => (value ? { ...w, [part]: value } : withPart(w, part, null));
+    const same = s.good && s.good.work === s.work;
+    s.work = at(s.work); s.past = s.past.map(at); s.future = s.future.map(at);
+    if (s.good) s.good = same ? { work: s.work, past: s.past, future: s.future } : { work: at(s.good.work), past: s.good.past.map(at), future: s.good.future.map(at) };
+    save(); emit();
+  }
+
   // An edit starts from the gear the server answered for the working version (it may have put an item in another
   // slot of the same kind, a ring into ring 1); while an answer is awaited, from what was asked.
   const gearNow = () => canonGear(s.doc && s.docWork && key(s.docWork) === key(s.work) ? s.doc.gear.value : s.work.gear || s.baseGear);
@@ -210,6 +253,9 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
     get source() { return s.source; },
     get doc() { return s.doc; },
     get work() { return s.work; },
+    // The character as opened, once known: a new build brings it, else the first answer of view "character" tells it.
+    get characterBase() { return (s.source && s.source.character) || s.charBases.get(pickOf(s.work)) || null; },
+    setCharacterBase(value) { s.charBases.set(pickOf(s.work), value); },
     get baseGear() { return s.baseGear; },
     get status() { return s.status; },
     get error() { return s.error; },
@@ -217,32 +263,45 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
     get pin() { return s.pin; },
     get canUndo() { return s.past.length > 0; },
     get canRedo() { return s.future.length > 0; },
-    get changed() { return !!s.source && (s.work.gear !== null || Object.keys(leanConditions(s.work.conditions)).length > 0 || !!s.work.engine); },
+    get changed() { return !!s.source && (s.work.gear !== null || !!s.work.character || stable(leanConditions(s.work.conditions)) !== stable(leanConditions(s.source.opened)) || !!s.work.engine); },
     // The label of the version the working one is equal to, or ''.
     get label() {
-      const g = stable(canonGear(s.work.gear));
-      if (s.work.gear === null) return 'A';
-      const v = s.versions.find((x) => stable(canonGear(x.gear)) === g);
+      const mine = (x) => stable([canonGear(x.gear), x.character || null, x.pick || null]);
+      const g = mine(s.work);
+      if (s.work.gear === null && !s.work.character) return 'A';
+      const v = s.versions.find((x) => mine(x) === g);
       return v ? v.label : '';
     },
     // The document of a version under the present conditions; null while it is being computed.
     docOf(label) { const w = versionWork(label); return (w && cache.get(key(w))) || null; },
     get pinned() { return this.docOf(s.pin); },
-    // {status: 'wait' | 'ok' | 'unavailable', data}
+    // {status: 'wait' | 'ok' | 'unavailable', data, why}
     get slots() {
       const k = s.docWork ? key(s.docWork) : '';
       const d = slotsCache.get(k);
-      if (d && d !== 'limit') return { status: 'ok', data: d };
-      return { status: !slotsSupported || slotsCache.has(k) ? 'unavailable' : 'wait', data: null, ...(d === 'limit' ? { why: 'limit' } : {}) };
+      if (d && !('limit' in d)) return { status: 'ok', data: d };
+      if (held && slotsSupported && !slotsCache.has(k)) return { status: 'unavailable', data: null, why: holds.has('run') ? 'run' : 'held' };
+      return { status: !slotsSupported || slotsCache.has(k) ? 'unavailable' : 'wait', data: null, ...(d ? { why: 'limit', ...(d.limit > 0 ? { retryAfter: d.limit } : {}) } : {}) };
+    },
+    // A scan is charged like a ranking: editing would use up the hour.
+    // Each holder lets go of its own hold only (the page's paint would otherwise end the hold of a run).
+    holdSlots(on, who = 'tab') {
+      if (on) holds.add(who); else holds.delete(who);
+      if (held === holds.size > 0) return;
+      held = holds.size > 0;
+      if (slotsTimer !== null) { clock.clearTimeout(slotsTimer); slotsTimer = null; }
+      if (!held && s.docWork) askSlots(key(s.docWork), s.docWork);
     },
 
-    // source: {kind: 'file'|'library'|'example', id, name, bytes}. restore(baseGear) -> {work, versions, pin} or null,
-    // called once the build is accepted. A build that is refused leaves the one on screen untouched, with the error.
-    async open(source, restore) {
+    // source: {kind: 'file'|'library'|'example'|'new', id, name, bytes}. restore(baseGear) -> {work, versions, pin, other} or
+    // null (other: the source of the second build work.other names), called once the build is accepted. pick: which life,
+    // build and gear set of the file to open. A build that is refused leaves the one on screen untouched, with the error.
+    async open(source, restore, pick = null) {
       const mine = ++session;
       if (controller) controller.abort();
       controller = new AbortController();
       wire = null;
+      stateOut = charOut = null;
       running = false;
       opening = true;
       if (slotsTimer !== null) { clock.clearTimeout(slotsTimer); slotsTimer = null; }
@@ -251,7 +310,8 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
       s.status = 'computing'; s.error = null;
       setSlow(true);
       emit();
-      const { doc, error } = await askState(EMPTY_WORK, source, controller.signal, () => mine === session);
+      const first = withPart({ ...EMPTY_WORK, conditions: source.opened || EMPTY_WORK.conditions }, 'pick', PICKABLE.has(source.kind) && said(pick));
+      const { doc, error } = await askState(first, source, controller.signal, () => mine === session);
       if (mine !== session) return false;
       opening = false;
       setSlow(false);
@@ -266,14 +326,22 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
       cache = new Map(); slotsCache = new Map(); failed = new Set();
       s.source = source;
       // the build as opened is version A, and what a link or a saved tab changes is applied on it
-      s.baseGear = copy(doc.gear.value);
+      s.work = first;
       put(key(s.work), doc);
       show(key(s.work), s.work);
       const saved = restore ? restore(s.baseGear) : null;
       if (saved) {
-        s.versions = (saved.versions || []).filter((v) => KEPT_LABELS.includes(v.label) && v.gear).slice(0, KEPT_LABELS.length);
+        s.versions = (saved.versions || []).filter((v) => KEPT_LABELS.includes(v.label) && (v.gear || v.character)).slice(0, KEPT_LABELS.length);
+        if (saved.other) s.others.set(keyOf(saved.other), saved.other);
         s.pin = saved.pin === 'A' || s.versions.some((v) => v.label === saved.pin) ? saved.pin : 'A';
-        if (saved.work) commit({ gear: normal(saved.work.gear), conditions: leanConditions(saved.work.conditions), engine: saved.work.engine || null });
+        const w = saved.work;
+        if (w) {
+          let next = { ...first, gear: normal(w.gear), character: w.character || null, conditions: leanConditions(w.conditions), engine: w.engine || null };
+          next = withPart(next, 'aims', said(w.aims));
+          // the aims are no step of the history: they are there before the first one
+          if (next.aims) s.work = withPart(s.work, 'aims', next.aims);
+          commit(withPart(next, 'other', w.other && s.others.has(w.other.id) ? w.other : null));
+        }
       }
       save();
       emit();
@@ -283,6 +351,13 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
 
     // The whole gear of the working version (null: as opened).
     setGear(gear) { commit({ ...s.work, gear: normal(gear) }); },
+    // One part of the character or several (the keys given replace); null: the character as opened. Back to it is no change.
+    setCharacter(patch) {
+      const base = this.characterBase, now = s.work.character || base;
+      if (patch && !now) return;
+      const next = patch && { ...now, ...patch };
+      commit({ ...s.work, character: next && stable(next) !== stable(base) ? next : null });
+    },
     // entry: {item, augments} or null to take the slot off.
     setSlot(slot, entry) {
       const gear = gearNow();
@@ -306,10 +381,50 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
       // back to what the document says is on by itself: no change to keep, unless another choice of its group relies on it
       const rows = (this.doc && this.doc.conditions.toggles) || [];
       const row = rows.find((x) => x.name === name);
-      if (row && row.default === !!on && !rows.some((x) => x.name !== name && x.group === row.group && toggles[x.name])) delete toggles[name];
+      const others = row ? rows.filter((x) => x.name !== name) : [];
+      // of stances that exclude each other, the last one switched on wins
+      if (on) for (const x of others) if (EXCLUDES(x, row) && toggles[x.name]) delete toggles[x.name];
+      if (row && row.default === !!on && !others.some((x) => (x.group === row.group || EXCLUDES(x, row)) && x.name in toggles)) delete toggles[name];
       this.setConditions({ toggles });
     },
     setEngine(engine) { commit({ ...s.work, engine: engine || null }); },
+    // Another life, build or gear set of the file: {life, build, gear_set}, each optional; null: the active ones. The
+    // changes of gear and character belong to the one left, so they are dropped (undo brings them back).
+    setPick(pick) {
+      if (!s.source || !PICKABLE.has(s.source.kind)) return;
+      commit(withPart({ ...s.work, gear: null, character: null }, 'pick', said(pick)));
+    },
+    // {locks, bans, keep, goal, own, no_raid}; the keys given replace. They change no figure, so they are no step of undo:
+    // every version of the history carries the present ones.
+    get aims() { return s.work.aims || {}; },
+    setAims(patch) {
+      const aims = said({ ...s.work.aims, ...patch });
+      if (!s.source || stable(aims) === stable(s.work.aims || null)) return;
+      carry('aims', aims);
+    },
+    // The second build of a comparison: {id, name, gear, character, engine, pick, source}, or null.
+    get other() { const o = s.work.other; return o && s.others.has(o.id) ? { ...o, source: s.others.get(o.id) } : null; },
+    // source as for open(); over: {name, gear, character, engine, pick} on top of it. null: no second build.
+    setOther(source, over = {}) {
+      if (!source) return carry('other', null);
+      const id = keyOf(source);
+      s.others.set(id, source);
+      const { name = source.name || '', gear = null, character = null, engine = null, pick = null } = over;
+      carry('other', { id, name, gear: canonGear(gear), character, engine, pick: said(pick) });
+    },
+    // The state document of the second build under the conditions of the working version (its switches apart: they are of
+    // one build). Resolves with null when there is none.
+    async priceOther({ signal } = {}) {
+      const o = this.other, mine = session;
+      if (!o) return null;
+      const work = withPart({ gear: o.gear, character: o.character, engine: o.engine, conditions: { ...s.work.conditions, toggles: {} } }, 'pick', o.pick);
+      const k = o.id + key(work);
+      if (cache.has(k)) return cache.get(k);
+      const { doc, error } = await askState(work, o.source, signal || controller.signal, () => mine === session && !(signal && signal.aborted));
+      if (error) throw error;
+      put(k, doc);
+      return doc;
+    },
     undo() {
       if (!s.past.length) return;
       s.future = [s.work, ...s.future];
@@ -324,13 +439,15 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
       s.future = s.future.slice(1);
       move();
     },
-    reset() { commit({ ...EMPTY_WORK }); },
-    // Keeps the working gear as the next version. Returns its label, or '' (nothing to keep, or four already kept).
+    // back to the build as opened; which one of the file, the aims and the second build stay
+    reset() { commit({ ...s.work, ...EMPTY_WORK, conditions: s.source?.opened || {} }); },
+    // Keeps the working gear and character as the next version. Returns its label, or '' (nothing to keep, or four already kept).
     keep() {
-      if (!s.work.gear || this.label) return '';
+      const { gear, character } = s.work;
+      if ((!gear && !character) || this.label) return '';
       const label = KEPT_LABELS.find((l) => !s.versions.some((v) => v.label === l));
       if (!label) return '';
-      s.versions = [...s.versions, { label, gear: copy(s.work.gear) }].sort((a, b) => a.label.localeCompare(b.label));
+      s.versions = [...s.versions, withPart({ label, gear: copy(gear), character: copy(character) }, 'pick', copy(s.work.pick))].sort((a, b) => a.label.localeCompare(b.label));
       save(); emit(); pump();
       return label;
     },
@@ -345,14 +462,17 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
       s.pin = label;
       save(); emit(); pump();
     },
-    // Another view of the working version ('rank', 'fight', 'survival', 'export'), in the slow lane. extra: e.g. {rank: {...}}.
+    // The state of another build with its own work: a link checks its copy against the build on screen.
+    priceAs(source, work) { return send('state', work, {}, controller.signal, source); },
+    // Another view of the working version ('rank', 'fight', 'survival', 'export', 'character'). extra: e.g. {rank: {...}}.
     query(view, extra = {}, { signal } = {}) {
       if (!s.source) return Promise.reject(new Error('no build'));
       const work = s.work, mine = session;
-      return lane(() => {
+      const go = () => {
         if (mine !== session || (signal && signal.aborted)) { const e = new Error('aborted'); e.name = 'AbortError'; return Promise.reject(e); }
         return send(view, work, extra, signal || controller.signal);
-      });
+      };
+      return view === 'character' ? go() : lane(go);                  // the character is quick: not behind the slow views
     },
     // the scan of what each item brings, asked again after it was refused
     retrySlots() { if (!s.docWork) return; const k = key(s.docWork); slotsCache.delete(k); askSlots(k, s.docWork); emit(); },

@@ -28,22 +28,26 @@ class CreditOnEveryPage(unittest.TestCase):
     def pages(self):
         return sorted(WEB.rglob("*.html"))
 
-    def test_every_html_page_has_the_credit_and_takedown_blocks_and_stamp(self):
+    def test_every_html_page_has_the_credit_and_the_contact_without_script(self):
         pages = self.pages()
         self.assertTrue(pages)
         for p in pages:
             h = read(p)
-            for need in ('id="credit"', 'id="takedown"', 'id="refreshed"'):
-                self.assertIn(need, h, f"{p.name}: {need}")
+            self.assertIn('<a href="https://ddobuilder.com/" rel="noopener noreferrer">DDO Builder</a> by Maetrim', h, p.name)
+            self.assertIn("Contact: Kmilo06 on Discord", h, p.name)
 
-    def test_every_html_page_loads_the_script_that_fills_the_blocks(self):
+    def test_every_html_page_loads_its_script(self):
         # start.js (the start page), permalink.js (shared results), page.js (method and legal pages): all three call
-        # bootChrome(), which fills the credit, takedown and stamp blocks through creditNodes.
+        # bootChrome(), which loads the words and the site config.
         for p in self.pages():
-            self.assertRegex(read(p), r'<script type="module" src="[^"]*(start|permalink|page|kb|improve|build_page|desk/app|data/app)\.js">', p.name)
+            self.assertRegex(read(p), r'<script type="module" src="[^"]*(start|permalink|page|kb|improve|build_page|desk/app|data/app|tools/app|builds/index)\.js">', p.name)
         for entry in ("start.js", "permalink.js", "page.js", "kb.js", "build_page.js"):
             self.assertIn("bootChrome", read(WEB / "src" / entry), entry)
-        self.assertIn("creditNodes", read(WEB / "src" / "chrome.js"))
+
+    def test_every_file_a_page_loads_exists(self):
+        for p in self.pages():
+            for href in re.findall(r'<(?:link|script)[^>]*?(?:href|src)="(/?src/[^"?]+)"', read(p)):
+                self.assertTrue((WEB / href.lstrip("/")).is_file(), f"{p.name}: {href}")
 
     def test_credit_and_contact_come_from_site_json(self):
         site = json.loads(read(WEB / "config" / "site.json"))
@@ -52,11 +56,6 @@ class CreditOnEveryPage(unittest.TestCase):
         self.assertTrue(site["creditUrl"].startswith("https://"))
         self.assertEqual(site["contact"], {"kind": "discord", "handle": "Kmilo06", "label": "Kmilo06 on Discord"})
         self.assertEqual(site["contactEmail"], "")
-        en = json.loads(read(WEB / "src" / "i18n" / "en.json"))
-        for token in ("{link}", "{author}"):
-            self.assertIn(token, en["footer.credit"])
-        self.assertIn("{email}", en["footer.takedown"])
-        self.assertIn("{date}", en["footer.refreshed"])
 
 
 class NoTypedClaimsSentences(unittest.TestCase):
@@ -101,7 +100,7 @@ class ConfigCopiesMatchTheirSources(unittest.TestCase):
     def test_policy_strings_are_copied_verbatim(self):
         src = json.loads(read(ROOT / "policy" / "strings.json"))
         pol = json.loads(read(WEB / "config" / "policy.json"))
-        for k in ("footer_line", "upload_notice", "share_notice", "wrong_number_warning"):
+        for k in ("upload_notice", "share_notice", "wrong_number_warning"):
             self.assertEqual(pol[k], src[k], k)
 
     def test_catalogue_holds_every_engine_key(self):

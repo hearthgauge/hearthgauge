@@ -9,7 +9,7 @@ from .engines import ENGINES
 from .weapons import (
     _actives_dps, _ds_offhand, _dual_shooter_shots, _imbue_crit_hit, _imbue_hit, _imbue_spec, _imbues, _missing_weapon,
     _off_damage_bonus, _offhand, _proc_dps, _shield_dice, _style_rate, bash_rate_per_min, build_offhand_chance,
-    owned_imbues
+    imbue_stance_names, owned_imbues, owned_unpriced_imbues, with_imbue_stance
 )
 from . import _procs_of
 
@@ -631,13 +631,15 @@ def _derive_weapon_dr_bypass(out: dict, data) -> None:
 
 
 def _derive_owned_imbues(out: dict, build, spec: dict, P: dict, tgt: dict, A: list, sc: dict | None = None) -> None:
-    """Imbue candidates the build owns (``out["_imbue_candidates"]``), narrowed to the sheet's declared active imbue."""
+    """Imbue candidates the build owns (``out["_imbue_candidates"]``), narrowed to the sheet's declared active imbue, then to
+    the imbue stance that is on in the build or the scenario (one at a time in the game). No such stance: the best owned imbue is priced."""
     if P["use_build_imbues"]:
         # a sneak-only imbue fires only when a sneak attack lands: same fortification / immunity and ranged range gates as _sneak_dps
         p_sneak = _f(tgt.get("p_sneak", 1.0))   # a partial target (tests, direct callers) has no fortification gate
         if spec["kind"] != "melee" and tgt.get("range_m") is not None and _f(tgt["range_m"]) > P["sneak_range_m"] + max(0.0, _f(out.get("sneak_range"))):
             p_sneak = 0.0
-        cands = [im for im in (_imbue_spec(o, spec, tgt["sneak_frac"] * p_sneak) for o in owned_imbues(build)) if im]
+        rows = owned_imbues(build)
+        cands = [im for im in (_imbue_spec(o, spec, tgt["sneak_frac"] * p_sneak) for o in rows) if im]
         wanted = out.get("active_imbue")      # stats.py key, absent until another task exports it: sheet.get guard
         if wanted:
             names = {str(w).lower() for w in ([wanted] if isinstance(wanted, str) else wanted)}
@@ -647,6 +649,22 @@ def _derive_owned_imbues(out: dict, build, spec: dict, P: dict, tgt: dict, A: li
                 A.append(f"active imbue declared by the sheet ({', '.join(sorted(names))}): only that imbue is priced [M]")
             else:
                 A.append(f"sheet active imbue {sorted(names)} is not among the owned imbues: all owned imbues stay candidates [D]")
+        owned = {s["name"] for o in rows for s in o.get("stances") or ()}
+        listed = (sc or {}).get("toggles")          # "auto", or the stances a plan switches on
+        declared = {*(getattr(build, "stances", None) or ()), *((sc or {}).get("stances") or ()),
+                    *(listed if isinstance(listed, (list, tuple, set, frozenset)) else ())} & imbue_stance_names()
+        on = sorted(declared & (owned | owned_unpriced_imbues(build)))       # a stance the build cannot switch on says nothing
+        if P["imbue_choice"] == "none":
+            out["_imbue_candidates"] = []
+            A.append("Imbue choice: no imbue is switched on (imbue_choice='none') [D]")
+            return
+        if on and P["imbue_choice"] == "auto":
+            picked = with_imbue_stance(cands, on)
+            if picked or not _control_declared(build, sc, _control_imbues_owned(build, P)):
+                out["_imbue_candidates"] = picked
+                A.append(f"Imbue choice: the stance {', '.join(on)} is on, so that imbue alone is priced"
+                         + ("" if picked else ": it adds no damage the model counts with this weapon") + " [E, exclusive stance group Imbue]")
+                return
         out["_imbue_candidates"] = cands
         _derive_imbue_choice(out, build, sc, P, cands, A)
 

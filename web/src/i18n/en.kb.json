@@ -45,8 +45,6 @@
   "lib.sort.replies": "Replies",
   "lib.filters": "Filters",
   "lib.clear": "Clear the search",
-  "lib.why.text": "no file to read",
-  "lib.why.unread": "not read yet",
   "lib.why.role": "not scored for this role",
   "lib.col.classes": "Classes",
   "lib.col.open": "Workbench",

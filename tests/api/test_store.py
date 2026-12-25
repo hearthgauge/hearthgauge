@@ -23,7 +23,7 @@ class Ddl(unittest.TestCase):
         s = new_store()
         c = s.conn()
         tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        self.assertTrue({"cache", "handles", "results", "tombstones", "counters"} <= tables)
+        self.assertTrue({"cache", "handles", "results", "links", "tombstones", "counters"} <= tables)
         self.assertEqual(c.execute("PRAGMA user_version").fetchone()[0], st.SCHEMA_VERSION)
         self.assertEqual(c.execute("PRAGMA journal_mode").fetchone()[0], "wal")
         self.assertEqual(c.execute("PRAGMA foreign_keys").fetchone()[0], 1)

@@ -66,6 +66,16 @@ export function getMeta({ apiBase = '', fetchImpl } = {}) {
 export function postPass(token, { apiBase = '', fetchImpl, signal } = {}) {
   return call('/v1/pass', { apiBase, fetchImpl, signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
 }
+// A short link of the workbench: {w}. id: 10 characters of the gateway's alphabet.
+export function getLink(id, { apiBase = '', fetchImpl, signal } = {}) {
+  return call('/v1/links/' + encodeURIComponent(id), { apiBase, fetchImpl, signal, method: 'GET' });
+}
+export function postLink(w, { apiBase = '', pass = '', fetchImpl } = {}) {
+  return call('/v1/links', { apiBase, fetchImpl, headers: JSON_HEADERS(pass), body: JSON.stringify({ v: 1, w }) });
+}
+export function deleteLink(id, token, { apiBase = '', fetchImpl } = {}) {
+  return call('/v1/links/' + encodeURIComponent(id), { apiBase, fetchImpl, method: 'DELETE', headers: { 'X-Delete-Token': token } });
+}
 export function getJob(job, { apiBase = '', fetchImpl, signal } = {}) {
   return call('/v1/jobs/' + encodeURIComponent(job), { apiBase, fetchImpl, signal, method: 'GET' });
 }

@@ -1,9 +1,11 @@
 // Augments, filigrees, sets and the stored gear sets.
 import { h, t, dash, to, toThing, section, lines, lamp, facts, joined, legend, list } from './ui.js';
 import { distinct, fold } from './find.js';
+import { countFacets } from './facets.js';
 import { load, rows } from './load.js';
 import { thing } from './url.js';
 import { allItems, slotName } from './k-items.js';
+import * as mine from './mine.js';
 
 const gearText = (r) => [...(r.e || []), ...(r.r || []), ...(r.t || []), (r.o || {}).d].filter(Boolean);
 const setText = (r) => (r.tiers || []).flatMap((x) => x.e);
@@ -11,7 +13,7 @@ export const augmentRows = () => rows('augments.json', gearText);
 export const filigreeRows = () => rows('filigrees.json', gearText);
 export const setRows = () => rows('sets.json', setText);
 
-const nameCol = (kind, state, sub) => ({ key: 'n', label: t('data.c.name'), w: 'name', val: (r) => r.n, sub,
+const nameCol = (kind, state, sub) => ({ key: 'n', label: t('data.c.name'), w: 'name', val: (r) => r.n, cell: (r) => mine.named(r.n), sub,
   href: (r) => thing(kind, r.id || r.n, { filters: state.filters, q: state.q, sort: state.sort, cmp: state.cmp }) });
 const statFilter = (meta) => ({ key: 'stat', label: t('data.f.stat'), options: Object.entries(meta.stats).sort((a, b) => a[1].localeCompare(b[1])), test: (r, v) => !!(r.f && r.f[v]) });
 const statCol = (meta, key) => (key && Object.hasOwn(meta.stats, key) ? [{ key: 's:' + key, label: meta.stats[key], num: true, w: 'stat', cls: 'stat', val: (r) => (r.f && r.f[key]) || null, cell: (r) => dash(r.f && r.f[key]) }] : []);
@@ -28,8 +30,11 @@ export function levelValues(ch) {
     h('tbody', null, ch.lv.map((lv, i) => h('tr', null, h('td', null, lv), h('td', { class: 'n' }, ch.v[i]))))) : null;
 }
 
+const owning = async (rows) => (await Promise.all([rows, mine.loadMine()]))[0];
 const augments = {
-  rows: augmentRows,
+  rows: () => owning(augmentRows()),
+  empty: (values) => mine.emptyText(values),
+  after: (ctx, box, { rows: all, filters, values, q }) => mine.paintOwn(box, countFacets(all, filters, values, q).own, values),
   sort: '-l',
   filters: (ctx, all) => [
     { key: 'socket', label: t('data.f.socket'), options: distinct(all, (r) => r.k).map((x) => [x, x]), test: (r, v) => (r.k || []).includes(v) },
@@ -37,6 +42,7 @@ const augments = {
     { key: 'max', label: t('data.f.max'), type: 'number', test: (r, v) => augmentLevel(r) <= Number(v) },
     statFilter(ctx.meta),
     { key: 'set', label: t('data.f.set'), type: 'list', options: setOptions(all), test: (r, v) => (r.t || []).includes(v) },
+    mine.ownFilter(),
   ],
   columns: (ctx, state) => [
     nameCol('augments', state, (r) => list(r.k)),
@@ -46,20 +52,23 @@ const augments = {
     effectCol((r) => (r.e || []).join(' · ')),
     { key: 'where', label: t('data.c.where'), w: 'l', cls: 'opt2', val: (r) => (r.o || {}).d || '' },
   ],
-  detail: (r, ctx) => ({
-    title: r.n, sub: [augmentLevel(r) ? t('data.itemsub', { level: augmentLevel(r) }) : '', list(r.k)].filter(Boolean).join(' · '), actions: [{ act: 'try', label: t('data.try') }],
-    body: [section(t('data.lines'), lines(r.e, r.u), legend()), levelValues(r.ch), r.g ? facts([[t('data.addsocket'), list(r.g)]]) : null,
+  detail: async (r, ctx) => (await mine.loadMine(), {
+    title: r.n, sub: [augmentLevel(r) ? t('data.itemsub', { level: augmentLevel(r) }) : '', list(r.k)].filter(Boolean).join(' · '), actions: [{ act: 'try', label: t('data.try') }, mine.wantAction()],
+    body: [mine.ownedSection(r.n), section(t('data.lines'), lines(r.e, r.u), legend()), levelValues(r.ch), r.g ? facts([[t('data.addsocket'), list(r.g)]]) : null,
       section(t('data.c.set'), setLinks(r.t)), section(t('data.where'), r.o && r.o.d ? h('p', null, r.o.d) : h('p', null, t('data.unknownsource'))),
       section(t('data.filtered'), statFacts(ctx.meta, r.f))],
   }),
 };
 
 const filigrees = {
-  rows: filigreeRows,
+  rows: () => owning(filigreeRows()),
+  empty: augments.empty,
+  after: augments.after,
   sort: 'n',
   filters: (ctx, all) => [
     { key: 'set', label: t('data.f.set'), options: setOptions(all), test: (r, v) => (r.t || []).includes(v) },
     statFilter(ctx.meta),
+    mine.ownFilter(),
   ],
   columns: (ctx, state) => [
     nameCol('filigrees', state, (r) => list(r.t)),

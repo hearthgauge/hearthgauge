@@ -1,0 +1,50 @@
+/* Shopping list: the styles of this tool only, every selector under .t-shopping. */
+.t-shopping [class^=sh-]:empty{display:none}
+.t-shopping .sh-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}
+.t-shopping .sh-bar h2{font-size:18px;margin-right:auto;align-self:center}
+.t-shopping .sh-f{display:flex;flex-direction:column;gap:2px;font-weight:650;font-size:13px;min-width:0;max-width:100%}
+.t-shopping select,.t-shopping input[type=text],.t-shopping input[type=search],.t-shopping textarea{min-height:36px;width:240px;max-width:100%;border:1px solid var(--mut);border-radius:2px;background:var(--face);color:var(--ink);padding:4px 8px;font-size:16px;font-weight:400}
+.t-shopping .sh-search input{width:420px}
+.t-shopping .sh-out{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.t-shopping textarea{width:100%;max-width:700px;font:13px/1.4 ui-monospace,monospace}
+.t-shopping .sh-hits{max-width:700px;border-top:1px solid var(--ink)}
+.t-shopping .sh-hits li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--soft)}
+.t-shopping .sh-hits small,.t-shopping h4 small{display:block;color:var(--mut);font-size:12.5px;font-weight:500}
+.t-shopping .sh-packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:0 12px;max-width:900px}
+.t-shopping details{min-width:0;max-width:100%}
+.t-shopping details[open]{flex-basis:100%}
+.t-shopping summary{cursor:pointer;min-height:30px;padding:5px 0;font-weight:600}
+.t-shopping .sh-plan{display:flex;flex-direction:column;gap:20px;max-width:900px}
+.t-shopping .sh-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.t-shopping .sh-head[draggable]{cursor:grab}
+.t-shopping h3{font-size:16px;padding:4px 0;min-width:0}
+.t-shopping .sh-sec>h3,.t-shopping .sh-sec>.sh-head{border-bottom:2px solid var(--ink)}
+.t-shopping h4{font-size:14.5px;padding:10px 0 2px;min-width:0}
+.t-shopping .sh-move{display:flex;gap:4px;flex:none}
+.t-shopping .key[aria-disabled=true]{opacity:.5;cursor:default}
+.t-shopping .sh-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:0 12px;padding:4px 0;border-bottom:1px solid var(--soft)}
+.t-shopping .sh-name{font-weight:650;font-size:15px}
+.t-shopping .found .sh-name{text-decoration:line-through;color:var(--mut)}
+.t-shopping .sh-facts{grid-column:1/-1;display:flex;flex-direction:column;color:var(--mut);font-size:13px;padding-left:22px;overflow-wrap:anywhere}
+.t-shopping .sh-x{min-width:30px;align-self:start;font-size:18px;line-height:1}
+.t-shopping .sh-hits+.hint{padding-top:4px}
+.t-shopping .sh-review{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:900px;border-left:4px solid var(--amber);padding:4px 0 4px 10px}
+.t-shopping .sh-result{font-weight:700}
+.t-shopping .sh-review li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:4px 0}
+.t-shopping .sh-review li b{flex-basis:100%;overflow-wrap:anywhere}
+.t-shopping .sh-review .key{white-space:normal;text-align:left;max-width:100%}
+.t-shopping .sh-example{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:700px;border-top:1px solid var(--rule);padding-top:12px;color:var(--mut)}
+.t-shopping .sh-example h2{font-size:16px}
+.t-shopping .sh-example h3{width:100%;border-bottom:2px solid var(--rule)}
+.t-shopping .sh-example li{font-weight:650;padding:3px 0}
+.t-shopping .sh-example small{display:block;font-weight:400;font-size:12.5px}
+.t-shopping .sh-example .key{color:var(--ink)}
+@media (max-width:760px){.t-shopping .sh-move .key,.t-shopping .sh-x{min-width:44px}.t-shopping .sh-row .tog{min-height:44px}.t-shopping summary{min-height:44px;padding-top:12px}}
+@media (max-width:460px){.t-shopping .sh-f,.t-shopping select,.t-shopping input[type=text],.t-shopping .sh-search input{width:100%}}
+/* print view: the run and its boxes, in black on white whatever the theme. Loaded with this tool only. */
+@media print{
+  :root:root{--ink:#000;--mut:#333;--face:#fff;--soft:#bbb;--rule:#777;--desk:#fff;--panel:#fff}
+  body header.top,body footer.site,body .tbar,body .kept,body .skip,body #tool-about,
+  .t-shopping .sh-lists,.t-shopping .sh-add,.t-shopping .sh-found,.t-shopping .sh-options,.t-shopping .sh-copy,.t-shopping .sh-move,.t-shopping .sh-review,.t-shopping .sh-example,.t-shopping .key{display:none!important}
+  .t-shopping .sh-stop{break-inside:avoid}
+}

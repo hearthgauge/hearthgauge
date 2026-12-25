@@ -21,7 +21,12 @@ def _procs(ev: dict) -> dict:
     """``{(item name, enchantment name)}`` of the priced on-hit effects, keyed by source item."""
     out: dict = {}
     for p in (((ev.get("extras") or {}).get("procs") or {}).get("by_proc") or []):
-        _, where = texts.source_name(str(p.get("source") or ""))
+        source = str(p.get("source") or "")
+        if source.startswith("Augment: "):            # "Augment: Unleash the Lightning on Demise, the Beginning of the Fall"
+            name = str(p.get("name"))
+            out.setdefault(source.removeprefix(f"Augment: {name} on ").strip(), set()).add(name)
+            continue
+        _, where = texts.source_name(source)
         item, _, buff = where.partition(" [")
         out.setdefault(item.strip(), set()).add(buff.rstrip("] ") or str(p.get("name")))
     return out
@@ -60,6 +65,8 @@ def _item_lines(ex: Explainer, data, rec: dict, source: str, procs: set) -> tupl
         occ = seen.get(name, 0)
         seen[name] = occ + 1
         effects, ok = gear.resolve_buff(b, data.itembuffs.get(name), None, occ, totals[name], getattr(data, "bonustypes", None))
+        if effects and not ok and {t for e in effects for t in e["types"]} <= {e.type for e in ex.by_source.get(source, ())}:
+            continue                                  # Keen, Impact: no amount in the data, but the sheet reads their presence
         if not effects or not ok:
             line = _plain_line(name, procs)
             out.append(line)
@@ -76,9 +83,9 @@ def build(ex: Explainer, data, view: dict, ev: dict, level: int, min_slots=gearv
     labels = {slot: src for src, slot in ex.gear_slots.items() if src.startswith("Item: ") and not ex.is_augment(src)}
     augment_labels: dict = {}
     for src, slot in ex.gear_slots.items():
-        if ex.is_augment(src):
-            _, _, socket, name = src.rstrip().split(": ", 3)
-            augment_labels.setdefault((slot, socket, name), src)
+        parts = ex.augment_parts(src)
+        if parts:
+            augment_labels.setdefault((slot, *parts[1:]), src)
     slots, missed = [], []
     for slot in min_slots:
         rec = view["placed"].get(slot)

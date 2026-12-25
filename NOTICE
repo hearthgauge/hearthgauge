@@ -14,6 +14,9 @@ Third-party material
   change or for the use to stop, send a direct message to Kmilo06 on Discord: we remove first and discuss after.
   See DATA.md.
 
+- Code adapted from other open-source projects (ddo-gear-planner, yourddo, ddo-builds), under the MIT licence: see
+  THIRD-PARTY-NOTICES.md. Each adapted file names its project on its first lines.
+
 Hearthgauge is an unofficial fan project, not affiliated with or endorsed by Standing Stone Games, Daybreak Game Company,
 Wizards of the Coast or the author of DDO Builder. Dungeons & Dragons Online, Dungeons & Dragons and related names are
 trademarks of their respective owners and are used only to say what this tool is for.

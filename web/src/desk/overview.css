@@ -65,7 +65,7 @@
 .ov-skulls li.margin{border:2px dashed var(--amber);color:var(--ink)}
 .ov-skulls.rough li.in{background:repeating-linear-gradient(135deg,var(--amber) 0 3px,transparent 3px 6px);color:var(--ink);border:2px solid var(--amber)}
 .ov-skulls.rough li.in span{background:var(--panel);padding:0 2px}
-@media (prefers-color-scheme:dark){.ov-skulls li.in{color:#0f1214}.ov-skulls.rough li.in{color:var(--ink)}}
+[data-theme=dark] .ov-skulls li.in{color:#0f1214}[data-theme=dark] .ov-skulls.rough li.in{color:var(--ink)}
 
 /* where to gain */
 .ov-gain{display:flex;flex-direction:column;gap:8px}
@@ -89,7 +89,11 @@
 .share-dialog{width:min(640px,calc(100vw - 16px));padding:14px 16px 20px}
 .share-dialog>div,.sh{display:flex;flex-direction:column;gap:14px;min-width:0}
 .sh-part{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-top:2px solid var(--ink);padding-top:6px;min-width:0}
-.sh-part h3{font-size:15px}
+.sh-part h3{font-size:15px;width:100%}
+.sh-about{display:block;width:100%;text-align:left;background:none;border:0;padding:0;min-height:24px;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.sh-about::after{content:'+';float:right;color:var(--mut)}
+.sh-about[aria-expanded=true]::after{content:'\2212'}
+.sh-part dl[hidden]{display:none}
 .sh-part dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 10px;font-size:13.5px}
 .sh-part dt{font-weight:700}.sh-part dd{color:var(--mut)}
 .sh-url,.sh-area{width:100%;min-width:0;font:13.5px/1.35 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--face);border:1px solid var(--rule);border-radius:2px;padding:4px 6px}
@@ -107,7 +111,7 @@
   .share-more{display:none}
   .ov-more summary,.ov-behind summary,.sh-part summary{min-height:44px;display:list-item;padding:11px 0}
   .ov .ov-slot,.ov-behind .link,.ov-go .link{min-height:44px;padding:12px 0;display:inline-block}
-  .sh-url{min-height:44px}
+  .sh-url,.sh-about{min-height:44px}
   .sh-part dl{grid-template-columns:minmax(0,1fr)}
   .ov-skulls li{font-size:10px}
   .ov-skulls li.under{font-size:9.5px;padding:0 2px}

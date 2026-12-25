@@ -1,6 +1,6 @@
 **Synthetic Handwraps** - Dwarf, Monk 20, Level 30
 Read as melee, handwraps (monk)
-Reaper solo: Most likely below R1, R3 at the very most (margin 3 skulls)
+Reaper solo: below R1 (rough, could be up to R3)
 Legal under the rules we check. Checked against DDO Builder rules, not tested in game.
 Data: game update 82.0.1
 https://example.invalid/r/ABCDEFGHIJKL

@@ -33,7 +33,7 @@
     "pass_minutes": 10,
     "upload_cap_mb": 4
   },
-  "cookies_verified": false,
+  "cookies_verified": true,
   "no_model_training_confirmed": false,
   "local_storage": ["theme", "labs", "shares", "answers", "the build you opened and your versions of it (this tab only)"],
   "forbidden_name_terms_file": "tools/naming/forbidden_terms.txt",

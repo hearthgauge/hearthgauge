@@ -4,7 +4,8 @@
     .venv/bin/python tools/reference_data.py            write the files and print the sizes
     .venv/bin/python tools/reference_data.py --check    exit 1 when web/data/ref-*.json differ from what the data gives
 
-The source is ``ddoengine.cache.load`` (corrections included), ``ddoengine.spells``, ``ddoengine.monsters`` and ``ddoengine.reaper``.
+The source is ``ddoengine.cache.load`` (corrections included), ``ddoengine.spells``, ``ddoengine.monsters``, ``ddoengine.reaper`` and, for what
+the build editor needs (docs/editor.md), the constants and slot rules of ``ddoengine.legal``.
 Output is deterministic. Only ``ref-*.json`` files of web/data/ are written or removed. Keys that are empty or false are left out.
 
 ref-index.json      {game_update, game_update_date, data_refreshed_on, counts {..}, files {name: [files]}}
@@ -17,10 +18,17 @@ Effect lines ``e`` are sentences like in the game; ``d`` lists the indexes of th
 A figure "a / b / c" is rank by rank (for a feat: each time it is taken). "Counts toward X" means the ability only feeds the total shown on X; "(with X)" needs X as well.
 
 feat row       n name, g [groups], a how it is taken, t description (game text), e, d, p, r [requirements], by [[class or race, level]],
-               l lowest character level, x times it can be taken (when more than once)
+               l lowest character level, x times it can be taken (when more than once), sl [feat slot kinds it can fill, trained feats only],
+               slc [kinds it fills only when a condition of the build holds]
 ref-trees-index.json {rows: [{n, slug, kind, req [..], rows, points (all ranks of all enhancements), file}]}
-ref-tree-<slug>.json {n, kind, req, rows: [{n, tier, x, y (grid position), k ranks, c [cost per rank], s points spent in the tree first,
-               rq [requirements], t, e, d, p, ck 1 clicky, sel [{n, c, rq, t, e, d, p}]}]}
+ref-tree-<slug>.json {n, kind, req, rows: [{id InternalName, n, tier, x, y (grid position), k ranks, c [cost per rank], s points spent in the
+               tree first, rq [requirements], pre [ids of this tree all needed], any [[ids of this tree, one needed]], ex exclusive group,
+               t, e, d, p, ck 1 clicky (else passive), sel [{n, c, k, s, rq, pre, any, ex, t, e, d, p, ck}]}]}
+               A selection has no InternalName: it is named by ``n``. Its k and s are given only when they differ from the enhancement's.
+ref-rules.json {abilities [..], point_cost {score: cost}, raise_levels [..], feat_levels [..], level_max, heroic_levels, classes_max, alignments [..],
+               tomes {ability, by_level [[up to level, cap]], racial_ap, universal_ap, destiny_points}, past_life_max, heroic_ap, destiny_points,
+               reaper_points, trees {class_universal, racial, destiny, reaper}, points {race: [build points]}, slots [feat slot kinds],
+               slot_alias {kind: group it takes}, skills [{n, ab, trained 1 (needs a rank), cls [classes that have it as a class skill]}]}
 ref-classes.json {rows: [{n, base (class it is a variant of), hd hit die, bab [by class level, from 0], fort/ref/will "good"|"poor",
                sk skill points, cs [class skills], cast casting ability, al [alignments], sp [spell points by class level],
                slots {class level: [slots of spell level 1..]}, auto [[level, feat]], pick [[level, kind of feat slot]], trees [..], heroic 0}]}
@@ -47,12 +55,14 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from ddoengine import actives, gear, monsters, procs, reaper  # noqa: E402
+from ddoengine import actives, buildmodel, gear, legal, monsters, procs, reaper  # noqa: E402
 from ddoengine.spells.control import CONTROL_DECLARED  # noqa: E402
 from ddoengine.spells.tables import compendium_cooldown, rules, tables, tree_mech  # noqa: E402
+from ddoengine.stats.consts import SKILL_ABILITY, TOME_CAPS, TRAINED_ONLY_SKILLS  # noqa: E402
+from ddoengine.stats.helpers import TOME_MAX  # noqa: E402
 from service.bench import texts  # noqa: E402
 from service.bench.conditions import TARGETS  # noqa: E402
-from tools.bench_catalogue import LIMIT_GZIP, _compact, _dump, _priced_proc, _slug, _split, gzip_size  # noqa: E402
+from tools.bench_catalogue import LEVEL_CAP, LIMIT_GZIP, _compact, _dump, _priced_proc, _slug, _split, gzip_size  # noqa: E402
 
 OUT_DIR = ROOT / "web" / "data"
 
@@ -613,7 +623,23 @@ def _min_level(reqs: dict) -> int:
     return max((int(r["value"]) for r in (reqs or {}).get("all") or () if r.get("type") == "Level" and r.get("value")), default=0)
 
 
-def feat_row(name: str, feat: dict, grants: list, names: dict, priced_feats: set, owners: dict) -> dict:
+def _slot_kinds(data) -> list:
+    """Every feat slot kind a build can have: the standard one, the class and race ones, the optional swap slot."""
+    kinds = {s["type"] for src in list(data.classes.values()) + list(data.races.values()) for s in src.get("feat_slots") or ()}
+    return sorted(kinds | {"Standard", legal.ALTER_DARK_GIFT})
+
+
+def _feat_slots(data, feat: dict) -> tuple:
+    """``(kinds a trained feat fills, kinds it fills only when one of its conditional groups holds)``, by the engine's own test."""
+    if feat.get("acquire") != "Train":
+        return [], []
+    idx, kinds = legal.index(data), _slot_kinds(data)
+    always = [k for k in kinds if legal._feat_fits(idx, feat, k)]
+    groups = list(feat.get("groups") or ()) + [g for c in feat.get("conditional_groups") or () for g in c.get("groups") or ()]
+    return always, [k for k in kinds if k not in always and legal._feat_fits(idx, feat, k, groups)]
+
+
+def feat_row(name: str, feat: dict, grants: list, names: dict, priced_feats: set, owners: dict, slots: tuple) -> dict:
     """One feat of ref-feats."""
     lines, counted = _lines(feat.get("effects"), names, name, feat.get("max_times") or 1, owners)
     lines = [re.sub(r" from rank (\d+)", r" once taken \1 times", x) for x in lines]   # a feat has no ranks: it is taken again
@@ -623,10 +649,19 @@ def feat_row(name: str, feat: dict, grants: list, names: dict, priced_feats: set
         "n": name, "g": list(feat.get("groups") or ()), "a": _HOW.get(feat.get("acquire"), ""), "t": text, "e": lines, "d": counted,
         "p": 1 if name in priced_feats or _proc(name, feat.get("effects"), text, "feat") else 0,
         "r": requirement_words(feat.get("requirements"), names), "by": grants, "l": _min_level(feat.get("requirements")),
-        "x": times if times > 1 else 0})
+        "x": times if times > 1 else 0, "sl": slots[0], "slc": slots[1]})
 
 
-def enhancement_row(tree: str, item: dict, names: dict, priced: tuple, owners: dict) -> dict:
+def _links(reqs: dict | None, ids: set) -> dict:
+    """``pre`` (all needed), ``any`` (one of each list) and ``ex`` (exclusive group) of a requirement block, within the tree of ``ids``."""
+    def refs(rows) -> list:
+        return list(dict.fromkeys(r["item"][0] for r in rows or () if r["type"] == "Enhancement" and r.get("item") and r["item"][0] in ids))
+    reqs = reqs or {}
+    groups = [r["item"][1] for r in reqs.get("all") or () if r["type"] == "Exclusive" and len(r.get("item") or ()) > 1]
+    return {"pre": refs(reqs.get("all")), "any": [g for g in map(refs, reqs.get("one_of") or ()) if g], "ex": groups[0] if groups else ""}
+
+
+def enhancement_row(tree: str, item: dict, names: dict, priced: tuple, owners: dict, ids: set) -> dict:
     """One enhancement of a tree file."""
     exact, owned, _ = priced
     name, text = item["name"], item.get("description") or ""
@@ -639,10 +674,11 @@ def enhancement_row(tree: str, item: dict, names: dict, priced: tuple, owners: d
         p = (tree, name, sel["name"]) in exact or f"{tree}: {sel['name']}" in owned or f"{name} / {sel['name']}" in owned or f"{tree}: {name} / {sel['name']}" in owned \
             or _proc(name, sel.get("effects"), s_text, "enhancement")
         selections.append(_compact({"n": sel["name"], "c": list(sel.get("costs") or ()), "rq": requirement_words(sel.get("requirements"), names),
-                                    "t": s_text, "e": s_lines, "d": s_counted, "p": 1 if p else 0}))
+                                    "t": s_text, "e": s_lines, "d": s_counted, "p": 1 if p else 0, "ck": 1 if sel.get("clickie") else 0,
+                                    "k": sel.get("ranks"), "s": sel.get("min_spent")} | _links(sel.get("requirements"), ids)))
     p = (tree, name, None) in exact or name in owned or f"{tree}: {name}" in owned or _proc(name, item.get("effects"), text, "enhancement")
     return _compact({
-        "n": name, "tier": item.get("tier"), "x": item.get("xpos"), "y": item.get("ypos"), "k": item.get("ranks"),
+        "id": item["internal"], **_links(item.get("requirements"), ids), "n": name, "tier": item.get("tier"), "x": item.get("xpos"), "y": item.get("ypos"), "k": item.get("ranks"),
         "c": list(item.get("costs") or ()), "s": item.get("min_spent"), "rq": requirement_words(item.get("requirements"), names),
         "t": text, "e": lines, "d": counted, "p": 1 if p else 0, "ck": 1 if item.get("clickie") else 0, "sel": selections}) | \
         {"tier": item.get("tier") or 0, "x": item.get("xpos") or 0, "y": item.get("ypos") or 0}
@@ -660,7 +696,8 @@ def tree_files(data, names: dict, priced: tuple, owners: dict) -> tuple:
         if _retired(name):
             continue
         tree = data.trees[name]
-        rows = [enhancement_row(name, it, names, priced, owners) for it in sorted(tree["items"], key=lambda i: (i.get("tier") or 0, i.get("xpos") or 0, i.get("ypos") or 0, i["name"]))]
+        ids = {it["internal"] for it in tree["items"]}
+        rows = [enhancement_row(name, it, names, priced, owners, ids) for it in sorted(tree["items"], key=lambda i: (i.get("tier") or 0, i.get("xpos") or 0, i.get("ypos") or 0, i["name"]))]
         req = requirement_words(tree.get("requirements"), names)
         fname = f"ref-tree-{_slug(name)}.json"
         if fname in files:
@@ -871,6 +908,26 @@ def updates_doc() -> dict:
             "corrections": {"count": len(corrections), "by_evidence": dict(sorted(by.items()))}}
 
 
+def rules_doc(data) -> dict:
+    """The constants of the legality checker and of the sheet that the build editor draws with; the server's answer wins."""
+    heroic = {n: c for n, c in data.classes.items() if n != _NO_CLASS and not c.get("not_heroic")}
+    skills = [_compact({"n": s, "ab": ab, "trained": 1 if s in TRAINED_ONLY_SKILLS else 0,
+                        "cls": sorted(n for n, c in heroic.items() if s in (c.get("class_skills") or ()))})
+              for s, ab in sorted(SKILL_ABILITY.items())]
+    return {
+        "abilities": list(legal.ABILITIES), "point_cost": {str(k): v for k, v in legal.POINT_COST.items()},
+        "raise_levels": list(legal.ABILITY_RAISE_LEVELS), "feat_levels": list(legal.STD_FEAT_LEVELS), "level_max": LEVEL_CAP,
+        "heroic_levels": legal.HEROIC_LEVELS, "classes_max": legal.MAX_CLASSES, "alignments": list(legal.PLAYABLE_ALIGNMENTS),
+        "tomes": {"ability": TOME_MAX, "by_level": [list(x) for x in TOME_CAPS], "racial_ap": legal.MAX_RACIAL_TOME_AP,
+                  "universal_ap": legal.MAX_UNIVERSAL_AP, "destiny_points": legal.DESTINY_DP_BONUS_MAX},
+        "past_life_max": buildmodel.PAST_LIFE_MAX, "heroic_ap": legal.HEROIC_AP, "destiny_points": legal.DESTINY_DP_BASE,
+        "reaper_points": legal.REAPER_POINTS_MAX,
+        "trees": {"class_universal": legal.MAX_CLASS_UNIVERSAL_TREES, "racial": legal.MAX_RACIAL_TREES,
+                  "destiny": legal.MAX_DESTINY_TREES, "reaper": legal.MAX_REAPER_TREES},
+        "points": {n: list(r.get("build_points") or ()) for n, r in data.races.items()},
+        "slots": _slot_kinds(data), "slot_alias": dict(legal.model._SLOT_ALIAS), "skills": skills}
+
+
 # --------------------------------------------------------------------------- files
 
 def _rows_files(stem: str, rows: list, key) -> dict:
@@ -891,7 +948,7 @@ def build_reference(data=None) -> dict:
     """``{file name: bytes}`` of every ref-*.json."""
     data = gear._load_data(data)
     names, priced, grants, owners = _names(data), _priced_names(), _grants(data), _display_owners(data)
-    feats = [feat_row(n, data.feats[n], grants.get(n, []), names, priced[2], owners) for n in sorted(data.feats)]
+    feats = [feat_row(n, data.feats[n], grants.get(n, []), names, priced[2], owners, _feat_slots(data, data.feats[n])) for n in sorted(data.feats)]
     index, trees = tree_files(data, names, priced, owners)
     classes = [class_row(n, data.classes[n], data) for n in sorted(data.classes) if n != _NO_CLASS]
     races = [race_row(n, data.races[n], names, data, owners) for n in sorted(data.races)]
@@ -916,6 +973,7 @@ def build_reference(data=None) -> dict:
     files["ref-trees-index.json"] = _dump({"rows": index})
     files["ref-classes.json"] = _dump({"rows": classes})
     files["ref-races.json"] = _dump({"rows": races})
+    files["ref-rules.json"] = _dump(rules_doc(data))
     files["ref-reaper.json"] = _dump(reaper_doc())
     files["ref-targets.json"] = _dump(targets_doc())
     updates = updates_doc()

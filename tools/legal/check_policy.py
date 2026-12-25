@@ -6,7 +6,7 @@
 Checks, on policy/policy.json, policy/strings.json and every policy/legal/*.md:
   * banned phrases from policy.json (absolute DPS claims always; "official", "permission",
     "proven" and similar only when the sentence has no negation);
-  * credit to DDO Builder with its link is present in policy, strings and the credits text;
+  * credit to DDO Builder with its link is present in policy, strings and the About text;
   * the takedown contact placeholder is present in every page, the footer and the takedown line;
   * the name placeholder or value has no forbidden name term (tools/naming/forbidden_terms.txt);
   * every {{PLACEHOLDER}} in the texts is known, retention figures are rendered from policy.json.
@@ -34,7 +34,7 @@ def values(pol: dict, strs: dict) -> dict:
     r = pol["retention"]
     v = {"UPLOAD_CAP_MB": r["upload_cap_mb"], "BUILD_BYTES": r["build_bytes"], "CACHE_DAYS": r["cache_days"],
          "HANDLE_HOURS": r["handle_hours"], "SHARE_DAYS": r["share_days_since_last_view"],
-         "TOMBSTONE_DAYS": r["tombstone_days"], "EDGE_CACHE_SECONDS": r["edge_cache_seconds"],
+         "TOMBSTONE_DAYS": r["tombstone_days"], "EDGE_CACHE_MINUTES": r["edge_cache_seconds"] // 60,
          "PASS_MINUTES": r["pass_minutes"], "LOG_DAYS": r["log_days"], "BACKUP_DAYS": r["backup_days"],
          "ACK_DAYS": pol["takedown"]["ack_days"], "REMOVAL_HOURS": pol["takedown"]["removal_hours"],
          "LOCAL_STORAGE": ", ".join(pol["local_storage"]),
@@ -90,7 +90,7 @@ def run(root: Path) -> list[str]:
     # credit
     c = pol["credit"]
     for label, text in (("policy credit.line", c["line"]), ("strings credit_line", strs["credit_line"]),
-                        ("credits.md", pages.get("credits.md", ""))):
+                        ("about.md", pages.get("about.md", ""))):
         if "DDO Builder" not in text or c["url"] not in text:
             out.append(f"{label}: credit to DDO Builder with its link is missing")
     # takedown contact
@@ -99,8 +99,8 @@ def run(root: Path) -> list[str]:
             out.append(f"{name}: takedown contact placeholder missing")
     if "{{TAKEDOWN_CONTACT}}" not in strs["takedown_line"]:
         out.append("strings takedown_line: contact placeholder missing")
-    if "{{NAME}}" not in strs["footer_line"]:
-        out.append("strings footer_line: name placeholder missing")
+    if "{{TAKEDOWN_CONTACT}}" not in strs["footer_line"]:
+        out.append("strings footer_line: contact placeholder missing")
     for ph in pol["required_placeholders"]:
         if not any(ph in t for t in pages.values()):
             out.append(f"required placeholder {ph} absent from all texts")

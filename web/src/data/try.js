@@ -3,6 +3,7 @@
 import { h, t, to } from './ui.js';
 import { toDOM } from '../vdom.js';
 import { createShelf } from '../desk/session.js';
+import { library } from '../builds/store.js';
 import { createClient } from '../desk/client.js';
 import { canonGear, fullConditions, EMPTY_WORK } from '../desk/address.js';
 import { tryItem, setFiligree } from '../desk/slot/gear.js';
@@ -68,7 +69,7 @@ function service(site) {
 }
 
 export async function openTry(ctx, kind, row, dialog) {
-  const held = shelf().last();
+  let held = shelf().last();
   const say = (...kids) => {
     const view = h('div', { class: 'try' }, h('div', { class: 'cmp-h' }, h('h2', { id: 'try-title' }, t(kind === 'gearsets' ? 'data.tryset' : 'data.try')), h('button', { type: 'button', class: 'key', 'data-act': 'try-close' }, t('data.close'))),
       h('p', { class: 'try-what' }, row.styleName ? row.styleName + ' · ' + row.aim : row.n), h('div', { id: 'try-pass' }), ...kids);
@@ -108,10 +109,18 @@ export async function openTry(ctx, kind, row, dialog) {
     }
   }
   if (held) return go(held.source, held.work || EMPTY_WORK);
+  // none in this tab: those kept in this browser, the latest first (a browser without storage keeps none)
+  const kept = (await library.list().catch(() => [])).slice(0, 6);
   say(h('p', null, t('data.try.nobuild')),
+    kept.length ? h('ul', { class: 'try-list' }, kept.map((m) => h('li', null, h('button', { type: 'button', class: 'key', 'data-kept': m.id }, t('data.try.on.kept', { name: m.name }))))) : null,
     h('p', { class: 'try-actions' }, h('button', { type: 'button', class: 'key main', 'data-example': '' }, t('data.try.example')), h('a', { class: 'key', href: '/bench' }, t('data.try.open'))));
-  dialog.onclick = (e) => {
+  dialog.onclick = async (e) => {
     if (e.target.closest('[data-act="try-close"]')) return dialog.close();
-    if (e.target.closest('[data-example]')) go(EXAMPLE, EMPTY_WORK);
+    if (e.target.closest('[data-example]')) return go(EXAMPLE, EMPTY_WORK);
+    const b = e.target.closest('[data-kept]');
+    const record = b && await library.get(b.dataset.kept).catch(() => null);
+    if (!record) return;
+    held = { source: { ...record.source, keptId: record.id }, versions: record.versions, pin: record.pin };
+    go(held.source, record.work);
   };
 }

@@ -1,0 +1,64 @@
+/* Puzzles: the styles of this tool only, every selector under .t-puzzles. */
+.t-puzzles h2{font-size:19px}.t-puzzles h3{font-size:15px}
+.t-puzzles .hint{max-width:70ch}
+.t-puzzles .picks ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));grid-auto-rows:1fr;gap:8px}
+.t-puzzles .picks a{display:flex;align-items:center;gap:14px;height:100%;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-bottom:2px solid var(--mut);border-radius:2px;text-decoration:none;background:var(--panel)}
+.t-puzzles .picks .words{display:flex;flex-direction:column;min-width:0}
+.t-puzzles .picks .words span{font-size:13px;color:var(--mut)}
+.t-puzzles .picks a:hover{background:var(--sel)}
+.t-puzzles .mini{display:grid;gap:2px;flex:none;width:76px;justify-content:center;align-content:center}
+.t-puzzles .mini i{width:10px;height:10px;border:1px solid var(--mut);background:var(--face);font-style:normal}
+.t-puzzles .mini i.no{visibility:hidden}
+.t-puzzles .mini.cols3{grid-template-columns:repeat(3,10px)}
+.t-puzzles .mini.cols4{grid-template-columns:repeat(4,10px)}
+.t-puzzles .mini.cols5{grid-template-columns:repeat(5,10px)}
+.t-puzzles .mini.row4{grid-template-columns:repeat(4,17px)}
+.t-puzzles .mini.row4 i{width:17px;height:24px;border-top-width:6px;font-size:11px;text-align:center;line-height:16px}
+.t-puzzles .mini.way{display:block;text-align:center;font-weight:800;white-space:nowrap}
+/* a puzzle chosen: one row, scrolled sideways; the shade at an edge says there is more behind it */
+.t-puzzles .picks.small ul{display:flex;gap:6px;overflow-x:auto;padding:3px;
+  background:linear-gradient(to right,var(--face) 40%,transparent) left/40px 100% no-repeat local,
+    linear-gradient(to left,var(--face) 40%,transparent) right/40px 100% no-repeat local,
+    linear-gradient(to right,var(--rule),transparent) left/14px 100% no-repeat scroll,
+    linear-gradient(to left,var(--rule),transparent) right/14px 100% no-repeat scroll}
+.t-puzzles .picks.small li{flex:none}
+.t-puzzles .picks.small a{white-space:nowrap;background:none}
+.t-puzzles .picks a[aria-current=page]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.t-puzzles .play{display:flex;flex-direction:column;gap:12px;align-items:flex-start;min-width:0}
+.t-puzzles .row{display:flex;flex-wrap:wrap;gap:6px}
+.t-puzzles .row .key{min-height:44px;min-width:44px}
+.t-puzzles .key[aria-disabled=true]{opacity:.55}
+.t-puzzles .key.main{border-color:var(--ink);font-weight:750}
+/* the boards: square tiles, 72 px on a wide screen, still 44 px and more on a 320 px one */
+.t-puzzles .board{display:grid;gap:4px;width:100%}
+.t-puzzles .cols3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:240px}
+.t-puzzles .cols4{grid-template-columns:repeat(4,minmax(0,1fr));max-width:320px}
+.t-puzzles .cols5{grid-template-columns:repeat(5,minmax(0,1fr));max-width:400px}
+.t-puzzles .cols6{grid-template-columns:repeat(6,minmax(0,1fr));max-width:456px}
+.t-puzzles .tile{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;border:2px solid var(--rule);border-radius:2px;background:var(--strip);touch-action:manipulation}
+.t-puzzles .tile .state{font-size:11px;color:var(--mut);text-align:center;line-height:1.1}
+.t-puzzles .tile.lit{background:var(--tape2);color:#14181b;border-color:var(--amber)}.t-puzzles .tile.lit .state{color:#14181b;font-weight:700}
+.t-puzzles .tile.out{border-style:dashed;background:none}
+.t-puzzles .tile .num{font-size:22px;font-weight:800;line-height:1.1;min-height:1.1em}
+.t-puzzles .tile.todo{border:4px solid var(--ink)}
+.t-puzzles .tile.now{outline:4px solid var(--blue);outline-offset:-10px}
+/* a lit tile is light in both themes: its marker is dark in both */
+.t-puzzles .tile.lit.now:not(:focus-visible){outline-color:#14181b}
+.t-puzzles .tile:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.t-puzzles .now-line{font-size:17px;font-weight:700;min-height:1.35em}
+.t-puzzles .problem-line{color:var(--down);font-weight:700}
+/* color code: a color is always written too */
+.t-puzzles fieldset{border:0}.t-puzzles legend{font-weight:700;padding-bottom:4px}
+.t-puzzles .pegs{display:flex;gap:6px;width:100%;max-width:340px}
+.t-puzzles .peg{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:8px 2px;border:1px solid var(--rule);border-top-width:12px;border-radius:2px}
+.t-puzzles .peg b{font-size:22px}
+.t-puzzles .c1{border-top-color:#2f6fd0}.t-puzzles .c2{border-top-color:#2a9a55}.t-puzzles .c3{border-top-color:#ee7d12}
+.t-puzzles .c4{border-top-color:#e160a6}.t-puzzles .c5{border-top-color:#cc2f25}.t-puzzles .c6{border-top-color:#f0d000}
+.t-puzzles .turns{max-width:520px}.t-puzzles caption{text-align:left;font-weight:700;padding-bottom:4px}
+/* route */
+.t-puzzles .instruction{display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700}
+.t-puzzles .arrow{font-size:56px;line-height:1;min-width:1em;text-align:center}
+.t-puzzles .path{display:flex;flex-wrap:wrap;gap:4px}
+.t-puzzles .path li{padding:4px 8px;border:1px solid var(--soft);border-radius:2px}
+.t-puzzles .path .gone{color:var(--mut);text-decoration:line-through}
+.t-puzzles .path .here{border:2px solid var(--ink);font-weight:750}

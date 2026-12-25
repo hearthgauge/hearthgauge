@@ -11,6 +11,7 @@ import sqlite3
 import sys
 
 EXPECTED = ("results", "tombstones", "counters", "cache", "handles")
+OPTIONAL = ("links",)                  # counted when there: a backup made before short links has no such table and stays good
 MUST_BE_EMPTY = ("cache", "handles")
 
 
@@ -31,7 +32,7 @@ def verify(path: str) -> dict:
         missing = [t for t in EXPECTED if t not in have]
         if missing:
             raise Problem(f"tables missing: {', '.join(missing)}", "this is not a gateway store backup")
-        counts = {t: con.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] for t in EXPECTED}
+        counts = {t: con.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] for t in EXPECTED + tuple(t for t in OPTIONAL if t in have)}
         full = [t for t in MUST_BE_EMPTY if counts[t]]
         if full:
             raise Problem(f"table(s) {', '.join(full)} are not empty: the file holds uploads that were never shared",

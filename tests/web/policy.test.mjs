@@ -16,8 +16,7 @@ test('policy lines come from the strings file; placeholders are filled from site
   assert.equal(policyLine(null, 'footer_line', site), '');
 });
 
-test('the footer line names the non-affiliation; the loader never throws', async () => {
-  assert.match(policyLine(policy, 'footer_line', { name: 'Tool' }), /^Tool is an unofficial fan project, not affiliated/);
+test('the loader never throws', async () => {
   assert.deepEqual(await loadPolicy('x', async () => { throw new Error('offline'); }), {});
   assert.deepEqual(await loadPolicy('x', async () => ({ ok: false })), {});
 });

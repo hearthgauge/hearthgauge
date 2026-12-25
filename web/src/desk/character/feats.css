@@ -1,0 +1,47 @@
+/* The "feats" part of the Character tab. Loaded after kit.css when the part is first opened. */
+.ch-feat-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ch-last{font-weight:650}
+.ch-last.up{color:var(--up)}
+.ch-last.down{color:var(--down)}
+.ch-loose{border-left:3px solid var(--amber);padding-left:10px}
+.ch-slot{border-bottom:1px solid var(--soft)}
+.ch-slot-k{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 10px;align-items:baseline;width:100%;min-height:34px;padding:5px 6px;text-align:left}
+.ch-slot-k:hover,.ch-slot.open .ch-slot-k{background:var(--sel)}
+.ch-slot-kind{color:var(--mut);font-size:12.5px}
+.ch-slot-n{font-weight:650}
+.ch-slot.empty .ch-slot-n{color:var(--mut);font-weight:400}
+.ch-slot.bad .ch-slot-k{box-shadow:inset 3px 0 0 var(--amber)}
+.ch-slot-why{grid-column:2;font-size:12.5px;color:var(--amber-t)}
+.ch-fold{min-height:30px;padding:2px 6px;color:var(--mut);text-align:left;text-decoration:underline}
+.ch-granted{padding:0 6px 6px 16px}
+.ch-granted small{color:var(--mut)}
+.ch-open{display:flex;flex-direction:column;gap:6px;padding:6px 0 10px 6px;border-left:3px solid var(--green)}
+.ch-feat-bar{display:flex;gap:8px}
+.ch-feat-bar .ch-search{flex:1;min-width:0}
+.ch-feat-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.ch-feat-options{max-height:360px;overflow:auto;border-top:1px solid var(--soft)}
+.ch-feat-options li{display:flex;border-bottom:1px solid var(--soft)}
+.ch-feat-options .ch-option{flex:1;min-width:0;border:0}
+.ch-about{width:34px;flex:none;color:var(--mut);font-weight:750}
+.ch-feat-text{max-height:360px;overflow:auto;padding:6px 8px;background:var(--face);border:1px solid var(--soft);border-radius:2px}
+.ch-feat-text h5{font-size:13.5px;font-weight:750}
+.ch-feat-text h6{font-size:12.5px;font-weight:750;margin-top:6px}
+.ch-why{color:var(--amber-t)}
+.ch-planned-feats{color:var(--mut)}
+.ch-slot.optional .ch-slot-k{min-height:28px}
+html:not(.stuck) .ch-slot{scroll-margin-top:100px}
+.ch-touch{display:none}
+/* with a mouse, pointing or focusing reads a feat: the "?" key is for touch */
+@media (hover:hover) and (pointer:fine){.ch-about{display:none}}
+@media (hover:none),(pointer:coarse){.ch-fine{display:none}.ch-touch{display:block}}
+
+@container (max-width:600px){
+  .ch-feat-cols{grid-template-columns:minmax(0,1fr)}
+  .ch-feat-text{order:-1;max-height:150px}
+}
+@media (max-width:760px){
+  .ch-slot-k{grid-template-columns:minmax(0,1fr);min-height:44px}
+  .ch-slot-why{grid-column:1}
+  .ch-fold,.ch-about{min-height:44px}
+  .ch-about{width:44px}
+}

@@ -4,10 +4,12 @@ Everything here is cheap and content-free: no XML parsing, no decompression. The
 """
 from __future__ import annotations
 
+import base64
 import json
 import math
 import re
 import unicodedata
+import zlib
 from typing import Optional
 
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,40}$")
@@ -143,8 +145,8 @@ def analysis_id(body: bytes, options: dict) -> str:
 
 
 # ------------------------------------------------------------------------------------------- POST /v1/bench (docs/bench.md)
-BENCH_VIEWS = ("state", "rank", "slots", "fight", "survival", "export", "ddobuild")     # "ddobuild" answers with a file, not a document
-BENCH_KINDS = ("file", "library", "example")
+BENCH_VIEWS = ("state", "rank", "slots", "fill", "fight", "survival", "export", "ddobuild", "character")     # "ddobuild" answers with a file, not a document
+BENCH_KINDS = ("file", "library", "example", "new")
 BENCH_WHAT = ("item", "augment", "filigree")
 BENCH_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 #: the longest item name of the game data is 119 characters (2026-12-24)
@@ -154,11 +156,28 @@ BENCH_SLOTS_MAX = 24
 BENCH_AUGMENTS_MAX = 24
 BENCH_FILIGREES_MAX = 24
 BENCH_TOGGLES_MAX = 60          # the cap of service.bench.conditions
+BENCH_BUFFS_MAX = 60            # conditions.buffs; the caps of service.bench.buffs
+BENCH_DEBUFFS_MAX = 8
+BENCH_BONUS_MAX = 20
 BENCH_TYPES_MAX = 64
 BENCH_NAMES_MAX = 6000           # rank.only and rank.skip; the 64 KB of the request line is the tighter limit
 BENCH_LEVEL_MAX = 60
 BENCH_RANK_LIMIT_MAX = 50
 BENCH_CURSOR_MAX = 40_000           # the cap of service.bench.cursor
+#: the limits of ``character`` (docs/editor.md)
+BENCH_CHARACTER_KEYS = ("name", "race", "alignment", "level", "classes", "points", "scores", "raises", "tomes", "past_lives", "skills", "feats",
+                        "unlocks", "enhancements", "destinies", "reaper", "stances", "skill_tomes")
+BENCH_STANCES_MAX = 80
+BENCH_ABILITIES = ("Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma")
+BENCH_TOMES = BENCH_ABILITIES + ("racial_ap", "universal_ap", "destiny_points", "racial_ap_total")
+BENCH_PAST_GROUPS = ("class", "race", "epic", "iconic")
+BENCH_TREE_LISTS = ("enhancements", "destinies", "reaper")
+BENCH_LEVELS_MAX = 40
+BENCH_FEATS_MAX = 60
+BENCH_UNLOCKS_MAX = 100
+BENCH_ENTRIES_MAX = 400             # over the three tree lists together
+BENCH_SKILLS_MAX = 40
+BENCH_SKILL_LEVELS_MAX = 20
 
 
 def _refuse(what: str) -> "ApiError":
@@ -233,7 +252,25 @@ def _bench_gear(gear) -> None:
 
 
 def _bench_conditions(cond) -> None:
-    _obj(cond, "conditions", ("target", "skull", "fortification", "targets", "fight_s", "helpless", "toggles"))
+    _obj(cond, "conditions", ("target", "skull", "fortification", "targets", "fight_s", "helpless", "toggles", "buffs", "debuffs",
+                              "guild_level", "foe", "bonus"))
+    for key, most in (("buffs", BENCH_BUFFS_MAX), ("debuffs", BENCH_DEBUFFS_MAX)):
+        if cond.get(key) is not None:
+            for name in _list(cond[key], f"conditions.{key}", most):
+                _text(name, f"a name of conditions.{key}")
+    if cond.get("guild_level") is not None:
+        _number(cond["guild_level"], "conditions.guild_level", 0, 200, whole=True)
+    if cond.get("foe") is not None:
+        foe = _obj(cond["foe"], "conditions.foe", ("ac", "prr", "mrr", "vulnerability"))
+        for key, lo, hi in (("ac", 0, 500), ("prr", -100, 1000), ("mrr", -100, 1000), ("vulnerability", 0, 0.2)):
+            if foe.get(key) is not None:
+                _number(foe[key], f"conditions.foe.{key}", lo, hi)
+    if cond.get("bonus") is not None:
+        for row in _list(cond["bonus"], "conditions.bonus", BENCH_BONUS_MAX):
+            _obj(row, "conditions.bonus", ("stat", "type", "amount"), ("stat", "type", "amount"))
+            _text(row["stat"], "conditions.bonus.stat", BENCH_SHORT_MAX)
+            _text(row["type"], "conditions.bonus.type", BENCH_SHORT_MAX)
+            _number(row["amount"], "conditions.bonus.amount", -10000, 10000)
     if cond.get("target") is not None:
         _text(cond["target"], "conditions.target", BENCH_SHORT_MAX)
     for key, lo, hi, whole in (("skull", 0, 40, True), ("fortification", 0, 1000, False), ("targets", 1, 100, True), ("fight_s", 1, 3600, False)):
@@ -274,6 +311,134 @@ def _bench_rank(rank) -> None:
         _number(rank["limit"], "rank.limit", 1, BENCH_RANK_LIMIT_MAX, whole=True)
 
 
+def _bench_pick(pick) -> None:
+    """``build.pick``: which life, build and gear set of an uploaded or example file."""
+    _obj(pick, "build.pick", ("life", "build", "gear_set"))
+    for key in ("life", "build"):
+        if pick.get(key) is not None:
+            _number(pick[key], f"build.pick.{key}", 0, 1000, whole=True)
+    if isinstance(pick.get("gear_set"), str):
+        _text(pick["gear_set"], "build.pick.gear_set")
+    elif pick.get("gear_set") is not None:
+        _number(pick["gear_set"], "build.pick.gear_set", 0, 1000, whole=True)
+
+
+def _bench_fill(fill) -> None:
+    _obj(fill, "fill", ("what", "goal", "keep", "only", "skip", "min_level"))
+    if fill.get("what") is not None:
+        for what in _list(fill["what"], "fill.what", 2):
+            if what not in ("augment", "filigree"):
+                raise _refuse("fill.what must list augment or filigree")
+    if fill.get("goal") is not None:
+        _text(fill["goal"], "fill.goal", BENCH_SHORT_MAX)
+    if fill.get("keep") is not None:
+        _bool(fill["keep"], "fill.keep")
+    for key in ("only", "skip"):
+        if fill.get(key) is not None:
+            for name in _list(fill[key], f"fill.{key}", BENCH_NAMES_MAX):
+                _text(name, "a name")
+    if fill.get("min_level") is not None:
+        _number(fill["min_level"], "fill.min_level", 0, BENCH_LEVELS_MAX, whole=True)
+
+
+def _mapping(value, what: str, limit: int) -> dict:
+    if not isinstance(value, dict) or len(value) > limit:
+        raise _refuse(f"{what} must be an object of at most {limit} entries")
+    return value
+
+
+def _opt_text(value, what: str, limit: int = BENCH_NAME_MAX, empty: bool = True) -> None:
+    if value is not None:
+        _text(value, what, limit, empty)
+
+
+def _bench_character(c) -> None:
+    """Shapes, types and counts of ``character``; the names are matched against the game data by the worker."""
+    _obj(c, "character", BENCH_CHARACTER_KEYS, ("race", "level", "classes"))
+    _text(c.get("name", ""), "character.name", empty=True)
+    _text(c["race"], "character.race", empty=True)
+    _opt_text(c.get("alignment"), "character.alignment")
+    _number(c["level"], "character.level", 1, BENCH_LEVELS_MAX, whole=True)
+    for name in _list(c["classes"], "character.classes", BENCH_LEVELS_MAX):
+        _text(name, "a class", empty=True)
+    if c.get("points") is not None:
+        _number(c["points"], "character.points", 0, 100, whole=True)
+    if c.get("scores") is not None:
+        for value in _obj(c["scores"], "character.scores", BENCH_ABILITIES).values():
+            _number(value, "a score", 0, 100, whole=True)
+    for level, ability in _mapping(c.get("raises", {}), "character.raises", BENCH_LEVELS_MAX).items():
+        _text(level, "a raise level", 2)
+        _text(ability, "a raised ability", BENCH_SHORT_MAX)
+    for value in _obj(c.get("tomes", {}), "character.tomes", BENCH_TOMES).values():
+        _number(value, "a tome", 0, 40, whole=True)
+    for lives in _obj(c.get("past_lives", {}), "character.past_lives", BENCH_PAST_GROUPS).values():
+        for name, count in _mapping(lives, "a group of past lives", BENCH_ENTRIES_MAX).items():
+            _text(name, "a past life")
+            _number(count, "a past life count", 0, 3, whole=True)
+    if c.get("skills") is not None:
+        for name, ranks in _mapping(c["skills"], "character.skills", BENCH_SKILLS_MAX).items():
+            _text(name, "a skill")
+            for p in _list(ranks, "skill ranks", BENCH_SKILL_LEVELS_MAX):
+                _number(p, "a skill rank", 0, 100)
+    for feat in _list(c.get("feats", []), "character.feats", BENCH_FEATS_MAX):
+        _obj(feat, "a feat", ("level", "slot", "name"), ("name",))
+        _text(feat["name"], "a feat name")
+        _opt_text(feat.get("slot"), "a slot kind")
+        if feat.get("level") is not None:
+            _number(feat["level"], "a feat level", 0, BENCH_LEVELS_MAX, whole=True)
+    for name in _list(c.get("unlocks", []), "character.unlocks", BENCH_UNLOCKS_MAX):
+        _text(name, "an unlock")
+    for name in _list(c.get("stances", []), "character.stances", BENCH_STANCES_MAX):
+        _text(name, "a stance")
+    for name, bonus in _mapping(c.get("skill_tomes", {}), "character.skill_tomes", BENCH_SKILLS_MAX).items():
+        _text(name, "a skill")
+        _number(bonus, "a skill tome", 0, BENCH_SKILL_LEVELS_MAX, whole=True)
+    total = 0
+    for key in BENCH_TREE_LISTS:
+        rows = _list(c.get(key, []), f"character.{key}", BENCH_ENTRIES_MAX)
+        total += len(rows)
+        for row in rows:
+            _obj(row, "a tree entry", ("tree", "id", "pick", "ranks", "declared"), ("tree", "id", "ranks"))
+            _text(row["tree"], "a tree")
+            _text(row["id"], "an element id")
+            _opt_text(row.get("pick"), "a pick")
+            _number(row["ranks"], "ranks", 0, BENCH_SKILL_LEVELS_MAX, whole=True)
+            if row.get("declared") is not None:
+                _number(row["declared"], "declared ranks", 1, BENCH_SKILL_LEVELS_MAX, whole=True)
+    if total > BENCH_ENTRIES_MAX:
+        raise _refuse(f"the three tree lists hold at most {BENCH_ENTRIES_MAX} entries together")
+
+
+def _bench_ask(ask) -> None:
+    """The optional question of view "character" (docs/editor.md)."""
+    _obj(ask, "ask", ("feat", "fix", "take", "draft", "trees"))
+    if ask.get("feat") is not None:
+        feat = _obj(ask["feat"], "ask.feat", ("level", "slot"), ("level", "slot"))
+        if feat["level"] is not None:
+            _number(feat["level"], "ask.feat.level", 0, BENCH_LEVELS_MAX, whole=True)
+        _opt_text(feat["slot"], "ask.feat.slot")
+    if ask.get("fix") is not None:
+        _bool(ask["fix"], "ask.fix")
+    if ask.get("take") is not None:
+        take = _obj(ask["take"], "ask.take", ("tree", "id", "pick"), ("tree", "id"))
+        _text(take["tree"], "ask.take.tree")
+        _text(take["id"], "ask.take.id")
+        _opt_text(take.get("pick"), "ask.take.pick")
+    if ask.get("draft") is not None:
+        draft = _obj(ask["draft"], "ask.draft", ("race", "classes", "level", "style", "account"))
+        _opt_text(draft.get("race"), "ask.draft.race")
+        if draft.get("classes") is not None:
+            for name in _list(draft["classes"], "ask.draft.classes", BENCH_LEVELS_MAX):
+                _text(name, "a class", empty=True)
+        if draft.get("level") is not None:
+            _number(draft["level"], "ask.draft.level", 1, BENCH_LEVELS_MAX, whole=True)
+        _opt_text(draft.get("style"), "ask.draft.style", BENCH_SHORT_MAX)
+        _opt_text(draft.get("account"), "ask.draft.account", BENCH_SHORT_MAX)
+    if ask.get("trees") is not None:
+        for name in _list(ask["trees"], "ask.trees", BENCH_TYPES_MAX):
+            _text(name, "a tree")
+
+
 def _no_twice(pairs):
     out = dict(pairs)
     if len(out) != len(pairs):
@@ -296,7 +461,7 @@ def parse_bench(body: bytes, line_max: int, file_max: int):
         data = json.loads(body[:cut].decode("utf-8"), object_pairs_hook=_no_twice)
     except (UnicodeDecodeError, ValueError, RecursionError):
         raise _refuse("it is not UTF-8 JSON") from None
-    _obj(data, "the request", ("v", "view", "build", "gear", "conditions", "rank", "engine", "cursor"), ("v", "view", "build"))
+    _obj(data, "the request", ("v", "view", "build", "gear", "conditions", "rank", "engine", "cursor", "character", "ask", "fill"), ("v", "view", "build"))
     if data.get("cursor") is not None:                       # where a rank or a scan that stopped goes on from
         _text(data["cursor"], "cursor", BENCH_CURSOR_MAX)
     if data.get("engine") is not None:                       # the fighting style picked from build.engine.choices
@@ -305,23 +470,36 @@ def parse_bench(body: bytes, line_max: int, file_max: int):
         raise _refuse("v must be 1")
     if data["view"] not in BENCH_VIEWS:
         raise _refuse("view must be one of " + ", ".join(BENCH_VIEWS))
-    build = _obj(data["build"], "build", ("kind", "id"), ("kind",))
+    build = _obj(data["build"], "build", ("kind", "id", "pick"), ("kind",))
     if build["kind"] not in BENCH_KINDS:
-        raise _refuse("build.kind must be file, library or example")
+        raise _refuse("build.kind must be file, library, example or new")
     if build.get("id") is not None:
         if not isinstance(build["id"], str) or (build["id"] and not BENCH_ID_RE.fullmatch(build["id"])):
             raise _refuse("build.id is not an id")
+    if build.get("pick") is not None:
+        if build["kind"] not in ("file", "example"):
+            raise _refuse("build.pick goes with a file or an example only")
+        _bench_pick(build["pick"])
     raw = body[cut + 1:]
-    if data["view"] == "ddobuild" and build["kind"] != "file":
-        raise _refuse("view ddobuild writes back an uploaded file: build.kind must be file")
     if build["kind"] == "file":
         if not raw:
             raise _refuse("a file build needs the file after the request line")
+    elif build["kind"] == "new":
+        if raw or build.get("id"):
+            raise _refuse("a new build takes no file and no id")
+        if data.get("character") is None:
+            raise _refuse("a new build needs its character")
     else:
         if raw:
             raise _refuse("a library or example build takes no file")
         if not build.get("id"):
             raise _refuse("build.id is missing")
+    if data.get("character") is not None:
+        _bench_character(data["character"])
+    if data.get("ask") is not None:
+        if data["view"] != "character":
+            raise _refuse("ask goes with view character only")
+        _bench_ask(data["ask"])
     if data.get("gear") is not None:
         _bench_gear(data["gear"])
     if data.get("conditions") is not None:
@@ -330,4 +508,49 @@ def parse_bench(body: bytes, line_max: int, file_max: int):
         _bench_rank(data["rank"])
     elif data["view"] == "rank":
         raise _refuse("rank is missing")
+    if data.get("fill") is not None:
+        _bench_fill(data["fill"])
+    elif data["view"] == "fill":
+        raise _refuse("fill is missing")
     return data, raw
+
+
+# ------------------------------------------------------------------------------------------- short links (docs/api.md "Short links")
+LINK_PACKED_MAX = 24576                    # characters of the packed build (web/src/desk/link.js: base64url of the raw deflate of its JSON)
+LINK_INFLATED_MAX = 262144                 # bytes it may unpack to
+LINK_KEYS = {"d": dict, "ch": dict, "b": dict, "s": (str, type(None))}      # what the desk writes; "d", the changes, is always there
+_PACKED_RE = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def _not_a_link(message: str = "This is not a build link of the workbench.", fix: str = "Make the link again from Share or save.") -> ApiError:
+    return ApiError("bad_request", message, fix)
+
+
+def parse_link(body: bytes) -> str:
+    """The body of ``POST /v1/links``, ``{"v": 1, "w": "..."}`` -> ``w``, checked for size and alphabet only."""
+    data = parse_json_object(body, ("v", "w"), ("v", "w"))
+    packed = data["w"]
+    if type(data["v"]) is not int or data["v"] != 1 or not isinstance(packed, str) or not packed:
+        raise _not_a_link()
+    if len(packed) > LINK_PACKED_MAX:
+        raise _not_a_link("This build is too large for a short link.", "Copy the long link instead.")
+    if not _PACKED_RE.fullmatch(packed):
+        raise _not_a_link()
+    return packed
+
+
+def check_packed(packed: str) -> None:
+    """Unpack a link with a bounded decompressor and check that it is one JSON object of the desk's keys; nothing of it is kept."""
+    def refuse_constant(_name):
+        raise ValueError
+
+    try:
+        stream = zlib.decompressobj(-15)
+        raw = stream.decompress(base64.urlsafe_b64decode(packed + "=" * (-len(packed) % 4)), LINK_INFLATED_MAX + 1)
+        if len(raw) > LINK_INFLATED_MAX or not stream.eof or stream.unused_data:
+            raise _not_a_link()
+        data = json.loads(raw.decode("utf-8"), parse_constant=refuse_constant)
+    except (zlib.error, ValueError, RecursionError):      # ValueError: bad base64 length, bad UTF-8, bad JSON
+        raise _not_a_link() from None
+    if not isinstance(data, dict) or "d" not in data or not all(k in LINK_KEYS and isinstance(v, LINK_KEYS[k]) for k, v in data.items()):
+        raise _not_a_link()

@@ -57,6 +57,6 @@ export function mergeLost(rows) {
   return out;
 }
 
-export const NOTHING_HIDDEN = { raid: false, rare: false, packs: [], list: '' };
+export const NOTHING_HIDDEN = { raid: false, rare: false, packs: [], list: '', mine: false };
 export const namesOf = (text) => new Set(String(text || '').split(/[\n;]+/).map((x) => low(x.replace(/^[\s\-*]+|\s+$/g, ''))).filter(Boolean));
 export const FIL_KEY = { weapon: 'weapon_filigrees', artifact: 'artifact_filigrees' };

@@ -24,7 +24,7 @@ Recomposed: build name, DPS with its small gauge, versions; then one section at 
 ## Matter
 
 - Archivo (variable, open licence) for everything, its condensed width in the strips, tabular figures; no second family.
-- Aluminium greys, white labels, one green for what counts, one hatched amber for what is beaten, red only for losses and the needle. Dark theme: same desk with the lights off.
+- Aluminium greys, white labels, one green for what counts, one hatched amber for what is beaten, red only for losses and the needle. Dark theme: same desk with the lights off, only when the visitor turns it on.
   Socket lamps carry the game's socket colours and always a letter.
 - Square, thin rules, 2 px corners; the pressed state of a key is drawn by its lower edge. No card in card, no gradient sky, no shadow but the keys' edge.
 - Motion with a job: the needle swings to its new value (400 ms), a changed figure keeps its old value struck for a moment, strips' segments switch state. Nothing else moves. Reduced motion: no swing.

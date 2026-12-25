@@ -1,9 +1,10 @@
-/* The shell every page shares (web/DESIGN-2.md): tokens of the desk in both themes, base, keys, header with the five
+/* The shell every page shares (web/DESIGN-2.md): tokens of the desk in both themes, base, keys, header with its
    places, footer. desk.css (workbench, start page) and styles.css (the other pages) import this file. */
 @font-face{font-family:Archivo;src:url(fonts/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{--desk:#c9cfd1;--panel:#e8ebec;--strip:#dde1e2;--sel:#f7f9f9;--tape:#fdfefd;--tape2:#ffe58a;--ink:#14181b;--mut:#363f45;--rule:#8b969b;--soft:#b9c2c5;
 --green:#1c7a45;--up:#0d5128;--amber:#c98500;--amber-t:#664100;--red:#b02a20;--down:#86170f;--blue:#14528f;--face:#f8faf9;--key-ink:#14181b;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--desk:#14171a;--panel:#1d2124;--strip:#252a2e;--sel:#30363b;--tape:#e9ece9;--ink:#eef1f2;--mut:#c0c9cd;--rule:#5d686f;--soft:#3a4247;--green:#4fc57e;--up:#7fe0a5;--amber:#e2a634;--amber-t:#f3c468;--red:#ff7a6e;--down:#ffa69d;--blue:#93c5f8;--face:#0f1214;color-scheme:dark}}
+/* light for everyone; dark when the visitor turns it on (theme.js) */
+:root[data-theme=dark]{--desk:#14171a;--panel:#1d2124;--strip:#252a2e;--sel:#30363b;--tape:#e9ece9;--ink:#eef1f2;--mut:#c0c9cd;--rule:#66727a;--soft:#3a4247;--green:#4fc57e;--up:#7fe0a5;--amber:#e2a634;--amber-t:#f3c468;--red:#ff7a6e;--down:#ffa69d;--blue:#93c5f8;--face:#0f1214;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 /* a page that scrolls and one that does not keep the header at the same place */
 html{scrollbar-gutter:stable}
@@ -33,25 +34,39 @@ ul,ol{list-style:none}
 .places a{display:inline-flex;align-items:center;min-height:36px;padding:0 9px;text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
 .places a:hover{background:var(--sel)}.places a[aria-current=page]{border-bottom-color:var(--ink)}
 .banner{padding:8px 16px;background:var(--tape2);color:#14181b;font-weight:600}
-footer.site{padding:14px 16px 18px;color:var(--mut);border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:4px}
-footer.site p:empty{display:none}
-/* the two lines written by the script keep their room, so that a short page does not move when they arrive */
-footer.site #credit,footer.site #takedown{display:block;min-height:1.35em}
-@media (max-width:760px){footer.site #credit,footer.site #takedown{min-height:2.7em}}
+footer.site{padding:10px 16px 14px;color:var(--mut);font-size:13px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px}
+footer.site p{margin:5px 0}
 .foot-nav{display:flex;flex-wrap:wrap;gap:0 14px}.foot-nav a{display:inline-block;padding:5px 0}
 /* header: the places sit at the right, and take a line of their own on a narrow screen */
 .places{margin-left:auto;flex-wrap:wrap}
 .places a{white-space:nowrap}
-@media (max-width:900px){.top{flex-wrap:wrap}.places{order:5;width:100%}}
+.places .pl-s{display:none}
+.theme{display:none;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border-radius:2px}
+[data-theme] .theme{display:inline-flex}
+.theme:hover{background:var(--sel)}.theme:active{transform:translateY(1px)}
+[data-theme=dark] .theme path{fill:currentColor}
+/* the edge of a field or a list is said at 3:1 on every ground; a page rule that draws one uses --mut too */
+:root input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),:root select,:root textarea{border-color:var(--mut)}
+/* one size for a page's title */
+:root{--h1:28px}
+@media (max-width:900px){.top{flex-wrap:wrap}.places{order:5;width:100%}.top[data-shell] .theme{margin-left:auto}}
+@media (max-width:760px){.theme{width:44px;height:44px}}
 @media (max-width:760px){
-  .places{justify-content:space-between;gap:0}
-  .places a{min-height:44px;padding:0 3px;font-size:13.5px;font-stretch:96%}
+  /* every place in sight, on one row: shorter words, a narrower cut of the face */
+  .places{justify-content:space-between;gap:0;min-width:0}
+  .places a{min-height:44px;padding:0 3px;font-size:13px;font-stretch:82%}
+  .places .pl-l{display:none}.places .pl-s{display:inline}
+  .places a:focus-visible{outline-offset:-2px}
   .key{min-height:44px}
-  .foot-nav a{padding:10px 0;min-width:44px}
+  .foot-nav{gap:0 12px}.foot-nav a{padding:10px 0;text-align:center}
 }
 @media (max-width:760px){.top[data-shell] .brand span{display:inline}.top[data-shell] .places{display:flex}.top[data-shell] .brand svg{width:30px}}
 @media (max-width:760px){.top[data-shell]{gap:0;padding:4px 10px 0}.top[data-shell] .brand a{min-height:44px}}
-@media (max-width:360px){.top{padding-left:6px;padding-right:6px}.places a{font-size:12px;letter-spacing:-.01em;font-stretch:92%;padding:0 1px}}
+@media (max-width:360px){.top{padding-left:6px;padding-right:6px}.places a,.top:not([data-shell]) .places a{padding:0 2px;font-size:12.5px;font-stretch:76%}.foot-nav{gap:0 6px;font-size:12.5px}}
+.share-more{margin-left:.28em}
+/* the workbench: its header keeps the places on a phone, and the six keys of its bottom bar are as wide as their words
+   (both are said here because these selectors must win over desk.css) */
+@media (max-width:760px){.top:not([data-shell]) nav.places{display:flex;order:5;width:100%}#sections{grid-template-columns:repeat(6,auto)}#sections button{white-space:nowrap}}
 /* One width and one left edge for every page but the workbench, which takes the whole screen (web/DESIGN-2.md): the header's
    contents, the page's own column and the footer start at the same place. */
 :root{--wide:1440px;--gut:24px}

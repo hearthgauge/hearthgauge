@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "footer_line": "{{NAME}} is an unofficial fan project, not affiliated with or endorsed by Standing Stone Games, Daybreak Game Company, Wizards of the Coast or the author of DDO Builder.",
+  "footer_line": "Unofficial fan project. Game data from DDO Builder by Maetrim. Contact: {{TAKEDOWN_CONTACT}}.",
   "credit_line": "Rules data from DDO Builder by Maetrim (https://github.com/Maetrim/DDOBuilderV2).",
   "takedown_line": "Removal and privacy requests: direct message to {{TAKEDOWN_CONTACT}}",
   "disclaimer_short": "A relative index, not DPS. Estimates from game rules data; they can be out of date after a game update.",
-  "upload_notice": "Your file is sent to our server to be computed, again after each change. The file is not stored. The computed report is kept for 7 days, longer if you share it. This tab keeps a copy of the file until you close it.",
+  "upload_notice": "Your file is computed on our server and not stored.",
   "share_notice": "Anyone with the link can read the shared report, which may include your build or character name. You get a delete code.",
   "wrong_number_warning": "Issues on GitHub are public. Do not attach a file that contains data you do not want public."
 }

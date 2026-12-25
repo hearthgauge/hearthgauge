@@ -22,14 +22,14 @@ function modules(entry, seen = new Set()) {
 
 test('every key the desk asks for is in its words', () => {
   // a tab may keep its words in a file of its own (en.bench.<name>.json), loaded with it
-  const files = readdirSync(join(web, 'src/i18n')).filter((n) => /^en\.bench(\.\w+)?\.json$/.test(n));
+  const files = readdirSync(join(web, 'src/i18n')).filter((n) => /^en\.bench(\.[\w-]+)?\.json$/.test(n));
   const en = Object.assign({}, ...['en.json', ...files].map((n) => JSON.parse(read(join(web, 'src/i18n', n)))));
   for (const p of desk) for (const [, key] of read(p).matchAll(/'(desk\.[\w.]*\w)'/g)) assert.ok(key in en, `${p}: ${key}`);
   for (const [, key] of read(join(web, 'bench.html')).matchAll(/data-i18n(?:-aria)?="([^"]+)"/g)) assert.ok(key in en, key);
 });
 
 test('no word of the desk repeats a key of the page: the merge would refuse the whole file', () => {
-  const files = ['en.json', 'en.build.json', 'en.kb.json', ...readdirSync(join(web, 'src/i18n')).filter((n) => /^en\.bench(\.\w+)?\.json$/.test(n))];
+  const files = ['en.json', 'en.build.json', 'en.kb.json', ...readdirSync(join(web, 'src/i18n')).filter((n) => /^en\.bench(\.[\w-]+)?\.json$/.test(n))];
   const seen = new Set();
   for (const f of files) for (const key of Object.keys(JSON.parse(read(join(web, 'src/i18n', f))))) {
     assert.ok(!seen.has(key), `${f}: ${key}`);

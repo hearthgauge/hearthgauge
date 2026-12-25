@@ -234,7 +234,8 @@ function view(ctx, node) {
     }, () => ctx.refresh());
     const near = leftNote();
     levels = [near ? h('p', { class: 'hint' }, near) : null, progress(s, t('lv.what')), s.doc && s.docKey === key ? levelsView(s.doc, widthOf(node, 760)) : null];
-  } else levels = h('p', null, t('lv.nofile'));
+  } else levels = h('p', null, t(source.kind === 'new' ? 'desk.ch.lv.new' : 'lv.nofile'));
+  const asOpened = store.work.character && hasFile(source) ? h('p', { class: 'hint' }, t('desk.ch.lv.opened')) : null;
   const style = doc.build.engine.value;
   const set = setsOf(style, ctx);
   const own = style + ':' + doc.build.level + ':' + (source.id || source.name);
@@ -243,7 +244,7 @@ function view(ctx, node) {
   // the word "worn" belongs to the change that was just made: another change takes it away
   if (note >= 0 && noteFor !== store.work && set) { if (!set.rows[note] || !sameGear(store.gear, set.rows[note].gear)) note = -1; }
   const level = Number(doc.build.level) || LAST;
-  return h('div', { class: 'lv' }, h('p', { class: 'hint' }, t('lv.intro')), level < LAST && hasFile(source) ? h('p', { class: 'hint' }, t('lv.past', { level, next: level + 1 })) : null, levels, gearView(set, band, ctx, note));
+  return h('div', { class: 'lv' }, h('p', { class: 'hint' }, t('lv.intro')), level < LAST && hasFile(source) ? h('p', { class: 'hint' }, t('lv.past', { level, next: level + 1 })) : null, asOpened, levels, gearView(set, band, ctx, note));
 }
 
 function wire(node, ctx) {

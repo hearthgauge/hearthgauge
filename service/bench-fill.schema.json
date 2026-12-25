@@ -1,0 +1,59 @@
+{
+ "title": "Workbench view \"fill\"",
+ "type": "object",
+ "required": ["kind", "schema", "engine_version", "goal", "base", "after", "gear", "placed", "left_empty", "computed", "of", "partial", "cursor", "notes", "note_codes"],
+ "properties": {
+  "kind": {"const": "bench-fill"},
+  "schema": {"const": 1},
+  "engine_version": {"type": "string"},
+  "goal": {"type": "string"},
+  "base": {"$ref": "#/$defs/figures"},
+  "after": {"$ref": "#/$defs/figures"},
+  "gear": {
+   "type": "object",
+   "required": ["slots", "weapon_filigrees", "artifact_filigrees"],
+   "properties": {
+    "slots": {"type": "object", "additionalProperties": {
+     "type": "object",
+     "required": ["item", "augments"],
+     "properties": {
+      "item": {"type": "string"},
+      "augments": {"type": "array", "items": {"anyOf": [{"type": "null"}, {
+       "type": "object",
+       "required": ["name", "level", "socket"],
+       "properties": {"name": {"type": "string"}, "level": {"type": ["integer", "null"]}, "socket": {"type": ["string", "null"]}},
+       "additionalProperties": false}]}}
+     },
+     "additionalProperties": false}},
+    "weapon_filigrees": {"type": "array", "items": {"$ref": "#/$defs/filigree"}},
+    "artifact_filigrees": {"type": "array", "items": {"$ref": "#/$defs/filigree"}}
+   },
+   "additionalProperties": false
+  },
+  "placed": {"type": "array", "items": {
+   "type": "object",
+   "required": ["slot", "index", "name", "dps_pct", "ehp_pct", "step"],
+   "properties": {"slot": {"type": "string"}, "index": {"type": "integer", "minimum": 0}, "name": {"type": "string"},
+                  "dps_pct": {"type": "number"}, "ehp_pct": {"type": "number"}, "step": {"type": "integer", "minimum": 0}},
+   "additionalProperties": false}},
+  "left_empty": {"type": "array", "items": {
+   "type": "object",
+   "required": ["slot", "index", "why", "why_code"],
+   "properties": {"slot": {"type": "string"}, "index": {"type": "integer", "minimum": 0}, "why": {"type": "string"},
+                  "why_code": {"enum": ["nothing_fits", "nothing_raises", "breaks_a_rule", "item_unknown"]}},
+   "additionalProperties": false}},
+  "computed": {"type": "integer", "minimum": 0},
+  "of": {"type": "integer", "minimum": 0},
+  "partial": {"type": "boolean"},
+  "cursor": {"type": ["string", "null"]},
+  "notes": {"type": "array", "items": {"type": "string"}},
+  "note_codes": {"type": "array", "items": {"type": "string"}}
+ },
+ "additionalProperties": false,
+ "$defs": {
+  "figures": {"type": "object", "required": ["dps", "ehp", "goal"],
+              "properties": {"dps": {"type": "number"}, "ehp": {"type": "number"}, "goal": {"type": "number"}}, "additionalProperties": false},
+  "filigree": {"type": "object", "required": ["name", "rare"], "properties": {"name": {"type": "string"}, "rare": {"type": "boolean"}},
+               "additionalProperties": false}
+ }
+}

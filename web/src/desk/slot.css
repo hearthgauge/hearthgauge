@@ -80,8 +80,8 @@
 .owned textarea{resize:vertical;min-height:80px}
 .count{margin:4px 0}
 .results{border-top:1px solid var(--ink)}
-.res{padding:8px 0;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:3px}
-.res:focus-within{background:var(--sel);box-shadow:inset 3px 0 0 var(--blue);padding-left:8px}
+.res{padding:8px 0 8px 8px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:3px}
+.res:focus-within{background:var(--sel);box-shadow:inset 3px 0 0 var(--blue)}
 .res-h{display:flex;gap:10px;align-items:center}
 .res-h h4{flex:1;min-width:0;font-size:15px}
 .res-h em{font-weight:700;color:var(--mut)}
@@ -175,3 +175,13 @@
 .ties summary{cursor:pointer;padding:6px 0;min-height:32px}
 @media (max-width:760px){.ties summary{min-height:44px}}
 .scroll{background:linear-gradient(90deg,var(--panel) 40%,transparent) 0 0/32px 100% no-repeat local,linear-gradient(270deg,var(--panel) 40%,transparent) 100% 0/32px 100% no-repeat local,linear-gradient(90deg,var(--rule),transparent) 0 0/8px 100% no-repeat scroll,linear-gradient(270deg,var(--rule),transparent) 100% 0/8px 100% no-repeat scroll}
+/* what is held already, and the way to the shopping list */
+em.have{font-style:normal;font-size:12px;font-weight:700;color:var(--mut);border:1px solid var(--soft);border-radius:2px;padding:0 4px;white-space:nowrap;margin-left:6px}
+.res-h em.have{font-weight:700;margin-left:0}
+.ranked td:last-child .key{margin:2px 4px 2px 0}
+@media (max-width:760px){.ranked td:last-child .key{min-height:44px}}
+/* the slot's selector keeps a width it can be read in: the row wraps instead */
+.sl-pick{flex-wrap:wrap}
+.sl-pick label{flex:1 1 9rem;min-width:9rem}
+.sl-pick label select{width:100%}
+@media (max-width:480px){.sl-pick [data-k=s-improve]{flex:1 0 100%}}

@@ -1,0 +1,91 @@
+/* The tree parts of the Character tab. Loaded after kit.css when one is first opened. Positions are classes (no inline style). */
+.ch-trees{container-type:inline-size}
+.ch-pool{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.ch-pool b{font-size:16px}
+.ch-pool .over b{color:var(--down)}
+.ch-pool .hint{flex-basis:100%;color:var(--mut);font-size:12.5px}
+.ch-add{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.ch-add .ch-picker{width:100%;max-width:420px}
+.ch-names{display:none;flex-wrap:wrap;gap:4px}
+.ch-names small{margin-left:4px;color:var(--mut)}
+.ch-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;align-items:start}
+.ch-tree{container-type:inline-size;min-width:0;border-top:2px solid var(--ink);padding-top:6px;display:flex;flex-direction:column;gap:6px}
+.ch-tree-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.ch-part .ch-tree-h h4{flex:1;border:0;margin:0;font-size:14px}
+.ch-tree-h p{order:3;flex-basis:100%;color:var(--mut)}
+.ch-five{margin-left:8px;padding:0 5px;background:var(--tape2);color:#14181b;border-radius:2px}
+.ch-why{color:var(--amber-t);font-size:13px}
+
+/* six rows (cores at the bottom, tiers 1 to 5 above) of six columns */
+.ch-grid{--row:102px;position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,var(--row));background:var(--strip)}
+.ch-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ch-links line{stroke:var(--rule);stroke-width:2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.ch-links line.ready{stroke:var(--ink);stroke-dasharray:none}
+.ch-links line.taken{stroke:var(--green);stroke-width:4;stroke-dasharray:none}
+.ch-node{position:relative;justify-self:center;align-self:center;width:calc(100% - 6px);height:calc(var(--row) - 6px);min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 1px;
+border:2px solid var(--rule);border-radius:3px;background:var(--face);text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ch-node.x0{grid-column:1}.ch-node.x1{grid-column:2}.ch-node.x2{grid-column:3}.ch-node.x3{grid-column:4}.ch-node.x4{grid-column:5}.ch-node.x5{grid-column:6}
+.ch-node.y0{grid-row:6}.ch-node.y1{grid-row:5}.ch-node.y2{grid-row:4}.ch-node.y3{grid-row:3}.ch-node.y4{grid-row:2}.ch-node.y5{grid-row:1}
+.ch-node.can{border-color:var(--ink);border-bottom-width:4px}
+.ch-node.has,.ch-node.full{border-color:var(--green);background:var(--sel)}
+.ch-node.full{border-width:3px}
+.ch-node.no{border-style:dashed;background:var(--panel)}
+.ch-node.no .ch-sym,.ch-node.no .ch-node-n{opacity:.55}
+.ch-node.sel{box-shadow:0 0 0 2px var(--blue)}
+.ch-sym{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:2px solid var(--ink);background:var(--tape);color:#14181b;font-size:10.5px}
+.ch-sym.act{border-radius:50%}
+.ch-sym.ab{width:26px;height:26px;margin:4px 0;transform:rotate(45deg)}
+.ch-sym.ab b{transform:rotate(-45deg)}
+.ch-more{position:absolute;top:0;left:3px;font-style:normal;font-weight:800}
+.ch-cost{position:absolute;top:1px;right:3px;font-weight:800;font-size:12px}
+.ch-pips{display:flex;gap:3px;height:7px}
+.ch-pips i{width:7px;height:7px;border:1px solid var(--ink);border-radius:50%}
+.ch-pips i.on{background:var(--green);border-color:var(--green)}
+.ch-node-n{width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+
+/* the cell takes no room in the grid; its keys and the tier headings are for the list of a narrow screen */
+.ch-cell{display:contents}
+.ch-rank,.ch-tier{display:none}
+
+/* the choices of an element, in the panel under its tree */
+.ch-pick{border:2px solid var(--ink);border-radius:3px;background:var(--face);padding:6px 8px}
+html:not(.stuck) .ch-pick{scroll-margin-top:160px}
+.ch-pick-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ch-choice{display:block;width:100%;min-height:44px;padding:6px;border-bottom:1px solid var(--soft);text-align:left}
+.ch-choice:hover{background:var(--sel)}
+.ch-choice[aria-pressed=true]{background:var(--sel);box-shadow:inset 3px 0 0 var(--green)}
+.ch-choice small{margin-left:8px;color:var(--mut)}
+.ch-choice .ch-why{display:block}
+.ch-choice.no b{color:var(--mut)}
+
+.ch-detail{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--ink);padding-top:4px}
+.ch-detail h5{font-size:14px}
+.ch-detail h5 small{font-weight:500;color:var(--mut)}
+.ch-acts{display:flex;gap:6px;flex-wrap:wrap}
+.ch-effects li{padding-left:10px;border-left:3px solid var(--soft);margin-top:2px}
+
+/* a narrow tree is a list by tier: symbol, name in full, ranks, and a key to take or give one */
+@container (max-width:429px){
+  .ch-grid{display:flex;flex-direction:column;background:none}
+  .ch-links{display:none}
+  .ch-part .ch-tier{display:block;font-size:12.5px;font-weight:750;border-bottom:1px solid var(--ink);margin-top:8px}
+  .ch-cell{display:flex;align-items:stretch;gap:4px;margin-top:4px}
+  .ch-node{flex:1;width:auto;height:auto;min-height:48px;flex-direction:row;align-items:center;gap:8px;padding:4px 6px;text-align:left}
+  .ch-node .ch-node-n{order:1;flex:1;width:auto;display:block;font-size:14px}
+  .ch-pips{order:2;flex:none}
+  .ch-more,.ch-cost{position:static;order:3}
+  .ch-rank{display:block;flex:none;width:44px;min-height:44px;padding:0;font-size:18px;font-weight:800}
+}
+/* one tree at a time, with the strip of names */
+@container (max-width:700px){
+  .ch-names{display:flex}
+  .ch-board .ch-tree:not(.on){display:none}
+}
+/* on a phone the panel of the element looked at stays in sight, above the bottom keys */
+@media (max-width:760px){
+  .ch-detail{position:sticky;bottom:calc(56px + env(safe-area-inset-bottom));z-index:4;max-height:38vh;overflow:auto;background:var(--panel)}
+  .ch-pick{scroll-margin-bottom:64px}
+}
+.ch-toast{position:fixed;z-index:25;left:12px;right:12px;bottom:12px;max-width:640px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border:2px solid var(--ink);border-radius:2px}
+.ch-toast p{flex:1 1 100%}
+@media (max-width:760px){.ch-toast{bottom:calc(64px + env(safe-area-inset-bottom));max-height:40vh;overflow:auto}}

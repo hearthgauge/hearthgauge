@@ -30,7 +30,9 @@ class Explainer:
 
     def __init__(self, engine):
         from ddoengine import effects as fx
+        from ddoengine.stats.consts import HASTE_BUFFS
         self.fx, self.e = fx, engine
+        self.haste = frozenset(HASTE_BUFFS)
         self.gear_slots = dict(getattr(engine.gear, "source_slots", {}) or {})
         for rows in engine.breakdowns.values():
             self._settle_ties(rows)
@@ -47,14 +49,21 @@ class Explainer:
         for rows in engine.breakdowns.values():
             for r in rows:
                 if "list" in r:
-                    self.seen.setdefault((r["source"], r.get("type"), r["bonus"], r["amount"]), r)
+                    key = (r["source"], r.get("type"), r["bonus"], r["amount"])
+                    held = self.seen.get(key)
+                    # one effect can feed two stats (attack and damage): beaten in one, it still counts through the other
+                    if held is None or (r.get("applied") and not held.get("applied")):
+                        self.seen[key] = r
         self._memo: dict = {}
 
     # ------------------------------------------------------------------ equal bonuses
     def _place(self, source: str) -> tuple:
         """Where a source comes in the fixed order that decides which of two equal bonuses is said to count: what is not worn
-        first, then the slots in the order of ``gearview.SLOTS``, then the name. Never the order the gear was put together in."""
+        first, then the slots in the order of ``gearview.SLOTS``, then the name. Never the order the gear was put together in. A Haste
+        buff comes last: the attack speed of the sheet is read without it, so an equal bonus of the gear is the one that counts."""
         slot = self.gear_slots.get(source)
+        if str(source).removeprefix("Buff: ") in self.haste:
+            return (len(gearview.SLOTS), str(source))
         return (gearview.SLOTS.index(slot) if slot in gearview.SLOTS else -1, str(source))
 
     def _settle_ties(self, rows: list) -> None:
@@ -134,17 +143,30 @@ class Explainer:
 
     def name_of(self, source: str) -> str:
         """A source as a player reads it: the augment, item, feat or set name, with its item for an augment."""
-        kind, name = texts.source_name(source)
-        label = str(source)
-        if self.is_augment(label):
-            item, _, rest = name.partition(": ")
-            return f"{rest.partition(': ')[2].strip() or rest} (on {item.strip()})"
-        return name.strip()
+        parts = self.augment_parts(source)
+        if parts:
+            return f"{parts[2]} (on {parts[0]})"
+        return texts.source_name(source)[1].strip()
 
     def is_augment(self, source: str) -> bool:
         """True for the label of an augment socketed in a worn item."""
+        return self.augment_parts(source) is not None
+
+    def augment_parts(self, source: str) -> tuple | None:
+        """``(item, socket, augment)`` of an augment's label, or None for any other label. Items ("Prototype I: Siren Test"), sockets
+        ("Nearly Complete: Ability Score (Legendary)") and augments ("Scale: +15 Strength") may all hold a colon: the item is the one worn
+        in the label's slot, the augment the longest ending that is an augment of the game data."""
         source = str(source)
-        return source in self.gear_slots and source.startswith("Item: ") and source.rstrip().count(": ") >= 3
+        slot = self.gear_slots.get(source)
+        item = str((self.e.gear.slots.get(slot) or {}).get("item") or "") if slot else ""
+        head = f"Item: {item}: "
+        if not item or not source.startswith(head):
+            return None
+        from ddoengine import cache
+        known = cache.load().augments
+        words = source[len(head):].rstrip().split(": ")
+        cut = next((i for i in range(1, len(words)) if ": ".join(words[i:]) in known), 1)
+        return item, ": ".join(words[:cut]), ": ".join(words[cut:])
 
     def state(self, entry) -> dict:
         """``{"state", "by", "why", "amount"}`` of one entry (not memo of stacks: one fused entry has one state)."""

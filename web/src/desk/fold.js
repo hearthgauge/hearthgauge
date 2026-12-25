@@ -4,11 +4,15 @@
 // Loaded with the first build.
 import { t } from '../i18n.js';
 import { h, segments, slotLabel } from './ui.js';
-import { moved } from './head.js';
+import { moved } from './since.js';
+import { notDefault } from './head.js';
 import { stripFigure, stripList } from './strips.js';
+import { changesSaid, gearSaid } from './character/changes.js';
+import { keyOf } from './session.js';
 import * as fmt from './format.js';
 
 const KEPT = 'hg-desk-folded';
+const ON_CHARACTER = 'hg-desk-tab';        // the build whose Character tab was on screen, so that a reload comes back to it
 const PHONE = '(max-width: 760px)';
 
 export function foldLine(doc, pinned, store, phone = false) {
@@ -19,10 +23,11 @@ export function foldLine(doc, pinned, store, phone = false) {
   const [delta, share] = c ? c.text.split(' (') : [''];
   const kept = store.versions;
   const labels = ['A', ...kept.map((v) => v.label)];
-  const can = store.work.gear !== null && !store.label && kept.length < 4;
+  const can = (store.work.gear !== null || !!store.work.character) && !store.label && kept.length < 4;
   const pristine = !store.canUndo && !store.canRedo && !kept.length && !store.changed;
-  const differs = Object.keys(store.work.conditions).length > 0 || !!store.work.engine;
+  const differs = notDefault(store.work, store.source && store.source.opened);
   const name = doc.build.name || t('desk.unnamed');
+  const said = [changesSaid(store), gearSaid(store)].filter(Boolean).join(', ');
   return h('div', { class: 'f-line' },
     h('p', { class: 'f-name', title: name }, h('span', null, name)),
     h('button', { type: 'button', class: 'f-dps', 'data-explain': 'dps', 'data-k': 'f:dps' },
@@ -30,6 +35,7 @@ export function foldLine(doc, pinned, store, phone = false) {
     h('p', { class: 'f-d ' + (c ? c.dir : '') }, c ? [delta, share ? h('span', { class: 'f-pct' }, ' (' + share) : null, h('span', { class: 'f-vs' }, ' ' + t('desk.fold.against', { label: store.pin }))] : ''),
     h('ul', { class: 'f-moved' }, list.map((m) => h('li', null, h('span', null, m.label), h('b', { class: m.dir }, m.text.split(' (')[0])))),
     differs ? h('p', { class: 'f-cond' }, t('desk.fold.conditions')) : null,
+    said ? h('p', { class: 'f-cond' }, said) : null,
     pristine ? null : h('div', { class: 'f-keys', role: 'group', 'aria-label': t('desk.versions') },
       labels.map((l) => h('button', { type: 'button', class: 'key f-v', 'data-show': l, 'data-k': 'f:v:' + l, 'aria-pressed': store.label === l ? 'true' : 'false', 'aria-label': t('desk.fold.show', { label: l }) }, l)),
       can ? h('button', { type: 'button', class: 'key f-keep', 'data-act': 'keep', 'data-k': 'f:keep' }, t('desk.keep', { label: ['B', 'C', 'D', 'E'].find((l) => !labels.includes(l)) })) : null,
@@ -65,8 +71,19 @@ export function createFold({ store, ui, render, paint, win = globalThis.window }
   let folded = !!storage && storage.getItem(KEPT) === '1';
   let frame = 0, seen = '', stale = false;
 
+  try {
+    if (storage.getItem(ON_CHARACTER) === keyOf(store.source)) {
+      ui.tab = 'character';
+      if (phone.matches) ui.section = 'character';
+      win.queueMicrotask(paint);                 // once the caller holds this fold
+    }
+  } catch (e) { /* nothing is kept */ }
+
   const height = () => bar.offsetHeight;
-  const held = () => doc_.body.classList.contains('away') || (folded && !phone.matches);
+  // the Character tab needs the height: the desk is folded while it is shown, without being folded for good
+  const forced = () => ui.tab === 'character' && !phone.matches;
+  const shut = () => (folded && !phone.matches) || forced();
+  const held = () => doc_.body.classList.contains('away') || shut();
 
   // the bar is drawn when it can be seen, not at every change of a page it is not on
   function draw() {
@@ -81,12 +98,12 @@ export function createFold({ store, ui, render, paint, win = globalThis.window }
   function check() {
     frame = 0;
     const had = bar.contains(doc_.activeElement) ? doc_.activeElement.getAttribute('data-k') : '';
-    const away = !!store.doc && !(folded && !phone.matches)
+    const away = !!store.doc && !shut()
       // the slot view hides the figures: there the bar comes only once the header has been scrolled past
       && (phone.matches ? (master.getClientRects().length ? master.getBoundingClientRect().bottom <= height() : top.getBoundingClientRect().bottom <= 0) : work.getBoundingClientRect().top <= height() + 1);
     doc_.body.classList.toggle('away', away);
     // folded for good, with the header in sight: its key unfolds, so the bar's own is not doubled
-    doc_.body.classList.toggle('atop', folded && bar.getBoundingClientRect().top > 0);
+    doc_.body.classList.toggle('atop', shut() && bar.getBoundingClientRect().top > 0);
     doc_.documentElement.classList.toggle('stuck', held());
     if (stale && held()) draw();
     // the bar leaves with the focus in it: the same control of the full head takes it
@@ -97,7 +114,7 @@ export function createFold({ store, ui, render, paint, win = globalThis.window }
   function setFolded(value) {
     folded = value;
     try { storage.setItem(KEPT, value ? '1' : '0'); } catch (e) { /* the tab keeps nothing: folded until it is left */ }
-    doc_.body.classList.toggle('folded', folded);
+    doc_.body.classList.toggle('folded', folded || forced());
     key.textContent = t(folded ? 'desk.unfold' : 'desk.fold');
     check();
   }
@@ -168,6 +185,13 @@ export function createFold({ store, ui, render, paint, win = globalThis.window }
     height: () => (held() ? height() : 0),
     paint() {
       if (!store.doc) return;
+      try { storage.setItem(ON_CHARACTER, ui.tab === 'character' ? keyOf(store.source) : ''); } catch (e) { /* nothing is kept */ }
+      const was = doc_.documentElement.classList.contains('in-character');
+      const at = work.getBoundingClientRect().top;
+      doc_.documentElement.classList.toggle('in-character', forced());
+      doc_.body.classList.toggle('folded', folded || forced());
+      // unfolding puts the full head back above: the tabs stay where they were
+      if (was && !forced() && win.scrollY > 0) win.scrollBy(0, work.getBoundingClientRect().top - at);
       draw();
       // another tab or slot asked for while deep in the last one: start at its top
       const now = ui.tab + ' ' + ui.selected;

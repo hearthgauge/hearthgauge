@@ -332,7 +332,7 @@ class Takedown(Base):
         env = dict(os.environ, HEARTHGAUGE_DB=self.gw.app.cfg.db, HEARTHGAUGE_RELEASE_DIR=str(self.gw.dir / "release"))
         out = subprocess.run([sys.executable, "-I", str(REPO / "gateway" / "purge.py")], env=env, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertEqual(set(json.loads(out.stdout)), {"cache", "handles", "shares", "tombstones"})
+        self.assertEqual(set(json.loads(out.stdout)), {"cache", "handles", "links", "shares", "tombstones"})
 
     def test_bad_arguments(self):
         import subprocess

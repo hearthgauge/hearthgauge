@@ -3,6 +3,7 @@ import { t } from '../../i18n.js';
 import { h, ev, link, slotLabel, table } from '../ui.js';
 import * as fmt from '../format.js';
 import { btn, minLevel, setName, some, sourceText } from './item.js';
+import { haveMark, wantBtn } from './mark.js';
 import { groupSets } from './model.js';
 
 // base: the DPS now; with it the change is written in points too, as the head of the page writes it
@@ -44,16 +45,16 @@ export function progress(status) {
     btn('stop', 'stop', t('desk.sl.stop')));
 }
 
-export function rankTable(rows, caption, { stale = false, base = 0 } = {}) {
+export function rankTable(rows, caption, { stale = false, base = 0, has = null } = {}) {
   return h('div', { class: 'scroll' }, table({
     cls: 'ranked', caption,
     columns: [{ label: t('desk.sl.col.name') }, { label: t('desk.sl.col.dps'), num: true }, { label: t('desk.sl.col.ehp'), num: true }, { label: t('desk.sl.col.sets') }, { label: t('desk.sl.col.where') }, { label: t('desk.sl.col.put'), sr: true }],
     rows: rows.map((r, i) => ({
       cls: r.rules_ok ? '' : 'broken',
       cells: [
-        [h('b', null, r.name), h('small', null, minLevel(r.min_level, r.name)), r.note ? h('small', { class: r.rules_ok ? '' : 'down' }, r.note) : null],
+        [h('b', null, r.name), haveMark(has, r.name), h('small', null, minLevel(r.min_level, r.name)), r.note ? h('small', { class: r.rules_ok ? '' : 'down' }, r.note) : null],
         pct(r.dps_pct, stale, base), pct(r.ehp_pct, stale), setsOf(r, r.name), h('small', null, where(r.source)),
-        stale ? null : btn('put', 'put:' + i + r.name, t('desk.sl.put'), { 'data-name': r.name, 'data-slot': r.slot || '', 'data-nav': '1', 'aria-label': t('desk.sl.put.name', { name: r.name }) })],
+        [stale ? null : btn('put', 'put:' + i + r.name, t('desk.sl.put'), { 'data-name': r.name, 'data-slot': r.slot || '', 'data-nav': '1', 'aria-label': t('desk.sl.put.name', { name: r.name }) }), wantBtn(has, r.name)]],
     })),
   }));
 }
@@ -69,10 +70,11 @@ export function byWhatChanges(rows) {
 }
 
 // hidden: rows priced and then set aside by what is owned; left, out: items the filters kept and left out before pricing
-export function rankView(result, { stale, hidden, left, out, caption, doc, busy = false, moreError = '' }) {
+export function rankView(result, { stale, hidden, left, out, caption, doc, busy = false, moreError = '', has = null }) {
   const said = noted(result.rows);
   const split = byWhatChanges(said.rows);
   const unpriced = Math.max(0, result.screened - result.priced);
+  const partly = left !== 0 && !!result.cursor && !stale;
   const none = hidden ? t('desk.sl.rank.aside', { n: unpriced }) : left === 0 ? t('desk.sl.rank.filtered', { n: out }) : t('desk.sl.rank.none');
   return [
     legend(doc),
@@ -80,12 +82,12 @@ export function rankView(result, { stale, hidden, left, out, caption, doc, busy 
     (result.notes || []).map((n) => h('p', { class: 'hint' }, n)),
     out ? h('p', { class: 'hint' }, t('desk.sl.filtered', { left, out })) : null,
     said.all ? h('p', { class: 'hint' }, said.all) : null,
-    split.rows.length ? rankTable(split.rows, caption, { stale, base: doc.damage.total.value }) : split.ties.length ? null : h('p', { class: 'hint' }, none),
-    split.ties.length ? h('details', { class: 'ties' }, h('summary', { 'data-k': 's-ties' }, t(split.rows.length ? 'desk.sl.ties' : 'desk.sl.ties.all', { n: split.ties.length })), rankTable(split.ties, caption, { stale, base: doc.damage.total.value })) : null,
-    hidden ? h('p', { class: 'hint' }, t('desk.sl.hidden', { n: hidden })) : null,
-    left === 0 ? null : result.cursor && !stale ? h('p', { class: 'row-b' }, h('span', { role: 'status' }, t(busy ? 'desk.sl.more.wait' : 'desk.sl.part', { n: result.computed, s: result.of })), ' ', busy ? null : btn('try-more', 'more', t('desk.sl.more.rest'), {}))
-      : h('p', { class: 'hint' }, t(result.partial ? 'desk.sl.partial' : 'desk.sl.priced', { n: result.priced, s: result.screened })),
+    partly ? h('p', { class: 'row-b sl-part' }, h('span', { role: 'status' }, t(busy ? 'desk.sl.more.wait' : 'desk.sl.part.how', { n: result.computed, s: result.of })), ' ', busy ? null : btn('try-more', 'more', t('desk.sl.more.rest'), {})) : null,
     moreError ? h('p', { class: 'down', role: 'alert' }, moreError) : null,
+    split.rows.length ? rankTable(split.rows, caption, { stale, base: doc.damage.total.value, has }) : split.ties.length ? null : h('p', { class: 'hint' }, none),
+    split.ties.length ? h('details', { class: 'ties' }, h('summary', { 'data-k': 's-ties' }, t(split.rows.length ? 'desk.sl.ties' : 'desk.sl.ties.all', { n: split.ties.length })), rankTable(split.ties, caption, { stale, base: doc.damage.total.value, has })) : null,
+    hidden ? h('p', { class: 'hint' }, t('desk.sl.hidden', { n: hidden })) : null,
+    partly || left === 0 ? null : h('p', { class: 'hint' }, t(result.partial ? 'desk.sl.partial' : 'desk.sl.priced', { n: result.priced, s: result.screened })),
   ];
 }
 
@@ -101,7 +103,7 @@ export function scanView(scan, lead, doc) {
     scan.results.length ? h('h3', null, t('desk.sl.scan.lead')) : null,
     scan.results.length && !lead.length ? h('p', { class: 'hint' }, t(running ? 'desk.sl.scan.none.yet' : 'desk.sl.scan.none')) : null,
     lead.length ? h('ol', { class: 'lead' }, lead.map((x, i) => h('li', null,
-      h('span', { class: 'lead-s' }, slotLabel(x.slot)), h('b', { class: 'lead-n' }, x.name), h('span', { class: 'lead-v' }, t('desk.sl.col.dps') + ' ', pct(x.dps_pct, x.stale, doc.damage.total.value), ' · ' + t('desk.sl.col.ehp') + ' ', pct(x.ehp_pct, x.stale)),
+      h('span', { class: 'lead-s' }, slotLabel(x.slot)), h('b', { class: 'lead-n' }, x.name, ' ', haveMark(scan.has, x.name)), h('span', { class: 'lead-v' }, t('desk.sl.col.dps') + ' ', pct(x.dps_pct, x.stale, doc.damage.total.value), ' · ' + t('desk.sl.col.ehp') + ' ', pct(x.ehp_pct, x.stale)),
       h('div', { class: 'lead-x' }, x.note ? h('p', { class: 'lead-note' }, x.note) : null, carrier(doc, x.slot) ? h('p', { class: 'lead-note' }, carrier(doc, x.slot)) : null, setsOf(x, x.slot + x.name), h('small', null, where(x.source))),
       x.stale ? (running ? null : btn('price-slot', 'lead:' + i, t('desk.sl.again'), { 'data-slot': x.slot, 'data-nav': '1', 'aria-label': t('desk.sl.again') + ': ' + slotLabel(x.slot) }))
         : btn('put', 'lead:' + i, t('desk.sl.put'), { 'data-name': x.name, 'data-slot': x.slot, 'data-nav': '1', 'aria-label': t('desk.sl.put.name', { name: x.name }) })))) : null,

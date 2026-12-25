@@ -56,20 +56,23 @@ export function chooserList(rows, socket, q, level, exclude = '', own = []) {
 // An item's minimum level; a crafted piece has none of its own, and 'Level 0' would read as one.
 export const minLevel = (n, name = '') => (n ? t('desk.sl.ml', { n }) : t(/Crafted/.test(name) ? 'desk.sl.ml.crafted' : 'desk.sl.ml.any'));
 
-export function chooserResults(list, shown, q = '') {
+export function chooserResults(list, shown, q = '', mark = () => null) {
   if (!list.length && !q) return [h('p', { class: 'hint', role: 'status' }, t('desk.sl.aug.none'))];
   return [
     h('p', { class: 'hint', role: 'status' }, t('desk.sl.found', { n: list.length })),
     h('ul', { class: 'picks' }, list.slice(0, shown).map((a) => h('li', null, h('button', { type: 'button', class: 'pick', 'data-s': 'aug-put', 'data-name': a.n, 'data-k': 'aug:' + a.n, 'data-nav': '1' },
-      h('b', null, a.n), h('span', null, gives(a)), h('small', null, minLevel(a.l, a.n))))),
+      h('b', null, a.n), mark(a.n), h('span', null, gives(a)), h('small', null, minLevel(a.l, a.n))))),
     ),
     list.length > shown ? btn('more', 'more', t('desk.sl.more', { n: list.length - shown })) : null,
   ];
 }
 
+// An augment's level is stored as its place in its table, not as the level number.
+export const levelChoices = (ch, level, held) => ch.lv.map((lv, at) => ({ at, lv, v: ch.v[at] })).filter((x) => x.lv <= level || x.at === held);
+
 function socketView(s, i, entry, row, S) {
   const open = S.socket === i;
-  const levels = row && row.ch && new Set(row.ch.v).size > 1 ? row.ch.lv.map((lv, n) => ({ lv, v: row.ch.v[n] })).filter((x) => x.lv <= S.level) : null;
+  const levels = row && row.ch && new Set(row.ch.v).size > 1 ? levelChoices(row.ch, S.level, entry ? entry.level : null) : null;
   return h('li', { class: 'sock' + (open ? ' open' : '') },
     h('div', { class: 'sock-h' },
       lamp({ type: s.type, augment: s.augment }),
@@ -78,7 +81,7 @@ function socketView(s, i, entry, row, S) {
       h('div', { class: 'sock-a' },
         levels && levels.length ? h('label', { class: 'lvl' }, h('span', null, t('desk.sl.aug.level')), h('select', { 'data-s': 'aug-level', 'data-i': i, 'data-k': 'lvl:' + i },
           h('option', { value: '', selected: !entry || entry.level === null }, t('desk.sl.aug.level.own')),
-          levels.map((x) => h('option', { value: x.lv, selected: !!entry && entry.level === x.lv }, t('desk.sl.aug.level.n', { n: x.lv, v: x.v }))))) : null,
+          levels.map((x) => h('option', { value: x.at, selected: !!entry && entry.level === x.at }, t('desk.sl.aug.level.n', { n: x.lv, v: x.v }))))) : null,
         btn('aug-open', 'ao:' + i, s.augment ? t('desk.sl.change') : t('desk.sl.choose'), { 'data-i': i, 'aria-expanded': open ? 'true' : 'false', 'aria-label': s.augment ? t('desk.sl.aug.change', { type: s.type }) : t('desk.sl.choose') + ': ' + s.type }),
         btn('aug-try', 'at:' + i, t('desk.sl.tryeach'), { 'data-i': i, 'aria-label': t('desk.sl.aug.try', { type: s.type }) }),
         s.augment ? btn('aug-remove', 'ar:' + i, t('desk.sl.remove'), { 'data-i': i, 'aria-label': t('desk.sl.aug.remove', { name: s.augment }) }) : null)),

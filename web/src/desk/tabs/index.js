@@ -2,6 +2,7 @@
 // Overview; every tab loads when first shown.
 import { lazyTab } from '../registry.js';
 
+lazyTab('character', () => import('../character/index.js'));
 lazyTab('damage', () => import('./damage.js'));
 lazyTab('fight', () => import('./fight.js'));
 lazyTab('overview', () => import('./overview.js'));
@@ -11,3 +12,4 @@ lazyTab('survival', () => import('./survival.js'));
 lazyTab('leveling', () => import('./leveling.js'));
 lazyTab('rules', () => import('./rules.js'));
 lazyTab('assumptions', () => import('./assumptions.js'));
+lazyTab('compare', () => import('../compare/index.js'));

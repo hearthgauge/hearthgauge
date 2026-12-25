@@ -1,0 +1,33 @@
+/* buffs: see ../README.md "Places". Colors through the tokens of shell.css only. */
+.place-buffs .place-b{display:flex;flex-direction:column;gap:14px}
+.place-buffs h3{border-bottom:1px solid var(--ink);margin-bottom:6px}
+.place-buffs h4{font-size:12.5px;font-weight:750;margin:8px 0 2px}
+.bf-r:empty{display:none}
+.bf-presets,.bf-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}
+.bf-presets .key{min-width:88px;min-height:32px}
+.bf-presets .key[aria-pressed=true]{background:var(--sel);box-shadow:inset 0 3px 0 var(--green)}
+.bf-search{min-height:32px;width:100%;padding:0 8px;border:1px solid var(--rule);border-radius:2px;background:var(--face);color:var(--ink)}
+.place-buffs input[type=number]{min-height:30px;width:110px;padding:0 6px;border:1px solid var(--rule);border-radius:2px;background:var(--face);color:var(--ink)}
+.place-buffs input.bf-amount{width:90px}
+.bf-count{font-weight:700;margin-top:6px}
+.bf-list{display:flex;flex-direction:column}
+.bf-buff{border-bottom:1px solid var(--soft);padding:2px 0 4px}
+.bf-buff .tog{display:flex;font-weight:650}
+.bf-buff.on{background:var(--sel)}
+.bf-gives,.bf-from{color:var(--mut);font-size:13px}
+.bf-buff>.bf-gives,.bf-buff>.bf-note,.bf-buff>.bf-lines,.bf-buff>.bf-fold{margin-left:22px}
+.bf-note{font-size:13px;border-left:3px solid var(--amber);padding-left:8px;margin-top:2px}
+.bf-err{border-left:3px solid var(--red);padding-left:8px;font-weight:600}
+.bf-lines{font-size:13px}
+.bf-lines li,p.bf-lines{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:0 6px}
+.bf-lines .mark{margin-top:4px}
+.bf-r-presets .hint{margin-top:8px}
+.bf-limit{display:block;max-width:22ch;font-size:12.5px;font-weight:600;color:var(--amber-t)}
+.bf-lines em{color:var(--mut)}
+.bf-bonus{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;border-bottom:1px solid var(--soft);padding:6px 0}
+.bf-bonus .bf-lines{width:100%}
+.bf-fold>summary{min-height:28px;display:list-item;line-height:28px;cursor:pointer;font-weight:650}
+.bf-part>summary{font-weight:750;border-bottom:1px solid var(--ink);margin-bottom:6px}
+ul.bf-gives{padding-left:4px}
+@media (max-width:760px){.bf-presets .key,.bf-search,.bf-fold>summary,.place-buffs .tog,.place-buffs input[type=number],.place-buffs select,.bf-bonus .key{min-height:44px}.bf-fold>summary{line-height:44px}}
+.place-buffs .place-h{position:sticky;top:0;z-index:1;background:var(--panel)}

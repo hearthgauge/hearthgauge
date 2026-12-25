@@ -3,7 +3,7 @@
  "service_version": "1",
  "kind": "report",
  "absolute_reliable": false,
- "engine_version": "934fd3e7abbb251f",
+ "engine_version": "3b774bac5d0fecf2",
  "data_version": {
   "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
   "game_update": "82.2",
@@ -117,9 +117,9 @@
   "status": "computed",
   "difficulty": "R1",
   "G": {
-   "value": 65.0805,
-   "lo": 42.8727,
-   "hi": 69.1219,
+   "value": 65.1065,
+   "lo": 42.9013,
+   "hi": 69.1435,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "model leveling index, 0 to 100 (assumption)",
@@ -550,9 +550,9 @@
    {
     "level": 30,
     "S_final": {
-     "value": 50.1224,
-     "lo": 28.8237,
-     "hi": 52.3034,
+     "value": 50.9469,
+     "lo": 29.462,
+     "hi": 53.0671,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -565,9 +565,9 @@
    {
     "level": 31,
     "S_final": {
-     "value": 49.6167,
-     "lo": 26.7588,
-     "hi": 51.8959,
+     "value": 49.2286,
+     "lo": 26.5556,
+     "hi": 51.5132,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -580,9 +580,9 @@
    {
     "level": 32,
     "S_final": {
-     "value": 47.2288,
-     "lo": 25.2584,
-     "hi": 49.5517,
+     "value": 47.3983,
+     "lo": 25.4332,
+     "hi": 49.6968,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -595,9 +595,9 @@
    {
     "level": 33,
     "S_final": {
-     "value": 47.3586,
-     "lo": 25.4574,
-     "hi": 49.6738,
+     "value": 47.4631,
+     "lo": 25.5905,
+     "hi": 49.7534,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -610,9 +610,9 @@
    {
     "level": 34,
     "S_final": {
-     "value": 48.4165,
-     "lo": 25.0437,
-     "hi": 50.8725,
+     "value": 48.4804,
+     "lo": 25.1668,
+     "hi": 50.913,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -625,9 +625,9 @@
    {
     "level": 35,
     "S_final": {
-     "value": 46.9997,
-     "lo": 23.7152,
-     "hi": 49.6627,
+     "value": 47.1377,
+     "lo": 23.9277,
+     "hi": 49.7653,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -640,9 +640,9 @@
    {
     "level": 36,
     "S_final": {
-     "value": 46.6596,
-     "lo": 23.3321,
-     "hi": 49.4024,
+     "value": 46.8413,
+     "lo": 23.5459,
+     "hi": 49.5392,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -906,28 +906,15 @@
   }
  },
  "rules": {
-  "status": "issues",
+  "status": "ok",
   "rules_version": "2026-11-06",
   "mode": "lenient",
   "counts": {
    "error": 0,
-   "warn": 1,
+   "warn": 0,
    "info": 3
   },
   "checks": [
-   {
-    "key": "rule.item.rank_legacy",
-    "code": "item.rank_legacy",
-    "severity": "warn",
-    "evidence": "E",
-    "scope": "tree",
-    "params": {
-     "subject": "Magus of the Eclipse: Self or Summons",
-     "declared": 3,
-     "max": 1
-    },
-    "text": "Magus of the Eclipse: Self or Summons: 3 ranks declared, maximum 1 (judged on the declared ranks)"
-   },
    {
     "key": "rule.meta.undeclared",
     "code": "meta.undeclared",
@@ -970,9 +957,9 @@
  "scenarios": {
   "P_played": {
    "dps_rel": {
-    "value": 1.21102,
-    "lo": 1.0198,
-    "hi": 1.49048,
+    "value": 1.24743,
+    "lo": 1.05047,
+    "hi": 1.5353,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -992,9 +979,9 @@
    },
    "headline": true,
    "dps_rel_sheet_only": {
-    "value": 1.07691,
-    "lo": 1.07691,
-    "hi": 1.29545,
+    "value": 1.11261,
+    "lo": 1.11261,
+    "hi": 1.33899,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -1004,9 +991,9 @@
   },
   "P0": {
    "dps_rel": {
-    "value": 1.13524,
-    "lo": 1.13524,
-    "hi": 1.36557,
+    "value": 1.16818,
+    "lo": 1.16818,
+    "hi": 1.40521,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -1026,9 +1013,9 @@
   },
   "P_reaper": {
    "dps_rel": {
-    "value": 1.13524,
-    "lo": 1.13524,
-    "hi": 1.36557,
+    "value": 1.16818,
+    "lo": 1.16818,
+    "hi": 1.40521,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -1048,9 +1035,9 @@
   },
   "P_boss": {
    "dps_rel": {
-    "value": 1.13524,
-    "lo": 1.13524,
-    "hi": 1.36557,
+    "value": 1.16818,
+    "lo": 1.16818,
+    "hi": 1.40521,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -1078,7 +1065,7 @@
     "element": "Electric",
     "note": "10 casts in 60 s, 47 SP, cooldown 6 s, metamagics Empower+Maximize+Quicken",
     "value": {
-     "value": 471.428,
+     "value": 481.363,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1091,7 +1078,7 @@
     "element": "Acid",
     "note": "8 casts in 60 s, 39 SP, cooldown 8 s, metamagics Empower+Maximize+Quicken",
     "value": {
-     "value": 427.47,
+     "value": 439.327,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1104,7 +1091,7 @@
     "element": "Negative",
     "note": "15 casts in 60 s, 16 SP, cooldown 3.2 s, metamagics Quicken",
     "value": {
-     "value": 391.255,
+     "value": 407.16,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1117,7 +1104,7 @@
     "element": "Fire",
     "note": "19 casts in 60 s, 10 SP, cooldown 1.75 s, metamagics Quicken",
     "value": {
-     "value": 367.348,
+     "value": 379.103,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1130,7 +1117,7 @@
     "element": "Negative",
     "note": "15 casts in 60 s, 16 SP, cooldown 2 s, metamagics Quicken",
     "value": {
-     "value": 309.953,
+     "value": 322.553,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1143,7 +1130,7 @@
     "element": "Negative",
     "note": "5 casts in 60 s, 47 SP, cooldown 12 s, metamagics Empower+Maximize+Quicken",
     "value": {
-     "value": 309.235,
+     "value": 319.396,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1152,11 +1139,11 @@
    },
    {
     "rank": 7,
-    "name": "Spell: Eladar's Electric Surge",
-    "element": "Electric",
-    "note": "10 casts in 60 s, 13 SP, cooldown 5 s, metamagics Quicken",
+    "name": "Spell: Iceberg",
+    "element": "Cold",
+    "note": "10 casts in 60 s, 47 SP, cooldown 6 s, metamagics Empower+Maximize+Quicken",
     "value": {
-     "value": 273.56,
+     "value": 310.454,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1165,11 +1152,11 @@
    },
    {
     "rank": 8,
-    "name": "Spell: Iceberg",
-    "element": "Cold",
-    "note": "9 casts in 60 s, 47 SP, cooldown 6 s, metamagics Empower+Maximize+Quicken",
+    "name": "Spell: Eladar's Electric Surge",
+    "element": "Electric",
+    "note": "10 casts in 60 s, 13 SP, cooldown 5 s, metamagics Quicken",
     "value": {
-     "value": 268.465,
+     "value": 280.629,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1182,7 +1169,7 @@
     "element": "Negative",
     "note": "10 casts in 60 s, 4 SP, cooldown 6 s",
     "value": {
-     "value": 190.447,
+     "value": 198.189,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1193,9 +1180,9 @@
     "rank": 10,
     "name": "Spell: Niac's Biting Cold",
     "element": "Cold",
-    "note": "6 casts in 60 s, 13 SP, cooldown 5 s, metamagics Quicken",
+    "note": "7 casts in 60 s, 13 SP, cooldown 5 s, metamagics Quicken",
     "value": {
-     "value": 97.0611,
+     "value": 119.293,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1204,11 +1191,11 @@
    },
    {
     "rank": 11,
-    "name": "Spell: Arcane Tempest",
-    "element": "Force",
-    "note": "1 casts in 60 s, 38 SP, cooldown 180 s, metamagics Empower+Maximize+Quicken",
+    "name": "Spell: Death Aura",
+    "element": "Negative",
+    "note": "1 casts in 60 s, 28 SP, cooldown 84 s, metamagics Quicken",
     "value": {
-     "value": 36.7658,
+     "value": 19.7661,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1217,32 +1204,6 @@
    },
    {
     "rank": 12,
-    "name": "Spell: Death Aura",
-    "element": "Negative",
-    "note": "1 casts in 60 s, 28 SP, cooldown 84 s, metamagics Quicken",
-    "value": {
-     "value": 18.8213,
-     "evidence": "M",
-     "absolute_reliable": false,
-     "unit": "model unit (not absolute)",
-     "unit_key": "unit.model"
-    }
-   },
-   {
-    "rank": 13,
-    "name": "Spell: Horrid Wilting",
-    "element": "Negative",
-    "note": "1 casts in 60 s, 24 SP, cooldown 6 s, metamagics Quicken",
-    "value": {
-     "value": 15.9976,
-     "evidence": "M",
-     "absolute_reliable": false,
-     "unit": "model unit (not absolute)",
-     "unit_key": "unit.model"
-    }
-   },
-   {
-    "rank": 14,
     "name": "Actives",
     "element": "Physical",
     "note": "casters price their actives inside spells/ (the Spell rows above already include them: cooldown-limited spells, SLAs, Wellspring); this row is only the weapon-style actives term of damage param caster_actives (0 = none added)",
@@ -1297,9 +1258,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.14835,
-      "lo": 0.14835,
-      "hi": 0.14835,
+      "value": 0.146881,
+      "lo": 0.146881,
+      "hi": 0.146881,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1315,9 +1276,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.134517,
-      "lo": 0.134517,
-      "hi": 0.134517,
+      "value": 0.134054,
+      "lo": 0.134054,
+      "hi": 0.134054,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1333,9 +1294,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.123121,
-      "lo": 0.123121,
-      "hi": 0.123121,
+      "value": 0.124239,
+      "lo": 0.124239,
+      "hi": 0.124239,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1351,9 +1312,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.115598,
-      "lo": 0.115598,
-      "hi": 0.115598,
+      "value": 0.115678,
+      "lo": 0.115678,
+      "hi": 0.115678,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1369,9 +1330,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.097537,
-      "lo": 0.097537,
-      "hi": 0.097537,
+      "value": 0.098422,
+      "lo": 0.098422,
+      "hi": 0.098422,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1387,9 +1348,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.097311,
-      "lo": 0.097311,
-      "hi": 0.097311,
+      "value": 0.097459,
+      "lo": 0.097459,
+      "hi": 0.097459,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1401,31 +1362,13 @@
      "origin": "simparse source row 'Spell: Rend the Soul'"
     },
     {
-     "name": "Spell: Eladar's Electric Surge",
-     "category": "spell",
-     "status": "priced",
-     "share": {
-      "value": 0.086085,
-      "lo": 0.086085,
-      "hi": 0.086085,
-      "evidence": "M",
-      "basis": "engine_term",
-      "absolute_reliable": false,
-      "unit": "fraction of the figure"
-     },
-     "evidence": "M",
-     "unsourced": false,
-     "reason": null,
-     "origin": "simparse source row 'Spell: Eladar's Electric Surge'"
-    },
-    {
      "name": "Spell: Iceberg",
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.084481,
-      "lo": 0.084481,
-      "hi": 0.084481,
+      "value": 0.09473,
+      "lo": 0.09473,
+      "hi": 0.09473,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1437,13 +1380,31 @@
      "origin": "simparse source row 'Spell: Iceberg'"
     },
     {
+     "name": "Spell: Eladar's Electric Surge",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.08563,
+      "lo": 0.08563,
+      "hi": 0.08563,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: Eladar's Electric Surge'"
+    },
+    {
      "name": "Spell: Gloomspear",
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.05993,
-      "lo": 0.05993,
-      "hi": 0.05993,
+      "value": 0.060474,
+      "lo": 0.060474,
+      "hi": 0.060474,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1459,9 +1420,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.030543,
-      "lo": 0.030543,
-      "hi": 0.030543,
+      "value": 0.036401,
+      "lo": 0.036401,
+      "hi": 0.036401,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1473,31 +1434,13 @@
      "origin": "simparse source row 'Spell: Niac's Biting Cold'"
     },
     {
-     "name": "Spell: Arcane Tempest",
-     "category": "spell",
-     "status": "priced",
-     "share": {
-      "value": 0.01157,
-      "lo": 0.01157,
-      "hi": 0.01157,
-      "evidence": "M",
-      "basis": "engine_term",
-      "absolute_reliable": false,
-      "unit": "fraction of the figure"
-     },
-     "evidence": "M",
-     "unsourced": false,
-     "reason": null,
-     "origin": "simparse source row 'Spell: Arcane Tempest'"
-    },
-    {
      "name": "Spell: Death Aura",
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.005923,
-      "lo": 0.005923,
-      "hi": 0.005923,
+      "value": 0.006031,
+      "lo": 0.006031,
+      "hi": 0.006031,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1507,24 +1450,6 @@
      "unsourced": false,
      "reason": null,
      "origin": "simparse source row 'Spell: Death Aura'"
-    },
-    {
-     "name": "Spell: Horrid Wilting",
-     "category": "spell",
-     "status": "priced",
-     "share": {
-      "value": 0.005034,
-      "lo": 0.005034,
-      "hi": 0.005034,
-      "evidence": "M",
-      "basis": "engine_term",
-      "absolute_reliable": false,
-      "unit": "fraction of the figure"
-     },
-     "evidence": "M",
-     "unsourced": false,
-     "reason": null,
-     "origin": "simparse source row 'Spell: Horrid Wilting'"
     },
     {
      "name": "Actives",
@@ -1585,14 +1510,14 @@
    ],
    "totals": {
     "figure": {
-     "value": 3177.81,
+     "value": 3277.23,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
     },
     "priced_share": {
-     "value": 1.0,
+     "value": 0.999999,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "fraction of the figure"
@@ -1646,7 +1571,7 @@
    ],
    "flags": [],
    "confidence": {
-    "level": "low",
+    "level": "medium",
     "upper_unpriced_share": {
      "value": 0.1,
      "evidence": "D",
@@ -1655,8 +1580,7 @@
     },
     "unsourced_count": 1,
     "reasons": [
-     "1 unpriced mechanic(s) have no source: their share is a D-level default interval",
-     "stale build: a selection or rank does not match the current data"
+     "1 unpriced mechanic(s) have no source: their share is a D-level default interval"
     ]
    },
    "notes": [
@@ -1664,15 +1588,12 @@
     "The confidence flag, computed on the upper bounds, replaces any gate on the comparison (owner decision Q2)."
    ]
   },
-  "build_warnings": [
-   "[rank] Magus of the Eclipse / Magus of the Eclipse: Self or Summons: 3 ranks declared for a maximum of 1 (clamped; ranks may predate U81.4)"
-  ],
+  "build_warnings": [],
   "headline_confidence": {
-   "level": "low",
+   "level": "medium",
    "reasons": [
     "the upper share comes from unsourced mechanics (D interval): one step down",
-    "the upper bound is far above the headline (interval flag wide)",
-    "stale build: a selection or rank does not match the current data"
+    "the upper bound is far above the headline (interval flag wide)"
    ],
    "upper_unsourced_share": {
     "value": 0.1,
@@ -1689,14 +1610,14 @@
    "upper_source": "ledger",
    "interval": {
     "low": {
-     "value": 7465.52,
+     "value": 7693.61,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
     },
     "high": {
-     "value": 13737.9,
+     "value": 14143.8,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1723,8 +1644,8 @@
    },
    {}
   ],
-  "ledger_level": "low",
-  "headline_level": "low",
+  "ledger_level": "medium",
+  "headline_level": "medium",
   "upper_unsourced_share": {
    "value": 0.1,
    "evidence": "D",
@@ -1757,10 +1678,8 @@
  "play_source": "default",
  "gear_source": "own",
  "spell_model_used": "spells",
- "stale": true,
- "stale_reasons": [
-  "ranks declared above the data maximum (build predates U81.4)"
- ],
+ "stale": false,
+ "stale_reasons": [],
  "detection": {
   "inferred_engine": "caster",
   "status": "inferred",
@@ -1776,7 +1695,7 @@
   "gear_band": "own",
   "kit_engine": null,
   "dps_model_units": {
-   "value": 11596.7,
+   "value": 11945.4,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "model unit (not absolute)",
@@ -1786,9 +1705,9 @@
   "play_note": "dps_rel is the ratio to the engine's own reference; compare builds of different engines on dps_model_units only when both have the same gear_band and a comparable ledger"
  },
  "dps_played": {
-  "value": 11596.7,
-  "lo": 7465.52,
-  "hi": 13737.9,
+  "value": 11945.4,
+  "lo": 7693.61,
+  "hi": 14143.8,
   "evidence": "D",
   "absolute_reliable": false,
   "unit": "model unit (not absolute)",

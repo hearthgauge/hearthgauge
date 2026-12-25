@@ -1,0 +1,17 @@
+{
+  "tools.servers.checking": "Checking.",
+  "tools.servers.noanswer": "Status unknown: our status service does not answer. This does not mean the game is down.",
+  "tools.servers.empty": "Status unknown: no server is listed yet.",
+  "tools.servers.n.online": "{n} online",
+  "tools.servers.n.offline": "{n} offline",
+  "tools.servers.n.unknown": "{n} unknown",
+  "tools.servers.world": "Server",
+  "tools.servers.region": "Region",
+  "tools.servers.status": "Status",
+  "tools.servers.checked": "Checked",
+  "tools.servers.online": "Online",
+  "tools.servers.offline": "Offline",
+  "tools.servers.unknown": "Unknown",
+  "tools.servers.never": "not yet",
+  "tools.servers.again": "Check again"
+}

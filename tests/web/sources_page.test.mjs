@@ -22,12 +22,10 @@ const body = (name) => page(name).replace(/<script[\s\S]*?<\/script>/g, '').repl
 
 test('Sources names every source of the plan and DDO Compendium, and says no page is copied', () => {
   const text = body('sources');
-  for (const s of ['ddobuildhub', 'DDO Builder', 'DDO forums', 'DDO wiki', 'DDO Compendium', 'DDO Audit', 'Standing Stone Games']) assert.ok(text.includes(s), s);
+  for (const s of ['ddobuildhub', 'DDO Builder', 'DDO forums', 'DDO wiki', 'DDO Compendium']) assert.ok(text.includes(s), s);
   assert.match(text, /We do not copy pages/);
-  assert.match(text, /who wrote it and the link to the original/);
-  assert.match(text, /game update it was written for/);
+  assert.match(text, /shows its author, its link and the game update/);
   assert.doesNotMatch(text, /Browse list|date we copied its facts and/);   // the copy date is not shown on any page: the page says it keeps it in the data only
-  assert.match(text, /do not show it on the pages/);
   assert.match(text, /CC BY-SA 2\.5/);
   assert.ok(!/This page is being written/.test(text));
 });
@@ -40,7 +38,7 @@ test('Sources lists the four evidence letters with the wording of the legend on 
 });
 
 test('Sources, the comparison with parses and Takedown carry the removal contact', () => {
-  for (const p of ['sources', 'calibration', 'takedown', 'credits']) {
+  for (const p of ['sources', 'calibration', 'about']) {
     assert.ok(page(p).includes('Kmilo06'), p);
     assert.ok(!page(p).includes('{{'), p + ' has an unfilled placeholder');
   }
@@ -67,30 +65,19 @@ test('Calibration writes no absolute damage figure and no claim of rank agreemen
   assert.match(text, /no claim about how well the model orders builds/);
 });
 
-test('Takedown has a removal-by-author procedure: all builds at once, warn the first group, right of reply', () => {
-  const text = body('takedown');
-  assert.match(text, /Removal by author/);
-  assert.match(text, /all of them to go at once/);
-  assert.match(text, /author name as it shows on your posts/);
-  assert.match(text, /author-removals\.json/);
-  assert.match(text, /upper third of its style and you want it removed, message us: we do it within 24 hours/);
-  assert.doesNotMatch(text, /Browse list|first group of a category|we tell the authors/);
-  assert.match(text, /right of reply/);
+test('About: all the builds of an author go at once, within a day, without a reason; credits link to the originals', () => {
+  const text = body('about');
+  assert.match(text, /All your builds: give the author name shown on your posts/);
+  assert.match(text, /No reason needed/);
   assert.match(text, /within 24 hours/);
-});
-
-test('Credits name authors as their posts do and no longer promise to name only those who agreed (D-R0-1)', () => {
-  const text = body('credits');
-  assert.ok(!/only where they agreed/.test(text));
-  assert.match(text, /named as their own post names them, with a link to the original/);
-  assert.match(text, /No author has endorsed this site/);
-  assert.match(text, /Removal by author/);
+  assert.match(text, /names its author and links to the original/);
+  assert.match(text, /have no part in it/);
 });
 
 test('the footer navigation reaches every new page from every new page', () => {
-  for (const p of ['model', 'improve', 'kb', 'takedown']) {
+  for (const p of ['model', 'improve', 'kb', 'about']) {
     const html = file(p);
-    for (const href of ['/kb', '/model', '/improve', '/takedown']) assert.ok(html.includes('href="' + href + '"'), p + ' ' + href);
+    for (const href of ['/kb', '/model', '/improve', '/about']) assert.ok(html.includes('href="' + href + '"'), p + ' ' + href);
   }
 });
 

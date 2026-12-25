@@ -1,6 +1,6 @@
 // A tab is one module: it calls registerTab({key, label, mount(node, ctx), update(ctx)}). See README.md.
 const tabs = new Map();
-export const ORDER = ['overview', 'damage', 'fight', 'slot', 'stats', 'survival', 'leveling', 'rules', 'assumptions'];
+export const ORDER = ['overview', 'character', 'damage', 'fight', 'slot', 'stats', 'survival', 'leveling', 'rules', 'assumptions', 'compare'];
 
 // label: a dictionary key, or plain text. Registering a key again replaces the tab and keeps its place.
 export function registerTab(tab) {

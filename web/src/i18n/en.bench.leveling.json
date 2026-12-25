@@ -48,5 +48,7 @@
   "lv.mostly": "mostly {why}",
   "lv.at": "{why} at levels {levels}",
   "lv.at_one": "{why} at level {levels}",
-  "lv.past": "Your file stops at level {level}. Levels {next} to 36 are still rated, with no feat chosen after level {level}."
+  "lv.past": "Your file stops at level {level}. Levels {next} to 36 are still rated, with no feat chosen after level {level}.",
+  "desk.ch.lv.new": "A new character has no build file to read level by level. Download its file from Share or save, then open it.",
+  "desk.ch.lv.opened": "These levels are read from the character as opened: your character changes are not in them."
 }

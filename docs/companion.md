@@ -12,6 +12,7 @@ the contract of the workbench request. The inventory behind it lists every engin
 | `/kb`, `/build/<id>` | Find a build | the library; every build that has data opens in the workbench |
 | `/data` | Look something up | items, augments, filigrees, sets, gear sets by style and level, feats, enhancement trees and destinies, classes, spells, monsters by level and skull, Reaper rules; from an item, "try it in my build" |
 | `/model` | Understand and check the model | how a figure is made, every parameter with its value, range, evidence and source, what is not counted, corrections to the game data, how far it was checked (calibration), sources, use it with your own Claude |
+| `/tools` | What players open other tools for | my items, shopping list, crafting, favor, puzzles, servers (sagas is written but not listed yet); `web/src/tools/README.md` |
 | `/improve` | Help | unchanged |
 
 ## Tabs of the workbench

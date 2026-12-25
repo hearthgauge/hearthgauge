@@ -1,0 +1,42 @@
+/* The Compare tab. Colors through the tokens of shell.css only. */
+.cp{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cp h3{font-size:15px;border-top:2px solid var(--ink);padding-top:6px;margin-bottom:6px}
+.cp h4{font-size:13.5px;margin:8px 0 4px}
+.cp summary{cursor:pointer;min-height:24px;padding:3px 0;font-weight:600}
+.cp h3.cp-which{font-size:13.5px;border:0;padding:0;margin:0}
+.cp-said{color:var(--mut)}
+.cp-warn{border-left:3px solid var(--amber);padding-left:8px;color:var(--ink)}
+.cp-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px}
+.cp-head>div{min-width:0;overflow-wrap:anywhere}
+.cp-head .cp-keys{grid-column:1/-1}
+.cp-which{font-size:13.5px;font-weight:700;color:var(--mut)}
+.cp-name{font-weight:700}
+.cp-keys{display:flex;flex-wrap:wrap;gap:8px}
+.cp-keys .key[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.cp-choose{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+.cp-choose h3{width:100%}
+.cp-file{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:13.5px;max-width:100%}
+.cp-file input{font:14px/1.35 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--face);border:1px solid var(--rule);border-radius:2px;padding:4px 6px;min-height:32px;max-width:100%}
+.cp-list{list-style:none;margin:0;padding:0;width:100%;max-width:560px}
+.cp-list li{border-bottom:1px solid var(--soft)}
+.cp-list .key{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;border-color:transparent;overflow-wrap:anywhere}
+.cp-list small{color:var(--mut)}
+.cp-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+.cp-t th,.cp-t td{text-align:left;vertical-align:top;padding:4px 8px 4px 0;border-bottom:1px solid var(--soft);overflow-wrap:anywhere}
+.cp-t thead th{font-size:13.5px}
+.cp-t .n{font-variant-numeric:tabular-nums}
+.cp-t .cp-same{color:var(--mut)}
+.cp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.cp-two ul{margin:0;padding-left:18px}
+@media (max-width:760px){
+  .cp .key,.cp-file input{min-height:44px}
+  .cp summary{min-height:44px;padding-top:12px}
+  /* a row becomes a block: its name, then each value under the name of its column */
+  .cp-t,.cp-t tbody{display:block}
+  .cp-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cp-t tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;padding:6px 0;border-bottom:1px solid var(--soft)}
+  .cp-t th,.cp-t td{display:block;border:0;padding:2px 0;min-width:0}
+  .cp-t tbody th{grid-column:1/-1}
+  .cp-t td::before{content:attr(data-label);display:block;font-size:12px;color:var(--mut)}
+  .cp-two{grid-template-columns:minmax(0,1fr)}
+}

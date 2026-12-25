@@ -29,6 +29,16 @@ CREATE TABLE IF NOT EXISTS results (
 );
 CREATE INDEX IF NOT EXISTS results_last_view ON results(last_view);
 
+-- Short links (docs/api.md "Short links", schema version 2): the packed build of a long link, as received. Their tombstones share the table below (ids of 10 characters).
+CREATE TABLE IF NOT EXISTS links (
+  link_id TEXT PRIMARY KEY,
+  w TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  last_view INTEGER NOT NULL,
+  delete_token_hash TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS links_last_view ON links(last_view);
+
 CREATE TABLE IF NOT EXISTS tombstones (share_id TEXT PRIMARY KEY, removed INTEGER NOT NULL, reason TEXT NOT NULL);
 
 CREATE TABLE IF NOT EXISTS counters (day TEXT NOT NULL, key TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day, key));

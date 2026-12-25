@@ -27,6 +27,7 @@ from . import validation as val
 from .config import Config, Release, load_release
 from . import limits as limits_mod
 from . import answers as answers_mod
+from . import worlds as worlds_mod
 from . import flags as flags_mod, freshness_meta, passes, share_filter, store as store_mod
 from .hit import VisitorCounter
 from .jobs import SERVICE_FAILURES, Busy, Job, JobTable
@@ -41,9 +42,13 @@ ROUTES = {
     "POST /v1/share": ("share", "json"),
     "GET /v1/results/<share_id>": ("results_get", "none"),
     "DELETE /v1/results/<share_id>": ("results_delete", "none"),
+    "POST /v1/links": ("links", "json"),
+    "GET /v1/links/<link_id>": ("link_get", "none"),
+    "DELETE /v1/links/<link_id>": ("link_delete", "none"),
     "POST /v1/compare": ("compare", "json"),
     "POST /v1/bench": ("bench", "raw"),
     "GET /v1/meta": ("meta", "none"),
+    "GET /v1/servers": ("servers", "none"),
     "POST /v1/hit": ("hit", "json"),
     "POST /v1/answers": ("answers_post", "answers"),
     "DELETE /v1/answers/<id>": ("answers_delete", "none"),
@@ -59,17 +64,18 @@ BENCH_INFLIGHT_WAIT_S = 1.0        # how long a workbench request waits for the 
 #: texts of the workbench refusals (the reason codes are those of the report limits)
 BENCH_HOUR = ("You have made too many changes this hour.", "Try again in {n} seconds.")
 BENCH_DAY = ("You have made too many changes today.", "Try again in {n} seconds, or tomorrow.")
-RANK_HOUR = ("You have asked for too many rankings, slot scans and downloads this hour.", "Try again in {n} seconds.")
+RANK_HOUR = ("You have asked for too many rankings and slot scans this hour.", "Try again in {n} seconds.")
+DOWNLOAD_HOUR = ("You have downloaded too many build files this hour.", "Try again in {n} seconds.")
 BENCH_CPU = {"hour": ("The workbench has used your share of calculation for this hour.", "Try again in {n} seconds."),
              "day": ("The workbench has used your share of calculation for today.", "Try again in {n} seconds, or tomorrow.")}
 BENCH_INFLIGHT = ("Your previous change is still being calculated.", "Try again in a second.")
 RANK_CLOSED = ("Rankings of a slot are not available yet.", "Pick an item from the list and compare the figures.")
 #: views that take seconds: one at a time per visitor and on the server, and one budget per visitor for all of them
-SLOW_VIEWS = ("rank", "slots", "ddobuild")
+SLOW_VIEWS = ("rank", "slots", "fill", "ddobuild")
 #: the name of a downloaded build as the worker gives it; anything else is replaced
 FILE_NAME_RE = re.compile(r"[A-Za-z0-9-]{1,60}\.DDOBuild")
 FILE_NAME = "build-workbench.DDOBuild"
-#: the engine side of views "rank" and "slots"; a release without this file refuses them
+#: the engine side of views "rank", "slots" and "fill"; a release without this file refuses them
 RANK_MODULE = ("service", "bench", "rank.py")
 
 
@@ -156,13 +162,14 @@ class App:
         self.answers = answers_mod.AnswersStore(cfg.answers_db, max_bytes=cfg.limits["answers_db_bytes"], max_rows=cfg.limits["answers_rows"],
                                                 daily_cap=cfg.limits["answers_per_day"], report_cap=cfg.limits.get("answers_reports_per_day"),
                                                 network_cap=cfg.limits["answers_per_network_day"])      # opened on first use: a fault in this file never stops the gateway
+        self.worlds = worlds_mod.Worlds(log=self.log)
         self.today = lambda: datetime.datetime.now(datetime.timezone.utc).date()      # tests replace it
         self.jobs = JobTable(self.spool, queue_limit=cfg.limits["queue_depth"], job_wall_s=cfg.limits["job_wall_s"],
                              log=self.log, workers=cfg.workers, on_done=self.on_job_done)
         self._ip_warned = 0.0
         self.handlers: dict = {name: self._not_available for name, _ in ROUTES.values()}
         self.bench_wait_s = BENCH_INFLIGHT_WAIT_S
-        self.handlers.update({"report": self.h_report, "bench": self.h_bench, "job_get": self.h_job_get, "meta": self.h_meta, "healthz": self.h_healthz,
+        self.handlers.update({"report": self.h_report, "bench": self.h_bench, "job_get": self.h_job_get, "meta": self.h_meta, "servers": self.h_servers, "healthz": self.h_healthz,
                               "hit": self.h_hit})
         from . import handlers as store_handlers      # share, results, compare, pass (needs Reply/Ctx of this module)
         self.handlers.update(store_handlers.install(self))
@@ -392,6 +399,12 @@ class App:
         body["answers"] = self.answers_state()
         return Reply(200, body, {"Cache-Control": "public, max-age=60"})
 
+    def h_servers(self, ctx: Ctx) -> Reply:  # noqa: ARG002 - nothing of the request is used
+        rows = self.worlds.current()
+        if rows is None:
+            raise val.ApiError("busy", "The game's status service did not answer.", "Try again in {n} seconds.", retry_after=worlds_mod.EVERY_S)
+        return Reply(200, {"worlds": rows}, {"Cache-Control": "public, max-age=60"})
+
     def _done_payload(self, job: Job) -> dict:
         res = job.result or {}
         if job.kind == "bench":
@@ -508,7 +521,7 @@ class App:
         ctx.body = b""
         ctx.release_body()                                 # read and checked: the slot is not held while waiting
         view = request["view"]
-        if view in ("rank", "slots") and not self.rank_offered:       # not charged, no job
+        if view in ("rank", "slots", "fill") and not self.rank_offered:       # not charged, no job
             raise val.ApiError("bad_request", *RANK_CLOSED)
         lane = "rank" if view in SLOW_VIEWS else "bench"
         allowed = lim["bench_inflight_per_ip"]             # states and ranks are counted apart: a running rank does not block a gear change
@@ -542,7 +555,11 @@ class App:
                 self.count("rate_limited:bench_cpu")
                 message, fix = BENCH_CPU[reason]
                 raise val.ApiError("rate_limited", message, fix, reason=reason, retry_after=retry)
-        if lane == "rank":
+        if view == "ddobuild":                              # each kind of request has its own count: editing a character never uses up the downloads
+            charges = [("download", lim["download_per_hour"], limits_mod.HOUR_S, DOWNLOAD_HOUR)]
+        elif view == "character":                          # the rules alone, a few hundredths of a second
+            charges = [("character", lim["character_per_hour"], limits_mod.HOUR_S, BENCH_HOUR)]
+        elif lane == "rank":
             charges = [("rank", lim["rank_per_hour"], limits_mod.HOUR_S, RANK_HOUR)]
         else:
             charges = [("bench", lim["bench_per_hour"], limits_mod.HOUR_S, BENCH_HOUR), ("bench_day", lim["bench_per_day"], limits_mod.DAY_S, BENCH_DAY)]

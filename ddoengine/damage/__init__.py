@@ -289,6 +289,7 @@ from .spell_models import (
 from .weapons import (
     _style_rate, _PLAIN_CACHE, _plain_weapon_local, _plain_plus, _missing_weapon, _offhand, _ds_offhand, _off_damage_bonus,
     bash_rate_per_min, _shield_dice, IMBUES_PATH, _IMBUE_TABLE, imbue_table, _norm_item, owned_imbues, _imbue_spec,
+    imbue_stance_names, owned_unpriced_imbues, with_imbue_stance, imbue_stance,
     _OH_CACHE, build_offhand_chance, _imbues, _imbue_stat, _imbue_hit, _imbue_crit_hit, _proc_dps, _actives_dps,
     _dual_shooter_shots
 )

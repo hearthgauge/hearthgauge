@@ -11,3 +11,7 @@
 /method       /model          301
 /calibration  /model#checks   301
 /sources      /model#sources  301
+# Terms, Takedown and Credits became one page, About (2026-12-25).
+/terms        /about#terms    301
+/takedown     /about#removal  301
+/credits      /about#credits  301

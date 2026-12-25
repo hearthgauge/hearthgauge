@@ -4,7 +4,7 @@ import { toDOM } from '../../vdom.js';
 import { t } from '../../i18n.js';
 import { registerTab } from '../registry.js';
 import { h, ev } from '../ui.js';
-import { ledger } from '../inspect.js';
+import { ledger } from '../explain.js';
 import * as fmt from '../format.js';
 
 export const GROUPS = ['abilities', 'offence', 'weapon', 'spell', 'defence', 'saves', 'skills'];

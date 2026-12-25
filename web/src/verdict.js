@@ -130,6 +130,9 @@ export function reachText(b) {
   return b.below && b.mode !== 'around' ? t('band.below.likely', { min: fmtSkull(REAPER_MIN) }) : bandText(b);
 }
 // What the scale says for a screen reader: the headline and, under R1, the far end of the margin.
+/** The Reaper line of a text to paste, without the margin's vocabulary where the answer is only rough. */
+export const forumReaper = (b) => (b.mode === 'around' ? t('forum.reaper.around', { band: bandText(b) })
+  : b.below ? t('forum.reaper.below', { min: fmtSkull(REAPER_MIN), hi: fmtSkull(b.hi) }) : t('forum.reaper', { band: bandText(b), tol: b.tolerance }));
 export const reachTwin = (b) => (b.below && b.mode !== 'around' ? t('band.below.twin', { min: fmtSkull(REAPER_MIN), hi: fmtSkull(b.hi) }) : reachText(b));
 export function reachSection(vm, ctx) {
   const b = bandView(vm, ctx);

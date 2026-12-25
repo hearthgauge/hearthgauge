@@ -18,7 +18,7 @@ const result = { rows: [row('a', 10)], notes: [], screened: 9, priced: 1, partia
 
 test('a partial ranking says how far it is and offers the rest', () => {
   const view = rankView(result, { stale: false, hidden: 0, left: null, out: 0, caption: 'c', doc });
-  assert.match(text(view), /1 of 5 computed\./);
+  assert.match(text(view), /1 of 5 computed: those a quick check put highest\./);
   assert.ok(has(view, 'try-more'));
   assert.ok(!has(rankView({ ...result, cursor: null }, { stale: false, hidden: 0, left: null, out: 0, caption: 'c', doc }), 'try-more'), 'no cursor, no key');
   const all = joined(result, { rows: [row('b', 20)], notes: [], partial: false, computed: 2, of: 2, cursor: null });

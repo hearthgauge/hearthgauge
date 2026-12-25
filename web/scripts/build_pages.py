@@ -1,10 +1,11 @@
 """Build the static pages of the site and its security headers (LEGAL-3, FRONTEND-14, FRONTEND-16).
 
-  policy/legal/*.md                  -> web/privacy.html, terms.html, takedown.html, credits.html
+  policy/legal/*.md                  -> web/about.html, privacy.html
   validation/public/validation.json
                                      -> web/model.html (the short answer on how far the figures were checked)
   web/config/site.json               -> web/_headers (CSP connect-src names the API origin), web/robots.txt, web/sitemap.xml
-  web/{index,r,build,kb}.html        -> the hand-written shells, with their dictionary text and footer navigation written in
+  THIRD-PARTY-NOTICES.md             -> web/third-party-notices.txt (linked from /about)
+  web/{index,r,build,kb,tools,builds,...}.html        -> the hand-written shells, with their dictionary text and footer navigation written in
   policy/legal/{sources,calibration}.md, web/data/model-{checks,formulas}.json -> parts of web/model.html
 
 The UI dictionary is the merge of src/i18n/en.json, en.build.json and en.kb.json (a key in two files is an error; the last
@@ -35,9 +36,9 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
 PH = re.compile(r"\{\{([A-Z_]+)\}\}")
-LEGAL_PAGES = {"privacy": "Privacy", "terms": "Terms", "takedown": "Takedown", "credits": "Credits"}
-DICTIONARY_FILES = ("en.json", "en.build.json", "en.kb.json", "en.improve.json", "en.bench.json", "en.data.json")
-SHELLS = {"index.html": "", "r.html": "", "build.html": "", "kb.html": "/kb", "improve.html": "/improve", "bench.html": "/bench", "data.html": "/data", "model.html": "/model"}      # shell -> footer path marked current
+LEGAL_PAGES = {"about": "About", "privacy": "Privacy"}
+DICTIONARY_FILES = ("en.json", "en.build.json", "en.kb.json", "en.improve.json", "en.bench.json", "en.data.json", "en.tools.json", "en.builds.json")
+SHELLS = {"index.html": "", "r.html": "", "build.html": "", "kb.html": "/kb", "improve.html": "/improve", "bench.html": "/bench", "data.html": "/data", "tools.html": "/tools", "model.html": "/model", "builds.html": "/builds"}      # shell -> footer path marked current
 SAFE_HREF = re.compile(r"^(https?://|/|#|mailto:)", re.I)
 CSP_SCRIPT_HOST = "https://challenges.cloudflare.com"
 
@@ -208,30 +209,50 @@ def markdown(src: str) -> str:
 
 BRAND_SVG = ('<svg viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 20a13 13 0 0 1 26 0"/>'
              '<path d="M1 21h30"/><path class="n" d="M16 20 23 9"/></svg>')
-#: The five places of the header, the same on every page.
-PLACES = (("/bench", "nav.bench"), ("/kb", "nav.library"), ("/data", "nav.data"), ("/model", "nav.model"), ("/improve", "nav.improve"))
+#: The seven places of the header, the same on every page.
+PLACES = (("/bench", "nav.bench"), ("/builds", "nav.builds"), ("/kb", "nav.library"), ("/data", "nav.data"), ("/tools", "nav.tools"), ("/model", "nav.model"), ("/improve", "nav.improve"))
+
+
+def theme_key(en: dict) -> str:
+    """The header key that turns the dark theme on (src/theme.js); shell.css hides it while there is no script."""
+    label = html.escape(en["nav.dark"])
+    return (f'<button type="button" id="theme-key" class="theme" aria-pressed="false" aria-label="{label}" title="{label}" data-i18n-aria="nav.dark">'
+            '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>')
 
 
 def header_html(en: dict, name: str, path: str) -> str:
-    items = "".join(f'<a href="{h}"{CURRENT if h == path else ""} data-i18n="{k}">{html.escape(en[k])}</a>' for h, k in PLACES)
+    items = "".join(f'<a href="{h}"{CURRENT if h == path else ""}{place_html(en, k)}</a>' for h, k in PLACES)
     return (f'<header class="top" data-shell>\n  <p class="brand"><a href="/" aria-label="{html.escape(name)}, start page">{BRAND_SVG}'
             f'<span id="site-name">{html.escape(name)}</span></a></p>\n'
-            f'  <nav class="places" aria-label="Main" data-i18n-aria="nav.main">{items}</nav>\n</header>')
+            f'  <nav class="places" aria-label="Main" data-i18n-aria="nav.main">{items}</nav>\n  {theme_key(en)}\n</header>')
 
 
 CURRENT = ' aria-current="page"'
 
 
-def nav_html(en: dict, path: str = "", pretty: bool = False) -> str:
-    items = [("/model", "nav.model"),
-             ("/privacy", "nav.privacy"), ("/terms", "nav.terms"), ("/takedown", "nav.takedown"),
-             ("/credits", "nav.credits")]
+def place_html(en: dict, key: str) -> str:
+    """The end of a header link's opening tag and its words; a place with a ``.short`` word shows that one on a phone."""
+    short = en.get(key + ".short")
+    if not short:
+        return f' data-i18n="{key}">{html.escape(en[key])}'
+    return (f'><span class="pl-l" data-i18n="{key}">{html.escape(en[key])}</span>'
+            f'<span class="pl-s" data-i18n="{key}.short">{html.escape(short)}</span>')
+
+
+def nav_html(en: dict, path: str = "") -> str:
+    items = [("/about", "nav.about"), ("/privacy", "nav.privacy")]
     cur = ' aria-current="page"'
     li = "".join(f'<li><a href="{h}"{cur if h == path else ""} data-i18n="{k}">{html.escape(en[k])}</a></li>' for h, k in items)
-    if pretty:       # the hand-written shells keep one link per line
-        lines = "\n".join("      " + x for x in li.replace("</li><li>", "</li>\n<li>").split("\n"))
-        return f'<nav aria-label="Site" data-i18n-aria="nav.label">\n    <ul class="foot-nav">\n{lines}\n    </ul>\n  </nav>'
     return f'<nav aria-label="Site" data-i18n-aria="nav.label"><ul class="foot-nav">{li}</ul></nav>'
+
+
+def footer_html(ctx: dict, path: str = "") -> str:
+    """One quiet line and two links, the same on every page: what the site is, whose data it uses, who to write to. The rest is on /about."""
+    site = ctx["site"]
+    line = html.escape(fill_identity(ctx["strings"]["footer_line"], ctx["values"]), quote=False)
+    name = html.escape(site["creditName"])
+    line = line.replace(name, f'<a href="{html.escape(site["creditUrl"])}" rel="noopener noreferrer">{name}</a>', 1)
+    return f'<footer class="site">\n  <p id="footer-line">{line}</p>\n  {nav_html(ctx["en"], path)}\n</footer>'
 
 
 SHARE_IMAGE_ALT = "The Hearthgauge workbench: a DDO build, its Estimated DPS on a gauge and one strip per gear slot"
@@ -261,7 +282,6 @@ def fill_address(text: str, site: dict, rel: str, path: str) -> str:
 
 def page(title: str, description: str, body: str, ctx: dict, path: str) -> str:
     en, name = ctx["en"], ctx["values"].get("NAME", "{{NAME}}")
-    footer_line = html.escape(fill_identity(ctx["strings"]["footer_line"], ctx["values"]))
     t, d = html.escape(f"{title} | {name}"), html.escape(description)
     return f"""<!doctype html>
 <html lang="en">
@@ -270,10 +290,10 @@ def page(title: str, description: str, body: str, ctx: dict, path: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{t}</title>
 <meta name="description" content="{d}">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#c9cfd1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#c9cfd1">
+<script src="/src/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{d}">
@@ -290,13 +310,7 @@ def page(title: str, description: str, body: str, ctx: dict, path: str) -> str:
 {body}
 </div></div>
 </main>
-<footer class="site">
-  <p id="footer-line">{footer_line}</p>
-  <p id="credit"></p>
-  <p id="takedown"></p>
-  <p id="refreshed" class="note"></p>
-  {nav_html(en, path)}
-</footer>
+{footer_html(ctx, path)}
 </body>
 </html>
 """
@@ -394,14 +408,14 @@ def method_body(ctx: dict) -> str:
 
     parts.append('<h2 id="data">Where the data comes from</h2>')
     parts.append("<p>Rules data comes from the data files of DDO Builder by Maetrim. This is a credit, not an endorsement: the author of DDO Builder "
-                 'has no part in this project. See <a href="/credits">Credits</a> for the full list.</p>')
+                 'has no part in this project. See the <a href="/about#credits">credits</a> for the full list.</p>')
     parts.append("<p>The workbench gives the game update and the date of the data under What these answers rest on, on the Overview tab. "
                  "They only say where the data comes from. They do not mean the numbers match in-game sheets.</p>")
-    parts.append(source("the credits page"))
+    parts.append(source("the About page"))
 
     parts.append('<h2 id="wrong-number">Report a wrong number</h2>')
     parts.append(f"<p>If a number does not match the game or your own record: {WRONG_NUMBER_HTML} State the number, the word next to it, and where you read the in-game value.</p>")
-    parts.append(source("the Improve page and the takedown page"))
+    parts.append(source("the Improve page and the About page"))
     # the parts above are already escaped HTML: escape the identity values too (quote=True, a placeholder may land in an attribute)
     return fill_identity("\n".join(parts), {k: html.escape(v, quote=True) for k, v in ctx["values"].items()})
 
@@ -824,7 +838,7 @@ I18N_TEXT = re.compile(r'(<(\w+)\b[^>]*\sdata-i18n="([\w.]+)"[^>]*>)([^<]*)(</\2
 
 
 HEADER = re.compile(r'<header class="top" data-shell>.*?</header>', re.S)
-FOOT_NAV = re.compile(r'<nav aria-label="Site" data-i18n-aria="nav\.label">.*?</nav>', re.S)
+FOOTER = re.compile(r'<footer class="site">.*?</footer>', re.S)
 
 
 def fill_shell(text: str, ctx: dict, path: str = "") -> str:
@@ -838,11 +852,9 @@ def fill_shell(text: str, ctx: dict, path: str = "") -> str:
 
     text = I18N_TEXT.sub(i18n, text)
     text = HEADER.sub(lambda m: header_html(en, ctx["values"].get("NAME", "{{NAME}}"), path), text)     # one header for every page that asks for it
-    text = FOOT_NAV.sub(lambda m: nav_html(en, path, pretty=True), text)      # one footer navigation for every page, from nav_html
-    lines = {"privacy-line": "upload_notice", "footer-line": "footer_line"}
-    for el_id, key in lines.items():
-        value = html.escape(fill_identity(ctx["strings"][key], ctx["values"]), quote=False)
-        text = re.sub(rf'(<p id="{el_id}"[^>]*>)[^<]*(</p>)', lambda m, value=value: m.group(1) + value + m.group(2), text)
+    text = FOOTER.sub(lambda m: footer_html(ctx, path), text)      # one footer for every page
+    value = html.escape(fill_identity(ctx["strings"]["upload_notice"], ctx["values"]), quote=False)
+    text = re.sub(r'(<span id="privacy-line">)[^<]*(</span>)', lambda m, value=value: m.group(1) + value + m.group(2), text)
     return text
 
 
@@ -898,6 +910,7 @@ def render_all(overlay: dict | None = None) -> dict:
     files = {rel: fill_address(text, ctx["site"], rel, page_path(rel)) for rel, text in files.items()}
     files = {rel: american_text(text) if rel.endswith(".html") else text for rel, text in files.items()}
     files["_headers"] = headers_file(ctx["site"])
+    files["third-party-notices.txt"] = (ROOT / "THIRD-PARTY-NOTICES.md").read_text(encoding="utf-8")      # the browser receives the adapted code: the licences go with it
     files["robots.txt"], files["sitemap.xml"] = crawl_files(ctx["site"], sorted(page_path(r) for r in files if r.endswith(".html") and r not in UNINDEXED))
     return files
 

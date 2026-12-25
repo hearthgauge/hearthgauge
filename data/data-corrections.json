@@ -632,6 +632,15 @@
       ],
       "evidence": "release-notes",
       "source": "DDO Builder ChangeHistory.txt, build 2.0.0.88 (2026-12-10): 'Morningstar and Warhammer are now classed as two handed weapons so that strikethrough will correctly apply to them'. They stay in the group 'Hand and a Half' and their item files keep both weapon slots: a shield or a second weapon is legal. The engine reads 'Two Handed' as 'no off hand' (legal.gear_check, gearsets.is_two_handed, moves.gate), as the Two Handed Fighting stance and as the doubled Power Attack bonus on top of the one-handed one, so the group is dropped and the rule stays the one of builds up to 2.0.0.86. Known limit: the Two Handed Fighting strikethrough of a warhammer or morningstar held with a shield, an orb or nothing is not counted."
+    },
+    {
+      "id": "AUG-furys-rage-level",
+      "op": "set_augment_min_level",
+      "augment": "The Fury's Rage",
+      "old": 318,
+      "new": 18,
+      "evidence": "family-inferred",
+      "source": "Builder LostPurpose.Augments.xml: The Fury's Rage has MinLevel 318, a typing slip for 18. The character cap is 36, the other heroic Lost Purpose set augments of the same file (Delight of the Devourer, Minion of the Mockery ...) are level 18 and their Legendary versions, Legendary The Fury's Rage included, level 32."
     }
   ]
 }

@@ -5,7 +5,8 @@
   "Only one imbue is active at a time (wiki Imbue, 'Imbues are toggles'): damage.py takes the owned imbue with the highest per-hit value (level D choice).",
   "scaling: 'sp' = pct % of the Spell Power of the best allowed element; 'power' = pct % of Melee Power (melee engines) or Ranged Power (ranged engines); 'mp' / 'rp' = that stat only.",
   "Imbue dice: a character has 1 base die and the sheet's imbue_dice bonus dice are added (wiki Imbue: '10 bonus dice deals 11d6').",
-  "Imbues that need a form (Biting, Fire/Water Elemental, Thorn) or a feat (Warlock Dilettante) are not listed."
+  "Imbues that need a form (Biting, Fire/Water Elemental, Thorn) or a feat (Warlock Dilettante) are not listed.",
+  "stances: the DDO Builder stances (Group Imbue) of the row, with the element a stance stands for and, when the stance names do not say it, the selection that grants it (tree XML <Stance>, E). An imbue stance that is on prices that imbue only."
  ],
  "rows": [
   {
@@ -20,7 +21,12 @@
    ],
    "scaling": "sp",
    "pct": 100,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "Apostate's Curse"
+    }
+   ]
   },
   {
    "id": "draconic_arms",
@@ -38,7 +44,12 @@
    ],
    "scaling": "power",
    "pct": 200,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "Soul of the Dragon: [Selected Dragon Type]"
+    }
+   ]
   },
   {
    "id": "elemental_arrows",
@@ -75,7 +86,25 @@
     "level": "D",
     "text": "Force Arrows: 'Force Burst (On Critical: 1d10 to 3d10 force damage based on weapon critical multiplier)'; Improved Elemental Arrows: 'On Critical: 1d10-3d10 elemental damage based on critical multiplier'",
     "note": "NOT read by damage/: the existing on_crit_die field multiplies by the imbue dice (the wiki's 'per Imbue die' reading, unverified for the XML text). Interval: 0 (flat burst, under 1 % of DPS) .. per-die reading (about +8 % on e2caaad4). See engine_requests."
-   }
+   },
+   "stances": [
+    {
+     "name": "Corrosive Arrows",
+     "element": "Acid"
+    },
+    {
+     "name": "Flaming Arrows",
+     "element": "Fire"
+    },
+    {
+     "name": "Frost Arrows",
+     "element": "Cold"
+    },
+    {
+     "name": "Shock Arrows",
+     "element": "Electric"
+    }
+   ]
   },
   {
    "id": "force_arrows",
@@ -104,7 +133,12 @@
     "level": "D",
     "text": "Force Arrows: 'Force Burst (On Critical: 1d10 to 3d10 force damage based on weapon critical multiplier)'; Improved Elemental Arrows: 'On Critical: 1d10-3d10 elemental damage based on critical multiplier'",
     "note": "NOT read by damage/: the existing on_crit_die field multiplies by the imbue dice (the wiki's 'per Imbue die' reading, unverified for the XML text). Interval: 0 (flat burst, under 1 % of DPS) .. per-die reading (about +8 % on e2caaad4). See engine_requests."
-   }
+   },
+   "stances": [
+    {
+     "name": "Force Arrows"
+    }
+   ]
   },
   {
    "id": "elemental_soul",
@@ -126,7 +160,25 @@
     1,
     6
    ],
-   "note": "1d6 on hit and 1d6 more on a critical hit (elemental portion only)"
+   "note": "1d6 on hit and 1d6 more on a critical hit (elemental portion only)",
+   "stances": [
+    {
+     "name": "Elemental Soul: Fire",
+     "element": "Fire"
+    },
+    {
+     "name": "Elemental Soul: Cold",
+     "element": "Cold"
+    },
+    {
+     "name": "Elemental Soul: Electric",
+     "element": "Electric"
+    },
+    {
+     "name": "Elemental Soul: Acid",
+     "element": "Acid"
+    }
+   ]
   },
   {
    "id": "fires_of_fury",
@@ -141,7 +193,27 @@
    ],
    "scaling": "sp",
    "pct": 100,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "War Priest: Fires of Fury",
+     "element": "Fire",
+     "selection": "Fire",
+     "item": "War Priest: Fires of Fury"
+    },
+    {
+     "name": "War Priest: Fires of Fury (Light)",
+     "element": "Light",
+     "selection": "Light",
+     "item": "War Priest: Fires of Fury"
+    },
+    {
+     "name": "War Soul: Fires of Fury",
+     "element": "Fire",
+     "item": "War Soul: Fires of Fury"
+    }
+   ],
+   "all_elements_with": "Wrathful Weapons"
   },
   {
    "id": "frenzy",
@@ -155,7 +227,12 @@
    ],
    "scaling": "mp",
    "pct": 100,
-   "applies": "melee"
+   "applies": "melee",
+   "stances": [
+    {
+     "name": "Frenzy"
+    }
+   ]
   },
   {
    "id": "iced_edges",
@@ -169,7 +246,12 @@
    ],
    "scaling": "sp",
    "pct": 100,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "Iced Edges"
+    }
+   ]
   },
   {
    "id": "law_on_your_side",
@@ -185,7 +267,12 @@
    "scaling": "rp",
    "pct": 200,
    "applies": "crossbow",
-   "note": "1d10 against chaotic targets or with the Vigilante path (not assumed); non-repeating crossbow only"
+   "note": "1d10 against chaotic targets or with the Vigilante path (not assumed); non-repeating crossbow only",
+   "stances": [
+    {
+     "name": "Law on your side"
+    }
+   ]
   },
   {
    "id": "poisoned_coating",
@@ -199,7 +286,12 @@
    ],
    "scaling": "sp",
    "pct": 100,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "Poisoned Coating"
+    }
+   ]
   },
   {
    "id": "power_in_practice",
@@ -217,7 +309,29 @@
    ],
    "scaling": "sp",
    "pct": 100,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "Power in Practice: Acid",
+     "element": "Acid"
+    },
+    {
+     "name": "Power in Practice: Electric",
+     "element": "Electric"
+    },
+    {
+     "name": "Power in Practice: Fire",
+     "element": "Fire"
+    },
+    {
+     "name": "Power in Practice: Ice",
+     "element": "Cold"
+    },
+    {
+     "name": "Power in Practice: Poison",
+     "element": "Poison"
+    }
+   ]
   },
   {
    "id": "resonant_arms",
@@ -231,7 +345,12 @@
    ],
    "scaling": "sp",
    "pct": 100,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "Swashbuckler: Resonant Arms"
+    }
+   ]
   },
   {
    "id": "sacred_flame",
@@ -246,7 +365,12 @@
    ],
    "scaling": "mp",
    "pct": 200,
-   "applies": "melee"
+   "applies": "melee",
+   "stances": [
+    {
+     "name": "Sacred Flame"
+    }
+   ]
   },
   {
    "id": "slayer_of_evil",
@@ -260,7 +384,12 @@
    ],
    "scaling": "power",
    "pct": 200,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "Knight of the Chalice: Slayer of Evil"
+    }
+   ]
   },
   {
    "id": "spellsword",
@@ -277,7 +406,25 @@
    ],
    "scaling": "sp",
    "pct": 100,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "Spellsword: Acid",
+     "element": "Acid"
+    },
+    {
+     "name": "Spellsword: Cold",
+     "element": "Cold"
+    },
+    {
+     "name": "Spellsword: Electric",
+     "element": "Electric"
+    },
+    {
+     "name": "Spellsword: Fire",
+     "element": "Fire"
+    }
+   ]
   },
   {
    "id": "spiritual_retribution",
@@ -291,7 +438,12 @@
    ],
    "scaling": "sp",
    "pct": 100,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "Enlightened Spirit: Spiritual Retribution"
+    }
+   ]
   },
   {
    "id": "sting_of_the_ninja",
@@ -305,7 +457,12 @@
    ],
    "scaling": "power",
    "pct": 150,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "Ninja Spy: Sting of the Ninja"
+    }
+   ]
   },
   {
    "id": "storm_dancer",
@@ -319,7 +476,12 @@
    ],
    "scaling": "mp",
    "pct": 100,
-   "applies": "melee"
+   "applies": "melee",
+   "stances": [
+    {
+     "name": "Storm Dancer"
+    }
+   ]
   },
   {
    "id": "thundershock",
@@ -333,7 +495,12 @@
    ],
    "scaling": "sp",
    "pct": 100,
-   "applies": "both"
+   "applies": "both",
+   "stances": [
+    {
+     "name": "Battle Engineer: Imbue"
+    }
+   ]
   },
   {
    "id": "venomed_blades",
@@ -361,7 +528,17 @@
      1,
      8
     ]
-   }
+   },
+   "stances": [
+    {
+     "name": "Venomed Blades",
+     "item": "Assassin: Venomed Blades"
+    },
+    {
+     "name": "DrowVenomedBlades Blades",
+     "item": "Drow: Venomed Blades"
+    }
+   ]
   },
   {
    "id": "winter_favored",
@@ -377,7 +554,12 @@
    "pct": 100,
    "applies": "both",
    "condition": "sneak",
-   "note": "only while sneak attacking: weighted by the sneak uptime"
+   "note": "only while sneak attacking: weighted by the sneak uptime",
+   "stances": [
+    {
+     "name": "Shadar-Kai: Winter Favored"
+    }
+   ]
   },
   {
    "id": "bloodhunt",
@@ -407,7 +589,12 @@
      8
     ]
    },
-   "note": "target below 75/50/25 % HP: excluded"
+   "note": "target below 75/50/25 % HP: excluded",
+   "stances": [
+    {
+     "name": "Tiefling: Bloodhunt"
+    }
+   ]
   },
   {
    "id": "bloodsong",
@@ -423,7 +610,12 @@
    "pct": 100,
    "applies": "both",
    "condition": "low_hp",
-   "note": "target below 75/50/25 % HP: excluded"
+   "note": "target below 75/50/25 % HP: excluded",
+   "stances": [
+    {
+     "name": "Tiefling Scoundrel: Bloodhunt"
+    }
+   ]
   },
   {
    "id": "bleed_the_weak",
@@ -439,7 +631,71 @@
    "pct": 100,
    "applies": "both",
    "condition": "low_hp",
-   "note": "target below 100/50/25 % HP: excluded"
+   "note": "target below 100/50/25 % HP: excluded",
+   "stances": [
+    {
+     "name": "Dark Hunter: Bleed the Weak"
+    }
+   ]
+  }
+ ],
+ "unpriced_stances": [
+  {
+   "name": "Thorns Imbue",
+   "feat": "Wild Shape: Thorn-Kin",
+   "class": "Blight Caster"
+  },
+  {
+   "name": "Biting Acid Imbue",
+   "feat": "Biting Acid Imbue",
+   "class": "Blight Caster"
+  },
+  {
+   "name": "Biting Poison Imbue",
+   "feat": "Biting Poison Imbue",
+   "class": "Blight Caster"
+  },
+  {
+   "name": "Fire Elemental Imbue",
+   "feat": "Wild Shape: Fire Elemental",
+   "class": "Druid"
+  },
+  {
+   "name": "Water Elemental Imbue",
+   "feat": "Wild Shape: Water Elemental",
+   "class": "Druid"
+  },
+  {
+   "name": "Terror Arrows",
+   "item": "Terror Arrows"
+  },
+  {
+   "name": "Banishing Arrows",
+   "item": "Banishing Arrows"
+  },
+  {
+   "name": "Paralyzing Arrows",
+   "item": "Paralyzing Arrows"
+  },
+  {
+   "name": "Smiting Arrows",
+   "item": "Smiting Arrows"
+  },
+  {
+   "name": "Henshin Mystic: Lighting the Candle",
+   "item": "Henshin Mystic: Lighting the Candle"
+  },
+  {
+   "name": "Trickster's Blade",
+   "item": "Trickster's Blade"
+  },
+  {
+   "name": "Trickster's Bolt",
+   "item": "Trickster's Bolt"
+  },
+  {
+   "name": "Trickster's Trick",
+   "item": "Trickster's Trick"
   }
  ]
 }

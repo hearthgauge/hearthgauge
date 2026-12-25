@@ -1,9 +1,9 @@
 """View "export": the build as text with the present gear, what changed against the gear of the build and where it drops, a gear list
-to follow in DDO Builder, and (:func:`ddobuild`, apart from the view) the uploaded ``.DDOBuild`` with the new gear written in.
+to follow in DDO Builder, and (:func:`ddobuild`, apart from the view) the ``.DDOBuild`` of the build (:mod:`writer`).
 
-Nothing here computes a figure. The writer only rewrites the changed ``EquippedGear`` entries of the uploaded XML: an item comes from
-the file itself when it already holds one of that name, else from the game data's ``.item`` file, and every other byte of the upload is
-kept. It returns nothing until the written file has been read back by the engine with the same gear and the same figures."""
+Nothing here computes a figure. Gear is written into an opened file by rewriting the changed ``EquippedGear`` entries only: an item
+comes from the file itself when it already holds one of that name, else from the game data's ``.item`` file, and every other byte of
+the upload is kept."""
 from __future__ import annotations
 
 import collections
@@ -15,7 +15,7 @@ from xml.etree import ElementTree as ET
 from xml.parsers import expat
 
 from ..errors import ServiceError
-from . import conditions, gearview, itemfiles, source, texts
+from . import conditions, gearview, itemfiles, source, state, texts
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 ITEMS = ROOT / "data" / "ddobuilder" / "Output" / "DataFiles" / "Items"
@@ -29,7 +29,8 @@ NOTE = "Gear written by the Hearthgauge workbench. Figures are estimates for com
 @dataclasses.dataclass
 class Wanted:
     """The build of a request and the gear it asks for, on the gear set the site prices."""
-    original: object        # the build as read
+    opened: object          # the build as read
+    original: object        # ``opened`` with the character of the request (the same object when it changes nothing)
     build: object           # the build wearing the requested gear (``original`` when nothing changes)
     data: object
     view: dict              # ``gearview.read`` of the original
@@ -50,7 +51,7 @@ def wanted(raw, request: dict) -> Wanted:
     if engine is not None and (not isinstance(engine, str) or engine not in damage.ENGINES):
         raise ServiceError("bad_request", f"unknown fighting style {texts.shown(engine)}", "use a value of build.engine.choices")
     cond = conditions.normalise(request.get("conditions"))
-    build = source.load(raw, request.get("build"))
+    opened, build = source.load_request(raw, request)
     data = gearview.item_data(build)
     view = gearview.read(build, data, _worn_set(build, engine))
     before = gearview.value_of(view)
@@ -61,7 +62,7 @@ def wanted(raw, request: dict) -> Wanted:
         changed = gearview.apply(build, view, before, after)
         if changed is not build:
             left_out = gearview.held(after, data, int(build.level or 36))[1]
-    return Wanted(build, changed, data, view, before, after, cond, engine, removed, left_out)
+    return Wanted(opened, build, changed, data, view, before, after, cond, engine, removed, left_out)
 
 
 # --------------------------------------------------------------------------- where things drop
@@ -330,6 +331,15 @@ def build_text(build) -> str:
     return f"{head}\n\n## Notes\n- {NOTE}\n" + (rest[cut:] if cut >= 0 else "")
 
 
+def _current_stances(w: Wanted):
+    """The build of the text: without the stances the build as opened offered and a changed one no longer does."""
+    if w.build is w.opened or not w.build.stances:
+        return w.build
+    gone = state.offered_stances(w.opened) - state.offered_stances(w.build)
+    kept = [s for s in w.build.stances if s not in gone]
+    return w.build if kept == list(w.build.stances) else dataclasses.replace(w.build, stances=kept)
+
+
 def export(raw, request: dict) -> dict:
     """The ``view: "export"`` document."""
     from ddoengine import score
@@ -342,10 +352,11 @@ def export(raw, request: dict) -> dict:
     typed = typed_values(raw, w.original, w.view["set"], w.before, w.after, w.data)
     rows = changes(w.before, w.after, w.data, w.build.level, typed)
     listing = gear_list(w, typed)
-    build = build_text(w.build)
+    build = build_text(_current_stances(w))
     change_text = "".join(_change_line(c) + "\n" for c in rows) or "No change: this is the gear of the build.\n"
     warnings = list(w.left_out)
-    differs = file_differs(w) if spec.get("kind", "file") == "file" else []
+    own_file = spec.get("kind", "file") == "file"
+    differs = ([] if own_file and w.original is w.opened else points_differ(w)) + (file_differs(w) if own_file else [])
     if any(d["code"] == "filigrees_not_written" for d in differs):
         warnings.append(texts.say("filigrees_not_written", "A downloaded .DDOBuild file does not hold the filigrees left out."))
     if not build:
@@ -458,7 +469,7 @@ def _file_gear(raw: bytes, original, set_name, before: dict, data) -> tuple:
     try:
         life = _spans(raw).all("Character")[0].all("Life")[info["life_index"]]
         sets = life.all("Build")[info["build_index"]].all("EquippedGear")
-        gear_set = sets[info["gear_sets"].index(set_name)]
+        gear_set = sets[info["gear_sets"].index(set_name if set_name is not None else info.get("gear_set"))]   # None: an empty set
     except (KeyError, IndexError, ValueError, expat.ExpatError):
         raise _refuse("the gear set the site uses is not found in the file") from None
     pool: dict = {}         # an item of that name already in the file is the best copy to reuse, the priced set first
@@ -514,6 +525,7 @@ def _fill_augments(item: ET.Element, row: dict, data) -> None:
     from ddoengine import gear
     typed = _values_of(item)          # of the copy the item comes from: the values belong to the item, not to the slot
     sockets = item.findall("ItemAugment")
+    was_in = {(s.findtext("SelectedAugment") or "").strip(): (s.findtext("Type") or "").strip() for s in sockets}
     for s in sockets:
         for tag in ("SelectedAugment", "SelectedLevelIndex", *_TYPED):
             _set_child(s, tag, None)
@@ -525,6 +537,8 @@ def _fill_augments(item: ET.Element, row: dict, data) -> None:
     free = list(sockets)
     for a in wanted_augments:
         types = [a["socket"]] if a["socket"] else list((data.augments.get(a["name"]) or {}).get("type") or ())
+        if not types and a["name"] in was_in:          # an augment the game data no longer has stays where the file has it
+            types = [was_in[a["name"]]]
         socket = next((s for kind in types for s in free if (s.findtext("Type") or "").strip().lower() == kind.lower()), None)
         if socket is None:
             kind = next((t for t in types if t.lower() in granted | dynamic), None)
@@ -534,7 +548,7 @@ def _fill_augments(item: ET.Element, row: dict, data) -> None:
             ET.SubElement(socket, "Type").text = kind
         else:
             free.remove(socket)
-        _set_child(socket, "SelectedAugment", a["name"])
+        _set_child(socket, "SelectedAugment", itemfiles.augment_spelling(a["name"], socket.findtext("Type")))
         _set_child(socket, "SelectedLevelIndex", a["level"])
         for tag, value in typed.get(a["name"], {}).items():
             _set_child(socket, tag, value)
@@ -565,6 +579,17 @@ def _written(w: Wanted) -> dict:
     if "Weapon1" not in w.after["slots"]:
         priced = dict(priced, weapon_filigrees=w.after["weapon_filigrees"])
     return priced
+
+
+def points_differ(w: Wanted) -> list:
+    """DDO Builder gives build points by the past lives of the file: said when it will not keep the number shown here."""
+    from . import writer
+    b = w.original
+    if not b.point_buy or b.point_buy == (there := writer.builder_points(b, True, w.data)) or there is None \
+            or b.point_buy == writer.builder_points(b, False, w.data):
+        return []
+    return [{"code": "build_points_recounted", "names": [], "text": f"DDO Builder counts build points from the past lives in the file: it will "
+             f"give {there} instead of {b.point_buy}. Add the past lives, or choose {there} points."}]
 
 
 def file_differs(w: Wanted) -> list:
@@ -687,36 +712,26 @@ def _figures(doc: dict) -> tuple:
             [(r["key"], r["ehp"]) for r in doc["defence"]["rows"]])
 
 
-def file_name(raw: bytes) -> str:
+def file_name(raw: bytes, request: dict | None = None) -> str:
     """A name for the download that any system takes: ``<build name>-workbench.DDOBuild``, ASCII letters, digits and dashes."""
-    stem = re.sub(r"[^A-Za-z0-9]+", "-", source.load(raw, None).name or "").strip("-")[:40].strip("-")
+    build = source.load_request(raw, request)[1] if request else source.load(raw, None)
+    stem = re.sub(r"[^A-Za-z0-9]+", "-", build.name or "").strip("-")[:40].strip("-")
     return f"{stem or 'build'}-workbench.DDOBuild"
 
 
 def ddobuild(raw: bytes, request: dict) -> bytes:
-    """The uploaded ``.DDOBuild`` wearing ``request['gear']``, checked by reading it back. Raises ``ServiceError`` (``bad_request`` for
-    a request without an uploaded XML file, ``unsupported_engine`` when the gear cannot be written faithfully).
+    """The ``.DDOBuild`` of the build of ``request``, with its character and its gear (:mod:`writer`): an uploaded or example file
+    edited where it changed, else a complete file. Raises ``ServiceError`` (``unsupported_engine``) when it cannot be written
+    faithfully.
 
-    The check is the engine's own reading of the file; opening it in DDO Builder itself has not been tried."""
-    from . import bench
-    if (request.get("build") or {}).get("kind", "file") != "file" or not raw or not raw.lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"<"):
-        raise ServiceError("bad_request", "only an uploaded .DDOBuild file can be written back", "load your .DDOBuild file first")
-    w = wanted(raw, request)
-    if w.build is w.original:
-        return raw
-    out = _splice(raw, w)
-    again = wanted(out, {k: v for k, v in request.items() if k != "gear"})
-    priced = _written(w)
-    seen = gearview.seated(again.original, priced["slots"])
-    written = gearview.value_of(gearview.read(seen, again.data, w.view["set"]))      # the set written, whichever is priced
-    if _worn(written) != _worn(priced):
-        raise _refuse("the written file does not read back with the same gear")
-    typed = typed_values(raw, w.original, w.view["set"], w.before, priced, w.data)
-    if typed_values(out, again.original, w.view["set"], written, written, again.data) != typed:
-        raise _refuse("the written file does not keep the values typed for its augments")
-    # an emptied weapon slot is priced as empty by the workbench and as a stand-in weapon from a file: not comparable
-    if not w.removed and priced == _priced(w):
-        base = {k: v for k, v in request.items() if k not in ("gear", "view")}
-        if _figures(bench(out, base)) != _figures(bench(raw, dict(base, gear=w.after))):
-            raise _refuse("the written file does not give the same figures")
-    return out
+    The check is the engine's own reading of the file. Checked in DDO Builder 2.0.0.88 itself on 2026-12-25: changed gear, another
+    life or gear set of the file, and complete files (docs/bench.md, view "ddobuild")."""
+    from . import writer
+    spec = request.get("build") or {"kind": "file"}
+    opened = None
+    if spec.get("kind", "file") == "file" and raw and raw.lstrip(b"\xef\xbb\xbf \t\r\n").startswith((b"<", b"\xff\xfe", b"\xfe\xff")):
+        opened = raw
+    elif spec.get("kind") == "example":
+        path = source._examples().get(str(spec.get("id")))
+        opened = path.read_bytes() if path and path.suffix.lower() == ".ddobuild" else None
+    return writer.write(opened, wanted(raw, request), request)

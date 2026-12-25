@@ -59,6 +59,10 @@ class SelfCheckError(Exception):
         self.message, self.fix = message, fix
 
 
+#: entries the engine's identity caches may hold between two jobs (a warm worker that only reads shared data stays far below)
+IDENTITY_ENTRIES_MAX = 30_000
+
+
 def log(**kw) -> None:
     kw = dict({"ts": round(time.time(), 3)}, **kw)
     try:
@@ -277,7 +281,7 @@ def run_job(kind: str, body: bytes, options: dict, root: str, rel: dict) -> dict
         if isinstance(request, dict) and request.get("view") == "ddobuild":
             from service.bench.exportview import ddobuild, file_name
             out = ddobuild(raw, request)
-            return {"ok": True, "kind": "bench", "bench_file": base64.b64encode(out).decode("ascii"), "file_name": file_name(raw)}
+            return {"ok": True, "kind": "bench", "bench_file": base64.b64encode(out).decode("ascii"), "file_name": file_name(raw, request)}
         from service.bench import bench
         doc = bench(raw, request)
         # sent as one string: the gateway passes the text on without parsing the document; NaN would not be JSON for a browser
@@ -379,8 +383,13 @@ class Worker:
                 cache.clear()
         except Exception:  # noqa: BLE001, S110 - best-effort cache clear between jobs
             pass
-        from ddoengine import gear
+        from ddoengine import effects, gear
+        from ddoengine.stats import stances
         getattr(gear._NameIndex.suggest, "forget", lambda: None)()        # it holds the indexes of the last file
+        # caches keyed by object identity: each workbench state with buffs on adds its own effect copies, about 2 MB, up to the RSS limit
+        if len(effects._DUMPS) + len(stances._STANCE_NAMES) > IDENTITY_ENTRIES_MAX:
+            effects._DUMPS.clear()
+            stances._STANCE_NAMES.clear()
 
     def should_recycle(self) -> str | None:
         if self.wear >= self.max_jobs - 1e-9:

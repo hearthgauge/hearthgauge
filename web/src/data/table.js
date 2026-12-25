@@ -36,10 +36,16 @@ export function createTable(box, { onOpen, onSort }) {
     })));
   }
 
+  // On a phone the box does not scroll by itself: the table is part of the page, and the window is what is on screen.
+  const flows = () => getComputedStyle(box).overflowY === 'visible';
+  const top = () => (flows() ? Math.max(0, -box.getBoundingClientRect().top) : box.scrollTop);
+  const bottom = () => (flows() ? Math.max(0, innerHeight - box.getBoundingClientRect().top) : box.scrollTop + box.clientHeight);
+  const move = (to) => { if (flows()) scrollBy(0, to - -box.getBoundingClientRect().top); else box.scrollTop = to; };
+
   function draw(force) {
     frame = 0;
-    const from = Math.max(0, Math.floor(box.scrollTop / height) - OVER);
-    const until = Math.min(rows.length, Math.ceil((box.scrollTop + box.clientHeight) / height) + OVER);
+    const from = Math.max(0, Math.floor(top() / height) - OVER);
+    const until = Math.min(rows.length, Math.ceil(bottom() / height) + OVER);
     const key = from + ':' + until;
     if (!force && key === drawn) return;
     drawn = key;
@@ -52,7 +58,7 @@ export function createTable(box, { onOpen, onSort }) {
     const first = body.querySelector('tr[data-row]');
     if (first && first.offsetHeight && Math.abs(first.offsetHeight - height) > 0.5) { height = first.offsetHeight; drawn = ''; draw(true); return; }
     // the one row reachable by Tab must be among those drawn
-    if (!body.querySelector('a[tabindex="0"]')) { const a = body.querySelector(`tr[data-row="${Math.min(until - 1, Math.max(from, Math.ceil(box.scrollTop / height)))}"] a.name`); if (a) a.tabIndex = 0; }
+    if (!body.querySelector('a[tabindex="0"]')) { const a = body.querySelector(`tr[data-row="${Math.min(until - 1, Math.max(from, Math.ceil(top() / height)))}"] a.name`); if (a) a.tabIndex = 0; }
     if (focused) body.querySelector(`[data-k="${focused}"]`)?.focus({ preventScroll: true });
   }
   const later = () => {
@@ -85,12 +91,13 @@ export function createTable(box, { onOpen, onSort }) {
     if (focused) head.querySelector(`[data-sort="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   }
   box.addEventListener('scroll', later, { passive: true });
+  addEventListener('scroll', () => { if (flows()) later(); }, { passive: true });
   new ResizeObserver(later).observe(box);
 
   function reveal(i) {
-    const top = i * height, head_ = head.offsetHeight;
-    if (top < box.scrollTop) box.scrollTop = top;
-    else if (top + height + head_ > box.scrollTop + box.clientHeight) box.scrollTop = top + height + head_ - box.clientHeight;
+    const at = i * height, head_ = head.offsetHeight;
+    if (at < top()) move(at);
+    else if (at + height + head_ > bottom()) move(top() + at + height + head_ - bottom());
   }
   box.addEventListener('keydown', (e) => {
     const a = e.target.closest('a.name');
@@ -127,11 +134,11 @@ export function createTable(box, { onOpen, onSort }) {
         headed = shape;
         fit();
       }
-      if (!same) box.scrollTop = 0;
+      if (!same && (!flows() || box.getBoundingClientRect().top < 0)) move(0);
       drawn = '';
       draw(true);
     },
-    reveal(name) { const i = rows.findIndex((r) => r.n === name); if (i >= 0) { const at = box.scrollTop; if (i * height < at || i * height > at + box.clientHeight - height * 2) box.scrollTop = Math.max(0, i * height - height * 2); draw(true); } },
+    reveal(name) { const i = rows.findIndex((r) => r.n === name); if (i >= 0) { if (i * height < top() || i * height > bottom() - height * 2) move(Math.max(0, i * height - height * 2)); draw(true); } },
     focus(name) {
       const i = name ? rows.findIndex((r) => r.n === name || r.id === name) : -1;
       if (i >= 0) { reveal(i); draw(true); }

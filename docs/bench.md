@@ -19,16 +19,25 @@ DPS**, and what the model does not count may be listed.
 `POST /v1/bench`, body `<one JSON line>\n<file bytes>`. The file part is empty when the build is a library build or an example.
 The build file is never stored: the browser sends it with each request.
 
-`cursor` is for views "rank" and "slots": the `cursor` of an answer that stopped at its budget, sent with the same request, goes on from there.
+`cursor` is for views "rank", "slots" and "fill": the `cursor` of an answer that stopped at its budget, sent with the same request, goes on from there.
 
 ```json
-{"v": 1, "view": "state" | "rank",
- "build": {"kind": "file" | "library" | "example", "id": "1a4666eb"},
+{"v": 1, "view": "state" | "rank" | "slots" | "fight" | "survival" | "export" | "ddobuild" | "character",
+ "build": {"kind": "file" | "library" | "example" | "new", "id": "1a4666eb"},
+ "character": null | Character,
+ "ask": null,
+ "engine": null,
  "gear": null | Gear,
  "conditions": Conditions,
  "rank": {"slot": "Goggles", "what": "item" | "augment" | "filigree", "index": 0, "types": ["Great Axe"], "min_level": 29, "no_raid": false, "limit": 25, "only": null, "skip": null, "bare": false},
  "cursor": null}
 ```
+
+`character` null or absent means the character of the build; otherwise it is the whole character (race, alignment, classes per level, scores, raises,
+tomes, past lives, skills, feats, unlocks, enhancements, destinies, Reaper trees), in the shape and with the limits of the character editor. Every view
+takes it. A build of `kind` `new` has no file and no id, needs `character`, and wears nothing unless `gear` is sent; when nothing says how it fights,
+send `engine`. `ask` goes with view "character" only (below). An unknown name, id or slot kind, an element listed twice and a racial action point
+total other than the one of the opened build are `bad_request`. A broken game rule is never refused: it is listed.
 
 `gear` null means the gear of the build. Otherwise it is the whole gear, in the shape the answer uses, so undo, named versions and links are plain data on
 the page. Names are matched exactly against the game data (and the items embedded in the file); an unknown name is an error that names it.
@@ -39,12 +48,21 @@ Gear = {"slots": {"Goggles": {"item": "Legendary ...", "augments": [{"name": "..
 Conditions = {"target": "dummy" | "trash" | "boss" | ..., "skull": 0, "fortification": null, "targets": 1, "fight_s": 60, "helpless": null, "toggles": {"Rage": true}}
 ```
 
+Optional keys of `Conditions` (absent or empty: the answer's figures are those of a request without them, and `conditions.value` does not hold them):
+`buffs` (names of `conditions.buffs`, at most 60), `debuffs` (keys of `conditions.debuffs`), `guild_level` (0 to 200; 0 is no guild buffs), `foe`
+(`{"ac" 0..500, "prr" and "mrr" -100..1000, "vulnerability" 0..0.2}`, each optional or null), `bonus` (at most 20 of `{"stat", "type", "amount"}`, stat a key
+of `conditions.bonus_stats`, type a name of `conditions.bonus_types`, amount -10000..10000). They act in views "state", "rank", "slots", "fight" and
+"survival" (debuffs and foe change the damage, never the effective hit points). A manual bonus is one more effect of the source "Your own bonus",
+stacked by bonus type like an item: its row in `stats` reads `counted` or `beaten`. A negative amount that leaves no Hit Points, a PRR or MRR of
+-100 or less, or damage below zero is refused (`400 bad_request`). The "Spell Power" figure names the first damage type of the rotation that has a spell
+power on the sheet (never a physical one, which a target's MRR can put first).
+
 ## Answer, view "state"
 
 ```json
 {"kind": "bench", "schema": 1, "engine_version": "...", "data": {"game_update": "82.2", "refreshed_on": "..."},
  "build": {"name": "", "race": "", "level": 30, "classes": [{"name": "", "levels": 20}], "engine": {"value": "melee-thf", "name": "", "choices": []}},
- "conditions": {"value": Conditions, "targets": [{"key": "", "label": "", "note": ""}], "toggles": [{"name": "", "group": "", "on": true, "auto": true, "default": true, "gain": 0.12}]},
+ "conditions": {"value": Conditions, "targets": [{"key": "", "label": "", "note": ""}], "toggles": [{"name": "", "label": "", "group": "", "on": true, "auto": true, "default": true, "gain": 0.12}]},
  "gear": {"value": Gear,
    "slots": [{"slot": "Goggles", "item": "", "min_level": 29, "known": true, "sockets": [{"type": "Blue", "augment": "", "fits": true}],
               "lines": [{"text": "Insightful Wisdom +7", "state": "counted" | "beaten" | "inactive" | "not_counted", "by": "", "stat": ""}],
@@ -67,6 +85,23 @@ Conditions = {"target": "dummy" | "trash" | "boss" | ..., "skull": 0, "fortifica
  "assumptions": [{"key": "", "label": "", "value": "", "evidence": "D", "range": "", "note": "", "group": ""}],
  "warnings": []}
 ```
+
+View "state" also gives, beside `conditions.value`, `targets` and `toggles`:
+
+- `buffs`: every buff of the game data, `{"name", "label", "group": "party|bard|spell|potion|food|other", "gives": ["+4 Morale ..."], "on", "already"}`
+  (`already`: the build has a feat, enhancement or listed spell of that name and switching the buff changes nothing shown; a name alone is not enough).
+  One that is on also has `lines` (`{text, state, by, stat}`, as a gear line) and `changes` (whether a stat, the damage figure or a survival figure
+  differs without it); when false, `note` and `note_code` `buff_changes_nothing`.
+- `debuffs`: `{"key", "label", "note", "evidence", "on"}`.
+- `guild`: `{"level", "from": "file|default|you", "gives": [the guild effects that count]}`.
+- `bonus_stats`: `{"key", "label"}`; `bonus_types`: names.
+- `notes` and `note_codes`: conditions with no effect: `foe_ac_unused`, `foe_prr_unused`, `foe_mrr_unused`, `foe_vulnerability_unused`,
+  `debuff_no_effect` (each found by pricing the damage once more without it), `bonus_no_stat`.
+- At the top level, `clickies`: what the worn items and augments, the feats and the tree elements of the build give to be used: something with uses per
+  rest or a cooldown of at least 1 second, an action boost, or a feat one activates (Rage, Uncanny Dodge; these two kinds can have neither figure). At most 60 of `{"name", "from": "item|augment|feat|enhancement", "source", "slot", "uses", "recharge_per_day", "cooldown_s",
+  "caster_level", "spell_points", "gives"}` (null: the game data does not say). Nothing is added that the data does not state. The spell descriptions
+  are read from DDO Builder's files, and in a release from `item-elements.json.gz` (see the download of the changed build file).
+- `assumptions` lists the buffs, debuffs, guild level, foe values and bonuses that are on (group `fight`).
 
 `toggles.default` is what is on when the request switches nothing; `gain` is the share of the figure the stance adds when on (also given
 for one the request switched off). `rules.notes` are findings the checker does not hold to be errors, in a player's words; `rules.budgets`
@@ -95,8 +130,12 @@ happened to be put together last with, so a downloaded file opened again credits
 ## Reasons, switches and stored sets
 
 - An effect or ability that has its own damage row is not listed as left out. Why an on-hit effect is left out is read in one place
-  (`damageview.proc_reason`) for every view. An imbue stance whose switch changes no figure (the model counts the best imbue owned) is not offered;
-  with a control imbue the stances choose between the two readings and stay.
+  (`damageview.proc_reason`) for every view. 
+- One imbue is active at a time (the exclusive stance group Imbue). With no imbue stance on in the file, the best damage imbue the build owns is
+  counted and its switch is shown on. A stance that is on, in the file or switched here, prices that imbue alone with the element it stands for;
+  switching the counted one off with no other on prices none (`imbue_choice` "none"). Metamagics add up; Power Attack, Precision, Combat
+  Expertise, Defensive Fighting and Resilience exclude each other. A stance switched off stays off even when another one's absence would bring it on. `toggles[].label` is what the page shows when the name
+  DDO Builder gives a stance is not one a player reads.
 - A weapon put on that no weapon feat of the build covers (Weapon Focus, Improved Critical ... for one damage type) is said in `warnings`
   (`weapon_feats_do_not_apply`).
 - A stored gear set was searched on another character. Its `flags` say nothing about the visitor's build: the figures of a set for this build are
@@ -108,7 +147,7 @@ happened to be put together last with, so a downloaded file opened again credits
 
 Every sentence the server writes has a `code` beside it, and a page decides on the code, never on the words: `warnings` with `warning_codes` and `notes`
 with `note_codes` (lists of the same length); `note` with `note_code` (one sentence) or `note_codes` (several joined); `control_note_code`,
-`healing_note_code`, `guards_note_code`; `code` on the entries of `rules.errors`, `rules.notes`, `damage.not_counted`, the fight's `unpriced` and
+`healing_note_code`, `guards_note_code`; `code` on the entries of `rules.errors`, `rules.notes`, the `problems` and `removed` of view "character", `damage.not_counted`, the fight's `unpriced` and
 `file_differs`. A code never changes its meaning; a new sentence gets a new code. The words are "counted", "not counted" and "the model has no figure
 for"; the site never says that anything is priced.
 
@@ -149,22 +188,54 @@ in the limits.
 Gear that takes more than 6 s of CPU to compute once is refused (`422 unsupported_engine`) by a rank and by a scan of the slots. `only` and `skip` are
 lists of names kept or left out before screening (what the player owns, the filters of the page).
 
+## Which build of a file, `build.pick`
+
+A `.DDOBuild` holds lives, builds and gear sets. `build: {"kind": "file" | "example", "pick": {"life": 0, "build": 0, "gear_set": 0 | "name"}}`,
+each optional and counted from 0; absent: what DDO Builder has active. A number or name the file does not have is `bad_request`, as is a pick on a
+library or new build or on a build.txt. When the file holds more than one of something, view "state" answers
+`build.contents: {"lives": [{"name", "builds": [{"name", "race", "classes": [{"name", "levels"}], "level"}]}], "gear_sets": [names of the build
+picked], "pick": {"life", "build", "gear_set": name of the set priced}}` (a DDO Builder build has no name of its own: `name` is "" then). A picked
+gear set is priced even without a weapon; without `gear_set` the set with a weapon is taken, as before. The download writes into the picked build and
+set, leaves every other byte for byte, and marks them active (`ActiveLifeIndex`, `ActiveBuildIndex`, `ActiveGear`).
+
+## Filling, view "fill"
+
+Slow lane, budget and `cursor` as view "rank". `fill: {"what": ["augment", "filigree"], "goal": "dps" | "ehp" | "<key of stats>", "keep": true,
+"only": null, "skip": null, "min_level": null}` (every key but `fill` itself may be left out). Answer (`service/bench-fill.schema.json`):
+
+```json
+{"kind": "bench-fill", "schema": 1, "goal": "dps", "base": {"dps": 0, "ehp": 0, "goal": 0}, "after": {"dps": 0, "ehp": 0, "goal": 0}, "gear": Gear,
+ "placed": [{"slot": "Armor" | "weapon_filigrees", "index": 0, "name": "", "dps_pct": 0.0, "ehp_pct": 0.0, "step": 0}],
+ "left_empty": [{"slot": "Goggles", "index": 1, "why": "", "why_code": "nothing_fits" | "nothing_raises" | "breaks_a_rule" | "item_unknown"}],
+ "computed": 0, "of": 0, "partial": false, "cursor": null, "notes": [], "note_codes": []}
+```
+
+A step is one augment or filigree, or several that only count together (an augment that adds a socket with what goes in it; the filigrees that
+reach the next bonus of a set): its rows share `step`, the first holds the change of the whole step and the others 0. A step is taken only when the
+goal goes up and no rule newly breaks (`legal.check_gear` with its filigree rules). Places are taken one after another (weapon, off hand, armor, the
+other slots, then filigrees), never claiming that the whole is the highest possible. `gear`, `placed` and `after` of a continuation hold everything
+so far. Mythic, Reaper and Deck Curse places are drop bonuses and are not filled (note `drop_bonus_sockets`); set bonuses of augments spread over
+several sockets are not planned ahead. With `keep: false` a filled place may get something that raises the goal more. A choice screened at an
+earlier place is screened again only while its earlier gain could be the largest (seen 2026-12-25 on two samples stripped bare: within 0.3 % of
+screening everything again, at a quarter of the CPU; 27 to 90 s of CPU for a whole gear, two to six answers).
+
 ## Static data
 
 `web/data/` holds what the page searches without the server, written by `tools/bench_catalogue.py` from the same loader as the engine:
-`items-<group>.json` per slot group, `augments.json`, `choices.json` (what a socket of an item offers by itself), `filigrees.json`, `sets.json`, `meta.json` (`ddobuilder_sha`, counts). Every row has readable effect lines.
+`items-<group>.json` per slot group, `augments.json`, `choices.json` (what a socket of an item offers by itself), `filigrees.json`, `sets.json`, `bonuses.json` (each item's bonuses with their bonus type, for page `/data`), `meta.json` (`ddobuilder_sha`, counts). Every row has readable effect lines.
 
 ## Limits
 
 A state costs 0.1 to 1.5 s of CPU, one answer of a rank or of a scan of the slots 2 to 20 s; a whole ranking of a large caster takes two to five
-answers. States (and fight, survival, export): 600 an hour and 2000 a day per visitor, one
-at a time (the page drops superseded requests). Ranks, scans of the slots and downloads of a build file: one budget of 90 an hour, one at a time per visitor
-and one on the server. The CPU of the workbench counts in a daily share of its own, so that a session cannot starve first analyses.
+answers. A view "character" costs a few hundredths of a second (a draft a little more).
+States (and fight, survival, export): 600 an hour and 2000 a day per visitor, one at a time (the page drops superseded requests); view "character" 3000 an
+hour. Ranks and scans of the slots: one budget of 90 an hour; downloads of a build file: 60 an hour. These three: one at a time per visitor and one on the server. The CPU of the workbench counts in a daily share of its own, so that a session cannot starve first analyses.
 
 ## Answer, view "slots"
 
 What each worn slot and each filigree list brings: the state is priced again without it (an item with its augments and set piece), under the same
-conditions and with the fighting style of the present gear.
+conditions and with the fighting style of the present gear. An emptied hand is priced with the style view "state" finds for what is left: one weapon is
+not fought with as two.
 
 ```json
 {"kind": "bench-slots", "schema": 1, "engine_version": "...", "base": {"dps": 0, "ehp": 0}, "partial": false, "computed": 14, "of": 14, "cursor": null,
@@ -181,7 +252,19 @@ true, `cursor` is set, `computed` of `of` says how far it got, and a filigree li
 
 ## Schemas
 
-One per view in `service/`: `bench.schema.json` (state), `bench-rank`, `bench-slots`, `bench-fight`, `bench-survival`, `bench-export` (`.schema.json`).
+One per view in `service/`: `bench.schema.json` (state), `bench-rank`, `bench-slots`, `bench-fill`, `bench-fight`, `bench-survival`, `bench-export`, `bench-character` (`.schema.json`). View "ddobuild" has none: it answers
+with a file.
+
+## Answer, view "character"
+
+What the build editor shows of a character: the lists to choose from, feat slots, granted feats, scores, skills, trees, budgets and the broken rules.
+No damage is computed. The document, the four questions of `ask` (`feat`, `fix`, `take`, `draft`, plus `trees`) and the Character are those of the
+schema `service/bench-character.schema.json`.
+
+Besides the rules of the checker, two caps are listed, here and in `rules.errors` of view "state": a level above 36 (`level.cap`) and more ranks in a
+skill than a level allows, level + 3, or half of it before a class has had the skill (`skill.cap`). Ranks an opened build already has above the cap
+are not listed until a change adds to them. When a change takes a feat slot kind away (a change of race), the feat that sat in it is the one listed
+as without a slot.
 
 ## Skull held, view "survival"
 
@@ -193,16 +276,28 @@ else `depends`.
 
 ## Download of the changed build file, view "ddobuild"
 
-The request of a state, for an uploaded file only. The answer is the `.DDOBuild` itself (`Content-Disposition: attachment`), written by
-`exportview.ddobuild` and read back before it is sent; a gear it cannot write faithfully is `422 unsupported_engine`. A release holds no item files of
-DDO Builder: an item the upload does not already hold is copied from `data/cache/item-elements.json.gz`. `infra/build_artifact.py` makes that file in
+The request of a state, for every kind of build. The answer is the `.DDOBuild` itself (`Content-Disposition: attachment`), written by
+`exportview.ddobuild` (`service/bench/writer.py`) and read back before it is sent; what it cannot write faithfully is `422 unsupported_engine`. An
+uploaded or example `.DDOBuild` keeps everything the request does not change; a library or new build gets a complete file. A release holds no item files of
+DDO Builder: an item the upload does not already hold is copied from `data/cache/item-elements.json.gz`, which also holds the spell and clickie
+descriptions of the list `clickies`. `infra/build_artifact.py` makes that file in
 the artifact itself (`item_elements` of `infra/artifact-manifest.json`), from the item files of `--ddobuilder-dir` or `data/ddobuilder`, else it copies
 the one next to the cache (`python -m service.bench.itemfiles` writes it) and warns when there is neither. The file is derived from the game data and is
 never committed nor in the public copy.
 
+Checked in DDO Builder itself (2.0.0.88, 2026-12-25): two players' files, each with an item changed, an augment changed, a filigree changed and a slot
+emptied, open there and are saved again with the same items, augments and filigrees; DDO Builder only adds its empty Mythic, Reaper and Deck Curse
+places. It refuses a whole file for one missing element, so `test_bench_export.missing` holds the list of what it requires. Files of a changed
+character and complete files (five library builds, three characters made from nothing, the same day) are saved again with the same character and the same gear.
+DDO Builder drops what is not legal when it opens a file (a feat whose requirement is not met), without saying so on screen.
+Also opened and saved there with the same character and gear: a file read with another life, one with another gear set, and two complete files of carried builds.
+It compares names as its data writes them, and some end with a space ("Deep Gnome ", "Legendary Dust "): without it the element is dropped, so the file is
+written with `itemfiles.spellings` (in a release, from `item-elements.json.gz`).
+
 View "export" of a file build says what the download cannot hold as the page shows it, `file_differs`: `[{code, text, names}]` with
 `filigrees_not_written` (nothing worn can hold them), `main_hand_empty` (the format cannot say the hand is empty on purpose: opened again, a stand-in
-weapon may be assumed), `filigrees_kept_counted` (the weapon filigrees stay in the file and are counted when it is opened again) and `off_hand_empty`.
+weapon may be assumed), `filigrees_kept_counted` (the weapon filigrees stay in the file and are counted when it is opened again), `off_hand_empty` and,
+for every kind of build, `build_points_recounted` (DDO Builder gives build points by the past lives of the file, not by the number written in it).
 
 ## Level by level
 

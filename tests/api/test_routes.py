@@ -15,6 +15,10 @@ GATEWAY = REPO / "gateway"
 STDLIB = set(sys.stdlib_module_names)
 ANSWERS_ROUTES = {"POST /v1/answers", "DELETE /v1/answers/<id>"}
 BENCH_ROUTES = {"POST /v1/bench"}      # the workbench, docs/bench.md; tests/api/test_bench_route.py covers it
+LINK_ROUTES = {"POST /v1/links", "GET /v1/links/<link_id>", "DELETE /v1/links/<link_id>"}      # short links, tests/api/test_links_route.py
+
+
+WORLDS_ROUTES = {"GET /v1/servers"}     # the state of the game worlds, tests/api/test_worlds.py
 
 
 def spec_routes():
@@ -38,7 +42,7 @@ class RouteTable(unittest.TestCase):
         self.assertEqual(admin, {"GET http://127.0.0.1:8081/metrics.json"})
         self.assertEqual(preflight, {"OPTIONS *"})
         # the player answers routes were added after the v1 spec (docs/api.md "Player answers"; tests/api/test_answers.py covers them)
-        self.assertEqual(set(server.ROUTES) - ANSWERS_ROUTES - BENCH_ROUTES, spec - admin - preflight)
+        self.assertEqual(set(server.ROUTES) - ANSWERS_ROUTES - BENCH_ROUTES - LINK_ROUTES - WORLDS_ROUTES, spec - admin - preflight)
         self.assertEqual(set(server.ROUTES) & ANSWERS_ROUTES, ANSWERS_ROUTES)
 
     def test_admin_listener_is_not_in_the_public_table(self):

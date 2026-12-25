@@ -14,8 +14,8 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
 PAGES = sorted(WEB.glob("*.html"))
-GENERATED = ["model.html", "privacy.html", "terms.html", "takedown.html", "credits.html",
-             "404.html", "index.html", "r.html", "build.html", "kb.html", "improve.html", "bench.html", "data.html"]
+GENERATED = ["model.html", "privacy.html", "about.html",
+             "404.html", "index.html", "r.html", "build.html", "kb.html", "improve.html", "bench.html", "data.html", "tools.html", "builds.html"]
 IDENTITY = {"NAME", "TAKEDOWN_CONTACT", "PUBLISHER", "HOST_API", "UPDATED"}
 
 # Size budget (FRONTEND-18, 04-frontend FRONTEND-19: first load under 250 KB gzip excluding fonts; the JS+CSS share
@@ -52,7 +52,7 @@ class GeneratedPages(unittest.TestCase):
             self.assertEqual(read(WEB / rel), text, f"web/{rel} is out of date: run python3 web/scripts/build_pages.py")
 
     def test_every_generated_file_is_listed(self):
-        self.assertEqual(sorted(BP.render_all()), sorted(GENERATED + ["_headers", "robots.txt", "sitemap.xml"]))
+        self.assertEqual(sorted(BP.render_all()), sorted(GENERATED + ["_headers", "robots.txt", "sitemap.xml", "third-party-notices.txt"]))
 
     def test_addresses_for_crawlers_and_chat_previews(self):
         pages = BP.render_all()
@@ -145,7 +145,7 @@ class GeneratedPages(unittest.TestCase):
         pol = json.loads(read(ROOT / "policy" / "policy.json"))
         self.assertEqual(BP.identity_values(site, pol), {"NAME": site["name"], "TAKEDOWN_CONTACT": "Kmilo06 on Discord", "PUBLISHER": pol["publisher"], "UPDATED": site["updated"],
                                                          "HOST_API": "api.hearthgauge.app"})   # name, publisher, Discord contact and addresses chosen
-        for stem in ("privacy", "terms", "takedown", "credits"):
+        for stem in ("privacy", "about"):
             page = read(WEB / f"{stem}.html")
             self.assertNotIn("{{NAME}}", page)
             self.assertIn(site["name"], page)
@@ -164,7 +164,7 @@ class GeneratedPages(unittest.TestCase):
         self.assertEqual(BP.fill_identity("{{NAME}} / {{UPDATED}}", vals), "Example / {{UPDATED}}")
 
     def test_legal_pages_render_the_policy_texts(self):
-        for stem in ("privacy", "terms", "takedown", "credits"):
+        for stem in ("privacy", "about"):
             page = read(WEB / f"{stem}.html")
             self.assertEqual(len(re.findall(r"<h1[ >]", page)), 1, stem)
             self.assertNotIn("<!--", page)
@@ -175,23 +175,30 @@ class GeneratedPages(unittest.TestCase):
         self.assertIn(f"{pol['retention']['share_days_since_last_view']} days", priv)
         self.assertEqual(pol["no_model_training_confirmed"], False)
         self.assertNotIn("not used to train", priv)                                  # a conditional sentence stays out until confirmed
-        self.assertIn("Maetrim", read(WEB / "credits.html"))
-        self.assertIn("direct message to Kmilo06 on Discord", text_of(read(WEB / "takedown.html")))
+        self.assertIn("Maetrim", read(WEB / "about.html"))
+        self.assertIn("direct message to Kmilo06 on Discord", text_of(read(WEB / "about.html")))
 
     def test_footer_links_on_every_page(self):
         for p in PAGES:
             h = read(p)
-            for href in ("/kb", "/model", "/improve", "/privacy", "/terms", "/takedown", "/credits"):
+            for href in ("/kb", "/model", "/improve", "/about", "/privacy"):
                 self.assertIn(f'href="{href}"', h, f"{p.name}: footer link {href}")
             self.assertIn('id="footer-line"', h)
             # batch 2: one footer line says what the site is; there is no strip of warnings and no seal above it
             self.assertNotIn('class="caveat"', h)
             self.assertNotIn('class="seal"', h)
-        # the footer line of the generated pages is the policy string, with the chosen name filled in
-        strings = json.loads(read(ROOT / "policy" / "strings.json"))
-        line = strings["footer_line"].replace("{{NAME}}", json.loads(read(WEB / "config" / "site.json"))["name"])
-        for rel in GENERATED:
-            self.assertIn(line, read(WEB / rel).replace("&#x27;", "'"), rel)
+        # one line, the same on every page, and nothing else under it than the two links
+        for p in PAGES:
+            foot = text_of(read(p).split('<footer class="site">')[1].split("</footer>")[0])
+            self.assertEqual(re.sub(r"\s+", " ", foot).strip(), "Unofficial fan project. Game data from DDO Builder by Maetrim. Contact: Kmilo06 on Discord. About Privacy", p.name)
+
+    def test_old_legal_addresses_lead_to_the_part_that_replaced_them(self):
+        rules = dict(l.split()[:2] for l in read(WEB / "_redirects").splitlines() if l and not l.startswith("#"))
+        about = read(WEB / "about.html")
+        for old in ("/terms", "/takedown", "/credits"):
+            page, part = rules[old].split("#")
+            self.assertEqual(page, "/about")
+            self.assertIn(f'id="{part}"', about)
 
 
 class MethodPage(unittest.TestCase):
@@ -217,9 +224,9 @@ class MethodPage(unittest.TestCase):
         self.assertNotIn("Tom & Jerry <b>", body)
 
     def test_one_route_for_a_wrong_number_on_every_page(self):
-        """Improve first, a direct message as the fallback, the same words on How it works, takedown and terms; no GitHub issue."""
+        """Improve first, a direct message as the fallback, the same words on How it works and About; no GitHub issue."""
         lead = 'use the "Something looks wrong?" form on the'
-        for stem in ("model", "takedown", "terms"):
+        for stem in ("model", "about"):
             page = read(WEB / f"{stem}.html")
             self.assertIn(lead, text_of(page), stem)
             self.assertIn('href="/improve"', page, stem)
@@ -235,13 +242,10 @@ class MethodPage(unittest.TestCase):
         self.assertNotIn("Not used yet", text)
         self.assertNotRegex(text, r"C-SURV\s+Not used yet\s+Not shown on this site")
 
-    def test_takedown_has_one_clock_and_the_answer_delete_code(self):
-        text = text_of(read(WEB / "takedown.html"))
-        self.assertNotIn("acknowledge", text)
-        self.assertEqual(len(re.findall(r"within 24 hours of receiving your request", text)), 1)
-        self.assertNotRegex(text, r"within \d+ days of receiving")
+    def test_removal_has_one_clock_and_the_delete_code(self):
+        text = text_of(read(WEB / "about.html"))
+        self.assertEqual(len(re.findall(r"within 24 hours", text)), 1)
         self.assertIn("delete code", text)
-        self.assertRegex(text, r"answer or a report you sent")
 
     def test_privacy_covers_what_the_improve_forms_send_and_the_tab(self):
         text = text_of(read(WEB / "privacy.html"))
@@ -252,9 +256,6 @@ class MethodPage(unittest.TestCase):
         self.assertIn("before you send an answer or a report", text)
         self.assertIn("session storage", text)
         self.assertIn("the versions you kept", text)
-
-    def test_terms_content_covers_answers_notes_and_nicknames(self):
-        self.assertIn("answers, notes and nicknames", text_of(read(WEB / "terms.html")))
 
     def test_calibration_explains_its_two_numbers_and_the_replay_date(self):
         text = text_of(self.html)
@@ -434,8 +435,22 @@ class Layout375AndKeyboard(unittest.TestCase):
 
     def tokens(self):
         light = self.colors(re.search(r":root\{([^}]*)\}", self.shell).group(1))
-        dark_block = re.search(r"prefers-color-scheme:dark\)\{:root\{([^}]*)\}", self.shell).group(1)
+        dark_block = re.search(r":root\[data-theme=dark\]\{([^}]*)\}", self.shell).group(1)
         return {"light": light, "dark": {**light, **self.colors(dark_block)}}
+
+    def test_light_is_the_default_and_dark_is_a_choice(self):
+        for css in (WEB / "src").rglob("*.css"):
+            self.assertNotIn("prefers-color-scheme", read(css), css.name)      # the system's setting decides nothing
+        tok = self.tokens()
+        js = read(WEB / "src" / "theme.js")
+        for theme in ("light", "dark"):
+            self.assertIn(f"{theme}: '{tok[theme]['desk']}'", js)
+        for p in PAGES:
+            h = read(p)
+            self.assertIn('<meta name="color-scheme" content="light">', h, p.name)
+            self.assertIn(f'<meta name="theme-color" content="{tok["light"]["desk"]}">', h, p.name)
+            self.assertLess(h.index('<script src="/src/theme.js"></script>'), h.index('rel="stylesheet"'), p.name)     # before the first paint
+            self.assertEqual(h.count('id="theme-key"'), 1, p.name)
 
     def test_text_contrast_in_both_themes(self):
         # names and figures 7:1 (web/DESIGN-2.md), secondary text and the state colours 4.5:1
@@ -490,7 +505,7 @@ class Layout375AndKeyboard(unittest.TestCase):
 class SizeBudget(unittest.TestCase):
     def first_load(self):
         files = [WEB / "index.html", *[WEB / "src" / n for n in ("shell.css", "desk.css", "start.css")], *sorted((WEB / "src").glob("*.js")),
-                 *[WEB / "src" / "desk" / n for n in ("address.js", "format.js", "gauge.js", "open.js", "session.js", "strips.js", "ui.js")],
+                 *[WEB / "src" / "desk" / n for n in ("address.js", "encode.js", "format.js", "gauge.js", "open.js", "session.js", "strips.js", "ui.js")],
                  WEB / "src" / "i18n" / "en.json", WEB / "src" / "i18n" / "en.bench.json", WEB / "src" / "start_demo.json",
                  WEB / "config" / "site.json", WEB / "config" / "policy.json"]
         return files

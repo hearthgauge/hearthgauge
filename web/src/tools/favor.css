@@ -1,0 +1,63 @@
+/* Favor: the styles of this tool only, every selector under .t-favor. */
+.t-favor .fv{display:flex;flex-direction:column;gap:16px;min-width:0}
+.t-favor section{display:flex;flex-direction:column;gap:10px;min-width:0}
+.t-favor h2{font-size:16px;border-bottom:2px solid var(--ink)}
+.t-favor .fv-top{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+@media (min-width:1100px){.t-favor .fv-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}}
+.t-favor .head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--ink)}
+.t-favor .head h2{border:0}
+.t-favor .head .key{margin-bottom:4px}
+.t-favor .chars,.t-favor .form,.t-favor .bulk{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}
+.t-favor .bulk{align-items:center}
+.t-favor .chars label,.t-favor .form label:not(.tog){display:flex;flex-direction:column;gap:2px;min-width:0;max-width:100%;font-size:12.5px;font-weight:600}
+.t-favor .chars .key{white-space:normal}
+.t-favor input:not([type=checkbox]),.t-favor select{min-height:30px;max-width:100%;border:1px solid var(--mut);border-radius:2px;background:var(--face);color:var(--ink);padding:0 6px;font-size:14px}
+.t-favor input[type=number]{width:8em}
+.t-favor .tog{display:inline-flex;gap:6px;align-items:center;min-height:30px}
+.t-favor input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:var(--green)}
+.t-favor .scroll{max-width:100%;overflow-x:auto}
+.t-favor th,.t-favor td{padding:5px 12px 5px 0}
+.t-favor tbody th{font-weight:650;min-width:9em}
+.t-favor tr.cur{background:var(--sel)}
+.t-favor tr.cur>th{box-shadow:inset 4px 0 0 var(--green)}
+.t-favor .patrons th{padding-left:8px}
+.t-favor button.link{padding:4px 0;min-height:24px}
+.t-favor summary{cursor:pointer;font-weight:600;padding:6px 0}
+.t-favor .packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:0 12px}
+.t-favor .tiers li{display:flex;flex-wrap:wrap;gap:4px 10px;padding:4px 0;border-bottom:1px solid var(--soft)}
+.t-favor .tiers b{min-width:3.5em;text-align:right}
+.t-favor .tiers li>span{flex:1 1 14em;min-width:0}
+.t-favor .tiers em{color:var(--mut)}
+.t-favor .tiers .got em{color:var(--up);font-weight:700}
+.t-favor .answer{font-weight:650;max-width:80ch}
+.t-favor .more,.t-favor .jump{align-self:flex-start}
+/* one column per difficulty, so that the keys of all the rows stand under each other */
+.t-favor .diffs{display:grid;grid-template-columns:repeat(4,4.8em);gap:4px}
+.t-favor .diffs .d-c,.t-favor .diffs .d-s{grid-column:1}
+.t-favor .diffs .d-n{grid-column:2}.t-favor .diffs .d-h{grid-column:3}.t-favor .diffs .d-e{grid-column:4}
+.t-favor .diffs .key{padding:2px 4px}
+.t-favor .diffs .key[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--face);font-weight:750}
+@media (min-width:601px){.t-favor .jump{display:none}}
+@media (max-width:760px){.t-favor input:not([type=checkbox]),.t-favor select,.t-favor .tog,.t-favor summary,.t-favor button.link{min-height:44px}}
+/* a phone: each row of a table is a block of lines, nothing scrolls sideways */
+@media (max-width:600px){
+  .t-favor table,.t-favor tbody{display:block}
+  .t-favor thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .t-favor tbody tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:8px 0;border-bottom:1px solid var(--rule)}
+  .t-favor tbody th,.t-favor tbody td{display:block;min-width:0;padding:0;border:0;text-align:left}
+  .t-favor tbody th{flex:1 1 100%}
+  .t-favor .patrons tr{padding-left:8px}
+  .t-favor .patrons th{flex:1 1 auto;padding:0}
+  .t-favor .patrons td.next,.t-favor .patrons td.gives{flex:1 1 100%}
+  .t-favor .patrons td.gives:empty{display:none}
+  .t-favor td.next small{display:inline;margin-left:6px}
+  .t-favor td[data-label]::before{content:attr(data-label) " ";color:var(--mut);font-size:12.5px}
+  .t-favor td.act{flex:1 1 100%;padding-top:4px}
+  .t-favor td.act>.key{width:100%}
+  .t-favor .diffs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .t-favor .diffs .key{min-height:44px}
+  .t-favor .form label:not(.tog){flex:1 1 9em}
+  /* a list's value is a name or a reward: a row of its own, so that it is read */
+  .t-favor .form label:not(.tog):has(select){flex-basis:100%}
+  .t-favor .form input[type=number]{width:100%}
+}

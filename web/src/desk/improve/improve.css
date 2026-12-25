@@ -1,0 +1,32 @@
+/* "Improve": filling and the round slot by slot, a panel above the strips. */
+.place-improve .im-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px 24px;align-items:start}
+.place-improve .im-part{min-width:0}
+.place-improve h3{margin:8px 0 4px}
+.place-improve h4{margin:12px 0 4px}
+.place-improve fieldset{border:0;padding:0;margin:8px 0;min-width:0}
+.place-improve legend{padding:0;margin-bottom:4px}
+.place-improve .im-row,.place-improve .im-add,.place-improve .im-choices{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end}
+.place-improve .im-choices{align-items:center}
+.place-improve .im-choices details,.place-improve .im-choices .hint{flex:1 1 100%;margin:0}
+.place-improve .tog{display:inline-flex;align-items:center;gap:6px;min-height:24px}
+.place-improve summary{min-height:24px;cursor:pointer;padding:4px 0}
+.place-improve .im-locks{display:flex;flex-wrap:wrap;gap:4px 16px}
+.place-improve .im-list,.place-improve .im-left,.place-improve .im-changes,.place-improve .im-figs{list-style:none;padding:0;margin:8px 0}
+.place-improve .im-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 0}
+.place-improve .im-steps{padding-left:24px;margin:8px 0}
+.place-improve .im-steps li,.place-improve .im-left li,.place-improve .im-changes li{padding:4px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.place-improve .im-put{display:block}
+.place-improve small{display:block;color:var(--mut)}
+.place-improve .im-no{color:var(--mut)}
+.place-improve progress{width:100%;max-width:360px;accent-color:var(--green)}
+.place-improve .fl{display:flex;flex-direction:column;gap:2px;min-width:0;max-width:100%;font-size:12.5px;font-weight:650}
+.place-improve .fl input,.place-improve .fl select{min-height:32px;max-width:100%;padding:2px 8px;font-size:14px;font-weight:400;border:1px solid var(--rule);border-radius:2px;background:var(--face);color:var(--ink)}
+.place-improve .fl input[type=text]{width:min(320px,100%)}
+.place-improve .fl.num input{width:110px}
+.place-improve .im-warn{border-left:3px solid var(--amber);padding-left:8px}
+.place-improve .im-changes li .key{margin-top:4px}
+@media (max-width:760px){
+.place-improve .key{min-height:44px}
+.place-improve .tog,.place-improve summary,.place-improve .fl input,.place-improve .fl select{min-height:44px}
+.place-improve .fl input,.place-improve .fl select{font-size:16px}
+}

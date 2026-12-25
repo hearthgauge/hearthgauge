@@ -31,6 +31,16 @@ def request(view="state", kind="library", ident="1a4666eb", **over):
     return data
 
 
+def character(**over):
+    data = {"name": "A", "race": "Human", "alignment": "True Neutral", "level": 36, "classes": ["Fighter"] * 20, "points": 32,
+            "scores": {a: 8 for a in val.BENCH_ABILITIES}, "raises": {"4": "Strength"}, "tomes": {"Strength": 8, "racial_ap": 1},
+            "past_lives": {"class": {"Fighter": 3}, "race": {}, "epic": {}, "iconic": {}}, "skills": {"Balance": [1, 1]},
+            "feats": [{"level": 1, "slot": "Standard", "name": "Power Attack"}], "unlocks": ["Legendary Dreadnought"],
+            "enhancements": [{"tree": "Kensei", "id": "KenseiCore1", "pick": None, "ranks": 1}], "destinies": [], "reaper": []}
+    data.update(over)
+    return data
+
+
 def body(data, raw=b""):
     return json.dumps(data).encode("utf-8") + b"\n" + raw
 
@@ -93,6 +103,42 @@ class Parse(unittest.TestCase):
                 val.parse_bench(raw_body, 65536, 4194304)
             self.assertEqual(cm.exception.code, "bad_request", name)
 
+    def test_character_new_and_ask(self):
+        new = request(build={"kind": "new"}, character=character())
+        self.assertEqual(self.parse(new)[0]["character"], character())
+        self.parse(request(character=None))
+        self.parse(request(kind="file", ident="", character=character(alignment=None, points=None, scores=None, skills=None)), b"<x/>")
+        ask = {"feat": {"level": 6, "slot": "Fighter Bonus Feat"}, "fix": True, "take": {"tree": "Kensei", "id": "x", "pick": None},
+               "draft": {"race": "Human", "classes": ["Fighter"], "level": 36, "style": "melee-thf", "account": "new"}, "trees": ["Kensei"]}
+        self.assertEqual(self.parse(request("character", ask=ask))[0]["ask"], ask)
+
+    def test_character_limits(self):
+        entry = {"tree": "Kensei", "id": "x", "pick": None, "ranks": 1}
+        feat = {"level": 1, "slot": "Standard", "name": "Dodge"}
+        bad = {
+            "no character": request(build={"kind": "new"}), "new with id": request(build={"kind": "new", "id": "abc"}, character=character()),
+            "not object": request(character=[]), "unknown key": request(character=character(mood=1)),
+            "no race": request(character={"level": 1, "classes": []}), "level": request(character=character(level=41)),
+            "level text": request(character=character(level="36")), "41 classes": request(character=character(classes=["Fighter"] * 41)),
+            "61 feats": request(character=character(feats=[feat] * 61)), "101 unlocks": request(character=character(unlocks=["a"] * 101)),
+            "401 entries": request(character=character(enhancements=[entry] * 201, destinies=[entry] * 200)),
+            "10000 entries": request(character=character(reaper=[entry] * 500)),
+            "negative ranks": request(character=character(enhancements=[dict(entry, ranks=-1)])),
+            "41 skills": request(character=character(skills={str(i): [] for i in range(41)})),
+            "21 numbers": request(character=character(skills={"Balance": [1] * 21})),
+            "skill text": request(character=character(skills={"Balance": ["1"]})),
+            "long name": request(character=character(name="a" * 201)), "score": request(character=character(scores={"Luck": 8})),
+            "tome": request(character=character(tomes={"Strength": -1})),
+            "count": request(character=character(past_lives={"class": {"Fighter": 4}})),
+            "ask elsewhere": request(ask={"fix": True}), "ask key": request("character", ask={"mood": 1}),
+            "ask fix": request("character", ask={"fix": 1}), "ask feat": request("character", ask={"feat": {"level": 1}}),
+            "ask trees": request("character", ask={"trees": ["a"] * 65}),
+        }
+        for name, data in bad.items():
+            with self.assertRaises(val.ApiError, msg=name) as cm:
+                self.parse(data)
+            self.assertEqual(cm.exception.code, "bad_request", name)
+
     def test_file_part_rules_and_caps(self):
         for data, raw in ((request(kind="file"), b""), (request(), b"<x/>"), (request(kind="example"), b"<x/>")):
             with self.assertRaises(val.ApiError):
@@ -103,7 +149,7 @@ class Parse(unittest.TestCase):
             self.assertEqual(cm.exception.code, "payload_too_large", kw)
 
     def test_limit_defaults_and_the_share_follows_a_lowered_total(self):
-        want = dict(bench_per_hour=600, bench_per_day=2000, bench_inflight_per_ip=1, rank_per_hour=90, rank_waiting=4, daily_cpu_bench_s=30000,
+        want = dict(bench_per_hour=600, bench_per_day=2000, bench_inflight_per_ip=1, rank_per_hour=90, character_per_hour=3000, download_per_hour=60, rank_waiting=4, daily_cpu_bench_s=30000,
                     bench_bodies_total=4, bench_waiting=8)
         self.assertEqual({k: LIMIT_DEFAULTS[k] for k in want}, want)
         env = {"HEARTHGAUGE_ACCESS_MODE": "public", "HEARTHGAUGE_ALLOWED_ORIGIN": "https://pages.example", "HEARTHGAUGE_LIMIT_DAILY_CPU_S": "1000"}
@@ -309,7 +355,7 @@ class Waiting(Base):
 
 
 class Views(Base):
-    LIMITS = {"bench_per_hour": 10, "rank_per_hour": 3}
+    LIMITS = {"bench_per_hour": 10, "rank_per_hour": 2, "download_per_hour": 1, "character_per_hour": 2}
 
     def test_each_view_has_its_lane_and_its_budget(self):
         app = self.gw.app
@@ -327,16 +373,26 @@ class Views(Base):
         self.assertEqual(s, 200)
         self.assertEqual(lanes, ["bench"] * 4 + ["rank"] * 3)
         tag = app.limiter.tag("203.0.113.5")
-        self.assertEqual((app.limiter.used("bench", tag), app.limiter.used("rank", tag)), (4, 3))     # one budget for the slow views
+        self.assertEqual([app.limiter.used(b, tag) for b in ("bench", "rank", "download", "character")], [4, 2, 1, 0])
+        s, _h, b = self.post(request("ddobuild"))
+        self.assertEqual((s, b["error"]["reason"]), (429, "hour"))
+        self.assertIn("downloaded too many", b["error"]["message"])
+        for want in (200, 200, 429):                              # the rules of a character are counted apart from the figures
+            self.assertEqual(self.post(request("character"))[0], want)
+        self.assertEqual(app.limiter.used("bench", tag), 4)
         s, _h, b = self.post(request("slots"))
         self.assertEqual((s, b["error"]["reason"]), (429, "hour"))
         self.assertIn("slot scans", b["error"]["message"])
         self.assertEqual(self.post(request("fight"))[0], 200)
 
-    def test_a_download_needs_the_file(self):
-        s, _h, b = self.post(request("ddobuild"))
-        self.assertEqual((s, b["error"]["code"]), (400, "bad_request"))
-        self.assertIn("ddobuild", b["error"]["message"])
+    def test_a_download_is_offered_for_every_kind_of_build(self):
+        s, _h, doc = self.post(request("ddobuild"))
+        self.assertEqual((s, doc["request"]["view"]), (200, "ddobuild"), str(doc))
+
+    def test_a_new_build_and_the_character_view_reach_the_worker(self):
+        data = request("character", build={"kind": "new"}, character=character(), ask={"feat": {"level": 1, "slot": "Standard"}, "fix": False})
+        s, _h, doc = self.post(data)
+        self.assertEqual((s, doc["request"]), (200, data), str(doc))
 
     def test_slots_are_closed_with_the_rankings(self):
         self.gw.app.rank_offered = False
@@ -706,7 +762,7 @@ class RankWall(unittest.TestCase):
 class WorkerHabits(unittest.TestCase):
     def test_states_wear_a_worker_ten_times_less(self):
         from worker.worker import Worker
-        w = Worker(str(tmpdir("apitest-wear-") / "spool"), "1", rel={"release_id": "r"}, max_jobs=1)
+        w = Worker(str(tmpdir("apitest-wear-") / "spool"), "1", rel={"release_id": "r"}, max_jobs=1, max_rss_mb=1e9)      # the size of the test process is not the subject
         w.spool.ensure()
         w.handle = lambda c: {"ok": True, "kind": "bench", "wall_ms": 1, "cpu_ms": 1, "job": c.job}
         for i in range(10):

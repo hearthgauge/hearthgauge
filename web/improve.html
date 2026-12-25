@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Improve the numbers: answer a question about DDO | Hearthgauge</title>
 <meta name="description" content="Check a Dungeons &amp; Dragons Online rule in game, tell us what you saw, or report a number that looks wrong. No account needed.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#c9cfd1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#c9cfd1">
+<script src="/src/theme.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Improve the numbers: answer a question about DDO">
 <meta property="og:description" content="Check a DDO rule in game and tell us what you saw. No account needed.">
@@ -31,7 +31,8 @@
 <a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
 <header class="top" data-shell>
   <p class="brand"><a href="/" aria-label="Hearthgauge, start page"><svg viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 20a13 13 0 0 1 26 0"/><path d="M1 21h30"/><path class="n" d="M16 20 23 9"/></svg><span id="site-name">Hearthgauge</span></a></p>
-  <nav class="places" aria-label="Main" data-i18n-aria="nav.main"><a href="/bench" data-i18n="nav.bench">Workbench</a><a href="/kb" data-i18n="nav.library">Library</a><a href="/data" data-i18n="nav.data">Game data</a><a href="/model" data-i18n="nav.model">How it works</a><a href="/improve" aria-current="page" data-i18n="nav.improve">Improve</a></nav>
+  <nav class="places" aria-label="Main" data-i18n-aria="nav.main"><a href="/bench" data-i18n="nav.bench">Workbench</a><a href="/builds"><span class="pl-l" data-i18n="nav.builds">My builds</span><span class="pl-s" data-i18n="nav.builds.short">Builds</span></a><a href="/kb" data-i18n="nav.library">Library</a><a href="/data"><span class="pl-l" data-i18n="nav.data">Game data</span><span class="pl-s" data-i18n="nav.data.short">Data</span></a><a href="/tools" data-i18n="nav.tools">Tools</a><a href="/model"><span class="pl-l" data-i18n="nav.model">How it works</span><span class="pl-s" data-i18n="nav.model.short">Method</span></a><a href="/improve" aria-current="page"><span class="pl-l" data-i18n="nav.improve">Improve numbers</span><span class="pl-s" data-i18n="nav.improve.short">Improve</span></a></nav>
+  <button type="button" id="theme-key" class="theme" aria-pressed="false" aria-label="Dark theme" title="Dark theme" data-i18n-aria="nav.dark"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
 </header>
 <p id="banner" class="banner" role="status" hidden></p>
 <main id="main" tabindex="-1" class="imp">
@@ -60,19 +61,8 @@
   </section>
 </main>
 <footer class="site">
-  <p id="footer-line">Hearthgauge is an unofficial fan project, not affiliated with or endorsed by Standing Stone Games, Daybreak Game Company, Wizards of the Coast or the author of DDO Builder.</p>
-  <p id="credit"></p>
-  <p id="takedown"></p>
-  <p id="refreshed" class="note"></p>
-  <nav aria-label="Site" data-i18n-aria="nav.label">
-    <ul class="foot-nav">
-      <li><a href="/model" data-i18n="nav.model">How it works</a></li>
-      <li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li>
-      <li><a href="/terms" data-i18n="nav.terms">Terms</a></li>
-      <li><a href="/takedown" data-i18n="nav.takedown">Takedown</a></li>
-      <li><a href="/credits" data-i18n="nav.credits">Credits</a></li>
-    </ul>
-  </nav>
+  <p id="footer-line">Unofficial fan project. Game data from <a href="https://ddobuilder.com/" rel="noopener noreferrer">DDO Builder</a> by Maetrim. Contact: Kmilo06 on Discord.</p>
+  <nav aria-label="Site" data-i18n-aria="nav.label"><ul class="foot-nav"><li><a href="/about" data-i18n="nav.about">About</a></li><li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li></ul></nav>
 </footer>
 </body>
 </html>

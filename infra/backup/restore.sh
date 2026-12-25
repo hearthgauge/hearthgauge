@@ -4,7 +4,7 @@
 #   sudo bash infra/backup/restore.sh <store-YYYYMMDD.db>           on the host: stop the API, swap the database, start the API
 #   bash infra/backup/restore.sh --drill <store-YYYYMMDD.db>        anywhere: restore into a temp directory, print the row counts, touch nothing
 #
-# The backup holds shares, tombstones and counters only (cache and handles are empty by design). After a real restore the API starts
+# The backup holds shares, short links, tombstones and counters only (cache and handles are empty by design). After a real restore the API starts
 # with no cached reports: that is expected, they are recomputed on demand. The database that was replaced is kept next to the new one as
 # store.db.before-restore-<UTC time>. It may hold uploads that were never shared: delete it once the service is confirmed healthy,
 # and in any case within 24 hours.

@@ -13,7 +13,7 @@ import { narrowed } from '../../web/src/desk/slot/runner.js';
 import { gains, search } from '../../web/src/desk/slot/search.js';
 import { filigreeSets } from '../../web/src/desk/slot/fil.js';
 import { rank } from '../../web/src/desk/slot/run.js';
-import { itemView, sourceText, chooserList } from '../../web/src/desk/slot/item.js';
+import { itemView, sourceText, chooserList, levelChoices } from '../../web/src/desk/slot/item.js';
 import { leading, noted, rankView, scanView } from '../../web/src/desk/slot/rank.js';
 import { resultsView, filtersView } from '../../web/src/desk/slot/find.js';
 import { setsView, orderSets, lookOf } from '../../web/src/desk/slot/sets.js';
@@ -236,4 +236,12 @@ test('a stored set says what it would change on this build, and warns when the b
   assert.match(said, /−12,500 \(−46\.3 %\)/);
   assert.match(said, /−1,000 \(−20 %\)/);
   assert.match(said, /No weapon feat covers it/);
+});
+
+test('an augment level is chosen by its place in the table, and the label says the value that place holds', () => {
+  const ch = { lv: [4, 8, 16, 34], v: [30, 60, 162, 327] };
+  // the server counts v[option value]: each option must carry the place of the value it names
+  for (const x of levelChoices(ch, 34, null)) assert.deepEqual([ch.lv[x.at], ch.v[x.at]], [x.lv, x.v]);
+  assert.deepEqual(levelChoices(ch, 16, null).map((x) => x.at), [0, 1, 2]);
+  assert.deepEqual(levelChoices(ch, 16, 3).map((x) => x.at), [0, 1, 2, 3], 'the held choice is listed above the level');
 });

@@ -51,7 +51,6 @@ from ddoengine.damage.params import PARAM_RANGES as DAMAGE_RANGES  # noqa: E402
 from ddoengine.spells import params as spell_params  # noqa: E402
 from ddoengine.spells.tables import tables as spell_tables  # noqa: E402
 from service.bench import gearview, texts  # noqa: E402
-from tools.bench_catalogue import LEVEL_FIXES  # noqa: E402
 
 OUT_DIR = ROOT / "web" / "data"
 LABELS_PATH = ROOT / "data" / "i18n" / "model-params.en.json"
@@ -564,6 +563,8 @@ def correction_sentence(c: dict) -> tuple[str, str]:
         return label, f"{_type_word(c['type'])} of the {c['count']}-piece bonus changed from {c['old']} to {c['new']}."
     if op == "set_augment_amount":
         return c["augment"], f"{_type_word(c['type'])} changed from {c['old']} to {c['new']}."
+    if op == "set_augment_min_level":
+        return c["augment"], f"Minimum level changed from {c['old']} to {c['new']}."
     if op == "set_itembuff_amount":
         return f"{c['template']} enchantment", f"{_type_word(c['type'])} changed from {c['old']} to {c['new']}."
     if op == "item_buff_exclude_items":
@@ -614,10 +615,6 @@ def build_corrections(data) -> dict[str, bytes]:
     for c in corrections.load_corrections():
         subject, change = correction_sentence(c)
         rows.append({"subject": subject, "change": change, "basis": _EVIDENCE_WORDS[c["evidence"]], "on": c["id"] not in skipped})
-    for name, (wrong, right) in sorted(LEVEL_FIXES.items()):
-        rows.append({"subject": name, "change": f"Minimum level {wrong} in the game data, shown as {right} on the data pages, like the other "
-                     "augments of its family. The build workbench still reads the file's figure.",
-                     "basis": _EVIDENCE_WORDS["family-inferred"], "on": True})
     caps = caster_caps(data)
     if caps:
         rows.append({"subject": f"Maximum caster level of {len(caps)} spells",

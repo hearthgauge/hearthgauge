@@ -106,6 +106,15 @@ def _weapon_rows(ev: dict, trace: dict) -> list:
     return out
 
 
+def counted_imbue(ev: dict, trace: dict) -> dict | None:
+    """The one imbue the damage figure counts (the model's own pick), or None when it counts none."""
+    if not (ev.get("terms") or {}).get("imbue") or not trace.get("weapon"):
+        return None
+    from ddoengine.damage import weapons
+    got = weapons._imbues(trace["vals"], {}, trace["params"], trace["weapon"]["power"], tgt=trace["target"])
+    return got[0] if got else None
+
+
 def _sneak_rows(ev: dict, trace: dict) -> list:
     out = []
     vals, tgt, P = trace["vals"], trace["target"], trace["params"]
@@ -116,8 +125,7 @@ def _sneak_rows(ev: dict, trace: dict) -> list:
                                 factor("Average die", P.get("sneak_die") or 3.5, evidence="M")]))
     if ev["terms"]["imbue"]:
         choice = (ev.get("details") or {}).get("imbue_choice") or {}
-        cands = vals.get("_imbue_candidates") or []
-        name = str(cands[0].get("name") or "") if len(cands) == 1 else ""
+        name = str((counted_imbue(ev, trace) or {}).get("name") or "")
         name = "" if name == "imbue_default" else name.split(": ")[-1].replace("_", " ").title()
         out.append(row("imbue", f"Imbue: {name}" if name else "Imbue", "imbue", "imbue", ev["terms"]["imbue"], evidence="D",
                        note=texts.say("imbue_assumed", "A damage imbue is assumed.") if choice.get("control_owned") else "",
@@ -1118,13 +1126,23 @@ def proc_reason(p: dict) -> tuple:
     return "no_damage_figure", "Not counted: the model has no figure for its damage."
 
 
-def not_counted_of(ev: dict, item_lines: list, imbue_names: list = ()) -> list:
-    """What the figure leaves out: effects without an amount, abilities the model cannot price, and fixed limits of the model."""
+def _has_imbue_figure(name) -> bool:
+    """True when the damage model can price the imbue called ``name``."""
+    from ddoengine.damage import weapons
+    return any(ability_key(n) == ability_key(name) for r in weapons.imbue_table() for n in (r["item"], *(r.get("alt_items") or ())))
+
+
+def not_counted_of(ev: dict, item_lines: list, rows: list = (), stances_on=()) -> list:
+    """What the figure leaves out: effects without an amount, abilities the model cannot price, and fixed limits of the model. What has
+    its own damage row, or is a stance that is on, is not left out."""
     extras = ev.get("extras") or {}
     out, seen = [], set()
 
+    imbue_names = [r["name"].removeprefix("Imbue: ") for r in rows if r["kind"] == "imbue"]
+    shown = {r["name"].removeprefix("Imbue: ") for r in rows}
+
     def add(name, where, code, reason):
-        if name and (name, where) not in seen:
+        if name and (name, where) not in seen and not {name, where} & shown:
             seen.add((name, where))
             out.append({"name": name, "where": where, "reason": reason, "code": code})
 
@@ -1138,6 +1156,7 @@ def not_counted_of(ev: dict, item_lines: list, imbue_names: list = ()) -> list:
             continue                                  # it has its own damage row
         if code == "imbue":
             code, reason = (("one_imbue", "Not counted: one imbue is active at a time, and another one is counted.") if active else
+                            ("imbue_off", "Not counted: it is not switched on.") if _has_imbue_figure(p.get("name")) else
                             ("no_damage_figure", "Not counted: the model has no figure for its damage."))
         elif code not in ("condition_not_met", "spell_trigger", "other_attack"):
             code, reason = "no_damage_figure", "Not counted: the model has no figure for its damage."
@@ -1145,7 +1164,13 @@ def not_counted_of(ev: dict, item_lines: list, imbue_names: list = ()) -> list:
         where = where.split(" [")[0]
         name = texts.humanise(p.get("name"))
         add(name, kind if where == name else where, code, reason)
+    from ddoengine.damage import weapons
+    counted = {ability_key(n) for n in imbue_names}
+    on = {ability_key(n) for n in stances_on} | {ability_key(n) for r in weapons.imbue_table() if {ability_key(r["id"]), ability_key(r["item"])} & counted
+                                                 for n in (r["item"], *(r.get("alt_items") or ()))}
     for a in (extras.get("actives") or {}).get("unpriced") or []:
+        if ability_key(str(a.get("id") or "").split("/")[-1]) in on:
+            continue                                  # a stance that is on: what it gives is in the figures
         add(str(a.get("id") or "").split("/")[-1], "ability", "no_ability_figure", "Not counted: the model has no figure for this ability.")
     for name, where in item_lines:
         add(name, where, "no_effect_figure", "Not counted: the model has no figure for this effect.")
@@ -1163,7 +1188,7 @@ def refuse_fallback(ev: dict) -> None:
                            "set the number of targets back to 1, or report this build")
 
 
-def damage(ev: dict, trace: dict, item_lines: list, build=None, wider: tuple | None = None) -> dict:
+def damage(ev: dict, trace: dict, item_lines: list, build=None, wider: tuple | None = None, stances_on=()) -> dict:
     """The ``damage`` block of the answer. ``build``: the priced build, needed to open the casts of a caster into their factors.
     ``wider``: ``state.full_range`` of the run, the range of the figure; without it the damage model's own envelope is given."""
     refuse_fallback(ev)
@@ -1186,4 +1211,4 @@ def damage(ev: dict, trace: dict, item_lines: list, build=None, wider: tuple | N
     spell = (ev.get("details") or {}).get("spell_model")
     return {"total": {"value": r6(total), "lo": lo, "hi": hi, "evidence": "D"}, "groups": groups, "rows": rows,
             "chain": _spell_chain(ev, trace, cap) if spell else _weapon_chain(ev, trace), "drivers": drivers,
-            "not_counted": not_counted_of(ev, item_lines, [r["name"].removeprefix("Imbue: ") for r in rows if r["kind"] == "imbue"])}
+            "not_counted": not_counted_of(ev, item_lines, rows, stances_on)}

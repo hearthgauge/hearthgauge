@@ -1,0 +1,14 @@
+/* The choice of format and size, and the messages, in "Share or save". Colors through the tokens of shell.css only. */
+.tx-pick{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;border:0}
+.tx-pick fieldset{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;border:0;min-width:0}
+.tx-pick legend{font-weight:700;font-size:13.5px;padding:0;margin-bottom:2px;float:left;margin-right:6px;line-height:30px}
+.tx-pick .key[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tx-msg{display:flex;flex-direction:column;gap:4px;align-items:flex-start;width:100%;min-width:0}
+.tx-name{display:flex;flex-direction:column;gap:2px;width:100%;font-weight:600;font-size:13.5px}
+.tx-name input{font:14px/1.35 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--face);border:1px solid var(--rule);border-radius:2px;padding:4px 6px;min-height:32px;font-weight:400}
+.tx-short{display:flex;flex-direction:column;gap:6px;align-items:flex-start;width:100%;margin-top:6px;padding-top:6px;border-top:1px solid var(--soft)}
+.tx-keys{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:760px){
+  .tx-pick .key,.tx-name input,.tx-short .key{min-height:44px}
+  .tx-pick legend{float:none;line-height:1.3}
+}

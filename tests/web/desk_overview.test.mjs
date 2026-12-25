@@ -89,14 +89,21 @@ test('the forum text gives what changed, before and after, the assumptions and t
   assert.match(postText({ doc: a, docA: a, work: work() }), /Estimated DPS: 3,000 \(/);
 });
 
-test('the dialog says what each way out contains and who reads it; the file and the report page are for a file only', () => {
+test('the dialog says what each way out contains and who reads it; the report page is for a file only, the file for what a file or a complete file can hold', () => {
   const base = { link: '', post: 'text', exported: { status: 'ok', data: { changes: [], build_text: 'b', gear_text: 'g', warnings: [] } }, said: {}, share: null, busy: '', ready: true, gearChanged: true };
   const of = (kind, extra = {}) => shareView({ ...base, kind, ...extra });
   const file = of('file'), example = of('example', { link: 'https://x' });
-  assert.equal(textOf(file).split('Who can read it').length - 1, 6);
+  assert.equal(textOf(file).split('Who can read it').length - 1, 5);
+  // no change: no list of changes; a build that is not a file of the visitor's has no report section
+  assert.doesNotMatch(textOf(file), /List of changes/);
+  assert.match(textOf(of('file', { character: '1 character change' })), /List of changes/);
+  assert.doesNotMatch(textOf(example), /Shared report page/);
   assert.ok(buttons(file).some((b) => b['data-s'] === 'save-file'));
   assert.ok(buttons(file).some((b) => b['data-s'] === 'share'));
-  assert.ok(!buttons(example).some((b) => b['data-s'] === 'save-file' || b['data-s'] === 'share'));
+  assert.ok(!buttons(example).some((b) => b['data-s'] === 'share'));
+  // an example, a library build or a new one is written as a complete file (docs/editor.md), changed or not
+  for (const kind of ['example', 'library', 'new']) assert.ok(buttons(of(kind, { gearChanged: false })).some((b) => b['data-s'] === 'save-file'), kind);
+  assert.ok(buttons(of('file', { gearChanged: false, character: '1 character change' })).some((b) => b['data-s'] === 'save-file'));
   assert.ok(buttons(example).some((b) => b['data-s'] === 'copy-link'));
   assert.ok(!buttons(file).some((b) => b['data-s'] === 'copy-link'));
   assert.ok(!buttons(of('file', { gearChanged: false })).some((b) => b['data-s'] === 'save-file'));

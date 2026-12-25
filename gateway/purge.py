@@ -1,9 +1,10 @@
 """Maintenance entry script: daily purge and takedown by id (03-api.md 5.6, SAFE-2 code side).
 
-    python3 -I /srv/hearthgauge/current/gateway/purge.py                      # daily timer: TTL purge of cache, handles, shares, tombstones
+    python3 -I /srv/hearthgauge/current/gateway/purge.py                      # daily timer: TTL purge of cache, handles, shares, short links, tombstones
     python3 -I .../gateway/purge.py --share ID [--share ID ...]          # takedown: hard-delete these shares at once (404 afterwards)
     python3 -I .../gateway/purge.py --share ID --with-source             # also the source report: its handles and report cache row (and the comparison cache)
     python3 -I .../gateway/purge.py --handle ID                          # takedown by handle id (its share too)
+    python3 -I .../gateway/purge.py --link ID [--link ID ...]            # takedown of short links by id (404 afterwards)
     python3 -I .../gateway/purge.py --pause read_only|kill [--share ...] # first set the pause flag (quick removal), then purge; alone: pause only
     python3 -I .../gateway/purge.py --answer ID [--answer ID ...]        # takedown of player answers by id (the row and the answers it replaced are erased)
     python3 -I .../gateway/purge.py --nick NAME                          # takedown of every answer and report of a nickname (exact, any case)
@@ -30,10 +31,11 @@ sys.path.insert(0, ROOT)
 
 SHARE_RE = re.compile(r"^[a-z2-7]{12}$")
 HANDLE_RE = re.compile(r"^[a-z2-7]{26}$")
+LINK_RE = re.compile(r"^[a-z2-7]{10}$")
 ANSWER_RE = re.compile(r"^a_[a-z2-7]{20}$")
 NICK_RE = re.compile(r"^[A-Za-z0-9 _.\-]{2,24}$")
 PAUSE_FLAGS = ("read_only", "kill")
-USAGE = ("use --share ID, --handle ID, --with-source, --answer ID, --nick NAME, --pause read_only|kill, --db PATH, --answers-db PATH, "
+USAGE = ("use --share ID, --handle ID, --link ID, --with-source, --answer ID, --nick NAME, --pause read_only|kill, --db PATH, --answers-db PATH, "
          "or no arguments for the daily purge")
 
 
@@ -68,16 +70,16 @@ def takedown_shares(store, share_ids, with_source: bool) -> dict:
 
 
 def _parse_args(argv: list):
-    """``(shares, handles, pause, with_source, db)`` of the command line, or the exit code (int) after writing the error to stderr."""
+    """``(shares, handles, pause, with_source, db, answers, nicks, answers_db, links)`` of the command line, or the exit code (int) after writing the error to stderr."""
     shares, handles, pause, with_source = [], [], None, False
-    answers, nicks = [], []
+    answers, nicks, links = [], [], []
     db = os.environ.get("HEARTHGAUGE_DB", "/var/lib/hearthgauge/store.db")
     answers_db = os.environ.get("HEARTHGAUGE_ANSWERS_DB", "/var/lib/hearthgauge/answers.db")
     it = iter(argv)
     for a in it:
         if a == "--with-source":
             with_source = True
-        elif a in ("--share", "--handle", "--db", "--pause", "--answer", "--nick", "--answers-db"):
+        elif a in ("--share", "--handle", "--link", "--db", "--pause", "--answer", "--nick", "--answers-db"):
             try:
                 v = next(it)
             except StopIteration:
@@ -87,6 +89,8 @@ def _parse_args(argv: list):
                 shares.append(v)
             elif a == "--handle" and HANDLE_RE.fullmatch(v):
                 handles.append(v)
+            elif a == "--link" and LINK_RE.fullmatch(v):
+                links.append(v)
             elif a == "--answer" and ANSWER_RE.fullmatch(v):
                 answers.append(v)
             elif a == "--nick" and NICK_RE.fullmatch(v):
@@ -98,7 +102,7 @@ def _parse_args(argv: list):
             elif a == "--pause" and v in PAUSE_FLAGS:
                 pause = v
             else:
-                sys.stderr.write(f"error the value of {a} is not valid\nFix: a share id has 12 characters, a handle id 26 (lower case a-z and 2-7), an answer id is a_ and 20 of those; a nickname has 2 to 24 letters, digits, spaces, dots, dashes or underscores; --pause takes read_only or kill.\n")
+                sys.stderr.write(f"error the value of {a} is not valid\nFix: a share id has 12 characters, a short link id 10, a handle id 26 (lower case a-z and 2-7), an answer id is a_ and 20 of those; a nickname has 2 to 24 letters, digits, spaces, dots, dashes or underscores; --pause takes read_only or kill.\n")
                 return 2
         else:
             sys.stderr.write(f"error unknown argument {a!r}\nFix: {USAGE}.\n")
@@ -106,7 +110,7 @@ def _parse_args(argv: list):
     if with_source and not shares:
         sys.stderr.write("error --with-source needs --share\nFix: add --share ID (a handle takedown already removes its report row).\n")
         return 2
-    return shares, handles, pause, with_source, db, answers, nicks, answers_db
+    return shares, handles, pause, with_source, db, answers, nicks, answers_db, links
 
 
 def _takedown_answers(path: str, ids: list, nicks: list) -> int:
@@ -131,19 +135,21 @@ def _takedown_answers(path: str, ids: list, nicks: list) -> int:
     return 0 if all(found.values()) else 1
 
 
-def _takedown(store, shares: list, handles: list, pause, with_source: bool) -> int:
-    """Purge the given shares and handles, audit it, print the JSON result; exit code 0 when everything was found, else 1."""
+def _takedown(store, shares: list, handles: list, pause, with_source: bool, links: list) -> int:
+    """Purge the given shares, handles and short links, audit it, print the JSON result; exit code 0 when everything was found, else 1."""
     res = takedown_shares(store, shares, with_source) if shares else {"shares": {}, "source": None}
     out = {"shares": res["shares"], "handles": {h: store.purge_handle(h) for h in handles}}
+    if links:
+        out["links"] = {i: store.purge_link(i) for i in links}
     if res["source"] is not None:
         out["source"] = res["source"]
     if pause:
         out["pause"] = pause
+    found = [v for kind in ("shares", "handles", "links") for v in out.get(kind, {}).values()]
     audit(action="takedown", shares=[id_tag(s) for s in shares], handles=[id_tag(h) for h in handles], with_source=with_source,
-          removed=sum(bool(v) for v in out["shares"].values()) + sum(bool(v) for v in out["handles"].values()),
-          not_found=sum(not v for v in out["shares"].values()) + sum(not v for v in out["handles"].values()), source=res["source"])
+          removed=sum(bool(v) for v in found), not_found=sum(not v for v in found), source=res["source"], **({"links": [id_tag(i) for i in links]} if links else {}))
     print(json.dumps(out, sort_keys=True))
-    return 0 if all(out["shares"].values()) and all(out["handles"].values()) else 1
+    return 0 if all(found) else 1
 
 
 def main(argv=None) -> int:
@@ -155,7 +161,7 @@ def main(argv=None) -> int:
     parsed = _parse_args(argv)
     if isinstance(parsed, int):
         return parsed
-    shares, handles, pause, with_source, db, answers, nicks, answers_db = parsed
+    shares, handles, pause, with_source, db, answers, nicks, answers_db, links = parsed
 
     if pause:                                     # quick removal first: nothing new is computed or shared while we purge
         try:
@@ -164,21 +170,21 @@ def main(argv=None) -> int:
             sys.stderr.write(f"error the flag directory is not writable ({exc.__class__.__name__})\nFix: run as the ops user and check HEARTHGAUGE_FLAGS_DIR.\n")
             return 73
         audit(action="pause", flag=pause)
-        if not (shares or handles or answers or nicks):
+        if not (shares or handles or links or answers or nicks):
             print(json.dumps({"pause": pause}, sort_keys=True))
             return 0
 
     code = 0
     if answers or nicks:
         code = _takedown_answers(answers_db, answers, nicks)
-        if not (shares or handles):
+        if not (shares or handles or links):
             return code
     if not os.path.exists(db):
         sys.stderr.write("error the store file does not exist\nFix: check HEARTHGAUGE_DB.\n")
         return 78
     store = Store(db)
-    if shares or handles:
-        return _takedown(store, shares, handles, pause, with_source) or code
+    if shares or handles or links:
+        return _takedown(store, shares, handles, pause, with_source, links) or code
     try:
         release = load_release(os.environ.get("HEARTHGAUGE_RELEASE_DIR", "/srv/hearthgauge/current"))
     except ConfigError as exc:

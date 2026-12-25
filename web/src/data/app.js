@@ -110,12 +110,14 @@ function paintHome() {
 // ---------------------------------------------------------------- one kind
 
 function filterControl(f, value) {
+  if (f.render) return f.render(value);
+  if (f.type === 'hidden') return null;
   const id = 'f-' + f.key;
   let input;
   if (f.type === 'number') input = h('input', { id, type: 'number', min: '0', max: '40', 'data-filter': f.key, 'data-k': id, value: value || null, inputmode: 'numeric' });
   else if (f.type === 'list') {
     input = [h('input', { id, type: 'text', list: id + '-l', 'data-filter': f.key, 'data-k': id, value: value || null, autocomplete: 'off', placeholder: t('data.any') }),
-      h('datalist', { id: id + '-l' }, f.options.map(([v]) => h('option', { value: v })))];
+      h('datalist', { id: id + '-l', 'data-facet': f.key }, f.options.map(([v]) => h('option', { value: v })))];
   } else {
     input = h('select', { id, 'data-filter': f.key, 'data-k': id }, f.noAny ? null : h('option', { value: '' }, t('data.any')), f.options.map(([v, label]) => h('option', { value: v, selected: v === value ? true : null }, label)));
   }
@@ -136,7 +138,8 @@ function paintFilters(kind, filters, values) {
       kind.addColumn(ctx).filter(([v]) => !state.cols.includes(v)).map(([v, label]) => h('option', { value: v }, label)))) : null;
     put($('filters'), [filters.map((f) => filterControl(f, values[f.key])), extra,
       state.cols.length ? h('p', { class: 'colchips' }, state.cols.map((c) => h('button', { type: 'button', class: 'key', 'data-dropcol': c, 'data-k': 'dc:' + c, 'aria-label': t('data.dropcol', { name: ctx.meta.stats[c] || c }) }, (ctx.meta.stats[c] || c) + ' ×'))) : null,
-      h('button', { type: 'button', class: 'key clear', 'data-act': 'clear', 'data-k': 'clear' }, t('data.clear'))]);
+      h('div', { class: 'f-foot' }, h('button', { type: 'button', class: 'key main show', 'data-act': 'showrows', 'data-k': 'showrows' }),
+        h('button', { type: 'button', class: 'key clear', 'data-act': 'clear', 'data-k': 'clear' }, t('data.clear')))]);
   }
   for (const el of $('filters').querySelectorAll('[data-filter]')) {
     const v = values[el.dataset.filter] || '';
@@ -145,6 +148,25 @@ function paintFilters(kind, filters, values) {
   }
   const clear = $('filters').querySelector('.clear');
   if (clear) clear.hidden = !set.length && !state.cols.length;
+}
+
+// Each filter in force as a key that takes it off, in sight when the filters are folded away.
+function paintApplied(filters) {
+  const chips = filters.flatMap((f) => {
+    const v = state.filters[f.key];
+    if (!v) return [];
+    const list = f.chips ? f.chips(v, f) : [['', f.label + ': ' + ((f.options || []).find((o) => o[0] === v) || [v, v])[1]]];
+    return list.map(([rest, label]) => h('button', { type: 'button', class: 'key', 'data-unfilter': f.key, 'data-rest': rest, 'data-k': 'un:' + f.key + label, 'aria-label': t('data.unfilter', { what: label }) }, label + ' ×'));
+  });
+  $('applied').hidden = !chips.length;
+  put($('applied'), chips);
+}
+
+// The filters after one of them changed: what no longer applies goes with it.
+async function refilter(filters, extra = {}) {
+  const kind = await loadKind(state.k);
+  for (const key of Object.keys(filters)) if (!filters[key]) delete filters[key];
+  patch({ filters: kind.prune ? kind.prune(ctx, filters) : filters, id: '', ...extra }, { push: false });
 }
 
 async function paintKind(mine) {
@@ -168,7 +190,7 @@ async function paintKind(mine) {
   let values = { ...(kind.defaults || {}), ...state.filters };
   let viewState = { ...state, filters: values };
   // the rows of a kind and the lists of its filters are read once per set of files: typing only filters them
-  const dataKey = [state.k, state.filters.slot, state.filters.type, state.filters.cls].join('|');
+  const dataKey = kind.dataKey ? kind.dataKey() : [state.k, state.filters.slot, state.filters.type, state.filters.cls].join('|');
   if (held.key !== dataKey) {
     const read = await kind.rows(ctx, viewState);
     if (mine !== turn) return;
@@ -186,6 +208,7 @@ async function paintKind(mine) {
     }
   }
   mode('table');
+  if (kind.prepare) { await kind.prepare(ctx, values); if (mine !== turn) return; }
   const filters = held.filters || (held.filters = kind.filters(ctx, rows, viewState));
   // a value that a list does not offer (an old link) is dropped, from the address too
   const kept = offered(state.filters, filters);
@@ -196,7 +219,8 @@ async function paintKind(mine) {
     viewState = { ...state, filters: values };
   }
   const columns = kind.columns(ctx, viewState);
-  const asked = state.sort && columns.some((c) => c.key === state.sort.replace(/^-/, '')) ? state.sort : (values.stat ? '-s:' + values.stat : '');
+  const asked = state.sort && columns.some((c) => c.key === state.sort.replace(/^-/, '')) ? state.sort
+    : kind.defaultSort ? kind.defaultSort(ctx, values) : values.stat ? '-s:' + values.stat : '';
   const own = !asked && !!kind.order;              // a kind's own order: no column carries the arrow, a line says it
   const sort = own ? '' : asked || kind.sort;
   if (own) note(t(kind.orderNote));
@@ -206,6 +230,10 @@ async function paintKind(mine) {
   $('kind-title').textContent = title;
   $('count').textContent = shown.length === rows.length ? t('data.count', { n: rows.length.toLocaleString('en-US') }) : t('data.count.of', { n: shown.length.toLocaleString('en-US'), of: rows.length.toLocaleString('en-US') });
   paintFilters(kind, filters, values);
+  const show = $('filters').querySelector('.show');
+  if (show) show.textContent = shown.length === 1 ? t('data.show.one') : t('data.show', { n: shown.length.toLocaleString('en-US') });
+  paintApplied(filters);
+  $('none').textContent = (kind.empty && kind.empty(values)) || t('data.nothing.table');
   $('none').hidden = !!shown.length;
   const first = !state.id && !state.e && wide.matches && !kind.page ? shown[0] : null;
   openId = first ? first.id || first.n : state.id;
@@ -215,6 +243,7 @@ async function paintKind(mine) {
   // the other kinds are counted once the table is on screen
   afterFrame(() => {
     if (mine !== turn) return;
+    kind.after?.(ctx, $('filters'), { rows, filters, values, q: state.q, sort });
     if (words(state.q).length) buildIndex().then(paintFound);
     paintFound();
   });
@@ -234,10 +263,15 @@ async function paintKind(mine) {
 
 // The filters of the address without the values their lists do not have.
 function offered(values, filters) {
-  const bad = filters.filter((f) => f.options && f.type !== 'list' && values[f.key] && !f.options.some(([v]) => v === values[f.key]));
-  if (!bad.length) return values;
-  const out = { ...values };
-  for (const f of bad) delete out[f.key];
+  let out = values;
+  for (const f of filters) {
+    if (!f.options || f.type === 'list' || !values[f.key]) continue;
+    const given = f.type === 'multi' ? values[f.key].split('|') : [values[f.key]];
+    const kept = given.filter((x) => f.options.some(([v]) => v === x));
+    if (kept.length === given.length) continue;
+    out = { ...out, [f.key]: kept.join('|') };
+    if (!kept.length) delete out[f.key];
+  }
   return out;
 }
 
@@ -343,20 +377,46 @@ function wire() {
   });
   q.addEventListener('focus', () => whenIdle(buildIndex), { once: true });
   q.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); (state.k ? $('rows').querySelector('a.name[tabindex="0"]') : $('found').querySelector('a'))?.focus(); } });
+  // the picker holds a filter that follows it (its stat noted on the select), until "Add another" keeps it and empties the picker
+  const addBonus = (follow) => loadKind(state.k).then((kind) => {
+    const pick = (name) => $('filters').querySelector(`[data-pick="${name}"]`);
+    if (!follow) {
+      if (!pick('stat').value) return say(t('data.addbonus.no'));
+      delete pick('stat').dataset.live;
+      for (const name of ['stat', 'type', 'min']) pick(name).value = '';
+      pick('stat').focus();
+      return paint();
+    }
+    const rest = String(state.filters.bonus || '').split('|').filter((s) => s && s.split('~')[0] !== pick('stat').dataset.live).join('|');
+    const next = kind.addBonus(ctx, $('filters'), { ...state.filters, bonus: rest });
+    if (!next && pick('stat').value) return say(t('data.addbonus.no'));
+    pick('stat').dataset.live = pick('stat').value;
+    return refilter(next || { ...state.filters, bonus: rest }, { sort: '' });
+  });
   const filterChange = (e) => {
+    const box = e.target.dataset.multi;
+    if (box) return refilter({ ...state.filters, [box]: [...$('filters').querySelectorAll(`[data-multi="${box}"]:checked`)].map((x) => x.value).join('|') });
+    if (e.target.dataset.check) return refilter({ ...state.filters, [e.target.dataset.check]: e.target.checked ? e.target.value : '' });
+    // a bonus counts as soon as its stat is chosen; its type and least refine it
+    if (e.target.matches('[data-pick]')) return e.target.dataset.pick === 'stat' || $('filters').querySelector('[data-pick="stat"]').value ? addBonus(true) : paint();
+    if (e.target.matches('[data-sortpick]')) return patch({ sort: e.target.value }, { push: false });
     const el = e.target.closest('[data-filter]');
     if (el) {
-      const filters = { ...state.filters, [el.dataset.filter]: el.value };
-      if (!el.value) delete filters[el.dataset.filter];
       // a list of names filters once a whole name is typed
       if (el.list && el.value && ![...el.list.options].some((o) => o.value === el.value)) return;
-      if (el.dataset.filter === 'slot') delete filters.type;
-      return patch({ filters, id: '', sort: el.dataset.filter === 'stat' ? '' : state.sort }, { push: false });
+      return refilter({ ...state.filters, [el.dataset.filter]: el.value }, el.dataset.filter === 'stat' ? { sort: '' } : {});
     }
     if (e.target.matches('[data-addcol]') && e.target.value) return patch({ cols: [...state.cols, e.target.value].slice(-4), sort: '-s:' + e.target.value }, { push: false });
   };
   $('filters').addEventListener('change', filterChange);
   $('filters').addEventListener('input', (e) => { if (e.target.matches('input[data-filter]')) filterChange(e); });
+  $('filters').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.dataset.pick === 'min') { e.preventDefault(); addBonus(true); }
+    const open = e.key === 'Escape' && e.target.closest('details[open]');
+    if (open) { e.stopPropagation(); open.open = false; open.querySelector('summary').focus(); }
+  });
+  // one list of boxes is open at a time, and a click elsewhere folds it
+  document.addEventListener('pointerdown', (e) => { for (const d of $('filters').querySelectorAll('details[open]')) if (!d.contains(e.target)) d.open = false; });
   $('kind-pick').addEventListener('change', (e) => go({ k: e.target.value, q: state.q, cmp: state.cmp }));
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[data-nav], #kindbar a');
@@ -369,12 +429,17 @@ function wire() {
       return go(next);
     }
     const act = e.target.closest('[data-act]')?.dataset.act;
-    const un = e.target.closest('[data-uncompare]')?.dataset.uncompare;
+    const uncompare = e.target.closest('[data-uncompare]')?.dataset.uncompare;
     const drop = e.target.closest('[data-dropcol]')?.dataset.dropcol;
-    if (un) return patch({ cmp: state.cmp.filter((n) => n !== un) }, { push: false });
+    if (uncompare) return patch({ cmp: state.cmp.filter((n) => n !== uncompare) }, { push: false });
     if (drop) return patch({ cols: state.cols.filter((c) => c !== drop), sort: '' }, { push: false });
+    const un = e.target.closest('[data-unfilter]');
+    if (un) return refilter({ ...state.filters, [un.dataset.unfilter]: un.dataset.rest }, { sort: '' }).then(() => setTimeout(() => ($('applied').querySelector('button') || $('q')).focus(), 60));
+    if (act === 'addbonus') return addBonus(false);
+    if (act === 'want') return want(e.target.closest('button')).catch(fail);
     if (act === 'clear') return patch({ filters: {}, cols: [], sort: '' }, { push: false });
     if (act === 'filters') { filtersOpen = !filtersOpen; $('filters').classList.toggle('open', filtersOpen); e.target.closest('button').setAttribute('aria-expanded', String(filtersOpen)); return; }
+    if (act === 'showrows') return closeFilters();
     if (act === 'reload') return location.reload();
     if (act === 'compare') {
       const has = state.cmp.includes(openId);
@@ -391,6 +456,7 @@ function wire() {
     if (e.key === '/' && !e.target.closest('input,select,textarea,dialog')) { e.preventDefault(); q.focus(); q.select(); return; }
     if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
       if (e.target === q && q.value) { q.value = ''; q.dispatchEvent(new Event('input')); return; }
+      if (filtersOpen && phone.matches) return closeFilters();
       if (state.e) return patch({ e: '' }, { push: false });
       if (state.id && $('view').dataset.mode === 'table') { const was = state.id; patch({ id: '' }, { push: false }); setTimeout(() => table.focus(was), 60); }
     }
@@ -398,6 +464,24 @@ function wire() {
   addEventListener('popstate', () => { const before = state; state = readAddress(); paint(before); });
   phone.addEventListener('change', () => paint());
   wide.addEventListener('change', () => paint());
+}
+
+// The panel of filters of a phone, closed: the results are brought back into view.
+function closeFilters() {
+  filtersOpen = false;
+  paint();
+  $('filters').classList.remove('open');
+  $('view').scrollIntoView({ block: 'start' });
+  $('filters-toggle').focus({ preventScroll: true });
+}
+
+async function want(button) {
+  const m = await import('./mine.js');
+  const out = await m.add(openId, t('data.title'));
+  const nodes = m.wanted(out).map((n) => toDOM(n));
+  button.replaceWith(...nodes);
+  say(nodes[0].textContent);
+  nodes.find((n) => n.tagName === 'A')?.focus();
 }
 
 async function tryIt() {
@@ -423,6 +507,8 @@ async function boot() {
   $('q').placeholder = t(phone.matches ? 'data.search.label' : 'data.search');
   wire();
   paint();
+  // an import or an erase, here or in another tab: the marks and the filter follow
+  import('./mine.js').then((m) => m.onChange(() => { sorted = { key: '', rows: [] }; filtersKey = ''; paint(); })).catch(() => {});
   document.body.classList.add('ready');
 }
 

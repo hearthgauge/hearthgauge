@@ -9,7 +9,7 @@ import { adaptReport, adaptMeta, SchemaError } from './adapter.js';
 import { loadClaims } from './claims.js';
 import { getResult, getMeta, getKbStyles, deleteResult, setStagingToken, ApiError } from './api.js';
 import { errorView, modeBanner } from './errors.js';
-import { bootChrome, fillStamp } from './chrome.js';
+import { bootChrome } from './chrome.js';
 import { mountResult } from './result.js';
 import { loadKb, provenanceOf } from './provenance.js';
 import { forgetShare } from './storage.js';
@@ -115,7 +115,6 @@ async function main() {
   if (meta.releaseId && v.release_id && meta.releaseId !== v.release_id) lines.push(t('permalink.older', { update: vm.stamps.gameUpdate }));
   $('computed').replaceChildren(...lines.map((l) => toDOM(h('p', { class: 'note' }, l))));
   document.title = `${t('permalink.title')} | ${site.name}`;
-  fillStamp(site, vm.stamps.refreshedOn);
   $('status').textContent = '';
   // A delete link opens on its question, above the report, and focus goes there; a plain link opens on the result.
   if (token) { mountDelete($('delete-zone'), shareId, token, apiBase); const card = $('delete-card'); if (card) { card.focus(); return; } }

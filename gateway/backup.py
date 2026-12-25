@@ -1,4 +1,4 @@
-"""The ONE backup implementation (03-api.md 5.6): a copy of the store that holds shares, tombstones and counters only.
+"""The ONE backup implementation (03-api.md 5.6): a copy of the store that holds shares, short links, tombstones and counters only.
 
     python3 -I /srv/hearthgauge/current/gateway/backup.py /var/lib/hearthgauge/backup   # writes store-YYYYMMDD.db in that directory
 

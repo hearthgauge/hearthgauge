@@ -203,15 +203,20 @@ def _shield_dice(vals: dict) -> tuple:
 
 IMBUES_PATH = ROOT / "data" / "actives" / "imbues.json"
 _IMBUE_TABLE: list | None = None
+_IMBUE_STANCES: frozenset = frozenset()
+_UNPRICED_IMBUES: list = []
 
 
 def imbue_table() -> list:
     """Rows of data/actives/imbues.json (the wiki Imbue table: die, element(s), scaling, restrictions); [] if the file is absent."""
-    global _IMBUE_TABLE
+    global _IMBUE_TABLE, _IMBUE_STANCES, _UNPRICED_IMBUES
     if _IMBUE_TABLE is None:
         try:
             import json
-            _IMBUE_TABLE = json.loads(IMBUES_PATH.read_text(encoding="utf-8")).get("rows", [])
+            doc = json.loads(IMBUES_PATH.read_text(encoding="utf-8"))
+            _IMBUE_TABLE = doc.get("rows", [])
+            _IMBUE_STANCES = frozenset(s["name"] for r in _IMBUE_TABLE for s in r.get("stances") or ()) | frozenset(s["name"] for s in doc.get("unpriced_stances") or ())
+            _UNPRICED_IMBUES = list(doc.get("unpriced_stances") or ())
         except (OSError, ValueError):
             _IMBUE_TABLE = []
     return _IMBUE_TABLE
@@ -222,21 +227,61 @@ def _norm_item(name) -> str:
 
 
 def owned_imbues(build) -> list:
-    """Imbue rows (imbues.json) the build owns, as ``[{'row', 'ranks'}]``, matched on the enhancement item name."""
+    """Imbue rows (imbues.json) the build owns, as ``[{'row', 'ranks', 'stances', 'elements'}]``, matched on the enhancement item name.
+    ``stances``: the stances of the row the build can switch on (those of the trees it took, the selected ones when its selections name them);
+    ``elements``: the elements they stand for (War Soul: Fires of Fury is Fire; Wrathful Weapons lets it turn to Light) [E tree XML]."""
     entries = []
     for lst in (getattr(build, "enhancements", None) or [], getattr(build, "destinies", None) or [], getattr(build, "reaper", None) or []):
         entries += [e for e in lst if not e.get("unresolved")]
     by_name: dict = {}
     for e in entries:
-        by_name.setdefault(_norm_item(e.get("item")), e)
+        by_name.setdefault(_norm_item(e.get("item")), []).append(e)
     out = []
     for row in imbue_table():
-        for nm in [row["item"]] + list(row.get("alt_items") or []):
-            e = by_name.get(_norm_item(nm))
-            if e is not None:
-                out.append({"row": row, "ranks": int(e.get("ranks") or 1)})
-                break
+        held = [e for nm in [row["item"]] + list(row.get("alt_items") or []) for e in by_name.get(_norm_item(nm)) or ()]
+        if held:
+            picked = {e.get("selection") for e in held} - {None, ""}
+            names = {e.get("item") for e in held}
+            stances = [s for s in row.get("stances") or () if s.get("item") in names or not s.get("item")] or list(row.get("stances") or ())
+            stances = [s for s in stances if s.get("selection", s["name"]) in picked] or stances
+            elements = list(dict.fromkeys(s.get("element") for s in stances))
+            if None in elements or not elements or _norm_item(row.get("all_elements_with") or "-") in by_name:
+                elements = list(row.get("elements") or [])
+            out.append({"row": row, "ranks": int(held[0].get("ranks") or 1), "stances": stances, "elements": elements})
     return out
+
+
+def imbue_stance_names() -> frozenset:
+    """Every stance of the exclusive Imbue group: those of the priced rows, and those the model has no figure for."""
+    imbue_table()
+    return _IMBUE_STANCES
+
+
+def owned_unpriced_imbues(build) -> frozenset:
+    """The imbue stances without a figure that the build can switch on: their enhancement (or its selection), else their feat or its class."""
+    imbue_table()
+    names = {str(x or "").split(": ")[-1].casefold() for lst in (getattr(build, "enhancements", None) or [], getattr(build, "destinies", None) or [])
+             for e in lst if not e.get("unresolved") for x in (e.get("item"), e.get("selection"))}
+    feats = {str(f.get("name") if isinstance(f, dict) else f) for f in getattr(build, "feats", None) or []}
+    levels = getattr(build, "class_levels", None) or {}
+    return frozenset(s["name"] for s in _UNPRICED_IMBUES
+                     if (str(s["item"]).split(": ")[-1].casefold() in names if s.get("item") else s.get("feat") in feats or bool(levels.get(s.get("class")))))
+
+
+def with_imbue_stance(cands: list, names) -> list:
+    """The imbue candidates the stances ``names`` stand for, each with the element of its stance; empty when they stand for none of them."""
+    return [dict(c, stance=s["name"], elements=[s["element"]] if s.get("element") else list(c.get("elements") or []))
+            for c in cands for s in c.get("stances") or () if s["name"] in names]
+
+
+def imbue_stance(im: dict, vals: dict) -> str | None:
+    """The stance a player switches on to get the priced imbue ``im``: the one of its (best) element."""
+    if im.get("stance"):
+        return im["stance"]
+    rows = [s for s in im.get("stances") or () if not s.get("element") or s["element"] in (im.get("elements") or [s["element"]])]
+    if im.get("scaling") == "sp":
+        rows.sort(key=lambda s: -_by_element(vals.get("spell_power"), s["element"]) if s.get("element") else 0.0)
+    return rows[0]["name"] if rows else None
 
 
 def _imbue_spec(owned: dict, spec: dict, sneak_frac: float) -> dict | None:
@@ -257,7 +302,7 @@ def _imbue_spec(owned: dict, spec: dict, sneak_frac: float) -> dict | None:
     if scaling == "mp" and spec["kind"] != "melee":
         return None
     return {"name": row["id"], "n": n, "s": sd, "b": 0.0, "scaling": scaling, "pct": row["pct"], "element": None,
-            "elements": list(row.get("elements") or []), "weight": sneak_frac if cond == "sneak" else 1.0,
+            "elements": list(owned.get("elements") or row.get("elements") or []), "weight": sneak_frac if cond == "sneak" else 1.0, "stances": owned.get("stances") or [],
             "on_crit_n": (oc[0] if oc else 0), "on_crit_s": (oc[1] if oc else 6),
             # Arcane Archer on-critical burst (Force / Elemental Arrows): the XML gives 1d10 to 3d10 'based on weapon critical multiplier' and no scaling rule,
             # so the point keeps 0 and the other reading (the top of the range, multiplied like the imbue dice) is the interval's upper end [D, imbues.json on_crit_unsourced, 2026-12-06]

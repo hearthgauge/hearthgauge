@@ -1,6 +1,6 @@
 **Synthetic Fullgear** - Wood Elf, Ranger 20, Level 30
 Read as ranged, bow
-Reaper solo: R1 to R3 (margin unknown)
+Reaper solo: R1 to R3 (rough guess)
 Legal under the rules we check. Checked against DDO Builder rules, not tested in game.
 Data: game update 82.0.1
 https://example.invalid/r/ABCDEFGHIJKL

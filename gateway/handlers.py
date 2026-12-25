@@ -1,5 +1,5 @@
 """Handlers that need the store, limits and passes (03-api.md 5.1): ``POST /v1/pass``, ``POST /v1/share``, ``GET|DELETE /v1/results/<id>``,
-``POST /v1/compare``. ``install(app)`` returns the handler slots for :class:`gateway.server.App`. Stdlib only, no engine import.
+``POST /v1/links``, ``GET|DELETE /v1/links/<id>``, ``POST /v1/compare``. ``install(app)`` returns the handler slots for :class:`gateway.server.App`. Stdlib only, no engine import.
 """
 from __future__ import annotations
 
@@ -10,12 +10,21 @@ import time
 import sqlite3
 
 from . import answers as answers_mod
+from . import limits as limits_mod
 from . import passes, share_filter, store as store_mod
 from . import validation as val
 from .jobs import Busy
 
 HANDLE_RE = re.compile(r"^[a-z2-7]{26}$")
 SHARE_RE = re.compile(r"^[a-z2-7]{12}$")
+LINK_RE = re.compile(r"^[a-z2-7]{10}$")
+# short links: every refusal keeps a code of the catalogue; these are its sentences
+LINKS_CLOSED = ("Short links are closed for now.", "Copy the long link instead: it holds the same build.")
+LINKS_FULL = ("No more short links can be stored right now.", "Copy the long link instead: it holds the same build.")
+LINK_RATE = {"link": ("hour", "You have made too many short links this hour.", "Try again in {n} seconds, or copy the long link."),
+             "link_day": ("day", "You have made too many short links today.", "Try again tomorrow, or copy the long link.")}
+LINK_GONE = ("This short link has expired.", "Ask the person who sent it for a new one.")
+LINK_FORBIDDEN = ("Wrong delete code.", "Use the delete code you received when you made the link.")
 EXPIRES_POLICY = "90d_since_last_view"
 RESULTS_CACHE = {"Cache-Control": "public, max-age=300"}     # D8: a deleted share leaves the edge within 5 minutes
 
@@ -107,6 +116,53 @@ def install(app) -> dict:
         if outcome == "forbidden":
             raise val.ApiError("forbidden")
         app.count("share_deleted")
+        return Reply(204)
+
+    def h_links(ctx):
+        lim = app.cfg.limits
+        app.require_pass(ctx)
+        packed = val.parse_link(ctx.body)
+        if "links_closed" in app.flags.active():
+            raise val.ApiError("busy", *LINKS_CLOSED, retry_after=600)
+        tag = app.caller_tag(ctx)
+        refused = app.limiter.hit_all(tag, [("link", lim["links_per_hour"], limits_mod.HOUR_S), ("link_day", lim["links_per_day"], limits_mod.DAY_S)])
+        if refused is not None:
+            app.count("rate_limited:" + refused[0])
+            reason, message, fix = LINK_RATE[refused[0]]
+            raise val.ApiError("rate_limited", message, fix, reason=reason, retry_after=refused[1])
+        val.check_packed(packed)                             # every attempt is charged: unpacking is the only work done for it
+        if app.store.link_count() >= lim["links_rows"]:
+            app.limiter.refund(tag, ("link", "link_day"))
+            app.count("busy")
+            raise val.ApiError("busy", *LINKS_FULL, retry_after=3600)
+        link_id, token = app.store.link_create(packed)
+        app.count("link_created")
+        return Reply(201, {"id": link_id, "delete_token": token})
+
+    def h_link_get(ctx):
+        link_id = ctx.params[0]
+        if not LINK_RE.fullmatch(link_id):
+            raise val.ApiError("not_found")
+        packed = app.store.link_get(link_id)
+        if packed is None:
+            if app.store.tombstone(link_id) is not None:
+                raise val.ApiError("gone", *LINK_GONE)
+            raise val.ApiError("not_found")
+        return Reply(200, {"w": packed}, dict(RESULTS_CACHE))
+
+    def h_link_delete(ctx):
+        link_id = ctx.params[0]
+        token = ctx.headers.get("X-Delete-Token")
+        if not LINK_RE.fullmatch(link_id):
+            raise val.ApiError("not_found")
+        if not token or len(token) > 128:
+            raise val.ApiError("forbidden", *LINK_FORBIDDEN)
+        outcome = app.store.link_delete(link_id, token)
+        if outcome == "missing":
+            raise val.ApiError("not_found")
+        if outcome == "forbidden":
+            raise val.ApiError("forbidden", *LINK_FORBIDDEN)
+        app.count("link_deleted")
         return Reply(204)
 
     def resolve_any(value: str, rel):
@@ -215,7 +271,8 @@ def install(app) -> dict:
         app.count("answers_deleted")
         return Reply(204)
 
-    return {"answers_post": h_answers_post, "answers_delete": h_answers_delete, "pass_": h_pass, "share": h_share, "results_get": h_results_get, "results_delete": h_results_delete, "compare": h_compare}
+    return {"answers_post": h_answers_post, "answers_delete": h_answers_delete, "pass_": h_pass, "share": h_share, "results_get": h_results_get, "results_delete": h_results_delete, "compare": h_compare,
+            "links": h_links, "link_get": h_link_get, "link_delete": h_link_delete}
 
 
 def _data_text(value) -> str:

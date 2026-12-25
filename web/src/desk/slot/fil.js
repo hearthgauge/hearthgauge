@@ -3,6 +3,7 @@ import { t } from '../../i18n.js';
 import { h, mark, stateWord } from '../ui.js';
 import { FIL_KEY } from './model.js';
 import { btn } from './item.js';
+import { haveMark } from './mark.js';
 
 // The filigree sets of what is worn: pieces (one per different filigree) and the next tier.
 // The pieces are those the engine counted (doc.gear.sets); before it has, one per different filigree of each list.
@@ -71,11 +72,11 @@ export function filList(rows, q, taken) {
   return rows.filter((f) => !taken.has(f.n) && words.every((w) => [f.n, ...(f.t || []), ...(f.e || []), ...(f.r || [])].join(' | ').toLowerCase().includes(w)))
     .sort((a, b) => ((a.t || [])[0] || '').localeCompare((b.t || [])[0] || '') || a.n.localeCompare(b.n));
 }
-export function filResults(list, shown) {
+export function filResults(list, shown, has = null) {
   return [
     h('p', { class: 'hint', role: 'status' }, t('desk.sl.found', { n: list.length })),
     h('ul', { class: 'picks' }, list.slice(0, shown).map((f) => h('li', null, h('button', { type: 'button', class: 'pick', 'data-s': 'fil-put', 'data-name': f.n, 'data-k': 'fil:' + f.n, 'data-nav': '1' },
-      h('b', null, f.n), h('span', null, (f.e || []).join('; ')), h('small', null, [(f.t || []).join(', '), (f.r || []).length ? t('desk.sl.fil.rare.gives', { what: f.r.join('; ') }) : ''].filter(Boolean).join(' · ')))))),
+      h('b', null, f.n), haveMark(has, f.n), h('span', null, (f.e || []).join('; ')), h('small', null, [(f.t || []).join(', '), (f.r || []).length ? t('desk.sl.fil.rare.gives', { what: f.r.join('; ') }) : ''].filter(Boolean).join(' · ')))))),
     list.length > shown ? btn('more', 'more', t('desk.sl.more', { n: list.length - shown })) : null,
   ];
 }

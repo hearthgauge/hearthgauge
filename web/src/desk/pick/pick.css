@@ -1,0 +1,8 @@
+/* pick: see ../README.md "Places". Colors through the tokens of shell.css only. */
+.pk{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 16px;padding:6px 16px;background:var(--panel);border-bottom:1px solid var(--rule)}
+.pk h2{align-self:center}
+.pk select{min-height:30px;max-width:min(440px,calc(100vw - 32px))}
+.pk .cond-f{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:650;min-width:0;max-width:100%}
+.pk-what{color:var(--mut);align-self:center}
+.pk-note{width:100%;font-size:13px;border-left:3px solid var(--amber);padding-left:8px}
+@media (max-width:760px){.pk{padding:6px 12px}.pk select{min-height:44px}}

@@ -6,7 +6,8 @@
 
 The source is the engine's own loader (``gear._load_data``: corrections and extra items included). Output is deterministic.
 
-Files: ``meta.json``, ``items-<group>[-<part>].json`` (at most about 60 KB gzip each), ``augments.json``, ``choices.json``, ``filigrees.json``, ``sets.json``.
+Files: ``meta.json``, ``items-<group>[-<part>].json`` (at most about 60 KB gzip each), ``augments.json``, ``choices.json``, ``filigrees.json``, ``sets.json``,
+``bonuses.json``.
 Every file is ``{"rows": [...]}`` except meta.json. Keys that are empty or false are left out.
 
 meta.json
@@ -35,6 +36,8 @@ augment row: n, l, k [socket types it fits], e, u, t, o {d}, f, ch {lv: [levels]
 choices.json row (what a socket of an item offers by itself; referred to by index): n, l, e, u, t, g, ch
 filigree row: n, t, e, u, r [rare effect lines], f, fr (rare stat keys)
 set row: n, tiers [{c pieces, e [lines], u}], fil 1 when it is a filigree set
+bonuses.json: {stats [stat keys], types [bonus types, "" when the game names none], items [[item name, then one triple per bonus of
+             f and its type: index in stats, index in types, largest amount]]}. Read by page /data when a bonus type is asked for.
 """
 from __future__ import annotations
 
@@ -238,9 +241,21 @@ def _priced_proc(rows: list) -> bool:
     return any(r.get("kind") == "damage" and r.get("quantified") is not False for r in rows)
 
 
-def _item_lines(item: dict, data) -> tuple[list, list, dict]:
+def _typed(effects, out: dict) -> None:
+    """Add to ``out`` the largest amount seen for each (filter key, bonus type) of ``effects``."""
+    for effect in effects:
+        keys: dict = {}
+        stat_keys([effect], keys)
+        for key, value in keys.items():
+            pair = (key, effect.get("bonus") or "")
+            if pair not in out or (value is not None and (out[pair] is None or value > out[pair])):
+                out[pair] = value
+
+
+def _item_lines(item: dict, data, typed: dict | None = None) -> tuple[list, list, dict]:
     """``(lines, indexes not counted, filter stats)`` of an item's own enchantments."""
     lines, unseen, stats = [], [], {}
+    typed = {} if typed is None else typed
     buffs = item.get("buffs") or []
     totals: dict = {}
     for b in buffs:
@@ -258,6 +273,7 @@ def _item_lines(item: dict, data) -> tuple[list, list, dict]:
         counted = is_read(effects) and (quantified or any("Weapon_Keen" in e.get("types", ()) for e in effects))
         if counted:
             stat_keys(effects, stats)
+            _typed(effects, typed)
         else:
             counted = _priced_proc(procs._buff_procs(b, variants, effects, "item", "main"))
         text = with_amounts(buff_text(b, variant), effects, (variant or {}).get("display_text") or "", b)
@@ -279,6 +295,7 @@ def _item_lines(item: dict, data) -> tuple[list, list, dict]:
             lines.append(with_amounts(effect.get("display") or _spaced(" and ".join(types)), [effect]))
             continue
         stat_keys([effect], stats)
+        _typed([effect], typed)
         amounts = effect.get("amount") or []
         number = f" {_number(amounts[0])}" if len(amounts) == 1 else ""
         bonus = effect.get("bonus") or ""
@@ -340,10 +357,10 @@ def _source(name: str, item: dict, data) -> dict:
                      "s": None if rec.get("source") == "unknown" else rec.get("source"), "f": rec.get("confidence"), "d": text})
 
 
-def item_row(name: str, item: dict, data, table: dict | None = None) -> dict:
+def item_row(name: str, item: dict, data, table: dict | None = None, typed: dict | None = None) -> dict:
     """One catalogue row of an item (keys in the module docstring)."""
     group = _group_of(item)
-    lines, unseen, stats = _item_lines(item, data)
+    lines, unseen, stats = _item_lines(item, data, typed)
     sockets = []
     for socket in item.get("augment_slots") or ():
         choices = [c.get("name") for c in socket.get("augments") or () if c.get("name")]
@@ -358,18 +375,6 @@ def item_row(name: str, item: dict, data, table: dict | None = None) -> dict:
         "m": 1 if item.get("minor_artifact") else 0, "v": 1 if item.get("accepts_sentience") else 0,
         "mt": material if held and material and material != "Category:No Material items" else None,
         "o": _source(name, item, data), "f": _clean_values(stats)})
-
-
-#: augments whose minimum level in the game data is a typing slip: name -> (the file's value, the published one). A newer file that no
-#: longer holds the wrong value wins.
-LEVEL_FIXES = {"The Fury's Rage": (318, 18)}
-
-
-def augment_level(name: str, adef: dict) -> int:
-    """The minimum level published for an augment."""
-    level = adef.get("min_level") or 0
-    wrong, right = LEVEL_FIXES.get(name, (None, None))
-    return right if level == wrong else level
 
 
 def augment_row(name: str, adef: dict, data) -> dict:
@@ -399,7 +404,7 @@ def augment_row(name: str, adef: dict, data) -> dict:
             if low == high and not re.search(r"\d", lines[0]):
                 lines[0] = f"{lines[0]} {low}"
     return _compact({
-        "n": name, "l": augment_level(name, adef), "k": [t.strip() for t in adef.get("type") or ()], "e": lines,
+        "n": name, "l": adef.get("min_level") or 0, "k": [t.strip() for t in adef.get("type") or ()], "e": lines,
         "u": [] if counted else list(range(len(lines))), "t": list(adef.get("set_bonuses") or ()), "o": _compact({"d": drops}),
         "f": _clean_values(stats), "ch": choice, "g": gear._grants(adef)})
 
@@ -497,11 +502,12 @@ def build_catalogue(data=None) -> dict[str, bytes]:
     data = gear._load_data(data)
     groups: dict[str, list] = {}
     choices: dict = {}
+    typed: dict = {}
     for name in sorted(data.items):
         item = data.items[name]
         group = _group_of(item)
         if group:
-            groups.setdefault(group, []).append(item_row(name, item, data, choices))
+            groups.setdefault(group, []).append(item_row(name, item, data, choices, typed.setdefault(name, {})))
     files: dict[str, bytes] = {}
     meta_groups, slots, keys = {}, {}, set()
     for group in sorted(groups):
@@ -517,6 +523,7 @@ def build_catalogue(data=None) -> dict[str, bytes]:
         for slot in taken:
             for real in gear.PHYSICAL_SLOTS.get(slot, [slot]):
                 slots.setdefault(real, []).append(group)
+    files["bonuses.json"] = _dump(bonus_table(typed))
     augments = [augment_row(n, data.augments[n], data) for n in sorted(data.augments)]
     filigrees = [filigree_row(n, data.filigrees[n]) for n in sorted(data.filigrees)]
     sets = [set_row(n, data.sets[n]) for n in sorted(data.sets)]
@@ -542,9 +549,24 @@ def build_catalogue(data=None) -> dict[str, bytes]:
     return files
 
 
+def bonus_table(typed: dict) -> dict:
+    """bonuses.json from ``{item name: {(filter key, bonus type): amount}}``."""
+    stats = sorted({k for found in typed.values() for k, _ in found})
+    types = sorted({t for found in typed.values() for _, t in found})
+    at, kind = {k: i for i, k in enumerate(stats)}, {t: i for i, t in enumerate(types)}
+    rows = []
+    for name, found in sorted(typed.items()):
+        if found:
+            row = [name]
+            for (key, bonus), value in sorted(found.items()):
+                row += [at[key], kind[bonus], _clean_values({key: value})[key]]
+            rows.append(row)
+    return {"stats": stats, "types": types, "items": rows}
+
+
 def _own(out: Path) -> set[str]:
     """The catalogue's files present in ``out``: other tools write their own files in web/data/, which are never read nor removed here."""
-    return {p.name for pattern in ("meta.json", "augments.json", "choices.json", "filigrees.json", "sets.json", "items-*.json") for p in out.glob(pattern)}
+    return {p.name for pattern in ("meta.json", "augments.json", "choices.json", "filigrees.json", "sets.json", "bonuses.json", "items-*.json") for p in out.glob(pattern)}
 
 
 def differences(files: dict[str, bytes], out: Path) -> list[str]:

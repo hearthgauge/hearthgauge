@@ -2,7 +2,7 @@
 // k: the tab's state and what it knows of the page (tabs/slot.js, tools()).
 import { t } from '../../i18n.js';
 import { byName, itemsFor } from './data.js';
-import { allowedItems, isFiltering, owns } from './gear.js';
+import { allowedItems, isFiltering, onlyMine, owns } from './gear.js';
 import { namesOf } from './model.js';
 import { search } from './search.js';
 import { leading } from './rank.js';
@@ -39,7 +39,7 @@ export function narrowed(rows, { f, own, level, worn, labels, words = true }) {
   // what the ranking would look at anyway: the levels the build can wear, less the item worn
   const pool = rows.filter((r) => (r.l || 0) <= level && (r.l || 0) >= g.min && r.n !== worn);
   const kept = new Set(search(pool, { ...g, type: '' }, labels, own).map((r) => r.n));
-  return allowedItems(pool, (r) => kept.has(r.n), { only: !!own.list.trim() });
+  return allowedItems(pool, (r) => kept.has(r.n), { only: !!own.list.trim() || onlyMine(own) });
 }
 const nothing = () => ({ rows: [], notes: [], screened: 0, priced: 0, partial: false });
 const tooLong = (spec) => JSON.stringify(spec).length > 56000;          // the request line holds 64 KB
@@ -66,9 +66,11 @@ export async function runTry(k) {
   k.stopRun(); k.stopScan();
   const tf = S.tryFor;
   const spec = k.isFil() ? { slot: tf.kind, what: 'filigree', index: tf.index } : tf && tf.what === 'augment' ? { slot: S.slot, what: 'augment', index: tf.index }
-    : { slot: S.slot, what: 'item', min_level: Number(S.f.min ?? Math.max(0, S.level - 8)) || 0, types: S.f.type ? [S.f.type] : k.typesOf(S.slot) };
+    : { slot: S.slot, what: 'item', min_level: Number(S.f.min ?? Math.max(0, S.level - 8)) || 0, types: S.f.type ? [S.f.type] : k.worn(S.slot).item ? k.typesOf(S.slot) : [] };
   spec.no_raid = S.own.raid || S.f.raid === 'noraid';
   spec.limit = isFiltering(S.own) ? 50 : 20;
+  // augments and filigrees carry their pack only in the answer, but what is owned can be named before it is priced
+  if (spec.what !== 'item' && onlyMine(S.own)) spec.only = ((spec.what === 'augment' ? S.cat.augRows : S.cat.filRows) || []).filter((r) => S.own.has(r.n)).map((r) => r.n);
   const run = S.run = { status: 'run', ctl: new AbortController(), label: k.tryWhat(), seconds: 0, from: Date.now(), key: k.workKey() };
   tick(k, run); k.paint();
   const asked = spec.what === 'item' ? itemRank(k, spec, S.f.type, { f: S.f }, run.ctl.signal)
