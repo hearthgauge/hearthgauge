@@ -49,39 +49,15 @@ export function session(data, rec) {
   return { queue, left, shared: queue.filter((x) => x.needs.length > 1).length };
 }
 
-// No saga list with a licence that lets us publish it was found, so the player writes each saga once (kept beside the
-// characters, the same for all of them) from the quests of data/favor.json. A quest of two tiers is two quests here.
-const AT = { heroic: (l) => l < 20, epic: (l) => l >= 20, legendary: (l) => l >= 30 };
-export function questList(favorQuests) {
-  return favorQuests.flatMap((q) => TIERS.flatMap((tier) => {
-    const level = [...q.l].reverse().find(AT[tier]);
-    return level ? [{ id: `${q.id}-${tier}`, tier, level, pack: q.a, name: tier === 'heroic' ? q.n : q.epic || q.n }] : [];
-  }));
-}
-
-export const MAX_SAGAS = 100;
-export function cleanOwn(raw) {
-  const seen = new Set();
-  return (Array.isArray(raw) ? raw : [])
-    .filter((s) => isRecord(s) && typeof s.id === 'string' && TIERS.includes(s.tier) && !seen.has(s.id) && seen.add(s.id))
-    .slice(0, MAX_SAGAS)
-    .map((s) => ({ id: s.id, name: String(s.name ?? '').slice(0, 60) || s.id, tier: s.tier,
-      quests: [...new Set((Array.isArray(s.quests) ? s.quests : []).filter((q) => typeof q === 'string'))] }));
-}
-
-export function addSaga(own, name, tier) {
-  const to = String(name ?? '').trim().slice(0, 60);
-  if (!to || !TIERS.includes(tier) || own.length >= MAX_SAGAS) return own;
-  const n = 1 + Math.max(0, ...own.map((s) => Number(s.id.slice(3)) || 0));
-  return [...own, { id: 'my-' + n, name: to, tier, quests: [] }];
-}
-export const dropSaga = (own, id) => own.filter((s) => s.id !== id);
-export const addQuests = (own, id, quests) => own.map((s) => (s.id === id ? { ...s, quests: [...new Set([...s.quests, ...quests])] } : s));
-export const dropQuest = (own, id, quest) => own.map((s) => (s.id === id ? { ...s, quests: s.quests.filter((q) => q !== quest) } : s));
-
 export const sagasOf = (data, questId) => data.sagas.filter((s) => s.quests.includes(questId));
 export const levels = (data, saga) => {
   const all = data.quests.filter((q) => saga.quests.includes(q.id)).map((q) => q.level);
   const lo = Math.min(...all), hi = Math.max(...all);
   return !all.length ? '' : lo === hi ? String(lo) : `${lo}-${hi}`;
 };
+
+// The saga table's rows for a tier ('' for all) and the words of a search in saga and quest names.
+export function find(data, tier, has) {
+  const name = new Map(data.quests.map((q) => [q.id, q.name]));
+  return data.sagas.filter((s) => (!tier || s.tier === tier) && has([s.name, s.giver, ...s.quests.map((q) => name.get(q))].join(' ')));
+}

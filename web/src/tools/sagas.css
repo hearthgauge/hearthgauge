@@ -18,9 +18,18 @@
 .t-sagas .quests label{display:flex;gap:8px;align-items:flex-start;padding:6px 0;min-height:44px}
 .t-sagas .quests input{margin-top:2px}
 .t-sagas .quests small{font-size:12.5px}
-.t-sagas td input{display:block;width:20px;height:20px}
-.t-sagas summary{cursor:pointer;font-weight:600;padding:10px 0}
-.t-sagas .hits{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
-.t-sagas .hits .key,.t-sagas .quests .key{white-space:normal}
-.t-sagas .quests li{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid var(--soft)}
-.t-sagas .quests label{flex:1;min-width:0;border:0}
+.t-sagas td input[type=checkbox]{display:block;width:24px;height:24px}
+.t-sagas .sg-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 32px;align-items:start}
+.t-sagas .sg-cols section{display:flex;flex-direction:column;gap:10px;min-width:0}
+.t-sagas .sg-side{display:flex;flex-direction:column;gap:20px;min-width:0}
+.t-sagas .sg-cols h2{margin-top:0}
+.t-sagas tr.grp th{padding-top:14px;font-size:12.5px;color:var(--mut)}
+.t-sagas .xp{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0}
+.t-sagas .xp dt{font-size:12.5px;color:var(--mut)}
+.t-sagas .xp dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+.t-sagas .quests li{border-bottom:1px solid var(--soft)}
+.t-sagas .quests .also{display:block}
+@media (max-width:1000px){.t-sagas .sg-cols{grid-template-columns:minmax(0,1fr)}}
+.t-sagas tbody td:first-child{padding-block:8px;vertical-align:middle}
+@media (min-width:1001px){.t-sagas .back{display:none}}
+@media (max-width:760px){.t-sagas .quests label{min-height:44px}.t-sagas .key{min-height:44px}}

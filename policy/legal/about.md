@@ -8,7 +8,7 @@ To reach us, send a direct message to {{TAKEDOWN_CONTACT}}.
 
 - DDO Builder by Maetrim (https://github.com/Maetrim/DDOBuilderV2): the game data and rules files behind the site.
 - ddobuildhub and the players who post there: the builds of the library. Each one names its author and links to the original; our server keeps the parts of its file that the workbench needs.
-- DDO Wiki (https://ddowiki.com) and its contributors: the crafting recipes, where filigrees drop and the favor rule. That data is adapted from the wiki and stays under CC BY-SA 2.5.
+- DDO Wiki (https://ddowiki.com) and its contributors: the crafting recipes, where filigrees drop, the favor rule and the sagas. That data is adapted from the wiki and stays under CC BY-SA 2.5.
 - ddo-gear-planner, yourddo and ddo-builds: some of our code is adapted from theirs, under the [MIT license](/third-party-notices.txt).
 
 This is an unofficial project. The people above have no part in it, and neither do Standing Stone Games, Daybreak Game Company or Wizards of the Coast. Game names belong to their owners.

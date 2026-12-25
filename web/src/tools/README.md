@@ -47,8 +47,3 @@ large for local storage goes in IndexedDB, in one module, which `erase()` emptie
 Add it to `GROUPS` and `TOOLS` in `index.js`, a row and a bar link in `tools.html`, its name and line
 (`tools.name.<key>`, `tools.about.<key>`) in `en.tools.json`, and its three files; then run
 `python3 web/scripts/build_pages.py`. `tests/web/tools_page.test.mjs` checks the rest.
-
-## Written, not listed
-
-`sagas.js` waits for saga lists we may publish (with their source and licence): without them the player would type every
-saga. It is not in `index.js` or `tools.html`.

@@ -160,7 +160,13 @@
       <Name>Sample Monk</Name>
       <Race>Dwarf</Race>
       <Alignment>Lawful Good</Alignment>
-      <SpecialFeats />
+      <SpecialFeats>
+        <TrainedFeat>
+          <FeatName>Falconry Tree</FeatName>
+          <Type>UniversalTree</Type>
+          <LevelTrainedAt>0</LevelTrainedAt>
+        </TrainedFeat>
+      </SpecialFeats>
       <Build version="1">
         <Level>30</Level>
         <Class1>Monk</Class1>

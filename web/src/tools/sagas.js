@@ -1,6 +1,5 @@
 // Sagas: progress per character, a quest ticked once for every saga that shares it, new runs, and the quests that
-// advance several chosen sagas. Rules: ../sagas/sagas.js. The sagas are the player's own lists; the quests to choose
-// from are those of web/data/favor.json.
+// advance several chosen sagas. Rules: ../sagas/sagas.js. Lists: web/data/sagas.json (tools/saga_data.py).
 import { h } from '../vdom.js';
 import { load } from '../data/load.js';
 import { fold, matches, words } from '../data/find.js';
@@ -8,27 +7,25 @@ import * as chars from '../sagas/chars.js';
 import { picker } from '../sagas/picker.js';
 import * as rules from '../sagas/sagas.js';
 
+const REWARDS = ['normal', 'hard', 'elite', 'true'];
+
 export async function mount(node, ctx) {
   const t = (k, v) => ctx.t('tools.sagas.' + k, v);
   const box = document.createElement('div');
   box.className = 'sg';
   node.replaceChildren(box);
-  let table;
-  try { table = await load('favor.json'); } catch (e) {
+  let data;
+  try { data = await load('sagas.json'); } catch (e) {
     if (!e.missing) throw e;
     ctx.put(box, h('p', { class: 'hint' }, t('nodata')));
     return;
   }
   const FIRST = t('char.first');
-  const stored = ctx.store.load();
-  let state = { ...chars.normalise(stored, rules.cleanRecord, FIRST), own: rules.cleanOwn(stored?.own) };
-  const quests = rules.questList(table.quests);
-  const byId = new Map(quests.map((q) => [q.id, q]));
-  const packs = [...new Set(quests.map((q) => q.pack))].sort((a, b) => a.localeCompare(b, 'en'));
-  const data = { quests, get sagas() { return state.own.map((s) => ({ ...s, quests: s.quests.filter((q) => byId.has(q)) })); } };
-  const ui = { tier: rules.TIERS.includes(ctx.params.get('tier')) ? ctx.params.get('tier') : '', q: '', open: '', undo: null,
-    name: '', newTier: 'heroic', pack: packs[0], find: '' };
-  if (state.own.some((s) => s.id === ctx.params.get('saga'))) ui.open = ctx.params.get('saga');
+  let state = chars.normalise(ctx.store.load(), rules.cleanRecord, FIRST);
+  const byId = new Map(data.quests.map((q) => [q.id, q]));
+  const known = (id) => data.sagas.some((s) => s.id === id);
+  const ui = { tier: rules.TIERS.includes(ctx.params.get('tier')) ? ctx.params.get('tier') : '', q: '',
+    open: known(ctx.params.get('saga')) ? ctx.params.get('saga') : '', undo: null };
 
   const draw = () => ctx.put(box, view());
   const redraw = (part, content) => ctx.put(box.querySelector(`[data-part="${part}"]`), content);
@@ -41,139 +38,107 @@ export async function mount(node, ctx) {
   }
   // every change of a record can be taken back once
   function change(fn, message) {
-    ui.undo = { state, message };
+    ui.undo = state;
     keep(chars.change(state, fn), message);
   }
   const chooseChar = (next, message) => { ui.undo = null; keep(next, message); };
   const remember = () => ctx.setParams({ tier: ui.tier, saga: ui.open });
+  const number = (n) => n.toLocaleString('en-US');
+  const title = (s) => t('titled', { saga: s.name, tier: t('tier.' + s.tier) });
 
   const region = (label, table) => h('div', { class: 'scroll', tabindex: '0', role: 'region', 'aria-label': label }, table);
-  const box4 = (key, checked, label, onchange) => h('input', { type: 'checkbox', checked, 'data-k': key, 'aria-label': label, onchange });
-  const own = (fn, message) => { ui.undo = { state, message }; keep({ ...state, own: fn(state.own) }, message); };
-  const questBox = (saga, quest, key) => box4(key, rules.counts(rec(), saga.id, quest.id), t('tick.label', { quest: quest.name }),
-    (e) => change((c) => ({ ...c, ...rules.tick(c, saga.id, [quest.id], e.target.checked) }), t(e.target.checked ? 'ticked' : 'unticked', { quest: quest.name })));
+  const check = (key, checked, label, onchange) => h('input', { type: 'checkbox', checked, 'data-k': key, 'aria-label': label, onchange });
 
-  function sagaTable(shown) {
+  function open(id) {
+    ui.open = ui.open === id ? '' : id;
+    remember();
+    draw();
+    if (ui.open && globalThis.matchMedia?.('(max-width:1000px)').matches) goTo('.sg-one');
+  }
+
+  const goTo = (part) => box.querySelector(part)?.scrollIntoView({ block: 'start' });
+
+  const matching = () => { const terms = words(ui.q); return rules.find(data, ui.tier, (text) => matches(fold(text), terms)); };
+
+  function results() {
+    const shown = matching();
+    if (!shown.length) return h('p', { class: 'hint' }, t('nothing'));
     return region(t('list'), h('table', null,
       h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('col.plan')), h('th', { scope: 'col' }, t('saga')),
         h('th', { scope: 'col', class: 'n' }, t('col.level')), h('th', { scope: 'col', class: 'n' }, t('col.done')))),
-      h('tbody', null, shown.map((s) => {
-        const n = rules.doneIn(rec(), s);
-        return h('tr', { class: s.id === ui.open ? 'cur' : null },
-          h('td', null, box4('plan:' + s.id, rec().plan.includes(s.id), t('plan.label', { saga: s.name }),
-            (e) => change((c) => ({ ...c, ...rules.togglePlan(c, s.id, e.target.checked) })))),
-          h('th', { scope: 'row' }, h('button', { type: 'button', class: 'link', 'data-k': 's:' + s.id, 'aria-expanded': String(s.id === ui.open),
-            onclick: () => { ui.open = ui.open === s.id ? '' : s.id; remember(); draw(); } }, s.name), h('small', null, t('tier.' + s.tier))),
-          h('td', { class: 'n' }, s.range),
-          h('td', { class: 'n' }, `${n} / ${s.quests.length}`,
-            h('progress', { max: s.quests.length, value: n, 'aria-hidden': 'true' })));
-      }))));
+      rules.TIERS.map((tier) => {
+        const rows = shown.filter((s) => s.tier === tier);
+        return rows.length ? h('tbody', null, h('tr', { class: 'grp' }, h('th', { colspan: '4', scope: 'rowgroup' }, t('tier.' + tier))), rows.map((s) => {
+          const n = rules.doneIn(rec(), s);
+          return h('tr', { class: s.id === ui.open ? 'cur' : null },
+            h('td', null, check('plan:' + s.id, rec().plan.includes(s.id), t('plan.label', { saga: title(s) }),
+              (e) => change((c) => ({ ...c, ...rules.togglePlan(c, s.id, e.target.checked) })))),
+            h('th', { scope: 'row' }, h('button', { type: 'button', class: 'link', 'data-k': 's:' + s.id, 'aria-expanded': String(s.id === ui.open), onclick: () => open(s.id) }, s.name)),
+            h('td', { class: 'n' }, rules.levels(data, s)),
+            h('td', { class: 'n' }, `${n} / ${s.quests.length}`, h('progress', { max: s.quests.length, value: n, 'aria-hidden': 'true' })));
+        })) : null;
+      })));
   }
 
-  function create() {
-    return h('form', { class: 'form', onsubmit: (e) => {
-      e.preventDefault();
-      const next = rules.addSaga(state.own, ui.name, ui.newTier);
-      if (next === state.own) return ctx.say(t('noname'));
-      ui.open = next[next.length - 1].id;
-      Object.assign(ui, { name: '', q: '', tier: '' });
-      own(() => next, t('created'));
-      remember();
-    } },
-      h('label', null, h('span', null, t('newname')), h('input', { type: 'text', maxlength: '60', value: ui.name, 'data-k': 'new-name', autocomplete: 'off', oninput: (e) => { ui.name = e.target.value; } })),
-      h('label', null, h('span', null, t('tier')), h('select', { 'data-k': 'new-tier', onchange: (e) => { ui.newTier = e.target.value; } },
-        rules.TIERS.map((x) => h('option', { value: x, selected: x === ui.newTier }, t('tier.' + x))))),
-      h('button', { type: 'submit', class: 'key', 'data-k': 'create' }, t('create')));
-  }
-
-  // The quests of a saga: a whole adventure pack at once, then one by one.
-  function editor(saga) {
-    const mine = new Set(saga.quests);
-    const open = quests.filter((q) => q.tier === saga.tier && !mine.has(q.id));
-    const found = () => {
-      const terms = words(ui.find);
-      return terms.length ? open.filter((q) => matches(fold(q.name), terms)).slice(0, 12) : [];
-    };
-    const add = (ids, message) => own((o) => rules.addQuests(o, saga.id, ids), message);
-    const hits = () => found().map((q) => h('li', null, h('button', { type: 'button', class: 'key', 'data-k': 'add:' + q.id,
-      onclick: () => { ui.editing = saga.id; add([q.id], t('addedone', { quest: q.name })); } }, t('add', { quest: q.name }))));
-    return h('details', { open: ui.editing === saga.id || !saga.quests.length, ontoggle: (e) => { ui.editing = e.target.open ? saga.id : ''; } },
-      h('summary', { 'data-k': 'edit' }, t('edit')),
-      h('div', { class: 'form' },
-        h('label', null, h('span', null, t('pack')), h('select', { 'data-k': 'pack', onchange: (e) => { ui.pack = e.target.value; } },
-          packs.map((a) => h('option', { value: a, selected: a === ui.pack }, a)))),
-        h('button', { type: 'button', class: 'key', 'data-k': 'add-pack', onclick: () => {
-          const ids = open.filter((q) => q.pack === ui.pack).map((q) => q.id);
-          ui.editing = saga.id;
-          add(ids, t('added', { n: ids.length }));
-        } }, t('addpack')),
-        h('label', null, h('span', null, t('findquest')), h('input', { type: 'search', value: ui.find, 'data-k': 'find', autocomplete: 'off', oninput: (e) => { ui.find = e.target.value; ui.editing = saga.id; redraw('hits', hits()); ctx.say(t('found', { n: found().length })); } }))),
-      h('ul', { class: 'hits', 'data-part': 'hits' }, hits()),
-      h('button', { type: 'button', class: 'key', 'data-k': 'delete', onclick: () => { ui.open = ''; remember(); own((o) => rules.dropSaga(o, saga.id), t('deleted', { saga: saga.name })); } }, t('delete')));
+  function reward(saga) {
+    if (!saga.xp) return h('p', { class: 'hint' }, t('xp.none'));
+    return h('dl', { class: 'xp' }, REWARDS.map((k, i) => h('div', null, h('dt', null, t('xp.' + k)), h('dd', null, saga.xp[i] === null ? t('xp.unknown') : t('xp', { n: number(saga.xp[i]) })))));
   }
 
   function detail() {
     const saga = data.sagas.find((s) => s.id === ui.open);
     if (!saga) return null;
     const list = saga.quests.map((id) => byId.get(id)).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, 'en'));
-    return [h('h2', null, saga.name),
-      editor(saga),
+    return h('section', { class: 'sg-one' }, h('h2', null, title(saga)),
+      h('p', null, t('giver', { name: saga.giver })),
+      reward(saga),
       h('p', { class: 'keys' },
         h('button', { type: 'button', class: 'key', 'data-k': 'all', onclick: () => change((c) => ({ ...c, ...rules.tick(c, saga.id, saga.quests, true) }), t('allticked', { saga: saga.name })) }, t('tickall')),
-        h('button', { type: 'button', class: 'key', 'data-k': 'new', onclick: () => change((c) => ({ ...c, ...rules.newRun(c, saga.id) }), t('newran', { saga: saga.name })) }, t('newrun'))),
+        h('button', { type: 'button', class: 'key', 'data-k': 'new', disabled: !rules.doneIn(rec(), saga), onclick: () => change((c) => ({ ...c, ...rules.newRun(c, saga.id) }), t('newran', { saga: saga.name })) }, t('newrun')),
+        h('button', { type: 'button', class: 'key back', 'data-k': 'to-list', onclick: () => goTo('.sg-list') }, t('tolist'))),
       h('ul', { class: 'quests' }, list.map((q) => {
         const others = rules.sagasOf(data, q.id).filter((s) => s.id !== saga.id);
-        return h('li', null, h('label', null, questBox(saga, q, 'q:' + q.id), h('span', null, q.name, ' ', h('small', null, t('level', { n: q.level })),
-          others.length ? h('small', null, t('also', { names: others.map((s) => s.name).join(', ') })) : null)),
-          h('button', { type: 'button', class: 'key', 'data-k': 'drop:' + q.id, 'aria-label': t('drop.label', { quest: q.name, saga: saga.name }),
-            onclick: () => own((o) => rules.dropQuest(o, saga.id, q.id), t('dropped', { quest: q.name })) }, t('drop')));
-      }))];
+        return h('li', null, h('label', null, check('q:' + q.id, rules.counts(rec(), saga.id, q.id), t('tick.label', { quest: q.name }),
+          (e) => change((c) => ({ ...c, ...rules.tick(c, saga.id, [q.id], e.target.checked) }), t(e.target.checked ? 'ticked' : 'unticked', { quest: q.name }))),
+        h('span', null, q.name, ' ', h('small', null, t('level', { n: q.level })),
+          others.length ? h('small', { class: 'also' }, t('also', { names: others.map((s) => s.name).join(', ') })) : null)));
+      })));
   }
 
   function planner() {
     const { queue, left, shared } = rules.session(data, rec());
-    const head = [h('h2', null, t('session'))];
-    if (!left.size) return [...head, h('p', { class: 'hint' }, t('session.none'))];
-    return [...head,
-      h('p', null, t('session.sum', { quests: queue.length, shared })),
-      h('ul', { class: 'left' }, [...left].map(([id, n]) => h('li', null, `${data.sagas.find((s) => s.id === id).name}: ${t('left', { n })}`))),
+    if (!left.size) return h('section', { class: 'sg-plan' }, h('h2', null, t('session')), h('p', { class: 'hint' }, t('session.none')));
+    return h('section', { class: 'sg-plan' }, h('h2', null, t('session')),
+      h('p', null, t(shared ? 'session.sum' : 'session.few', { quests: queue.length, shared })),
       queue.length ? region(t('session'), h('table', null,
         h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('col.tick')), h('th', { scope: 'col' }, t('quest')),
           h('th', { scope: 'col', class: 'n' }, t('col.level')), h('th', { scope: 'col' }, t('col.advances')))),
         h('tbody', null, queue.map(({ quest, needs }) => h('tr', null,
           // ticked from the first saga that needs it: it then counts for every one of them
-          h('td', null, box4('run:' + quest.id, false, t('tick.label', { quest: quest.name }),
+          h('td', null, check('run:' + quest.id, false, t('tick.label', { quest: quest.name }),
             () => change((c) => ({ ...c, ...needs.reduce((r, s) => rules.tick(r, s.id, [quest.id], true), c) }), t('ticked', { quest: quest.name })))),
           h('th', { scope: 'row' }, quest.name), h('td', { class: 'n' }, String(quest.level)),
-          h('td', null, needs.map((s) => s.name).join(', ')))))) ) : null];
+          h('td', null, needs.map((s) => s.name).join(', '))))))) : null);
   }
 
-  const matching = () => {
-    const terms = words(ui.q);
-    return data.sagas.map((s) => ({ ...s, range: rules.levels(data, s) }))
-      .filter((s) => (!ui.tier || s.tier === ui.tier) && matches(fold([s.name, ...s.quests.map((q) => byId.get(q).name)].join(' ')), terms));
-  };
-  const results = () => {
-    const shown = matching();
-    return [h('p', { class: 'hint' }, t('count', { n: shown.length })), sagaTable(shown)];
-  };
-
   function view() {
-    const sagas = data.sagas;
     return [picker(state, { t: (k) => t('char.' + k), apply: chooseChar, clean: rules.cleanRecord, first: FIRST }),
-      h('p', { class: 'hint' }, t('how')),
-      ui.undo ? h('p', { class: 'keys' }, h('button', { type: 'button', class: 'key', 'data-k': 'undo',
-        onclick: () => { const back = ui.undo.state; ui.undo = null; keep(back, t('undone')); } }, t('undo'))) : null,
-      h('h2', null, t('list')),
-      create(),
-      !sagas.length ? h('p', { class: 'hint' }, t('empty')) : null,
-      sagas.length ? h('div', { class: 'form' },
-        h('label', null, h('span', null, t('tier')), h('select', { 'data-k': 'tier', onchange: (e) => { ui.tier = e.target.value; remember(); draw(); } },
-          ['', ...rules.TIERS].map((x) => h('option', { value: x, selected: x === ui.tier }, t(x ? 'tier.' + x : 'tier.all'))))),
-        h('label', null, h('span', null, t('search')), h('input', { type: 'search', value: ui.q, 'data-k': 'q', autocomplete: 'off', oninput: (e) => { ui.q = e.target.value; redraw('found', results()); ctx.say(t('count', { n: matching().length })); } }))) : null,
-      sagas.length ? h('div', { 'data-part': 'found' }, results()) : null, detail(), sagas.length ? planner() : null,
+      h('div', { class: 'sg-cols' },
+        h('section', { class: 'sg-list' }, h('h2', null, t('list')),
+          h('p', { class: 'hint' }, t('how')),
+          h('div', { class: 'form' },
+            h('label', null, h('span', null, t('tier')), h('select', { 'data-k': 'tier', onchange: (e) => { ui.tier = e.target.value; remember(); draw(); } },
+              ['', ...rules.TIERS].map((x) => h('option', { value: x, selected: x === ui.tier }, t(x ? 'tier.' + x : 'tier.all'))))),
+            h('label', null, h('span', null, t('search')), h('input', { type: 'search', value: ui.q, 'data-k': 'q', autocomplete: 'off',
+              oninput: (e) => { ui.q = e.target.value; redraw('found', results()); ctx.say(t('count', { n: matching().length })); } })),
+            ui.undo ? h('button', { type: 'button', class: 'key', 'data-k': 'undo',
+              onclick: () => { const back = ui.undo; ui.undo = null; keep(back, t('undone')); } }, t('undo')) : null,
+            rec().plan.length ? h('button', { type: 'button', class: 'key', 'data-k': 'to-plan', onclick: () => goTo('.sg-plan') }, t('toplan')) : null),
+          h('div', { 'data-part': 'found' }, results())),
+        h('div', { class: 'sg-side' }, detail(), planner())),
       h('p', { class: 'src hint' }, t('source'), ' ',
-        h('a', { class: 'link', href: 'https://github.com/Maetrim/DDOBuilderV2', rel: 'noopener noreferrer' }, 'DDO Builder'), '.')];
+        h('a', { class: 'link', href: data.page, rel: 'noopener noreferrer' }, 'DDO Wiki'), ', ',
+        h('a', { class: 'link', href: 'https://creativecommons.org/licenses/by-sa/2.5/', rel: 'noopener noreferrer' }, 'CC BY-SA 2.5'), '.')];
   }
 
   draw();

@@ -161,7 +161,13 @@
       <Name>Sample What-if</Name>
       <Race>Half-Elf</Race>
       <Alignment>Neutral Good</Alignment>
-      <SpecialFeats />
+      <SpecialFeats>
+        <TrainedFeat>
+          <FeatName>Harper Agent Tree</FeatName>
+          <Type>UniversalTree</Type>
+          <LevelTrainedAt>0</LevelTrainedAt>
+        </TrainedFeat>
+      </SpecialFeats>
       <Build version="1">
         <Level>30</Level>
         <Class1>Sorcerer</Class1>

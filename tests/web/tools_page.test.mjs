@@ -60,13 +60,6 @@ test('no inline style, no markup from text, no eval, no storage or request of it
   assert.doesNotMatch(html, /\sstyle=|<style|\son\w+=/);
 });
 
-test('a tool waiting for its data or its route is not offered anywhere on the page', () => {
-  for (const key of ['sagas']) {
-    assert.equal(toolOf(key), null, key);
-    assert.doesNotMatch(html, new RegExp(`t=${key}|tools\\.(name|about)\\.${key}`), key);
-  }
-});
-
 test('when a redraw removes the control that had the focus, its neighbor of the same kind takes it', () => {
   const before = ['patron', 'ran:a', 'ran:b', 'ran:c', 'q'];
   assert.equal(nextFocus(before, ['patron', 'ran:a', 'ran:c', 'q'], 'ran:b'), 'ran:c');

@@ -264,7 +264,7 @@ ENGINE_DATA_FILES = (
 #: does not invalidate the caches and the published stamps. Bump it by hand, in the same commit, when a score, a sheet or a parse changes on
 #: purpose. ``tests/engine/test_engine_version_coupling.py`` fails when ENGINE_FILES change without ``tools/engine_pin.py update`` and when
 #: the golden of ``tools/engine_digest.py`` was computed under another revision.
-ENGINE_REVISION = "2026-12-25.62"
+ENGINE_REVISION = "2026-12-25.64"
 
 #: Stamps published before the decoupling, kept while nothing they depend on has moved: ``{(ENGINE_REVISION, data fingerprint): stamp}``.
 #: ``2e3c731e5904ee43`` is the byte-hash stamp of the ``feature-freeze-1`` engine on the data of 2026-11-18 (fingerprint ``b9f52a6f92aeabfa``).

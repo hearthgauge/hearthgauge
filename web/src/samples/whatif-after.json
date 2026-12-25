@@ -3,7 +3,7 @@
  "service_version": "1",
  "kind": "report",
  "absolute_reliable": false,
- "engine_version": "3b774bac5d0fecf2",
+ "engine_version": "3a11035f815ce54d",
  "data_version": {
   "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
   "game_update": "82.2",
@@ -117,9 +117,9 @@
   "status": "computed",
   "difficulty": "R1",
   "G": {
-   "value": 65.1065,
-   "lo": 42.9013,
-   "hi": 69.1435,
+   "value": 65.1301,
+   "lo": 42.9194,
+   "hi": 69.1589,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "model leveling index, 0 to 100 (assumption)",
@@ -176,7 +176,7 @@
     "S_final": {
      "value": 73.4799,
      "lo": 52.0156,
-     "hi": 81.7542,
+     "hi": 81.758,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -296,8 +296,8 @@
     "level": 13,
     "S_final": {
      "value": 82.1939,
-     "lo": 60.5622,
-     "hi": 85.6486,
+     "lo": 60.562,
+     "hi": 85.6498,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -341,7 +341,7 @@
     "level": 16,
     "S_final": {
      "value": 66.8073,
-     "lo": 44.6217,
+     "lo": 44.6299,
      "hi": 68.6058,
      "evidence": "D",
      "absolute_reliable": false,
@@ -355,8 +355,8 @@
    {
     "level": 17,
     "S_final": {
-     "value": 66.997,
-     "lo": 44.6726,
+     "value": 67.0003,
+     "lo": 44.676,
      "hi": 69.1528,
      "evidence": "D",
      "absolute_reliable": false,
@@ -370,9 +370,9 @@
    {
     "level": 18,
     "S_final": {
-     "value": 68.8302,
-     "lo": 46.7552,
-     "hi": 70.3437,
+     "value": 68.8713,
+     "lo": 46.7862,
+     "hi": 70.3456,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -387,7 +387,7 @@
     "S_final": {
      "value": 64.3606,
      "lo": 42.3149,
-     "hi": 66.2429,
+     "hi": 66.244,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -432,7 +432,7 @@
     "S_final": {
      "value": 61.0109,
      "lo": 40.1868,
-     "hi": 63.1393,
+     "hi": 63.1524,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -447,7 +447,7 @@
     "S_final": {
      "value": 59.6222,
      "lo": 38.238,
-     "hi": 61.8508,
+     "hi": 61.8617,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -462,7 +462,7 @@
     "S_final": {
      "value": 56.3383,
      "lo": 35.092,
-     "hi": 58.6956,
+     "hi": 58.7078,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -490,9 +490,9 @@
    {
     "level": 26,
     "S_final": {
-     "value": 53.7522,
-     "lo": 31.4591,
-     "hi": 55.9987,
+     "value": 54.5565,
+     "lo": 32.1349,
+     "hi": 56.5681,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -505,9 +505,9 @@
    {
     "level": 27,
     "S_final": {
-     "value": 51.4776,
-     "lo": 29.4015,
-     "hi": 53.5337,
+     "value": 51.4991,
+     "lo": 29.3943,
+     "hi": 53.5355,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -520,9 +520,9 @@
    {
     "level": 28,
     "S_final": {
-     "value": 50.6252,
-     "lo": 27.5881,
-     "hi": 52.7272,
+     "value": 50.6335,
+     "lo": 27.5863,
+     "hi": 52.7269,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -535,9 +535,9 @@
    {
     "level": 29,
     "S_final": {
-     "value": 49.318,
-     "lo": 26.7004,
-     "hi": 51.4285,
+     "value": 49.3481,
+     "lo": 26.6932,
+     "hi": 51.43,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -550,9 +550,9 @@
    {
     "level": 30,
     "S_final": {
-     "value": 50.9469,
-     "lo": 29.462,
-     "hi": 53.0671,
+     "value": 50.9664,
+     "lo": 29.4536,
+     "hi": 53.0677,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -565,9 +565,9 @@
    {
     "level": 31,
     "S_final": {
-     "value": 49.2286,
-     "lo": 26.5556,
-     "hi": 51.5132,
+     "value": 49.2073,
+     "lo": 26.5415,
+     "hi": 51.4933,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",
@@ -595,9 +595,9 @@
    {
     "level": 33,
     "S_final": {
-     "value": 47.4631,
-     "lo": 25.5905,
-     "hi": 49.7534,
+     "value": 47.4666,
+     "lo": 25.6223,
+     "hi": 49.7556,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model leveling index, 0 to 100 (assumption)",

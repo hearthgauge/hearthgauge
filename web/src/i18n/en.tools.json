@@ -25,6 +25,8 @@
   "tools.about.crafting": "What a crafted item gives, and which ingredients it takes.",
   "tools.name.favor": "Favor",
   "tools.about.favor": "How much favor a character has, and which quests bring the next reward.",
+  "tools.name.sagas": "Sagas",
+  "tools.about.sagas": "Which quests each saga still needs, and which count for several.",
   "tools.name.puzzles": "Puzzles",
   "tools.about.puzzles": "Which tiles or colors to choose in the puzzles of some quests.",
   "tools.name.servers": "Servers",

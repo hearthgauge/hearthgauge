@@ -251,8 +251,22 @@ def _ki_capped(opts: list, Tw: float, P: dict) -> list:
     return [dict(o, max_casts=caps[o["group"]]) if o.get("ki") and o["group"] in caps else o for o in opts]
 
 
-def _make_solve_at(opts_all: list, pool_eff: float, use_cantrips: bool, econ: dict, P: dict):
-    """The window solver of one rotation: ``solve_at(Tw, rg)`` over the priced options ``opts_all`` with the SP pool ``pool_eff``."""
+def _best_total(sl: dict, triggered) -> dict:
+    """The plan of a solve (itself or one of its ``alts``) that deals the most once ``triggered(plan)`` = (proc DPS, other DPS that follows the casts) is added, with its ``proc_dps``.
+    The solver compares the damage of the options only: it could leave spells out for 1 % more Eldritch Blast and lose the Attune the Arcane procs, 38 % of the total
+    [M: the same prices as the report, 2026-12-25]."""
+    best, top = None, 0.0
+    for p in [sl] + sl.pop("alts", []):
+        pr, other, T = triggered(p)
+        tot = p["damage"] / T + pr + other
+        if best is None or tot > top * (1 + 1e-9):
+            best, top = dict(p, proc_dps=pr, total_dps=tot), tot
+    return best
+
+
+def _make_solve_at(opts_all: list, pool_eff: float, use_cantrips: bool, econ: dict, P: dict, triggered):
+    """The window solver of one rotation: ``solve_at(Tw, rg)`` over the priced options ``opts_all`` with the SP pool ``pool_eff``; ``triggered(plan, Tw)`` prices what the
+    casts of a plan set off (:func:`_best_total`)."""
     def solve_at(Tw: float, rg: float) -> dict:
         """Solve window ``Tw`` with regeneration ``rg``; with cantrips and Sparks of Magic the SP the cantrip casts return is added in two fixed-point passes.
         A plan's ``sp_drain_per_s`` (self-buffs, heals) is taken off the regeneration first (:func:`_drained`)."""
@@ -260,16 +274,19 @@ def _make_solve_at(opts_all: list, pool_eff: float, use_cantrips: bool, econ: di
         rg = _drained(rg, pe, Tw, P)
         opts = _ki_capped(opts_all, Tw, P)
         ci = next((i for i, o in enumerate(opts) if o["via"] == "cantrip"), None) if use_cantrips else None
-        sl = solve_rotation(opts, Tw, pe, rg)
+
+        def solve(rows: list, r: float) -> dict:
+            return _best_total(solve_rotation(rows, Tw, pe, r), lambda p: (*triggered(p, Tw), Tw))
+        sl = solve(opts, rg)
         if use_cantrips and econ["sparks_sp"] > 0:
             for _ in range(2):
                 n = sl["casts"].get(ci, 0.0) if ci is not None else 0.0
-                sl = solve_rotation(opts, Tw, pe, rg + n * econ["sparks_sp"] / Tw)
+                sl = solve(opts, rg + n * econ["sparks_sp"] / Tw)
         if ci is not None and ci == len(opts) - 1:
             # [M] engine loop 25, 2026-12-08: the cantrip is a free filler, so a rotation with it is never below the one without it; the solver is a heuristic
             # (a superset of options can solve lower), so the option list without the cantrip (same indices, it is last) is solved too and the better plan kept
-            bare = solve_rotation(opts[:ci], Tw, pe, rg)
-            if bare["damage"] > sl["damage"] * (1 + 1e-9):
+            bare = solve(opts[:ci], rg)
+            if bare["total_dps"] > sl["total_dps"] * (1 + 1e-9):
                 sl = bare
         return sl
     return solve_at
@@ -297,12 +314,22 @@ def _window_procs(names: set, sheet: dict, amb: dict | None, vals: dict, sol: di
     return procs, tprocs
 
 
+def _blast_share(sol: dict, opts: list, eb: dict, T: float) -> float:
+    """Share of the window ``T`` spent on Eldritch Blast shots."""
+    return sum(sol["casts"].get(i, 0) * eb["period_s"] for i, o in enumerate(opts) if o["via"] == "eb") / T
+
+
+def _mantles(build, sheet: dict, P: dict, vals: dict, scen: dict | None, eb: dict) -> list:
+    """The destiny mantles the Eldritch Blast stream triggers, priced for a stream without a pause (``dps_when_blasting``)."""
+    cl_w = max((float(x) for x in (vals.get("caster_level") or {}).values()), default=28.0) if isinstance(vals.get("caster_level"), dict) else 28.0
+    return eb_mantles(build, sheet, P, eb["pact_name"], cl_w, scen, shots_per_s=1.0 / eb["period_s"] if eb["period_s"] > 0 else 1.5)
+
+
 def _mantle_rows(per: list, build, sheet: dict, P: dict, vals: dict, scen: dict | None, sol: dict, opts: list, eb: dict, T: float) -> list:
     """Destiny mantle procs of the Eldritch Blast stream: they run on the clock while EB fires (share of time spent blasting). Appends their rows to ``per``
     and returns the mantles."""
-    blast_share = sum(sol["casts"].get(i, 0) * eb["period_s"] for i, o in enumerate(opts) if o["via"] == "eb") / T
-    cl_w = max((float(x) for x in (vals.get("caster_level") or {}).values()), default=28.0) if isinstance(vals.get("caster_level"), dict) else 28.0
-    mantles = eb_mantles(build, sheet, P, eb["pact_name"], cl_w, scen, shots_per_s=1.0 / eb["period_s"] if eb["period_s"] > 0 else 1.5)
+    blast_share = _blast_share(sol, opts, eb, T)
+    mantles = _mantles(build, sheet, P, vals, scen, eb)
     for m in mantles:
         m["dps"] = m["dps_when_blasting"] * blast_share
         per.append({"spell": f"EB mantle: {m['name']}", "via": "eb", "casts": 0, "dps": m["dps"], "damage_per_cast": m["damage_per_proc"], "sp_per_cast": 0.0,
@@ -333,7 +360,8 @@ def _window_summaries(runs: dict, T: float, P: dict, wsolve: dict, _fast: bool) 
     lo_r, hi_r = PARAM_RANGES["sp_regen_sustained_per_s"]
     sus = windows_out["sustained"]
     hs = wsolve[sustained_T]
-    sus_pts = [hs["solve_at"](sustained_T, rg + hs["passive"])["damage"] / sustained_T + hs.get("proc_dps", 0.0) for rg in (lo_r, hi_r)]
+    pts = [hs["solve_at"](sustained_T, rg + hs["passive"]) for rg in (lo_r, hi_r)]
+    sus_pts = [p["damage"] / sustained_T + p["proc_dps"] for p in pts]
     windows_out["sustained"] = dict(sus, interval=[min([sus["dps"]] + sus_pts), max([sus["dps"]] + sus_pts)], sp_regen_range=[lo_r, hi_r], evidence="D",
                                     note="180 s window with stated SP regeneration (default sp_regen_sustained_per_s, interval over PARAM_RANGES); the 60 s figure is a pool-limited burst "
                                          "(regeneration 0), so the sustained figure is the one to read for a long fight")
@@ -538,7 +566,12 @@ def _spell_rotation(build, sheet: dict, duration: float | None = None, n_targets
         opts.append(_eb_option(eb, P))
         opts.extend(_eb_sla_options(build, sheet, P, R, scen, n_targets, eb, names))
     pool_eff = pool + P["burst_sp"] if pool > 0 else 1e12
-    solve_at = _make_solve_at(opts, pool_eff, use_cantrips, econ, P)
+    blasting = sum(m["dps_when_blasting"] for m in _mantles(build, sheet, P, vals, scen, eb)) if has_eb and eb is not None else 0.0
+
+    def triggered(plan: dict, Tw: float) -> tuple:
+        rows = _window_procs(names, sheet, amb, vals, plan, opts, _option_rows(plan, opts, Tw), Tw, P, scen)
+        return sum(pr["dps"] for part in rows for pr in part), (blasting * _blast_share(plan, opts, eb, Tw) if blasting else 0.0)
+    solve_at = _make_solve_at(opts, pool_eff, use_cantrips, econ, P, triggered)
     T = T0
     runs: dict = {}
     wins = {T}

@@ -1,8 +1,9 @@
-// Sagas: a tick shared between sagas, new runs, the quests of a session and the sagas the player writes.
+// Sagas: a tick shared between sagas, new runs, the quests of a session and the published lists.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as chars from '../../web/src/sagas/chars.js';
-import { addQuests, addSaga, cleanOwn, cleanRecord, counts, doneIn, dropQuest, dropSaga, levels, newRun, questList, sagasOf, session, tick, togglePlan } from '../../web/src/sagas/sagas.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { TIERS, cleanRecord, counts, doneIn, find, levels, newRun, sagasOf, session, tick, togglePlan } from '../../web/src/sagas/sagas.js';
 
 const DATA = {
   sagas: [{ id: 'x', name: 'X', tier: 'heroic', quests: ['a', 'b'] }, { id: 'y', name: 'Y', tier: 'heroic', quests: ['b', 'c'] }],
@@ -47,26 +48,25 @@ test('a stored record of any shape is read safely, and the numbering goes on aft
   assert.equal(chars.normalise(null, cleanRecord, 'One').chars[0].seq, 0);
 });
 
-test('a quest of two tiers is two quests, each with its own level and name', () => {
-  const list = questList([{ id: 'a', n: 'A', a: 'P', l: [7, 25], epic: 'A again' }, { id: 'b', n: 'B', a: 'P', l: [32] }]);
-  assert.deepEqual(list.map((q) => [q.id, q.level, q.name]),
-    [['a-heroic', 7, 'A'], ['a-epic', 25, 'A again'], ['b-epic', 32, 'B'], ['b-legendary', 32, 'B']]);
+test('the search reads saga names, quest names and who gives the reward, within a tier', () => {
+  const data = { ...DATA, sagas: DATA.sagas.map((s, i) => ({ ...s, giver: ['Ann', 'Bob'][i] })) };
+  const ids = (tier, word) => find(data, tier, (text) => text.includes(word)).map((s) => s.id);
+  assert.deepEqual([ids('', 'B'), ids('', 'C'), ids('heroic', 'Ann'), ids('epic', '')], [['x', 'y'], ['y'], ['x'], []]);
 });
 
-test('the player writes a saga: added, filled, trimmed, deleted; a damaged one is left out', () => {
-  let own = addSaga([], '  First ', 'epic');
-  assert.deepEqual(own, [{ id: 'my-1', name: 'First', tier: 'epic', quests: [] }]);
-  assert.equal(addSaga(own, ' ', 'epic'), own);
-  assert.equal(addSaga(own, 'X', 'mythic'), own);
-  own = addQuests(addSaga(own, 'Second', 'epic'), 'my-2', ['q', 'r', 'q']);
-  assert.deepEqual(dropQuest(own, 'my-2', 'q')[1].quests, ['r']);
-  assert.deepEqual(dropSaga(own, 'my-1').map((s) => s.id), ['my-2']);
-  assert.equal(addSaga(dropSaga(own, 'my-1'), 'Third', 'heroic')[1].id, 'my-3');
-  assert.deepEqual(cleanOwn([null, { id: 'my-1', tier: 'no' }, ...own, own[0]]), own);
-  assert.deepEqual(cleanOwn('x'), []);
-});
-
-test('removing a character keeps the sagas the player wrote', () => {
-  const state = { ...chars.add(chars.normalise(null, cleanRecord, 'One'), 'Two', cleanRecord), own: addSaga([], 'S', 'epic') };
-  assert.equal(chars.drop(state, cleanRecord, 'One').own.length, 1);
+const file = new URL('../../web/data/sagas.json', import.meta.url);
+test('the published lists: every quest known, levels as the wiki gives them, source and licence said', { skip: existsSync(file) ? false : 'web/data is not in this copy' }, () => {
+  const data = JSON.parse(readFileSync(file, 'utf8'));
+  assert.match(data.source, /ddowiki\.com.*oldid=\d+.*CC BY-SA 2\.5/);
+  const ids = new Set(data.quests.map((q) => q.id));
+  assert.equal(ids.size, data.quests.length);
+  assert.equal(new Set(data.sagas.map((s) => s.id)).size, data.sagas.length);
+  assert.deepEqual(TIERS.map((t) => data.sagas.filter((s) => s.tier === t).length), [14, 7, 10]);
+  for (const s of data.sagas) {
+    assert.ok(s.giver && s.quests.length >= 8 && s.quests.every((q) => ids.has(q)), s.id);
+    if (s.xp) assert.equal(s.xp.length, 4, s.id);
+  }
+  // the page has the heroic lists of these two the wrong way round
+  const of = (id) => data.sagas.find((s) => s.id === id);
+  assert.deepEqual([levels(data, of('perils-of-cormyr-heroic')), levels(data, of('honor-of-the-huntsilvers-heroic'))], ['15-19', '16-19']);
 });

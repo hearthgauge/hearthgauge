@@ -704,7 +704,7 @@ def _solve_key(opts: list, T: float, pool: float, regen: float) -> bytes:
     buf = io.BytesIO()
     pk = pickle.Pickler(buf, 5)
     pk.fast = True                                     # no memo: the bytes depend on the values only, not on which equal objects are shared (engine loop 18)
-    pk.dump((rows, T, pool, regen, SEED_HINTS, POLISH_DEPTH, POLISH_TRY, _LAM_SHORT_GRID))
+    pk.dump((rows, T, pool, regen, SEED_HINTS, POLISH_DEPTH, POLISH_TRY, ALT_STARTS, _LAM_SHORT_GRID))
     return hashlib.sha256(buf.getvalue()).digest()
 
 
@@ -716,6 +716,8 @@ def _copy_plan(r: dict) -> dict:
         out["aura"] = dict(out["aura"])
     if "dropped" in out:
         out["dropped"] = list(out["dropped"])
+    if "alts" in out:
+        out["alts"] = [_copy_plan(a) for a in out["alts"]]
     return out
 
 
@@ -747,14 +749,29 @@ def _finish(plan: dict) -> dict:
     return plan
 
 
+def _with_alts(best: dict, found: list) -> dict:
+    """``best`` finished, with the other plans the search ended on under ``alts`` (distinct casts, best first, at most ``ALT_PLANS``; key absent when there is none). The solver
+    sees the damage of the options only; a caller that prices what the casts trigger chooses among them."""
+    out, seen = _finish(best), [best["casts"]]
+    alts = []
+    for p in sorted(found, key=lambda p: -p["damage"]):
+        if len(alts) < ALT_PLANS and p["casts"] not in seen:
+            seen.append(p["casts"])
+            alts.append(_finish({k: v for k, v in p.items() if k not in ("scan", "ends")}))
+    out.pop("ends", None)
+    if alts:
+        out["alts"] = alts
+    return out
+
+
 def _solve_rotation(opts: list, T: float, pool: float, regen: float = 0.0) -> dict:
     """Damage over T seconds under cooldowns, one cast at a time and the SP available at each moment (pool + regen x t).
 
     The best of :func:`_solve_greedy` on every option (then :func:`_polish`) and the same greedy on two LP-seeded subsets (audit finding
     greedy-nonmonotone: the greedy picks the variant with the best damage per cast second even in a group held by its cooldown, so a plan with fewer
     options can beat it): the option the fluid LP casts most in each of its cast groups, and every option of the groups the LP casts; ``must`` and
-    ranked options always stay. The pick-one seed scans the full price grid when the SP binds (what the previous solver did, so that the result is not
-    below its own on the 434 inputs measured); the other seed scans its short grid; both also scan the SP prices of the first greedy's best plans
+    ranked options always stay. The pick-one seed scans the full price grid whatever the pool (2026-12-25: with the short grid of a pool that does not bind, a larger pool
+    missed the price of its best plan and solved lower); the other seed scans its short grid; both also scan the SP prices of the first greedy's best plans
     (``hint``). The result is never below the plain greedy's [M]; it is not guaranteed never below the previous solver's on every input (the canonical
     tie rank breaks exact ties differently from the index, a different but equally valid plan), only measured so [D]. Options identical in spell, route,
     metamagics and group tie on the index: exact duplicates are order-dependent. Heuristic, not an optimality proof [D]: a superset of options solves
@@ -762,8 +779,9 @@ def _solve_rotation(opts: list, T: float, pool: float, regen: float = 0.0) -> di
     ctx = _context(opts)
     main = _solve_greedy(opts, T, pool, regen, None, ctx, None, True)
     best = main
+    ends = list(main.pop("ends", ()))
     if len(opts) < 2:
-        return _finish(best)
+        return _with_alts(best, ends)
     f = solve_fluid(opts, T, pool, regen)
     pick: dict = {}
     for i, x in f["casts"].items():
@@ -778,10 +796,12 @@ def _solve_rotation(opts: list, T: float, pool: float, regen: float = 0.0) -> di
             seeds.append((keep, full))
     hint = sorted({c["lam"] for c in sorted(main["scan"], key=lambda c: -c["damage"])[:SEED_HINTS]})
     for keep, full in seeds:
-        sub = _solve_greedy(opts, T, pool, regen, keep, ctx, hint, False, full)
+        sub = _solve_greedy(opts, T, pool, regen, keep, ctx, hint, False, full, wide=full)
+        ends.append(dict(sub, seeded=True))
         if sub["damage"] > best["damage"] * (1 + 1e-9):
-            best = dict(sub, seeded=True)
-    return _finish(best)
+            best = ends[-1]
+    ends.append(main)
+    return _with_alts(best, ends)
 
 
 SP_BINDING_FRAC = 0.9                                      # [D] a plan spending over 90 % of its SP budget is SP-bound, 2026-12-16 (engine loop 126)
@@ -802,13 +822,20 @@ SEED_HINTS = 5
 #: 6 x 5 costs 1.56x, 5 x 4 1.43x, 4 x 4 1.38x; on the 84 guard cases 5 x 4 and 6 x 5 leave the same 3 non-monotone, 4 x 4 and 3 x 3 leave 4
 POLISH_DEPTH = 5
 POLISH_TRY = 4
+#: [D] 2026-12-25: the drop search of the first greedy also starts from this many runners-up of its price scan. Leaving out filler spells can pay from the plan of
+#: another SP price than the best one, and which price is best before any drop depends on the pool: with one start, a larger pool could solve lower
+#: (Kemton's build without Maximize Spell: 3518 SP 0.9 % under 3100 SP). Measured on 21 inputs x 13 pools: 2 starts leave that case, 4 fix it, 8 add nothing
+ALT_STARTS = 4
+#: [D] 2026-12-25: a solve hands back at most this many other plans (``alts``), for the caller that adds the procs. A cap on the work only: a solve ends on 8 plans at most
+ALT_PLANS = 8
 
 
 def _solve_greedy(opts: list, T: float, pool: float, regen: float = 0.0, idx: list | None = None, ctx: dict | None = None,
-                  hint: list | None = None, polish: bool = False, full: bool = True) -> dict:
+                  hint: list | None = None, polish: bool = False, full: bool = True, wide: bool = False) -> dict:
     """The greedy rotation over the options ``idx`` (default all): lam = 0 burst, then a scan of the SP price lam (damage forgone per SP) on a geometric grid
     (the full 60 points when the SP binds, a 12-point grid otherwise: a small lam also reorders the priorities; with ``hint``, a list of prices, the 12-point
-    grid and those prices), then :func:`_drop_search`, then (``polish``) :func:`_polish`. Best feasible simulation kept; the casts are keyed by index in
+    grid and those prices; ``wide``: the 60 points in every case), then :func:`_drop_search`, then (``polish``) :func:`_polish`, and the drop search again from the
+    ``ALT_STARTS`` next best plans of the scan. Best feasible simulation kept; the casts are keyed by index in
     ``opts``; ``scan`` lists every simulated plan."""
     seq = list(range(len(opts))) if idx is None else idx
     if not seq:
@@ -822,7 +849,7 @@ def _solve_greedy(opts: list, T: float, pool: float, regen: float = 0.0, idx: li
     top = max((opts[i]["damage"] / opts[i]["sp"] for i in seq if opts[i]["sp"] > 0), default=0.0)
     if top > 0:
         bound = s0 > SP_BINDING_FRAC * (pool + regen * T)                    # SP is the binding constraint: look for a better price on the full grid
-        lams = [top * (k / 60.0) ** 2 for k in (range(1, 61) if bound and full else _LAM_SHORT_GRID)]
+        lams = [top * (k / 60.0) ** 2 for k in (range(1, 61) if (bound and full) or wide else _LAM_SHORT_GRID)]
         lams += [h for h in (hint or ()) if h < top]
         for lam in lams:
             d, s, c = _simulate(opts, T, lam, pool, regen, seq, ctx, rec)
@@ -832,7 +859,29 @@ def _solve_greedy(opts: list, T: float, pool: float, regen: float = 0.0, idx: li
     out = _drop_search(opts, T, pool, regen, best, 2, seq, ctx, rec)
     if polish:
         out = _polish(opts, T, pool, regen, out, ctx, seq, rec)
+        alt, ends = out, [best, out]
+        for c in _runners_up(scan, best, ALT_STARTS):
+            r = _drop_search(opts, T, pool, regen, c, 2, seq, ctx, rec)
+            ends.append(r)
+            if r["damage"] > alt["damage"] * (1 + 1e-9):
+                alt = r
+        if alt is not out:
+            out = _polish(opts, T, pool, regen, alt, ctx, seq, rec)
+        out = dict(out, ends=ends)
     out["scan"] = scan
+    return out
+
+
+def _runners_up(scan: list, best: dict, n: int) -> list:
+    """The ``n`` best plans of the scan that differ from ``best`` (by damage and SP), best first."""
+    seen, out = {(best["damage"], best["sp_used"])}, []
+    for c in sorted(scan, key=lambda c: -c["damage"]):
+        k = (c["damage"], c["sp_used"])
+        if len(out) >= n:
+            break
+        if k not in seen:
+            seen.add(k)
+            out.append(c)
     return out
 
 

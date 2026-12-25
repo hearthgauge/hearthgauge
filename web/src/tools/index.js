@@ -4,18 +4,18 @@ import { remove } from '../storage.js';
 
 export const GROUPS = Object.freeze([
   { key: 'gear', tools: ['items', 'shopping', 'crafting'] },
-  { key: 'characters', tools: ['favor'] },
+  { key: 'characters', tools: ['favor', 'sagas'] },
   { key: 'quest', tools: ['puzzles'] },
   { key: 'game', tools: ['servers'] },
 ]);
 
-// Not listed, its module waiting: sagas (no saga lists yet, README.md).
 // keeps: the tool stores something of the player's, so the page offers to erase it.
 export const TOOLS = Object.freeze([
   { key: 'items', keeps: true },
   { key: 'shopping', keeps: true },
   { key: 'crafting', keeps: true },
   { key: 'favor', keeps: true },
+  { key: 'sagas', keeps: true },
   { key: 'puzzles', keeps: false },
   { key: 'servers', keeps: false },
 ]);

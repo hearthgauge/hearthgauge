@@ -3,7 +3,7 @@
  "service_version": "1",
  "kind": "comparison",
  "absolute_reliable": false,
- "engine_version": "3b774bac5d0fecf2",
+ "engine_version": "3a11035f815ce54d",
  "data_version": {
   "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
   "game_update": "82.2",
