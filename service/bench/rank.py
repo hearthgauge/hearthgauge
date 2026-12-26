@@ -114,6 +114,7 @@ class _Ranking:
         if engine is not None and (not isinstance(engine, str) or engine not in damage.ENGINES):
             raise _bad(f"unknown fighting style {texts.shown(engine)}", "use a value of build.engine.choices")
         self.engine = engine
+        self.style = engine          # the style the figures are priced with; :func:`rank` sets the one read when none is sent
         self.cond = conditions.normalise(request.get("conditions"))
         self.file_build = source.load_request(raw, request)[1]
         self.data = gearview.item_data(self.file_build)
@@ -192,6 +193,14 @@ class _Ranking:
         owned = gear_check._owned_feats(self.build, self.level, self.data, gear_check.Access.from_build(self.build))
         context = gear_check.gear_context(self.build, owned, self.data)
         types = self._types()
+        family = None
+        if slot == "Weapon1" and not types and slot not in present:
+            family = state.STYLE_FAMILIES.get(self.style)
+        if family:
+            named = {"bow": "bows", "crossbow": "crossbows", "thrown": "thrown weapons", "melee": "melee weapons",
+                     "handwraps": "handwraps"}[family]
+            self.notes.append(texts.say("style_weapon_only", f"Only {named} are compared, to fit your fighting style. Choose other "
+                                                             "types to compare them."))
         worn = self._worn_item(slot)
         # a build may hold what the rules do not grant (a proficiency from a source they miss): its own type is then not filtered
         excused = _type_of(worn) if worn and not wear.allowed(worn, slot, rules)[0] else ""
@@ -205,6 +214,8 @@ class _Ranking:
             if (old and name == old["item"]) or slot not in gear._physical(item) or not self._wanted(name, item):
                 continue
             if types and _type_of(item) not in types:
+                continue
+            if family and state.weapon_family(item.get("weapon") or {}) != family:
                 continue
             if (item.get("minor_artifact") and other_artifact) or any(s in present for s in item.get("restricted_slots") or () if s != slot):
                 continue
@@ -495,6 +506,7 @@ def rank(raw: bytes | None, request: dict, budget_s: float = BUDGET_S) -> dict:
         if price_s > BASE_MAX_S:
             raise too_heavy()
         run = base["run"]
+        ranking.style = run.engine
         found = ranking.candidates()
         if base["rules"]["errors"]:
             ranking.notes.append(texts.say("worn_breaks_a_rule",

@@ -174,6 +174,46 @@ class LayerTests(unittest.TestCase):
             self.assertTrue(e["source"], e["id"])
 
 
+class SplitAugmentEffectTests(unittest.TestCase):
+    TYPES = ["HealingAmplification", "NegativeHealingAmplification", "RepairAmplification"]
+    ENTRY = {"id": "x", "op": "split_augment_effect", "augment": "A", "types": TYPES, "bonus": "Competence", "old": 61,
+             "split": {"NegativeHealingAmplification": "Profane", "RepairAmplification": "Enhancement"}}
+
+    def run_one(self, data, entry):
+        return LayerTests.run_one(self, data, entry)
+
+    def rows(self, data):
+        return [(e["types"], e["bonus"], e["amount"]) for e in data.augments["A"]["effects"]]
+
+    def test_each_split_type_gets_its_own_bonus_and_the_rest_keeps_the_upstream_one(self):
+        d = SimpleNamespace(augments={"A": {"name": "A", "effects": [_eff(self.TYPES, 61, "Competence")]}})
+        self.assertEqual(self.run_one(d, self.ENTRY)["applied"], ["x"])
+        self.assertEqual(self.rows(d), [(["HealingAmplification"], "Competence", [61.0]), (["NegativeHealingAmplification"], "Profane", [61.0]),
+                                        (["RepairAmplification"], "Enhancement", [61.0])])
+
+    def test_skipped_once_upstream_changed_the_effect(self):
+        for effects in ([_eff(["HealingAmplification"], 61, "Competence"), _eff(["NegativeHealingAmplification"], 61, "Profane")],
+                        [_eff(self.TYPES, 61, "Profane")], [_eff(self.TYPES, 62, "Competence")]):
+            d = SimpleNamespace(augments={"A": {"name": "A", "effects": copy.deepcopy(effects)}})
+            self.assertEqual([x["id"] for x in self.run_one(d, self.ENTRY)["skipped"]], ["x"])
+            self.assertEqual(d.augments["A"]["effects"], effects)
+
+
+class MelancholicConverterTests(unittest.TestCase):
+    """The augment's own text: Competence positive, Enhancement repair, Profane negative amplification (both tiers)."""
+
+    @classmethod
+    def setUpClass(cls):
+        from ddoengine import cache
+        cls.data = cache.load()
+
+    def test_each_amplification_has_the_bonus_type_of_the_augment_text(self):
+        for tier, amount in (("Heroic", 19.0), ("Legendary", 61.0)):
+            got = {t: (e["bonus"], e["amount"]) for e in self.data.augments[f"Melancholic Converter ({tier})"]["effects"] for t in e["types"]}
+            self.assertEqual(got, {"HealingAmplification": ("Competence", [amount]), "RepairAmplification": ("Enhancement", [amount]),
+                                   "NegativeHealingAmplification": ("Profane", [amount])}, tier)
+
+
 class RobustnessTests(unittest.TestCase):
     def run_entries(self, data, entries):
         import json, tempfile, pathlib

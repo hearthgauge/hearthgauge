@@ -1,6 +1,6 @@
 {
   "lv.what": "the 36 levels",
-  "lv.intro": "Solo on Reaper 1, level by level, with crafted gear at every level. It does not use the gear you wear: changing an item does not move this.",
+  "lv.intro": "Solo on Reaper 1, level by level, with crafted gear at every level, read as a first life: 28 build points, no tomes, no past lives. It does not use the gear you wear: changing an item does not move this.",
   "lv.nofile": "A library build has no file to read level by level. Open the .DDOBuild file of a build to see this. The gear sets below are still those of its style.",
   "lv.overall": "Overall {v} out of 100 (from {lo} to {hi}).",
   "lv.weak": "Weak stretches",
@@ -49,6 +49,7 @@
   "lv.at": "{why} at levels {levels}",
   "lv.at_one": "{why} at level {levels}",
   "lv.past": "Your file stops at level {level}. Levels {next} to 36 are still rated, with no feat chosen after level {level}.",
+  "lv.past_heroic": "Your file stops at level {level}. Levels {next} to 36 are still rated, with no class level and no feat added after level {level}.",
   "desk.ch.lv.new": "A new character has no build file to read level by level. Download its file from Share or save, then open it.",
   "desk.ch.lv.opened": "These levels are read from the character as opened: your character changes are not in them."
 }

@@ -3,7 +3,7 @@
  "service_version": "1",
  "kind": "report",
  "absolute_reliable": false,
- "engine_version": "3a11035f815ce54d",
+ "engine_version": "6c2e7a6e92b0d9cf",
  "data_version": {
   "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
   "game_update": "82.2",
@@ -980,8 +980,8 @@
  "scenarios": {
   "P_played": {
    "dps_rel": {
-    "value": 0.452937,
-    "lo": 0.419755,
+    "value": 0.453557,
+    "lo": 0.420376,
     "hi": 0.469954,
     "evidence": "D",
     "absolute_reliable": false,
@@ -1872,14 +1872,14 @@
    "upper_source": "ledger",
    "interval": {
     "low": {
-     "value": 1774.83,
+     "value": 1777.48,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
     },
     "high": {
-     "value": 2126.5,
+     "value": 2129.44,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1952,7 +1952,7 @@
   "gear_band": "own",
   "kit_engine": null,
   "dps_model_units": {
-   "value": 1859.73,
+   "value": 1862.28,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "model unit (not absolute)",
@@ -1962,9 +1962,9 @@
   "play_note": "dps_rel is the ratio to the engine's own reference; compare builds of different engines on dps_model_units only when both have the same gear_band and a comparable ledger"
  },
  "dps_played": {
-  "value": 1859.73,
-  "lo": 1774.83,
-  "hi": 2126.5,
+  "value": 1862.28,
+  "lo": 1777.48,
+  "hi": 2129.44,
   "evidence": "D",
   "absolute_reliable": false,
   "unit": "model unit (not absolute)",

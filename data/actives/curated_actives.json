@@ -1210,8 +1210,7 @@
     "style": "melee",
     "kind": "strike",
     "is_active": true,
-    "pct_damage": 0.0,
-    "swing_equivalent": true
+    "pct_damage": 0.0
    },
    "source": "Ravager tree text: 'Melee Attack: Deals 3d6 extra constitution damage ... Cooldown: 6 seconds'",
    "level": "E",
@@ -1380,8 +1379,7 @@
     "style": "melee",
     "kind": "strike",
     "is_active": true,
-    "pct_damage": 0.0,
-    "swing_equivalent": true
+    "pct_damage": 0.0
    },
    "source": "Ravager tree text: 'Melee Attack: Deals 3d6 extra constitution damage ... Cooldown: 6 seconds'",
    "level": "E",

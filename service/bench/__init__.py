@@ -10,7 +10,7 @@ import re
 
 from ..errors import ServiceError
 from ..report import BUILD_NAME_MAX, ENGINE_NAMES, data_version
-from . import assumptions, buffs, conditions, damageview, explain, gearlines, gearview, source, state, statsview, texts
+from . import assumptions, buffs, character, conditions, damageview, explain, gearlines, gearview, source, state, statsview, texts
 
 SCHEMA = 1
 __all__ = ["bench", "SCHEMA"]
@@ -102,15 +102,27 @@ def _warnings(run: state.Run, notes: list = ()) -> list:
                              "The site does not rate tank or healer builds; this damage figure is the weapon or spell part only."))
     if "Weapon1" in run.removed and run.sheet["values"].get("weapon_main"):
         out.append(texts.say("off_hand_as_main", texts.OFF_HAND_COUNTED_AS_MAIN))
+    held = run.stats.gear.weapon_main
+    family = state.STYLE_FAMILIES.get(run.engine)
+    if held and family and state.weapon_family(held) not in (None, family):
+        out.append(texts.say("style_weapon_mismatch",
+                             f"{held['name']} ({held.get('type')}) does not fit the fighting style chosen ({_engine_name(run.engine)}), "
+                             "so you cannot get this damage figure with it. Change the fighting style or the weapon."))
     if run.trace["spec"]["kind"] != "caster" and not run.sheet["values"].get("weapon_main"):
         main = (run.trace.get("weapon") or {}).get("main")
         if "Weapon1" in run.removed:
             out.append(texts.say("no_weapon_zero",
                                  "No weapon is worn: weapon hits are counted as zero, so do not compare this figure with an armed one."))
         elif main:
-            out.append(texts.say("stand_in_weapon",
-                                 f"No weapon is worn: a stand-in weapon of the fighting style is assumed ({main['n']:g}d{main['s']:g} x "
-                                 f"{texts.number(main['w'])} + {texts.number(main['bonus'])}), which can be stronger than a real one."))
+            dice = f"{main['n']:g}d{main['s']:g} x {texts.number(main['w'])} + {texts.number(main['bonus'])}"
+            plain = str(main.get("name") or "")
+            if run.scenario.get("missing_weapon") == "plain" and plain.startswith("plain "):
+                # no article and no level: "Handwraps" is a plural, and a plain item can be one of a higher level than the build
+                said = (f"No weapon is worn: below level {character.LEVEL_CAP} the figures assume a weapon with no special effects "
+                        f"({plain}, {dice}).")
+            else:
+                said = f"No weapon is worn: a stand-in weapon of the fighting style is assumed ({dice}), which can be stronger than a real one."
+            out.append(texts.say("stand_in_weapon", said))
     if "Weapon2" in run.removed and damage.ENGINES[run.engine]["style"] == "twf":
         out.append(texts.say("off_hand_empty", "The off hand is empty: no off-hand hits are counted."))
     for w in run.sheet.get("warnings") or []:

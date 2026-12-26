@@ -22,6 +22,11 @@ def _main_weapon(vals: dict, engine: str, tgt: dict, P: dict, A: list) -> dict:
         if ref_w is ENGINES.get(engine, {}).get("ref", {}).get("values", {}).get("weapon_main"):
             A.append("Sheet without weapon_main: the engine's reference weapon is used [D]")
     main = _weapon(vals.get("weapon_main"), ref_w, P=P)
+    extra = 0.0 if vals.get("weapon_main") or tgt.get("missing_weapon") == "zero" else _f(vals.get("crit_mult_no_weapon"))
+    if extra:
+        main["mult"] += extra
+        main["m1920"] += extra
+        A.append(f"Critical multiplier {extra:+g} of the build (all weapons) added to the stand-in weapon [M]")
     return main
 
 
@@ -235,7 +240,8 @@ def _physical(vals, engine, spec, tgt, P, rot, A, L, reports: bool = True, trace
                             "dual_shooter_shots": shots, "p_confirm_eff": pconf, "hit_mode": hr["mode"], "p_hit": hr["p_hit"], "n_threat_faces": hr["n_thr"],
                             # the values this evaluation priced the weapon hit with (stance toggles and build-derived values included): simparse's crit block
                             "crit_inputs": {"weapon_main": vals.get("weapon_main"), "weapon_off": vals.get("weapon_off"), "power": power, "pct_phys": pct_phys,
-                                            "seeker": seeker, "pc": pc, "imbues": {k: vals.get(k) for k in ("_imbue_candidates", "_imbue_control", "imbue_dice")}},
+                                            "seeker": seeker, "pc": pc, "imbues": {k: vals.get(k) for k in ("_imbue_candidates", "_imbue_control", "imbue_dice")},
+                                            **({"crit_mult_no_weapon": vals["crit_mult_no_weapon"]} if vals.get("crit_mult_no_weapon") else {})},
                             "rate_source": rate_source, "imbue_choice": imbue_choice, "imbue_oncrit": imbue_oncrit, "ds_model": P["ds_model"], "dice_bonus_in_w": bool(main.get("bd"))}})
     return out
 
@@ -290,7 +296,8 @@ def _extras(build, data, sheet: dict, engine: str, spec: dict, sc: dict, rot: di
     while the proc attack rate is scaled by the swings the schedule displaces afterwards (``procs_displaced_by_actives``), a cost the scheduler
     never saw: on a proc build the larger area schedule of n targets can then total less than the single-target schedule (or than no actives).
     With that param on and procs priced, the candidates are the schedule of the asked view, the single-target schedule (n > 1) and no actives;
-    the highest total is kept, so adding a target or an ability never lowers the total [D 2026-12-16]."""
+    the highest total is kept, so adding a target or an ability never lowers the total [D 2026-12-16]. When a scheduled ability is worth less than the
+    swings and the procs it replaces, the same schedules chosen with the proc cost are candidates too (``_sheds_procs``) [D 2026-12-26]."""
     t1, A1, r1 = dict(terms), list(A), dict(r)
     extras = _extras_run(build, data, sheet, engine, spec, sc, rot, P, vals, tgt, t1, r1, base, A1)
     act = extras.get("actives")
@@ -298,9 +305,18 @@ def _extras(build, data, sheet: dict, engine: str, spec: dict, sc: dict, rot: di
         n_t = extras["n_targets"]
         cands = [("none", dict(P, include_actives=False))] + ([("single", P)] if n_t > 1 else [])
         best = sum(t1.values())
-        for mode, Pc in cands:
+        while cands:
+            mode, Pc = cands.pop(0)
             t0, A0, r0 = dict(terms), list(A), dict(r)
             e0 = _extras_run(build, data, sheet, engine, spec, sc, rot, Pc, vals, tgt, t0, r0, base, A0, actives_view=mode)
+            if mode == "none":
+                proc_dps = e0["procs"]["total"]
+                aware = dict(P, actives_params=dict(P["actives_params"] or {}, displaced_proc_dps=proc_dps))
+                sheds = _sheds_procs(act["view"], proc_dps)
+                if sheds:
+                    cands += [("procs", aware)] + ([("single", aware)] if n_t > 1 else [])
+            elif Pc is P and not sheds and _sheds_procs(e0["actives"]["view"], proc_dps):
+                cands.append(("single", aware))       # worth it on n targets, not on one: the schedule kept for one target stays a candidate
             if sum(t0.values()) > best + 1e-9:
                 best = sum(t0.values())
                 e0["actives_displacement_guard"] = {"kept": mode, "total_asked_view": sum(t1.values()), "total_kept": best, "level": "D"}
@@ -311,6 +327,16 @@ def _extras(build, data, sheet: dict, engine: str, spec: dict, sc: dict, rot: di
     A[:] = A1
     r.clear(); r.update(r1)
     return extras
+
+
+def _sheds_procs(view: dict, proc_dps: float) -> bool:
+    """True when the schedule holds an ability worth less than the swings and the procs its animation replaces (``proc_dps``: the procs without actives)."""
+    frac = view.get("auto_time_lost_frac") or 0.0
+    if frac <= 0 or proc_dps <= 0:
+        return False
+    window_s = view["time_lost_s"] / frac             # a schedule that fills the window (frac capped at 1) reads a longer one: the test then errs on the side of trying
+    rate = view["auto_dps_lost"] / frac + proc_dps
+    return any(a["anim_time_s"] > 0 and a["dps_gross"] + a["dps_from_buff"] < rate * a["anim_time_s"] / window_s for a in view["abilities"].values())
 
 
 def _extras_run(build, data, sheet: dict, engine: str, spec: dict, sc: dict, rot: dict, P: dict, vals: dict, tgt: dict,

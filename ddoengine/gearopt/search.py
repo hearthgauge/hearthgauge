@@ -178,6 +178,20 @@ def _seed_state(P: Problem) -> tuple[dict | None, list[str]]:
     return state, [f"start: build gear ({len(state['slots'])} slots, {len(state['fil']) + len(state['afil'])} filigrees)"] + notes
 
 
+def _clean_seed(P: Problem, state: dict) -> dict | None:
+    """A ``seeds`` state made wearable and level-legal, or None when it names a filigree the data no longer holds, an item the search itself
+    could not pick, or breaks a cross-slot exclusion. An unknown augment prices nothing and ``strip_useless`` drops it from the result."""
+    P._prepare()
+    D = P.D
+    fil, afil = tuple(state.get("fil", ())), tuple(state.get("afil", ()))
+    if any(not pk.synth and (pk.item not in D.items or not P.item_allowed(sl, pk.item, D.items[pk.item])) for sl, pk in state["slots"].items()):
+        return None
+    if any(f not in D.filigrees for f in fil + afil):
+        return None
+    out, _dropped = _level_clean(P, _wear_clean(P, {"slots": dict(state["slots"]), "fil": fil, "afil": afil}))
+    return out if items_legal(P, out) and fil_legal(P, out) else None
+
+
 def _seed_refusals(P: Problem, state: dict) -> list[str]:
     """Warnings for the seed gear the filters refuse: items (access / owned / source filters, account profile), augments and filigrees the profile
     refuses. The seed stays worn (``--seed-gear`` contract), so the result can hold them; the warning says which."""
@@ -253,7 +267,8 @@ def optimise(build, *, role=None, level=36, content="solo_r4_r7", access=None, o
 
     ``time_limit``: CP-SAT budget per round in reference seconds (deterministic: ``time_limit x SOLVER_DTIME_PER_S`` units of one search thread,
     the same result on any machine), half for the best solution and half shared by the other ``k_best - 1`` (design deviation: one limit per
-    round, not per solve). ``seeds``: extra states evaluated and used as starting references.
+    round, not per solve). ``seeds``: extra states evaluated and used as starting references (``_clean_seed`` drops what the wear and level
+    rules refuse, and a seed that is not legal); the result is never below the best of them.
     ``polish``: at most this many passes of the plain single-slot swap search after the rounds (``local_search``): every slot's best candidates
     are tried as plain swaps (item and its best augments only), every swap that raises the penalised score is adopted, until a pass adopts nothing.
 
@@ -333,7 +348,7 @@ def optimise(build, *, role=None, level=36, content="solo_r4_r7", access=None, o
                 evaluated[k] = (s, r)
         return [evaluated[sig(s)] for s in states]
 
-    cand_states = [ref] + ([base_ref] if ref is not base_ref else []) + [dict(s) for s in seeds]
+    cand_states = [ref] + ([base_ref] if ref is not base_ref else []) + [s for s in (_clean_seed(P, s) for s in seeds) if s is not None]
     ev_states(cand_states)
     best_state, best_ev = max((evaluated[sig(s)] for s in cand_states), key=lambda t: t[1]["score"])
     start_state, start_ev = (ref, evaluated[sig(ref)][1]) if quick is not None else (None, None)

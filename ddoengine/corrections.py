@@ -15,7 +15,7 @@ Rules of the layer:
 * applied entries are listed in ``status(data)["applied"]``; an entry naming several items that matched only some of them is still
   applied but lists the others in ``status(data)["partial"]`` (``{"id", "unmatched": [...]}``); a corrected set carries ``"local_correction": true``.
 
-Operations (``op``): ``fill_set_tiers``, ``add_set_tier``, ``set_set_amount``, ``set_augment_amount``, ``set_augment_min_level``, ``set_itembuff_amount``, ``item_buff_field``,
+Operations (``op``): ``fill_set_tiers``, ``add_set_tier``, ``set_set_amount``, ``set_augment_amount``, ``set_augment_min_level``, ``split_augment_effect`` (one effect with several types given one bonus type each), ``set_itembuff_amount``, ``item_buff_field``,
 ``item_buff_exclude_items`` (applied only while upstream has no exclude list, engine loop 144), ``item_augment_slot``, ``tree_item_effect_amount``, ``tree_item_add_effect`` (enhancement tree items, Update 81.x audit,
 2026-12-13), ``tree_item_drop_duplicate_effect`` (an effect listed twice on one tree item, engine loop 44), ``tree_display_effect_amount`` (every effect of a tree that carries one display name, Pale Master audit, 2026-12-15),
 ``feat_effect_amount`` (an effect amount of one feat, same audit), ``tree_item_drop_effect_type`` (one type of an effect that carries several, engine loop 49),
@@ -134,6 +134,24 @@ def _op_set_augment_amount(data, c: dict) -> str | None:
         a["description"] = c["description"]
     a["local_correction"] = True
     return None
+
+
+def _op_split_augment_effect(data, c: dict) -> str | None:
+    """Split one augment effect that carries several types under one bonus: each type of ``split`` gets its own bonus, the others keep ``bonus``.
+
+    Skipped unless an effect still has exactly ``types``, the bonus ``bonus`` and the amount ``old``."""
+    a = _dict(data, "augments").get(c["augment"])
+    if not a:
+        return f"augment {c['augment']!r} not in data"
+    effects = a.get("effects") or []
+    for i, e in enumerate(effects):
+        if set(e.get("types") or []) == set(c["types"]) and e.get("bonus") == c["bonus"] and e.get("amount") == [float(c["old"])]:
+            parts = [dict(copy.deepcopy(e), types=[t for t in e["types"] if t not in c["split"]])]
+            parts += [dict(copy.deepcopy(e), types=[t], bonus=bonus) for t, bonus in c["split"].items()]
+            a["effects"] = effects[:i] + [p for p in parts if p["types"]] + effects[i + 1:]
+            a["local_correction"] = True
+            return None
+    return "upstream effect is no longer the expected one"
 
 
 def _op_set_augment_min_level(data, c: dict) -> str | None:
@@ -377,6 +395,8 @@ def _apply_one(data, c: dict) -> str | None:
         return _op_set_augment_amount(data, c)
     if op == "set_augment_min_level":
         return _op_set_augment_min_level(data, c)
+    if op == "split_augment_effect":
+        return _op_split_augment_effect(data, c)
     if op == "set_itembuff_amount":
         return _op_set_itembuff_amount(data, c)
     if op in ("item_buff_field", "item_buff_exclude_items"):

@@ -165,6 +165,9 @@ export function gearView(sets, band, ctx, note) {
     rows.length ? h('div', { class: 'hv-two' }, rows.map(([r, i]) => setCard(r, i, ctx, note))) : h('p', null, t('lv.noset')));
 }
 
+// What is assumed past the level of the file; null for a file that has all its levels.
+export const pastNote = (level) => (level < LAST ? t(level < 20 ? 'lv.past_heroic' : 'lv.past', { level, next: level + 1 }) : null);
+
 // ---------------------------------------------------------------- asking
 
 let passes = null, site = null;
@@ -244,7 +247,7 @@ function view(ctx, node) {
   // the word "worn" belongs to the change that was just made: another change takes it away
   if (note >= 0 && noteFor !== store.work && set) { if (!set.rows[note] || !sameGear(store.gear, set.rows[note].gear)) note = -1; }
   const level = Number(doc.build.level) || LAST;
-  return h('div', { class: 'lv' }, h('p', { class: 'hint' }, t('lv.intro')), level < LAST && hasFile(source) ? h('p', { class: 'hint' }, t('lv.past', { level, next: level + 1 })) : null, asOpened, levels, gearView(set, band, ctx, note));
+  return h('div', { class: 'lv' }, h('p', { class: 'hint' }, t('lv.intro')), level < LAST && hasFile(source) ? h('p', { class: 'hint' }, pastNote(level)) : null, asOpened, levels, gearView(set, band, ctx, note));
 }
 
 function wire(node, ctx) {

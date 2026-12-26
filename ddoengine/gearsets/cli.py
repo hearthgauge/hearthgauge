@@ -16,22 +16,34 @@ from .verify import freeze_reference_builds, verify
 
 
 # --------------------------------------------------------------------------- batch generation
+def _published(path: Path) -> list[GearSet]:
+    """The sets of a published file, or none (missing, unreadable, or not of this shape)."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        return [GearSet.from_dict(d) for d in doc.get("bands") or list((doc.get("sets") or {}).values())]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
 def _engine_task(args):
+    """The sets of one engine. The sets already in ``out`` are candidates of the gates, so a regeneration never replaces one by a weaker set (loop 149)."""
     engine, out, difficulty, kinds, budget = args
     t0 = time.time()
     outp = Path(out)
     outp.mkdir(parents=True, exist_ok=True)
     produced = []
     if "leveling" in kinds:
-        chain = propose_leveling_chain(engine, difficulty=difficulty, budget=budget)
+        old = {tuple(g.band): g for g in _published(outp / f"leveling-{engine}.json") if g.role == ENGINE_ROLES[engine][0]}
+        chain = propose_leveling_chain(engine, difficulty=difficulty, budget=budget, incumbents=old)
         doc = {"engine": engine, "role": ENGINE_ROLES[engine][0], "kind": "leveling",
                "bands": [g.to_dict() for g in chain], "engine_version": engine_version()}
         (outp / f"leveling-{engine}.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         produced += [g.to_dict() for g in chain]
     if "endgame" in kinds:
         sets = {}
+        old = {g.role: g for g in _published(outp / f"endgame-{engine}.json")}
         for role in (ENGINE_ROLES[engine][0],) + ENGINE_ROLES[engine][1]:
-            sets[role] = propose_endgame(engine, role, difficulty=difficulty, budget=budget).to_dict()
+            sets[role] = propose_endgame(engine, role, difficulty=difficulty, budget=budget, incumbent=old.get(role)).to_dict()
         doc = {"engine": engine, "kind": "endgame", "sets": sets, "engine_version": engine_version()}
         (outp / f"endgame-{engine}.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         produced += list(sets.values())

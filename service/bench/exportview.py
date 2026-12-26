@@ -531,8 +531,9 @@ def _fill_augments(item: ET.Element, row: dict, data) -> None:
             _set_child(s, tag, None)
     wanted_augments = [a for a in row["augments"] if a]
     granted = set()
-    for a in wanted_augments:
-        granted.update(t.lower() for t in gear._grants(data.augments.get(a["name"]) or {}))
+    for a in wanted_augments:          # the item's own choices are not among the game's augments
+        for adef in [data.augments.get(a["name"]) or {}] + [d for d, _, _ in gear._inline_defs(data.items.get(row["item"]), a["name"])]:
+            granted.update(t.lower() for t in gear._grants(adef))
     dynamic = {t.lower() for t in gear.DYNAMIC_SLOTS} | {t.lower() for t in gear.REAPER_SLOT.values()}
     free = list(sockets)
     for a in wanted_augments:

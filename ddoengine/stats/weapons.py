@@ -84,7 +84,7 @@ class WeaponsMixin:
           weapon block would be misleading, so it is always a number (level E for the sum, M for the cap).
         """
         wm = self.gear.weapon_main
-        aff = self._weapon_affects(wm, 1) if wm else None
+        aff = self._weapon_affects(wm, 1) if wm else _items_match({"All", "Melee"})   # no weapon: bare hands are melee, no class or type
         seeker = self.total({"Weapon_AttackAndDamageCritical", "WeaponDamageBonusCriticalClass"}, aff, key="seeker").total
         # [M] Weapon_DamageCritical (Seeker augments, Thief-Acrobat, Dragon Disciple, Dreadnought) is the same "critical hit damage before
         # multipliers" as the Seeker item, 2026-12-16; its own total so bonus-type stacking applies inside each effect type.
@@ -102,6 +102,14 @@ class WeaponsMixin:
         self.mark("seeker", "M")
         self.mark("pct_phys", "M")
         self.mark("offhand_chance", "E")
+        if not wm:
+            # [M] no weapon block carries the all-weapons critical multiplier, while their attack speed still reaches the sheet (Epic.class.xml
+            # Patience: -10 % speed for +1 multiplier), 2026-12-26: exported for the stand-in weapon of the damage model. Not the 19-20 type:
+            # the stand-in weapons already hold +1 on 19-20.
+            mult = self.total({"Weapon_CriticalMultiplier", "WeaponCriticalMultiplierClass"}, _items_match({"All"}), key="crit_mult_no_weapon").total
+            if mult:
+                v["crit_mult_no_weapon"] = float(mult)
+                self.mark("crit_mult_no_weapon", "M")
 
     def _weapon_affects(self, w: dict, index: int):
         """Prédicat « cet effet d'arme vise l'arme `w` à l'emplacement `index` »."""

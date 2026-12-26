@@ -216,8 +216,9 @@ export function placeDrawing(p, was, label) {
 
 export function hitAnswer(doc, docA, work, entry, styles) {
   const q = t('hit.q');
-  const dps = () => sub([t('desk.ov.dps', { value: fmt.dps(doc.damage.total.value) }), ' ', word(doc.damage.total.evidence),
-    docA && docA !== doc ? ' ' + t('desk.ov.since', { change: fmt.change(doc.damage.total.value, docA.damage.total.value, { kind: 'dps' }).text }) : '']);
+  const misfit = (doc.warning_codes || []).indexOf('style_weapon_mismatch');          // the figure cannot be had: said beside it
+  const dps = () => [misfit < 0 ? null : sub(doc.warnings[misfit], 'ov-flag'), sub([t('desk.ov.dps', { value: fmt.dps(doc.damage.total.value) }), ' ', word(doc.damage.total.evidence),
+    docA && docA !== doc ? ' ' + t('desk.ov.since', { change: fmt.change(doc.damage.total.value, docA.damage.total.value, { kind: 'dps' }).text }) : ''])];
   const acts = [go('damage', t('desk.ov.see.damage'))];
   if (waiting(entry)) return answer('hit', q, line(t('desk.ov.wait'), 'ov-small wait'), dps(), acts);
   if (entry.status === 'failed') return answer('hit', q, failed(entry), dps(), acts);
@@ -249,6 +250,7 @@ export function hitAnswer(doc, docA, work, entry, styles) {
   else if (edited && !entry.kit) note.push(sub(t(work.character ? 'desk.ch.ov.hit.still' : 'desk.ov.hit.still'), 'ov-flag'));
   else if (!edited && Object.keys(work.conditions).length) note.push(sub(t('desk.ov.hit.default')));
   if (entry.kit) note.push(sub(kitText(entry, doc, 'desk.ov.kit'), 'ov-flag'));
+  if (misfit >= 0) note.push(sub(doc.warnings[misfit], 'ov-flag'));
   if (entry.kit && unarmed(doc) >= 0) note.push(sub(doc.warnings[unarmed(doc)], 'ov-flag'));
   if (work.engine && at.source === 'library') note.push(sub(t('desk.ov.engine'), 'ov-flag'));
   if (p.status === 'placed') {

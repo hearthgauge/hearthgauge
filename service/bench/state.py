@@ -76,6 +76,9 @@ def _price(build, ov: dict, engine: str | None, off: tuple = (), hidden: tuple =
     if chosen is None:
         raise ServiceError("bad_request", "the build gives no sign of how it fights (no tree, weapon or feat)",
                            "pick the fighting style, or add enhancements or a weapon to the build")
+    if chosen in STYLE_FAMILIES and "Weapon1" not in removed and int(build.level or character.LEVEL_CAP) < character.LEVEL_CAP:
+        # [D] below the cap an empty hand is the plain weapon of the style at that level: the endgame one would make any real weapon a loss
+        sc = dict(sc, missing_weapon="plain")
     trace: dict = {}
     targets = max(1, int(sc.get("n_targets") or 1))
     priced = sheet
@@ -94,6 +97,22 @@ def _price(build, ov: dict, engine: str | None, off: tuple = (), hidden: tuple =
     _check_sheet(sheet["values"], sc)
     return Run(build, sc, stats, sheet, chosen, proposed or chosen, ev, trace, removed=removed, priced=(priced, priced_sc, params),
                call=(ov, off, hidden))
+
+
+#: fighting style -> the weapon family it attacks with; a style not listed (casters, warlocks) takes any weapon
+STYLE_FAMILIES = {"bow": "bow", "crossbow": "crossbow", "repeater": "crossbow", "thrower": "thrown", "handwraps": "handwraps",
+                  "melee-thf": "melee", "melee-twf": "melee", "melee-swf": "melee", "melee-snb": "melee", "tank": "melee"}
+
+
+def weapon_family(weapon: dict) -> str | None:
+    """``"bow"``, ``"crossbow"`` (repeating ones too), ``"thrown"``, ``"melee"`` or ``"handwraps"`` of the weapon block of an item
+    (``type`` and ``groups``); None when the data says none of them."""
+    kind, groups = str(weapon.get("type") or ""), set(weapon.get("groups") or ())
+    if kind == "Handwraps":
+        return "handwraps"
+    if "Crossbow" in kind:
+        return "crossbow"
+    return next((family for group, family in (("Bow", "bow"), ("Thrown", "thrown"), ("Melee", "melee")) if group in groups), None)
 
 
 def full_range(run: Run, cond: dict) -> tuple:

@@ -119,6 +119,8 @@ _SKIP_SENT = re.compile(r"spell critical|chance to critical|critical (?:hit )?da
                         r"fortification|threshold|spell points|saving throw bonus|bonus to|penalty|immunity|immune|resistance|turn undead", re.I)
 #: "...the damage is increased by 1d77 for every 7 bonus Imbue Dice" (Stay): a modifier of the sentence before, not a proc of its own.
 _DAMAGE_MODIFIER = re.compile(r"\bthe damage is increased by \d+d\d+ for every\b", re.I)
+#: "Rank 3: ... the damage is increased by 1d77 for every 7 bonus Imbue Dice": (rank, dice, die size, imbue dice per step) [M, game data text].
+_IMBUE_STEP = re.compile(r"\bRank (\d+):[^.]*?\bthe damage is increased by (\d+)d(\d+) for every (\d+) bonus Imbue Dice", re.I)
 _DEBUFF = re.compile(r"vulnerab|negative level|blind|stun|slow|confus|silence|fear|paraly|prone|trip|curse|-\d+ (?:morale|to)|reduc|dazzl|shaken", re.I)
 _AOE = re.compile(r"nearby|surrounding|blast radius|all enemies|to all|within the blast|area|burst of", re.I)
 _COND = re.compile(r"(?:vs\.?|versus|to|against)\s+(undead|evil|chaotic|lawful|good|constructs?|outsiders?|humanoids?|bosses|boss|"
@@ -754,7 +756,7 @@ def _item_procs(gr, data, gearmod) -> list[dict]:
 
 
 def _augment_procs(gr, data, gearmod, level) -> list[dict]:
-    """Procs of the augments socketed in the worn items."""
+    """Procs of the augments socketed in the worn items (a weapon gem's item-specific dice or weapon-worded text only from a hand slot)."""
     procs: list[dict] = []
     for det in gr.details or []:
         slot = det["slot"]
@@ -770,8 +772,17 @@ def _augment_procs(gr, data, gearmod, level) -> list[dict]:
                 effs = list(adef.get("effects", []))
             text = adef.get("effect_description") or adef.get("description") or ""
             src = f"Augment: {aname} on {det['item']}"
+            # [E] Augments XML IsItemSpecific ("This weapon ... on each hit"): the damage belongs to the item that carries the gem, so armor and
+            # jewellery (Cannith Crafted Add Augment places) deal none, and the text, which restates the dice, is not read either; 2026-12-26
+            own = slot not in ("Weapon1", "Weapon2") and any(e.get("item_specific") and _is_dice_effect(e) for e in effs)
+            # [M] Ruby Eyes, Blast / Maiming Rubies carry no such flag: a Red / Orange / Purple gem whose text speaks of "this / the upgraded weapon"
+            # is that weapon's effect, so it prices nothing outside the hands (game data text); 2026-12-26
+            if slot not in ("Weapon1", "Weapon2") and {"Red", "Orange", "Purple"} & set(adef.get("type") or []) and re.search(r"\bweapons?\b", text, re.I):
+                continue
+            if own:
+                effs = [e for e in effs if not (e.get("item_specific") and _is_dice_effect(e))]
             got = structured_procs(effs, aname, src, "augment", text, hand)
-            if _is_procish(text):
+            if not own and _is_procish(text):
                 got = got + _with_text_procs(got, parse_text(aname, text, src, "augment"))
             for p in got:
                 p["hand"] = hand
@@ -807,6 +818,19 @@ def _selection_is_weapon_proc(desc: str) -> bool:
 
 
 _RIDER_ROWS: dict = {}   # (path, mtime_ns, size) -> parsed rows; callers only read them (_curated_riders copies every nested dict it keeps)
+
+
+def _tag_imbue_step(rows: list[dict], desc: str, rank: int) -> list[dict]:
+    """Mark the damage dice of a selection that grow with the bonus Imbue Dice from the rank the text names (priced by :func:`proc_amount`)."""
+    m = _IMBUE_STEP.search(re.sub(r"\s+", " ", desc))
+    if not m or rank < int(m.group(1)):
+        return rows
+    n, size, step = int(m.group(2)), int(m.group(3)), int(m.group(4))
+    for p in rows:
+        if p["kind"] == "damage" and p["dice"]["s"] == size:
+            p["dice_per_imbue"] = [n, step]
+            p["notes"].append(f"+{n}d{size} per {step} bonus Imbue Dice")
+    return rows
 
 
 def _rider_rows() -> list | None:
@@ -854,7 +878,8 @@ def _tree_procs(build, data) -> list[dict]:
             if sel and (en.get("tree"), en["item"], en["selection"]) not in curated and not (sel.get("effects") and got) and _is_procish(sel.get("description", "")) and _selection_is_weapon_proc(sel["description"]):
                 # the selection's own text is parsed on its own, with the entry's ranks ("[1/3/7]d77"), whatever the item text says
                 sel_active = bool(ti.get("clickie") or ti.get("attacks")) and "Mantle" not in text and "Mantle" not in sel["description"]   # an Epic Moment selection is an active, not a permanent proc
-                got = got + _with_text_procs(got, parse_text(en["item"], sel["description"], src, kind, is_active_ability=sel_active, rank=rank))
+                rows = parse_text(en["item"], sel["description"], src, kind, is_active_ability=sel_active, rank=rank)
+                got = got + _with_text_procs(got, _tag_imbue_step(rows, sel["description"], rank))
             procs += got
     return procs
 
@@ -889,7 +914,7 @@ def _has_feat_or_item(build, need: dict) -> bool:
 
 
 def _curated_riders(build) -> list[dict]:
-    """Per-hit riders of data/actives/riders.json the build owns (Law of the Divine, Dark Imbuement): procs with ``interval_d`` when their semantics are unsourced."""
+    """Per-hit riders of data/actives/riders.json the build owns (Law of the Divine, Dark Imbuement, Paranoia): procs with ``interval_d`` when their semantics are unsourced."""
     rows = _rider_rows()
     if rows is None:
         return []
@@ -1026,6 +1051,9 @@ def proc_amount(p: dict, vals: dict, build_level: int = 36, kind: str = "melee",
     """Average damage of one trigger of ``p`` before target mitigation. ``dot_life_s`` > 0 (the leveling criteria, trash): a DoT ticks only that long."""
     d = _crit_dice_for(p, vals)
     n_dice = float(vals.get("sneak_dice") or 0.0) if p.get("dice_per_sneak_die") else d["n"]
+    if p.get("dice_per_imbue"):
+        extra, step = p["dice_per_imbue"]
+        n_dice += extra * int(float(vals.get("imbue_dice") or 0.0) // step)
     base = n_dice * (d["s"] + 1) / 2.0 + d["flat"]
     if p.get("per_level"):
         lvl = min(build_level, p["level_cap"]) if p.get("level_cap") else build_level

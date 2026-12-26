@@ -669,8 +669,11 @@ def _races(data) -> list:
 
 
 def _alignment_need(c: _Ctx, names: list, alignment: str) -> str:
-    """What the classes ``names``, which refuse ``alignment``, ask for ("a lawful alignment")."""
+    """What the classes ``names``, which refuse ``alignment``, ask for ("a lawful alignment"; the alignment when only one will do)."""
     allowed = [set(c.legal.allowed_alignments([x], c.data)) for x in names]
+    common = set.intersection(*allowed)
+    if len(common) == 1:
+        return common.pop()
     if all(a and all(x.startswith("Lawful") for x in a) for a in allowed):
         return "a lawful alignment"
     if all(a and not any(x.startswith("Lawful") for x in a) for a in allowed):

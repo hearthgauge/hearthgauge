@@ -5,7 +5,7 @@ import { h, picker, stepper, budgetBar, problemList, t, waiting } from './kit.js
 // used until ref-rules.json has been read, and by a copy without game data; the server judges whatever is sent
 const RULES = {
   abilities: ['Strength', 'Dexterity', 'Constitution', 'Intelligence', 'Wisdom', 'Charisma'], level_max: 36, heroic_levels: 20,
-  raise_levels: [4, 8, 12, 16, 20, 24, 28, 32, 36], tomes: { ability: 8, racial_ap: 3, universal_ap: 4, destiny_points: 15 }, points: {},
+  raise_levels: [4, 8, 12, 16, 20, 24, 28, 32, 36], tomes: { ability: 8, racial_ap: 3, universal_ap: 4, destiny_points: 3 }, points: {},
 };
 const POOL = [28, 32, 34, 36];
 const EXTRA_TOMES = ['racial_ap', 'universal_ap', 'destiny_points'];

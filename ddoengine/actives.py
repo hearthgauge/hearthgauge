@@ -861,9 +861,7 @@ class _Ctx:
         self.apm = hit_rate / shots
         self.ds_oh = _f(self.det["ds_oh"]) if "ds_oh" in self.det else self.ds
         self.oh_part = (oh_min * self.hit_oh / (self.hit_mh * hit_rate)) if (self.hit_mh > 0 and hit_rate > 0) else 0.0
-        self.weapon = None
-        if self.kind in ("melee", "ranged") and self.vals.get("weapon_main"):
-            self.weapon = dmg._weapon(self.vals.get("weapon_main"), None)
+        self.weapon = self._main_hand() if self.kind in ("melee", "ranged") else None
         auto = _f(self.terms.get("auto"))
         riders = _f(self.terms.get("sneak")) + _f(self.terms.get("imbue"))
         use_r = bool(P.get("riders_on_actives"))
@@ -902,6 +900,13 @@ class _Ctx:
             self.morale["alacrity"] = held
 
     # -- weapon-hit abilities ------------------------------------------------------------------
+    def _main_hand(self):
+        """The sheet's main-hand weapon; without one the stand-in the auto attacks use (scenario ``missing_weapon``)."""
+        if self.vals.get("weapon_main"):
+            return self.dmg._weapon(self.vals.get("weapon_main"), None)
+        P = self.dmg.resolve_params(None, self.scenario or {})
+        return self.dmg._main_weapon(self.vals, self.engine, self.dmg._target(self.scenario or {}, self.vals, P, []), P, [])
+
     def _hit_rule_inputs(self):
         """``(ac, mode, params, conf)`` of the target hit rule, once per context (``conf``: share of confirmed crits kept, 0 against crit immunity, fortification p_fort, read in every hit mode; ``ac`` and ``mode`` are ``None`` without a usable AC, all four when the target cannot be resolved)."""
         got = getattr(self, "_hit_inputs", None)
@@ -1234,11 +1239,7 @@ def _price_attack(p: dict, kind: str, weapon_shape: bool, ctx, level: int, ab: d
     units = flat = 0.0
     if kind in ("strike", "cleave", "epic_strike") and weapon_shape:
         style = p.get("style")
-        if p.get("swing_equivalent") and ctx.kind != "caster" and not ctx.weapon and not ((style == "ranged" and ctx.melee) or (style == "melee" and not ctx.melee)):
-            units = float(p.get("hits", 1)) * (1.0 + (ctx.oh_part / (1.0 + ctx.ds_oh) if ctx.P.get("ability_offhand") else 0.0))
-            ab["priced_as"].append("swing equivalent")
-            ab["notes"].append("the sheet has no weapon: the attack is priced as one auto swing (net zero against the swing it displaces) [M]")
-        elif ctx.kind == "caster" or not ctx.weapon:
+        if ctx.kind == "caster" or not ctx.weapon:
             ab["notes"].append("weapon attack not priced: the engine is a caster / the sheet has no weapon")
         elif (style == "ranged" and ctx.melee) or (style == "melee" and not ctx.melee):
             ab["notes"].append(f"{style} attack not usable with the {ctx.engine} engine")
@@ -1547,6 +1548,13 @@ def _build_ability(entry: dict, ctx: _Ctx, level: int, n_targets: int) -> dict |
     return ab
 
 
+def _displaced_rate(ctx: _Ctx) -> float:
+    """DPS a second of animation costs when the schedule is chosen: auto, sneak and imbue, plus the weapon procs of the displaced swings when the caller
+    gives them (param ``displaced_proc_dps``, set by ``damage.physical._extras``). A choice only: ``auto_dps_lost`` never holds the procs, ``damage`` cuts
+    their own rate."""
+    return ctx.weapon_dps + _f(ctx.P.get("displaced_proc_dps")) if ctx.kind != "caster" else 0.0
+
+
 def _sim_rows(abilities: list, ctx: _Ctx, key: str) -> tuple:
     """The fields of every ability that :func:`_simulate_rows` reads, one tuple per ability, in order (``key`` picks the damage field read)."""
     anim = ctx.anim
@@ -1568,7 +1576,7 @@ def _simulate(abilities: list, ctx: _Ctx, key: str, t_end: float, t_count: float
 def _simulate_rows(rows: tuple, ctx: _Ctx, t_end: float, t_count: float) -> tuple:
     """:func:`_simulate` on the rows of :func:`_sim_rows` (engine loop 62: the net value of an ability is constant, so it is computed once, not at every decision point)."""
     P = ctx.P
-    lost_rate = ctx.weapon_dps if ctx.kind != "caster" else 0.0
+    lost_rate = _displaced_rate(ctx)
     ready = {r[0]: 0.0 for r in rows}
     group_ready: dict = {}
     # (id, group, per_rest, ki_cost, sp_cost, net, cooldown, group cooldown, animation) of the non-passive abilities; ``net`` is the same expression as before
@@ -1632,14 +1640,14 @@ def _simulate_memo(abilities: list, ctx: _Ctx, key: str, t_end: float, t_count: 
     """:func:`_simulate` with the result kept under every input the schedule reads (engine loops 21 and 59).
 
     The inputs are the fields of every ability the schedule reads (the damage value under ``key``, not the name of ``key``: engine loop 62) and, from ``ctx``,
-    ``kind``, ``weapon_dps``, ``anim``, the sheet's ``sp`` and the three ``P`` rates (``ki_pool``, ``ki_per_s``, ``sp_regen_per_s``): the key holds all of them,
+    ``kind``, the displaced rate, ``anim``, the sheet's ``sp`` and the three ``P`` rates (``ki_pool``, ``ki_per_s``, ``sp_regen_per_s``): the key holds all of them,
     so a hit is the same call. The single-target and the n-target view run the
     same schedule when no scheduled ability hits more than one target (``n_targets`` 1: the default of ``damage``), and the point, low and high readings of
     ``rotation_intervals`` price the same abilities when no interval touches them. A hit returns a copy of the events list and of the uses dict (``_view``
     edits ``uses``); the events are tuples of a float and a str."""
     P = ctx.P
     rows = _sim_rows(abilities, ctx, key)
-    fp = (t_end, t_count, ctx.kind, ctx.weapon_dps if ctx.kind != "caster" else 0.0, _f(ctx.vals.get("sp")), ctx.anim,
+    fp = (t_end, t_count, ctx.kind, _displaced_rate(ctx), _f(ctx.vals.get("sp")), ctx.anim,
           P["ki_pool"], P["ki_per_s"], P["sp_regen_per_s"], rows)
     hit = _SIM_MEMO.get(fp)
     if hit is None:
@@ -1693,7 +1701,7 @@ def _view(abilities: list, ctx: _Ctx, key: str, policy: str, window: float) -> d
     scheduled = [a for a in abilities if a not in amortised]
     warm = P["warmup_s"] if policy != "burst" else 0.0
     # the Ki of an amortised ability (cost / cooldown per second) comes out of the income the scheduled abilities refill with (engine loop 111) [M, 2026-12-16]
-    fires = [a for a in amortised if a[key] + a["buff_dmg"] - a.get("anim_s", ctx.anim) * (ctx.weapon_dps if ctx.kind != "caster" else 0.0) > 0]
+    fires = [a for a in amortised if a[key] + a["buff_dmg"] - a.get("anim_s", ctx.anim) * _displaced_rate(ctx) > 0]
     # an amortised ability must be affordable: an SP cost above the pool (or a Ki cost above the Ki pool) never fires, and uses are capped by the SP pool (engine loop 116)
     # members of one cooldown group share the window: each use holds the group for ``group_cooldown_s`` (the scheduler's rule), so two Epic Moments of different
     # destinies (one 300 s group) fire once between them, best value first, while Multitude of Missiles (8 s hold on a 20 s recast) keeps its own uses

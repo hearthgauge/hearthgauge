@@ -203,6 +203,13 @@ test('a figure that assumes a weapon is not placed among real builds', () => {
   assert.doesNotMatch(text, /third/);
 });
 
+test('a fighting style that does not fit the weapon is said on the overview, not only under Conditions', () => {
+  const said = 'A Great Axe (Great Axe) does not fit the fighting style chosen (bow).';
+  const a = doc(null, { warnings: [said], warning_codes: ['style_weapon_mismatch'] });
+  for (const e of [entry(), entry({ status: 'pending' }), entry({ vm: { ...entry().vm, scored: false } })])
+    assert.ok(textOf(hitAnswer(a, a, work(), e, styles)).includes(said), e.status);
+});
+
 test('no download while the main hand is empty, and the dialog says why once', () => {
   const state = { kind: 'file', link: '', gearChanged: true, unarmed: true, said: {}, busy: '', post: '', share: null,
     exported: { status: 'ok', data: { changes: [], warnings: [], file_differs: [{ text: 'x', names: [] }], build_text: 'a', gear_text: 'a' } } };

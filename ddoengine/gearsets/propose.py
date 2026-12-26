@@ -7,7 +7,7 @@ from .._gc import GC_THRESHOLD, relaxed_gc
 from .params import BANDS, ENDGAME_LEVEL, ENGINE_ROLES, IMPLEMENT_GROUPS, P, Pick, SLOTS
 from .context import Ctx, _Budget, _clamp, _is_craft, make_ctx, parse_band, wears_implement
 from .session import Session
-from .pools import Pools
+from .pools import Pools, _free_off_hand, _minor_artifacts
 from .search import Searcher
 from .result import (
     GearSet, _build_items, _ensure_weapon, _flags, _hysteresis, _levels, _mean, _mean_J, _race_locked, _regressions, _score_state,
@@ -21,14 +21,14 @@ _relaxed_gc = relaxed_gc
 
 
 def _run(ctx: Ctx, band: tuple[int, int], *, difficulty: str = "hard", previous: GearSet | None = None, endgame: bool = False,
-         budget: int | None = None) -> GearSet:
+         budget: int | None = None, incumbent: GearSet | None = None) -> GearSet:
     """One proposal: baseline, starts, ascent, augments, hysteresis, filigrees, swap annotation, gates, scoring.
 
     Runs inside ``damage.stance_memo()`` like ``leveling_score.score_levels``: the stance trials of ``damage._auto_toggles`` read the build and the scenario,
     not the gear, so every candidate of the run shares them (the snapshots of ``ctx`` are read only here)."""
     from .. import damage
     with _relaxed_gc(), damage.stance_memo():
-        return _run_impl(ctx, band, difficulty=difficulty, previous=previous, endgame=endgame, budget=budget)
+        return _run_impl(ctx, band, difficulty=difficulty, previous=previous, endgame=endgame, budget=budget, incumbent=incumbent)
 
 
 _PHASES = (("starts", 0.12), ("ascent", 0.62), ("augments", 0.86), ("filigrees", 1.0))
@@ -61,8 +61,25 @@ def _search_phases(s: Session, sr: Searcher, pools: Pools, base: dict, previous:
     return state
 
 
-def _gate_candidates(ctx: Ctx, s: Session, sr: Searcher, state: dict, base: dict) -> tuple[dict, list, tuple | None, list, dict]:
-    """The candidates of the gates (search result, curated list, level-legal kit) and their scores: ``(cands, kit, kit_gap, scored, final)``."""
+def _still_wearable(s: Session, pools: Pools, state: dict) -> bool:
+    """A published state holds under the data and rules of today: every item, augment and filigree exists and can be had, no named ring worn twice,
+    one minor artifact at most, no off hand under a two-hander, no item beside a slot it empties."""
+    D, slots = s.D, state["slots"]
+    named = {sl: pk.item for sl, pk in slots.items() if not pk.synth and not _is_craft(pk.item)}
+    if any(n not in D.items for n in named.values()) or any(a not in D.augments for pk in slots.values() for a in pk.augs):
+        return False
+    if any(f not in D.filigrees for f in state["fil"] + state["afil"]) or not all(pools._ok_common(n, D.items[n]) for n in named.values()):
+        return False
+    if named.get("Ring1") and named.get("Ring1") == named.get("Ring2"):
+        return False
+    if _minor_artifacts(D, state) > 1 or "Weapon2" in slots and "Weapon2" not in _free_off_hand(D, state)["slots"]:
+        return False
+    return not any(b != sl and b in slots for sl, n in named.items() for b in D.items[n].get("restricted_slots") or ())
+
+
+def _gate_candidates(ctx: Ctx, s: Session, sr: Searcher, state: dict, base: dict, incumbent: GearSet | None = None) -> tuple[dict, list, tuple | None, list, dict]:
+    """The candidates of the gates (search result, curated list, level-legal kit, the ``incumbent`` set when one is given) and their scores:
+    ``(cands, kit, kit_gap, scored, final)``."""
     final = _score_state(s, state)
     cands = [("search", state)]
     cur = sr.curated_state(base)
@@ -73,6 +90,8 @@ def _gate_candidates(ctx: Ctx, s: Session, sr: Searcher, state: dict, base: dict
     if kit is not None:
         kit_gap = kit[1]
         cands.append(("kit", _ensure_weapon(ctx, kit[0], base)))
+    if incumbent is not None and _still_wearable(s, sr.pools, incumbent.state()):
+        cands.append(("published", incumbent.state()))
     scored = {"search": final}
     for label, st in cands[1:]:
         try:
@@ -98,6 +117,8 @@ def _gate_pick(ctx: Ctx, s: Session, sr: Searcher, base: dict, cands: list, scor
         sr.notes.append(f"gate: every candidate is below the Cannith baseline on {', '.join(regress['search'])}, the baseline is published")
         state, final = base, base_ms
     elif best_label != "search":
+        if best_label == "published":
+            sr.notes.clear()                                # they describe the search result that is dropped
         sr.notes.append(f"gate: the {best_label} set scores above the search result and is published instead")
         state, final = dict(cands)[best_label], scored[best_label]
     else:
@@ -185,7 +206,7 @@ def _extra_notes(ctx: Ctx, s: Session, items: dict, main: Pick | None, scores: d
 
 
 def _run_impl(ctx: Ctx, band: tuple[int, int], *, difficulty: str = "hard", previous: GearSet | None = None, endgame: bool = False,
-              budget: int | None = None) -> GearSet:
+              budget: int | None = None, incumbent: GearSet | None = None) -> GearSet:
     from .. import gear
     s = Session(ctx, band, difficulty=difficulty, budget=budget, endgame=endgame)
     kits = gear.load_kits()
@@ -199,7 +220,7 @@ def _run_impl(ctx: Ctx, band: tuple[int, int], *, difficulty: str = "hard", prev
     state = _search_phases(s, sr, pools, base, previous)
     state = _ensure_weapon(ctx, state, base)
     # ---- gates: never below the baseline, the curated list or the level-legal kit; never below the baseline on the figures of the role
-    cands, kit, kit_gap, scored, final = _gate_candidates(ctx, s, sr, state, base)
+    cands, kit, kit_gap, scored, final = _gate_candidates(ctx, s, sr, state, base, incumbent)
     state, final, base_ms = _gate_pick(ctx, s, sr, base, cands, scored)
     swaps = _swap_annotations(s, pools, state)        # on the published state (the gate may have replaced the search result)
     res = s.assemble(state)
@@ -231,13 +252,14 @@ def propose_leveling(engine_or_build, role: str | None = None, band=None, *, acc
 
 
 def propose_leveling_chain(engine_or_build, role: str | None = None, *, bands=BANDS, access=None, difficulty: str = "hard",
-                           hysteresis: bool = True, budget: int | None = None, data=None, progress=None) -> list[GearSet]:
-    """The leveling sets of every band, in order, each seeded by hysteresis from the one before."""
+                           hysteresis: bool = True, budget: int | None = None, data=None, progress=None, incumbents=None) -> list[GearSet]:
+    """The leveling sets of every band, in order, each seeded by hysteresis from the one before. ``incumbents`` (band -> GearSet, default none):
+    sets already published; one that still scores above the new search result is kept."""
     ctx = make_ctx(engine_or_build, role, access=access, data=data)
     out: list[GearSet] = []
     prev = None
     for b in bands:
-        gs = _run(ctx, parse_band(b), difficulty=difficulty, previous=prev if hysteresis else None, budget=budget)
+        gs = _run(ctx, parse_band(b), difficulty=difficulty, previous=prev if hysteresis else None, budget=budget, incumbent=(incumbents or {}).get(parse_band(b)))
         out.append(gs)
         prev = gs
         if progress:
@@ -246,8 +268,9 @@ def propose_leveling_chain(engine_or_build, role: str | None = None, *, bands=BA
 
 
 def propose_endgame(engine: str, role: str | None = None, *, build=None, access=None, workers: int = 1, difficulty: str = "hard",
-                    budget: int | None = None, data=None) -> GearSet:
-    """The level-36 set of one (engine, role) cell (Thunderforged excluded, sets and filigrees included, kit comparison, ``ref_kit_gap``)."""
+                    budget: int | None = None, data=None, incumbent: GearSet | None = None) -> GearSet:
+    """The level-36 set of one (engine, role) cell (Thunderforged excluded, sets and filigrees included, kit comparison, ``ref_kit_gap``).
+    ``incumbent``: the set already published, kept when it still scores above the new search result."""
     if engine not in ENGINE_ROLES:
         raise ValueError(f"unknown engine {engine!r}. Fix: use one of {sorted(ENGINE_ROLES)}.")
     role = role or ENGINE_ROLES[engine][0]
@@ -257,7 +280,7 @@ def propose_endgame(engine: str, role: str | None = None, *, build=None, access=
     ctx = make_ctx(engine if build is None else build, role, access=access, data=data)
     if build is not None:
         ctx.engine = engine
-    return _run(ctx, (ENDGAME_LEVEL, ENDGAME_LEVEL), difficulty=difficulty, endgame=True, budget=budget)
+    return _run(ctx, (ENDGAME_LEVEL, ENDGAME_LEVEL), difficulty=difficulty, endgame=True, budget=budget, incumbent=incumbent)
 
 
 def baseline_cannith(engine_or_build, band=20, role: str | None = None, *, data=None) -> dict:

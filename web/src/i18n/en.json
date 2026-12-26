@@ -256,6 +256,8 @@
   "level.none.not_run": "Leveling was not computed for this shared result.",
   "level.none.role": "Leveling is worked out for melee and caster builds only so far.",
   "level.on": "Every level played alone on Reaper 1.",
+  "level.first": "Read as a first life: 28 build points, no tomes, no past lives.",
+  "level.first_low": "Read as a first life: 28 build points, no tomes, no past lives, and no class level or feat after level {level}.",
   "start.h1": "Try new gear on your DDO character",
   "start.lead": "For Dungeons & Dragons Online players: open the build you saved in DDO Builder, swap an item, and see what changes in your damage and your survival. Free, no account.",
   "start.choose": "Choose your .DDOBuild file",

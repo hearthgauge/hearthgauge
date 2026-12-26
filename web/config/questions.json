@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-23",
+ "updated": "2026-12-26",
  "questions": [
   {
    "id": "repeater-bolts-30s",
@@ -940,6 +940,58 @@
     "repeater"
    ],
    "topic": "Ranged",
+   "minutes": 2
+  },
+  {
+   "id": "natural-armor-two-items",
+   "version": 1,
+   "title": "Natural Armor on two items",
+   "ask": "You wear an item with Natural Armor, then add a Cannith-crafted one in another slot. How much of the crafted one shows in the Armor Class on your character sheet?",
+   "steps": [
+    "Put on one item with Natural Armor that is not crafted (for example Wildwood Gauntlets) and read your Armor Class.",
+    "Add an item with Natural Armor made by Cannith crafting, in another slot. Change nothing else.",
+    "Read your Armor Class again and compare the difference with the number on the crafted item."
+   ],
+   "answer": {
+    "type": "choice",
+    "options": [
+     {
+      "id": "adds",
+      "label": "All of it: the two add up"
+     },
+     {
+      "id": "highest",
+      "label": "Only the higher of the two counts"
+     },
+     {
+      "id": "other",
+      "label": "Something else (say it in the note)"
+     },
+     {
+      "id": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   "context": [
+    {
+     "id": "worn",
+     "label": "Natural Armor on the first item",
+     "min": 1,
+     "max": 40
+    },
+    {
+     "id": "crafted",
+     "label": "Natural Armor on the crafted item",
+     "min": 1,
+     "max": 40
+    }
+   ],
+   "for": [
+    "tank",
+    "melee"
+   ],
+   "topic": "Survival",
    "minutes": 2
   }
  ]

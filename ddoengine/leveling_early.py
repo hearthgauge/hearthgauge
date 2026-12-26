@@ -139,6 +139,8 @@ def melee_stream(sheet: dict, engine: str, *, level: int | None = None, weapon: 
         w.update({k: sheet_w[k] for k in ("name", "dice_n", "dice_s", "crit_faces", "crit_mult", "crit_mult_1920") if k in sheet_w})
         source = "sheet"
     if source == "default":
+        extra = _f(vals.get("crit_mult_no_weapon"))        # all-weapons critical multiplier of a sheet without a weapon [M], see stats
+        w.update(crit_mult=w["crit_mult"] + extra, crit_mult_1920=w["crit_mult_1920"] + extra)
         notes.append(f"weapon: {w['name']}: gear policy 'none' carries no weapon [D]")
     plus = _f(weapon_plus) + (_f(sheet_w.get("enchantment")) if (source == "sheet" and sheet_w) else 0.0)
     strm, dexm = _mod(vals.get("str")), _mod(vals.get("dex"))

@@ -158,7 +158,7 @@ def format_levels(r: dict) -> str:
         shown = [x for x in lv["levels"] if not x.get("masked")]
         zones = [z for z in lv["dead_zones"] if not z.get("masked")]
         if zones:
-            out += ["", "Weakest levels: " + "; ".join(f'{z["levels"][0]}-{z["levels"][1]}' + (f', mostly limited by {_why(z.get("driver"))}' if _why(z.get("driver")) else "")
+            out += ["", "Weakest levels: " + "; ".join((str(z["levels"][0]) if z["levels"][0] == z["levels"][1] else f'{z["levels"][0]}-{z["levels"][1]}') + (f', mostly limited by {_why(z.get("driver"))}' if _why(z.get("driver")) else "")
                                                         for z in zones) + " (score under 45)."]
         elif shown:
             w = min(shown, key=lambda x: x["S_final"]["value"])

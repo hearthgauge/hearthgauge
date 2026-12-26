@@ -308,9 +308,14 @@ def _leveling_block(build, role: str, engine: str, requested: bool) -> dict:
     zones = []
     for z in r.dead_zones:
         lo, hi = z["levels"]
-        touches = leveling_score._masked_dead_zone(z)    # same rule as the engine: only a K3-driven zone over levels 10-11
-        zones.append(put({"levels": [int(lo), int(hi)], "driver": None if touches else (z["driver"] or ""), "masked": touches},
-                         "reason", M("leveling.k3_mask") if touches else None))
+        parts = [(int(lo), int(hi), False)]
+        if leveling_score._masked_dead_zone(z):    # same rule as the engine, K3 over levels 10-11; only those two levels are hidden
+            a, b = K3_MASKED_LEVELS
+            parts = [(x, y, m) for x, y, m in ((int(lo), a - 1, False), (max(int(lo), a), min(int(hi), b), True), (b + 1, int(hi), False))
+                     if x <= y]
+        for x, y, masked in parts:
+            zones.append(put({"levels": [x, y], "driver": None if masked else (z["driver"] or ""), "masked": masked},
+                             "reason", M("leveling.k3_mask") if masked else None))
     return put_list(dict(base, status="computed", difficulty=leveling_score.LEVELING_DIFFICULTY, levels=levels, dead_zones=zones,
                          G=num(r.G, "D", unit, lo=r.interval.get("G_lo"), hi=r.interval.get("G_hi"))), "notes",
                     [M("leveling.note.d_evidence"), M("leveling.note.g_includes_masked"), M("leveling.note.difficulty")])

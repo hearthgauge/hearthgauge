@@ -38,7 +38,7 @@ class Scaffold(unittest.TestCase):
         for rel in ["index.html", "r.html", "model.html", "privacy.html", "about.html",
                     "_headers", "_redirects", "favicon.svg", "config/site.json", "src/start.js", "src/start.css", "src/shell.css", "src/library_row.js", "src/start_demo.json", "src/api.js", "src/catalogue.js",
                     "src/i18n.js", "src/precheck.js", "src/styles.css", "src/pass.js", "src/transport.js", "src/permalink.js",
-                    "src/chrome.js", "src/page.js", "src/report_link.js", "src/result.js", "src/myshares.js",
+                    "src/chrome.js", "src/visit.js", "src/page.js", "src/report_link.js", "src/result.js", "src/myshares.js",
                     "src/i18n/en.json", "src/i18n/en.build.json", "src/i18n/en.kb.json", "src/i18n/catalogue.en.json",
                     "build.html", "kb.html", "improve.html", "src/improve.js", "src/improve.css", "src/i18n/en.improve.json", "src/build_page.js", "src/kb.js",
                     "src/build.css", "src/kb.css", "bench.html", "src/desk.css", "src/desk/app.js", "src/i18n/en.bench.json",

@@ -806,9 +806,36 @@ class TestEngineLoop122(unittest.TestCase):
         with mock.patch.object(ls, "score_levels", fake):
             lv = __import__("importlib").import_module("service.report")._leveling_block(load_build(MELEE.read_bytes()), "melee", eng, True)
         z = lv["dead_zones"]
-        self.assertEqual([x["masked"] for x in z], [False, True, False])
-        self.assertEqual(z[0]["driver"], "K1")
-        self.assertIsNone(z[1]["driver"])
+        self.assertEqual([(x["levels"], x["driver"], x["masked"]) for x in z],
+                         [([9, 12], "K1", False), ([9, 9], "K3", False), ([10, 11], None, True), ([12, 12], "K3", False),
+                          ([14, 16], "K3", False)])
+
+    def test_a_one_level_dead_zone_prints_as_one_level(self):
+        from service import charsheet
+        zones = [{"levels": [9, 9], "driver": "K3", "masked": False, "reason": None}, {"levels": [12, 14], "driver": "K3", "masked": False, "reason": None}]
+        fig = {"value": 50.0, "lo": 40.0, "hi": 60.0, "unit": "", "evidence": "M"}
+        lv = {"status": "computed", "difficulty": "R1", "G": fig, "levels": [], "dead_zones": zones, "notes": []}
+        page = html_mod._leveling({"leveling": lv})
+        self.assertIn("<li>level 9: ", page)
+        self.assertIn("<li>levels 12 to 14: ", page)
+        text = charsheet.format_levels({"build": {"name": "X", "race": "Elf", "level": 20}, "role": {"value": "melee", "label": "x"},
+                                        "engine": {"value": "melee"}, "leveling": lv})
+        self.assertIn("Weakest levels: 9, mostly", text)
+        self.assertIn("; 12-14, mostly", text)
+
+    def test_a_long_k3_dead_zone_over_levels_10_11_hides_only_them(self):
+        from ddoengine import leveling_score as ls
+        eng = cached_report(MELEE.read_bytes())["engine"]["value"]
+        base = ls.score_levels
+        def fake(*a, **k):
+            r = base(*a, **k)
+            r.dead_zones = [{"levels": (11, 36), "driver": "K3"}, {"levels": (1, 10), "driver": "K3"}]
+            return r
+        with mock.patch.object(ls, "score_levels", fake):
+            lv = __import__("importlib").import_module("service.report")._leveling_block(load_build(MELEE.read_bytes()), "melee", eng, True)
+        self.assertEqual([(x["levels"], x["driver"], x["masked"]) for x in lv["dead_zones"]],
+                         [([11, 11], None, True), ([12, 36], "K3", False), ([1, 9], "K3", False), ([10, 10], None, True)])
+        self.assertEqual([x["reason"] is not None for x in lv["dead_zones"]], [True, False, False, True])
 
 
 class TestEngineLoop138(unittest.TestCase):

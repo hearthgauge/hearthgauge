@@ -297,6 +297,16 @@ test('levels computed: the line under the figure says every level is played alon
   assert.doesNotMatch(t, /elite|hard\b/i);
 });
 
+test('levels computed: read as a first life, and below level 20 no class level or feat is added', () => {
+  const vm = levelVm(computed(flat36((l) => (l < 12 ? 40 : 80))));
+  const first = /Read as a first life: 28 build points, no tomes, no past lives/g;
+  assert.equal(text(levelSection(vm)).match(first).length, 1);
+  assert.doesNotMatch(text(levelSection(vm)), /class level/);
+  vm.build.level = 10;
+  assert.equal(text(levelSection(vm)).match(first).length, 1);
+  assert.match(text(levelSection(vm)), /past lives, and no class level or feat after level 10\./);
+});
+
 test('levels refused by a limit: the section says which one, and offers no retry when the day is used up', async () => {
   const { levelRefusal } = await import('../../web/src/errors.js');
   const see = (err) => {

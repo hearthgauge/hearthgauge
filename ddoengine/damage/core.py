@@ -594,6 +594,9 @@ def _numeric_delta(a, b):
                 d = _numeric_delta(a[k], b[k])
                 if d is not None:
                     out[k] = d
+        k = "crit_mult_no_weapon"                  # exported only when not zero: absent means 0, so a stance that brings it is not lost
+        if (k in a) != (k in b):
+            out[k] = _f(a.get(k)) - _f(b.get(k))
         return out or None
     return None
 

@@ -131,13 +131,23 @@ happened to be put together last with, so a downloaded file opened again credits
 
 - An effect or ability that has its own damage row is not listed as left out. Why an on-hit effect is left out is read in one place
   (`damageview.proc_reason`) for every view. 
+- Shiradi Stay at rank 3 has one damage row: its dice grow by 1d77 per 7 bonus Imbue Dice of the sheet, so switching a source of Imbue Dice
+  moves that row too.
 - One imbue is active at a time (the exclusive stance group Imbue). With no imbue stance on in the file, the best damage imbue the build owns is
   counted and its switch is shown on. A stance that is on, in the file or switched here, prices that imbue alone with the element it stands for;
   switching the counted one off with no other on prices none (`imbue_choice` "none"). Metamagics add up; Power Attack, Precision, Combat
   Expertise, Defensive Fighting and Resilience exclude each other. A stance switched off stays off even when another one's absence would bring it on. `toggles[].label` is what the page shows when the name
   DDO Builder gives a stance is not one a player reads.
+- With nothing in the main hand, Seeker keeps the melee bonuses and leaves out those of ranged or one/two-handed weapons or of a weapon type, and the stand-in weapon takes the build's all-weapons
+  critical multiplier (Patience) as well as its all-weapons attack speed.
 - A weapon put on that no weapon feat of the build covers (Weapon Focus, Improved Critical ... for one damage type) is said in `warnings`
   (`weapon_feats_do_not_apply`).
+- With no weapon worn, a build under level 36 is priced with the plain weapon of its fighting style at its level (scenario `missing_weapon`
+  "plain", in every view); at level 36 with the stand-in weapon of the style. `warnings` says which (`stand_in_weapon`). The plain weapon is
+  the lowest-level plain item of its type, which can be above the build's level (Throwing Dagger). A main hand the request emptied still
+  counts as zero (`no_weapon_zero`).
+- A physical fighting style that does not fit the main-hand weapon (bow, crossbow or repeating, thrown, melee, handwraps) is said in `warnings`
+  (`style_weapon_mismatch`). Ranking an empty main hand with no `types` lists that family only (`style_weapon_only`).
 - A stored gear set was searched on another character. Its `flags` say nothing about the visitor's build: the figures of a set for this build are
   those of view "state" with `gear` = the set's `gear`.
 - A library entry that is a document with no build file (`data/bench-builds/documents.txt`) answers `bad_request` with the address of its page.
@@ -277,7 +287,8 @@ else `depends`.
 ## Download of the changed build file, view "ddobuild"
 
 The request of a state, for every kind of build. The answer is the `.DDOBuild` itself (`Content-Disposition: attachment`), written by
-`exportview.ddobuild` (`service/bench/writer.py`) and read back before it is sent; what it cannot write faithfully is `422 unsupported_engine`. An
+`exportview.ddobuild` (`service/bench/writer.py`) and read back before it is sent; what it cannot write faithfully is `422 unsupported_engine`. A
+socket that an augment adds is written whether that augment is one of the game's or a choice of the item itself. An
 uploaded or example `.DDOBuild` keeps everything the request does not change; a library or new build gets a complete file. A release holds no item files of
 DDO Builder: an item the upload does not already hold is copied from `data/cache/item-elements.json.gz`, which also holds the spell and clickie
 descriptions of the list `clickies`. `infra/build_artifact.py` makes that file in
@@ -305,4 +316,5 @@ No view of its own: the page asks `POST /v1/report` with the uploaded file and `
 one) and reads `report.leveling`: `status`, `difficulty`, `G` (value, lo, hi), `levels` (`level`, `S_final` with lo and hi, `driver` K1 to K9, `masked`,
 `interpolated`), `dead_zones` (`levels`, `driver`, `masked`) and `notes`. The words of the drivers are `level.what.<K>` and `level.why.<K>` of the
 dictionary; weak bands are read from the levels (`web/src/placement.js`). The leveling figure assumes crafted gear at every level, not the worn gear, so a
-change of gear does not move it; the gear sets to wear per band are the published ones. Melee and caster builds only; a library build has no file to send.
+change of gear does not move it; the gear sets to wear per band are the published ones. The levels are read as a first life (28 build points, no
+tomes, no past lives) and take class levels from the file only; the Levels tab and the report page each say so once. Melee and caster builds only; a library build has no file to send.

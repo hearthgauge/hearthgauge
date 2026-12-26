@@ -196,6 +196,10 @@ def _not_rated(rep: dict) -> str:
     return f'<h2>Not rated</h2><div class="card"><ul>{items}</ul></div>'
 
 
+def _zone_levels(a: int, b: int) -> str:
+    return f"level {a}" if a == b else f"levels {a} to {b}"
+
+
 def _leveling(rep: dict) -> str:
     lv = rep["leveling"]
     if lv["status"] != "computed":
@@ -205,7 +209,7 @@ def _leveling(rep: dict) -> str:
     for x in lv["levels"]:
         cell = f'<span class="mut">{_e(x["reason"])}</span>' if x["masked"] else fig(x["S_final"])
         rows += f'<tr><td class="n">{x["level"]}</td><td>{cell}</td><td>{_e(x["driver"] or "")}</td></tr>'
-    zones = "".join(f'<li>levels {z["levels"][0]} to {z["levels"][1]}: ' + (_e(z["reason"]) if z["masked"] else f'criterion {_e(z["driver"])}') + "</li>"
+    zones = "".join(f'<li>{_zone_levels(*z["levels"])}: ' + (_e(z["reason"]) if z["masked"] else f'criterion {_e(z["driver"])}') + "</li>"
                     for z in lv["dead_zones"]) or "<li>none</li>"
     notes = "".join(f"<li>{_e(n)}</li>" for n in lv["notes"])
     return (f'<h2>Leveling ({_e(lv["difficulty"])})</h2><div class="card"><p>G : {fig(lv["G"])}</p><ul>{notes}</ul>'

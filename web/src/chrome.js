@@ -2,6 +2,7 @@
 // site config, then the upload notice. The footer is written into the page by scripts/build_pages.py (footer_html), so it needs no script.
 import { loadDictionary, applyStatic } from './i18n.js';
 import { loadPolicy, policyLine } from './policy.js';
+import { countVisit } from './visit.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -33,6 +34,7 @@ export async function bootChrome() {
   try {
     site = await loadSite();
     fillSite(site);
+    countVisit(site);
   } catch (e) { return { site: {}, policy: {}, ok: false, why: 'site' }; }
   const policy = await loadPolicy();
   fillPolicyLines(policy, site);

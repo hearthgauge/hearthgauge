@@ -176,6 +176,9 @@ def _physical_sources(sheet: dict, engine: str, sc: dict, ev: dict) -> tuple:
     # crit fractions of the main-hand and off-hand hit (same formula as damage.weapon_hit), on the values the evaluation used (``crit_inputs``)
     used = d["crit_inputs"]
     w_main = damage._weapon(used["weapon_main"], damage.ENGINES[engine]["ref"]["values"]["weapon_main"])
+    if not used["weapon_main"]:                     # the stand-in also takes the sheet's all-weapons critical multiplier, as damage.physical does
+        extra = damage._f(used.get("crit_mult_no_weapon"))
+        w_main = dict(w_main, mult=w_main["mult"] + extra, m1920=w_main["m1920"] + extra)
     args = (used["power"], used["pct_phys"], used["seeker"], used["pc"])
     nnt = d["p_hit"] * 20.0 - d["n_threat_faces"] if d.get("hit_mode") == "ac" and d.get("p_hit") is not None else None
     n_mh, c_mh = crit_split(w_main, *args, n_nt_hit=nnt)

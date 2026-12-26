@@ -431,6 +431,8 @@ reachable through the public listener. It holds gauges (queue depth, live worker
 `HMAC(daily random salt, network prefix | User-Agent)`. The key lives in memory only (16 bytes of it, at most 200,000 per day, then `visitors_capped`),
 and the set and the salt are dropped at 00:00 UTC. The database receives only the daily number: `visitors` in public mode, `visitors_staging` otherwise.
 `DNT: 1` and `Sec-GPC: 1` are not counted. The call has its own hourly bucket (same limit as `POST /v1/pass`), so it never spends the pass budget; over the limit it answers 429.
+The pages send it when a visitor arrives (`web/src/visit.js`, from `bootChrome`): an empty body, no identifier, nothing stored in the browser, not again while the visitor moves
+between pages of the same tab, never from an automated browser.
 
 **Takedown tool (quick removal).**
 

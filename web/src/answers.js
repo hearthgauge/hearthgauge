@@ -122,6 +122,7 @@ export function levelSection(vm, ctx = {}) {
     const said = levelSentence(L.rows, upTo);
     kids.push(answer([fig(h('span', null, String(Math.round(L.score.value)), h('small', null, ' ' + t('level.of'))), L.score.evidence)]));
     kids.push(plain('say', t('level.on'), ' ', said));
+    kids.push(plain('say', t(upTo < 20 ? 'level.first_low' : 'level.first', { level: upTo })));
     kids.push(levelBars(L.rows, upTo, t('level.aria', { score: Math.round(L.score.value), said })));
     kids.push(h('details', { class: 'more' }, h('summary', null, t('level.table')), levelTable(L.rows, upTo)));
   }

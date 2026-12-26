@@ -17,7 +17,7 @@ globalThis.document = undefined;
 const { loader, seconds, ticks } = await import('../../web/src/desk/charts.js');
 const { fightView, capped } = await import('../../web/src/desk/tabs/fight.js');
 const { survivalView, marginDrawing, verdictLine } = await import('../../web/src/desk/tabs/survival.js');
-const { readReport, levelsView, bands, bandFor, gearView, zoneWhy } = await import('../../web/src/desk/tabs/leveling.js');
+const { readReport, levelsView, bands, bandFor, gearView, zoneWhy, pastNote } = await import('../../web/src/desk/tabs/leveling.js');
 
 const all = (node, tag) => { const out = []; walk(node, (n) => { if (n.tag === tag) out.push(n); }); return out; };
 const clean = (node) => { const s = textOf(node); assert.doesNotMatch(s, /undefined|NaN|\bnull\b|\[object|\b(hv|ft|sv|lv|desk)\.[a-z_]+/); for (const [name, re] of FORBIDDEN) assert.doesNotMatch(s, re, name); };
@@ -113,6 +113,15 @@ test('leveling: 36 levels drawn with a letter for what holds back, weak stretche
   assert.deepEqual(letters(360), ['A', 'A', 'T']);                     // narrow: one per run, cut by the hidden levels
   assert.equal(all(view, 'tbody')[0].children.length, 36);
   clean(levelsView(readReport({ status: 'not_rated', reason: 'melee and caster only', levels: [] }), 360));
+});
+
+test('leveling: the levels are said to be a first life once, and a file below level 20 gains no class level', () => {
+  const words = JSON.parse(read('src/i18n/en.bench.leveling.json'));
+  assert.match(words['lv.intro'], /first life: 28 build points, no tomes, no past lives/);
+  assert.match(pastNote(10), /Levels 11 to 36 are still rated, with no class level and no feat added after level 10\./);
+  assert.match(pastNote(30), /no feat chosen after level 30/);
+  assert.doesNotMatch(pastNote(30), /class level/);
+  assert.equal(pastNote(36), null);
 });
 
 test('leveling: the bands of the stored sets, the set of the build level, the set already worn', () => {

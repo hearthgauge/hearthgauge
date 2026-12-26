@@ -85,6 +85,20 @@ test('every control of basics changes the character', () => {
   assert.equal(api.value.level, 20);
 });
 
+test('the destiny point tome stops at 3, with or without the game data', async () => {
+  for (const load of [undefined, fakeApi('basics').load]) {
+    const part = createBasics(), api = fakeApi('basics', { load });
+    part.view(api);
+    await flush();
+    press(part, api, 'ch:preset:veteran');
+    assert.equal(api.value.tomes.destiny_points, 3);
+    assert.equal(find(part.view(api), 'ch:preset:veteran').attrs['aria-pressed'], 'true');
+    assert.ok(find(part.view(api), 'ch:tome:destiny_points+').attrs.disabled, 'no fourth point');
+    api.value.tomes.destiny_points = 15;      // as a file says it: shown, not cut
+    assert.match(textOf(part.view(api)), /15/);
+  }
+});
+
 test('the heroic levels are painted with the keyboard', () => {
   const part = createBasics(), api = fakeApi('basics');
   choose(part, api, 'ch:brush', 'Barbarian');

@@ -85,6 +85,8 @@ Fast (well under 0.2 s of CPU: no sheet, no damage). Request: the usual one, plu
 With `ask.feat`: `"options": [{"name": "Cleave", "ok": false, "why": "needs Power Attack"}]`, legal ones first, then the others with their reason.
 `buy` covers the trees the character has points in and those named in `ask.trees` (the ones the page shows). Texts are player sentences, with their code next to them like
 every text of docs/bench.md.
+The `why` of an alignment names it when only one is left ("Paladin needs Lawful Good"). The editor offers the destiny point tome up to 3, the times
+"Tome of Destiny" can be taken; a file that says more still opens.
 
 ## `.DDOBuild` of a whole character (`service/bench/writer.py`)
 

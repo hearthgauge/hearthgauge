@@ -293,7 +293,7 @@ from .weapons import (
     _OH_CACHE, build_offhand_chance, _imbues, _imbue_stat, _imbue_hit, _imbue_crit_hit, _proc_dps, _actives_dps,
     _dual_shooter_shots
 )
-from .physical import _physical, _rate_source, _levels_for, _extras, multi_target_factor, _build_derived
+from .physical import _physical, _rate_source, _levels_for, _extras, multi_target_factor, _build_derived, _main_weapon
 from .evaluation import (
     _phys_total, _auto_toggles, _apply_wellspring, _physical_interval, _ki_annotate, _spell_interval, _wants_auto_toggles,
     _link_build_vulnerability, _caster_term, _closing_notes, _dps_interval

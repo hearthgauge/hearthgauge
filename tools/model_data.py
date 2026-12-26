@@ -84,6 +84,9 @@ STAT_WORDS = {
     "fortification": "Fortification", "incorporeality": "Incorporeality", "intimidate": "Intimidate", "unconscious_range": "Unconscious range",
     "fort_bypass": "Fortification Bypass", "doublestrike": "Doublestrike", "doubleshot": "Doubleshot", "melee_power": "Melee Power",
     "ranged_power": "Ranged Power", "sneak_dice": "Sneak Attack dice", "sneak_damage": "Sneak Attack damage",
+    "imbue_dice": "Imbue dice", "dodge": "Dodge", "dodge_cap": "Dodge cap", "universal_spell_power": "Universal Spell Power",
+    "weapon_main.attack_bonus": "Weapon attack bonus", "weapon_off.damage_bonus_flat": "Flat off-hand damage bonus",
+    "weapon_off.damage_mod": "Ability bonus to off-hand damage",
     "crit_damage_bonus": "Critical damage bonus", "spell_penetration": "Spell Penetration", "healing_amp": "Healing Amplification",
     "repair_amp": "Repair Amplification", "save_fort": "Fortitude save", "save_ref": "Reflex save", "save_will": "Will save",
     "alacrity": "Attack speed", "alacrity_main": "Main-hand attack speed", "alacrity_swf": "Single-weapon attack speed",
@@ -563,6 +566,8 @@ def correction_sentence(c: dict) -> tuple[str, str]:
         return label, f"{_type_word(c['type'])} of the {c['count']}-piece bonus changed from {c['old']} to {c['new']}."
     if op == "set_augment_amount":
         return c["augment"], f"{_type_word(c['type'])} changed from {c['old']} to {c['new']}."
+    if op == "split_augment_effect":
+        return c["augment"], " ".join(f"{_type_word(t)} is {bonus}, not {c['bonus']}." for t, bonus in c["split"].items())
     if op == "set_augment_min_level":
         return c["augment"], f"Minimum level changed from {c['old']} to {c['new']}."
     if op == "set_itembuff_amount":

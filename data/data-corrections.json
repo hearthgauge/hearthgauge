@@ -641,6 +641,42 @@
       "new": 18,
       "evidence": "family-inferred",
       "source": "Builder LostPurpose.Augments.xml: The Fury's Rage has MinLevel 318, a typing slip for 18. The character cap is 36, the other heroic Lost Purpose set augments of the same file (Delight of the Devourer, Minion of the Mockery ...) are level 18 and their Legendary versions, Legendary The Fury's Rage included, level 32."
+    },
+    {
+      "id": "AUG-melancholic-converter-heroic-bonus-types",
+      "op": "split_augment_effect",
+      "augment": "Melancholic Converter (Heroic)",
+      "types": [
+        "HealingAmplification",
+        "NegativeHealingAmplification",
+        "RepairAmplification"
+      ],
+      "bonus": "Competence",
+      "old": 19,
+      "split": {
+        "RepairAmplification": "Enhancement",
+        "NegativeHealingAmplification": "Profane"
+      },
+      "evidence": "tooltip",
+      "source": "Builder Lamordia_Heroic.Augments.xml: the augment's own description reads '+19 Competence bonus to Positive Healing Amplification / +19 Enhancement bonus to Repair Healing Amplification / +19 Profane bonus to Negative Healing Amplification', while its single Effect gives all three types as Competence. Level E from the text."
+    },
+    {
+      "id": "AUG-melancholic-converter-legendary-bonus-types",
+      "op": "split_augment_effect",
+      "augment": "Melancholic Converter (Legendary)",
+      "types": [
+        "HealingAmplification",
+        "NegativeHealingAmplification",
+        "RepairAmplification"
+      ],
+      "bonus": "Competence",
+      "old": 61,
+      "split": {
+        "RepairAmplification": "Enhancement",
+        "NegativeHealingAmplification": "Profane"
+      },
+      "evidence": "tooltip",
+      "source": "Builder Lamordia_Legendary.Augments.xml: the augment's own description reads '+61 Competence bonus to Positive Healing Amplification / +61 Enhancement bonus to Repair Healing Amplification / +61 Profane bonus to Negative Healing Amplification', while its single Effect gives all three types as Competence. Level E from the text."
     }
   ]
 }

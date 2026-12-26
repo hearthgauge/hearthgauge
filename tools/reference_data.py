@@ -919,7 +919,8 @@ def rules_doc(data) -> dict:
         "raise_levels": list(legal.ABILITY_RAISE_LEVELS), "feat_levels": list(legal.STD_FEAT_LEVELS), "level_max": LEVEL_CAP,
         "heroic_levels": legal.HEROIC_LEVELS, "classes_max": legal.MAX_CLASSES, "alignments": list(legal.PLAYABLE_ALIGNMENTS),
         "tomes": {"ability": TOME_MAX, "by_level": [list(x) for x in TOME_CAPS], "racial_ap": legal.MAX_RACIAL_TOME_AP,
-                  "universal_ap": legal.MAX_UNIVERSAL_AP, "destiny_points": legal.DESTINY_DP_BONUS_MAX},
+                  "universal_ap": legal.MAX_UNIVERSAL_AP,
+                  "destiny_points": data.feats["Tome of Destiny"]["max_times"]},        # [E] Feats.xml MaxTimesAcquire
         "past_life_max": buildmodel.PAST_LIFE_MAX, "heroic_ap": legal.HEROIC_AP, "destiny_points": legal.DESTINY_DP_BASE,
         "reaper_points": legal.REAPER_POINTS_MAX,
         "trees": {"class_universal": legal.MAX_CLASS_UNIVERSAL_TREES, "racial": legal.MAX_RACIAL_TREES,
