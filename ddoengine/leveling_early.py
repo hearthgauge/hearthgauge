@@ -163,7 +163,7 @@ def melee_stream(sheet: dict, engine: str, *, level: int | None = None, weapon: 
     if kind == "melee":
         apm = damage.base_apm(style, vals.get("bab"))
     else:
-        apm = float(P["repeater_apm"]) if style == "repeater" else float(P["ranged_apm"][style])
+        apm = damage.ranged_base_apm(style, vals.get("bab"), P)
     apm *= 1.0 + damage._alacrity(vals, P, style, A) / 100.0
     hits_mh = apm * (1.0 + ds)
     hits_oh, hit_oh = 0.0, 0.0

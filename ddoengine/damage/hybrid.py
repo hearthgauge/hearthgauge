@@ -66,6 +66,7 @@ def weapon_side(evaluate, sheet: dict, vals: dict, scenario: dict, params: dict 
     anim_s, attacks = _actives_module().weapon_attacks(build, side, engine, data, scenario=trace["scenario"], baseline=base, n_targets=n_targets,
                                              params=dict(trace["params"]["actives_params"] or {}) or None)
     options = [_option("Weapon swings", dps * anim_s, anim_s, 0.0, "weapon", 1.0)]
+    options[0]["open_dps"] = sum(u["impact_dps"] for u in plain.get("procs_unpriced") or [] if u.get("unsourced_semantics"))      # what the low end of the range leaves out
     for a in attacks:
         name = re.sub(r"^[^:(]*: ", "", a["name"])
         options.append(_option(name, a["dmg_multi"] if n_targets > 1 else a["dmg_single"], a["anim_s"], a["cooldown_s"],

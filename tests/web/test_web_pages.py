@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
 PAGES = sorted(WEB.glob("*.html"))
-GENERATED = ["model.html", "privacy.html", "about.html",
+GENERATED = ["model.html", "privacy.html", "about.html", "updates.html",
              "404.html", "index.html", "r.html", "build.html", "kb.html", "improve.html", "bench.html", "data.html", "tools.html", "builds.html"]
 IDENTITY = {"NAME", "TAKEDOWN_CONTACT", "PUBLISHER", "HOST_API", "UPDATED"}
 
@@ -190,7 +190,7 @@ class GeneratedPages(unittest.TestCase):
         # one line, the same on every page, and nothing else under it than the two links
         for p in PAGES:
             foot = text_of(read(p).split('<footer class="site">')[1].split("</footer>")[0])
-            self.assertEqual(re.sub(r"\s+", " ", foot).strip(), "Unofficial fan project. Game data from DDO Builder by Maetrim. Contact: Kmilo06 on Discord. About Privacy", p.name)
+            self.assertEqual(re.sub(r"\s+", " ", foot).strip(), "Unofficial fan project. Game data from DDO Builder by Maetrim. Contact: Kmilo06 on Discord. What changed About Privacy", p.name)
 
     def test_old_legal_addresses_lead_to_the_part_that_replaced_them(self):
         rules = dict(l.split()[:2] for l in read(WEB / "_redirects").splitlines() if l and not l.startswith("#"))

@@ -104,6 +104,7 @@ DRIVERS = {
     "sla_cast_0_5": "Spell-like ability cast time", "window_burst": "Short fight", "window_sustained": "Long fight",
     "master_x_per_target": "Master of effects per target", "ki": "Ki supply", "sp_regen": "Spell point regeneration",
     "eb_rate": "Eldritch Blast rate", "imbue_dice": "Imbue dice on spells",
+    "item_effects_off": "Item damage over time counted as nothing",
 }
 
 
@@ -242,11 +243,11 @@ ASSUMPTIONS = {
     "sneak_frac": ("Time Sneak Attack applies", "attacks", "Share of the fight during which your attacks count as sneak attacks."),
     "sneak_die": ("Average of one Sneak Attack die", "attacks", "A six-sided die averages three and a half."),
     "imbue_crits": ("Imbue damage can crit", "attacks", "Whether imbue dice are multiplied on a critical hit."),
-    "bow_81_4_factor": ("Bow attack rate since Update 81.4", "attacks", "The new bow speed is not published; this multiplies the old rate."),
+    "bow_81_4_factor": ("Bow attack rate since Update 81.4", "attacks", "The new bow speed is not published; this multiplies the old rate at full Base Attack Bonus, from a player's guide."),
     "thrower_81_4_factor": ("Thrown attack rate since Update 81.4", "attacks", "The speed change is only partly published; this multiplies the old rate."),
     "repeater_apm": ("Repeating crossbow bolts per minute", "attacks", "Base attack rate before attack speed bonuses."),
     "dual_shooter_shots": ("Shots per attack with Dual Shooter", "attacks", "Average number of bolts each attack fires."),
-    "ranged_special_doubleshot": ("Doubleshot on special attacks", "abilities", "Whether ranged special attacks can fire twice."),
+    "ranged_special_doubleshot": ("Doubleshot on special attacks", "abilities", "Whether Doubleshot multiplies special attacks. Update 49 says so for attacks in general; no source names Hunt's End."),
     "ranged_multi_x": ("Extra targets hit by one shot", "area", "Share of an extra target each ranged hit also reaches."),
     "cast_s": ("Seconds to cast a spell", "spells", "Base cast time; Quicken halves it."),
     "cast_uptime": ("Share of time spent casting", "spells", "Moving, dodging and latency reduce it."),

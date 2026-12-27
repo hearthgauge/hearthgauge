@@ -3,188 +3,6 @@
  "updated": "2026-12-27",
  "questions": [
   {
-   "id": "repeater-bolts-30s",
-   "version": 2,
-   "title": "Repeating crossbow: bolts in 30 seconds",
-   "ask": "With every speed buff and speed item off and Rapid Shot off, how many shots does your repeating crossbow fire in 30 seconds of normal attacks?",
-   "steps": [
-    "Stand at a training dummy. Take off every speed buff, potion and speed item, and turn Rapid Shot off.",
-    "Shoot with normal attacks only for 30 seconds. Use a phone stopwatch.",
-    "Count the shots in the combat log. Do not count the extra shot of a Doubleshot.",
-    "Say in the note whether the crossbow is light or heavy."
-   ],
-   "answer": {
-    "type": "number",
-    "unit": "shots",
-    "min": 1,
-    "max": 120,
-    "step": 1
-   },
-   "context": [
-    {
-     "id": "doubleshot",
-     "label": "Doubleshot on your sheet (%)",
-     "min": 0,
-     "max": 100
-    },
-    {
-     "id": "level",
-     "label": "Character level",
-     "min": 1,
-     "max": 36
-    }
-   ],
-   "for": [
-    "repeater"
-   ],
-   "topic": "Ranged",
-   "minutes": 2
-  },
-  {
-   "id": "bow-shots-30s",
-   "version": 2,
-   "title": "Bow: arrows in 30 seconds",
-   "ask": "With every speed buff and speed item off and Rapid Shot off, how many arrows does your bow fire in 30 seconds of normal attacks?",
-   "steps": [
-    "Stand at a training dummy. Take off every speed buff, potion and speed item, and turn Rapid Shot off.",
-    "Shoot with normal attacks only (no special shots) for 30 seconds. Use a phone stopwatch.",
-    "Count the arrows in the combat log. Do not count the second arrow of a Doubleshot."
-   ],
-   "answer": {
-    "type": "number",
-    "unit": "arrows",
-    "min": 1,
-    "max": 100,
-    "step": 1
-   },
-   "context": [
-    {
-     "id": "bab",
-     "label": "Base Attack Bonus",
-     "min": 0,
-     "max": 40
-    },
-    {
-     "id": "speed",
-     "label": "Ranged speed on your sheet while you test (%)",
-     "min": 0,
-     "max": 100
-    }
-   ],
-   "for": [
-    "bow"
-   ],
-   "topic": "Ranged",
-   "minutes": 2
-  },
-  {
-   "id": "thrower-throws-30s",
-   "version": 2,
-   "title": "Thrown weapons: throws in 30 seconds",
-   "ask": "With every speed buff and speed item off and Rapid Shot off, how many throws do you make in 30 seconds of normal attacks?",
-   "steps": [
-    "Stand at a training dummy. Take off every speed buff and speed item, and turn Rapid Shot off.",
-    "Throw with normal attacks only for 30 seconds. Use a phone stopwatch.",
-    "Count the throws in the combat log. Do not count the second throw of a Doubleshot."
-   ],
-   "answer": {
-    "type": "number",
-    "unit": "throws",
-    "min": 1,
-    "max": 100,
-    "step": 1
-   },
-   "context": [
-    {
-     "id": "bab",
-     "label": "Base Attack Bonus",
-     "min": 0,
-     "max": 40
-    },
-    {
-     "id": "rank",
-     "label": "Whirling Wrists rank (0 if none)",
-     "min": 0,
-     "max": 3
-    }
-   ],
-   "for": [
-    "thrower"
-   ],
-   "topic": "Ranged",
-   "minutes": 2
-  },
-  {
-   "id": "sneak-share-60s",
-   "version": 2,
-   "title": "Sneak attack: share of hits that sneak",
-   "ask": "You hit one monster 40 times while it is busy with your tank or party. How many of the 40 hits show Sneak Attack damage?",
-   "steps": [
-    "Pick one ordinary monster (not a training dummy, which may be immune to sneak) that is not a boss and is busy with someone else.",
-    "Hit it 40 times with normal attacks.",
-    "In the combat log, count the hits that include Sneak Attack damage.",
-    "Say in the note how you got the sneak (flank, hide or tank)."
-   ],
-   "answer": {
-    "type": "number",
-    "unit": "hits",
-    "min": 0,
-    "max": 40,
-    "step": 1
-   },
-   "context": [
-    {
-     "id": "sneak-dice",
-     "label": "Sneak Attack dice on your sheet",
-     "min": 0,
-     "max": 30
-    }
-   ],
-   "for": [
-    "rogue",
-    "bow"
-   ],
-   "topic": "Combat",
-   "minutes": 3
-  },
-  {
-   "id": "swf-swings-30s",
-   "version": 2,
-   "title": "Single Weapon Fighting: swings in 30 seconds",
-   "ask": "With Single Weapon Fighting and an empty off-hand, how many attack lines do you see in 30 seconds?",
-   "steps": [
-    "Hold one one-handed weapon with an empty off-hand and take off every speed buff.",
-    "Stand still and attack a training dummy with normal attacks for 30 seconds. Use a phone stopwatch.",
-    "Count the attack lines in the combat log. Do not count the second hit of a Doublestrike."
-   ],
-   "answer": {
-    "type": "number",
-    "unit": "attack lines",
-    "min": 1,
-    "max": 200,
-    "step": 1
-   },
-   "context": [
-    {
-     "id": "bab",
-     "label": "Base Attack Bonus",
-     "min": 0,
-     "max": 40
-    },
-    {
-     "id": "speed",
-     "label": "Melee speed bonus on your sheet (%)",
-     "min": 0,
-     "max": 200
-    }
-   ],
-   "for": [
-    "melee"
-   ],
-   "topic": "Melee",
-   "minutes": 2
-  },
-  {
    "id": "eldritch-pact-dice",
    "version": 2,
    "title": "Eldritch Blast: pact dice",
@@ -219,7 +37,8 @@
     "warlock"
    ],
    "topic": "Spells",
-   "minutes": 2
+   "minutes": 2,
+   "check": "look"
   },
   {
    "id": "ki-gain-30s-fighting",
@@ -251,7 +70,8 @@
     "ki"
    ],
    "topic": "Monk",
-   "minutes": 2
+   "minutes": 2,
+   "check": "look"
   },
   {
    "id": "max-cl-bonus-stack",
@@ -292,47 +112,8 @@
     "caster"
    ],
    "topic": "Spells",
-   "minutes": 4
-  },
-  {
-   "id": "boss-melee-misses-50",
-   "version": 2,
-   "title": "Melee: misses against a same-level boss",
-   "ask": "You fight one named end boss on Elite at your own level. In your first 50 normal swings, how many lines say Miss?",
-   "steps": [
-    "Pick an end boss of about your level and set Elite.",
-    "Open the combat log and swing with normal attacks until you have 50 results.",
-    "Count the lines that say Miss.",
-    "Put the name of the boss in the note."
-   ],
-   "answer": {
-    "type": "number",
-    "unit": "misses",
-    "min": 0,
-    "max": 50,
-    "step": 1
-   },
-   "context": [
-    {
-     "id": "attack-bonus",
-     "label": "Attack bonus on your sheet",
-     "min": 0,
-     "max": 400
-    },
-    {
-     "id": "level",
-     "label": "Character level",
-     "min": 1,
-     "max": 36
-    }
-   ],
-   "for": [
-    "melee",
-    "tank",
-    "bow"
-   ],
-   "topic": "Combat",
-   "minutes": 2
+   "minutes": 4,
+   "check": "look"
   },
   {
    "id": "rend-soul-max-cl",
@@ -356,7 +137,8 @@
     "caster"
    ],
    "topic": "Spells",
-   "minutes": 1
+   "minutes": 1,
+   "check": "look"
   },
   {
    "id": "negative-speed-item",
@@ -407,39 +189,8 @@
     "melee"
    ],
    "topic": "Melee",
-   "minutes": 4
-  },
-  {
-   "id": "shield-bash-count-20",
-   "version": 2,
-   "title": "Shield bash: how often it fires",
-   "ask": "Out of 50 melee swings with a shield equipped, how many shield bashes happen?",
-   "steps": [
-    "Equip a one-handed weapon and a shield.",
-    "Swing 50 times at a training dummy.",
-    "Count the Shield Bash lines in the combat log."
-   ],
-   "answer": {
-    "type": "number",
-    "unit": "bashes",
-    "min": 0,
-    "max": 50,
-    "step": 1
-   },
-   "context": [
-    {
-     "id": "shield-bash",
-     "label": "Shield Bash % on your sheet",
-     "min": 0,
-     "max": 200
-    }
-   ],
-   "for": [
-    "tank",
-    "melee"
-   ],
-   "topic": "Melee",
-   "minutes": 2
+   "minutes": 4,
+   "check": "look"
   },
   {
    "id": "cantrip-jolt-damage",
@@ -477,45 +228,8 @@
     "caster"
    ],
    "topic": "Spells",
-   "minutes": 3
-  },
-  {
-   "id": "crit-share-100-hits",
-   "version": 1,
-   "title": "Critical hits: how many of 100",
-   "ask": "With a weapon that threatens 18-20, how many of 100 hits on an ordinary monster are critical?",
-   "steps": [
-    "Use a weapon that threatens 18-20 (a Kukri or Rapier). Pick an ordinary living monster, not a training dummy or a construct, which may be immune to critical hits.",
-    "Attack with normal attacks until you have 100 hits. Count only lines that hit.",
-    "Count the hits the combat log marks as critical."
-   ],
-   "answer": {
-    "type": "number",
-    "unit": "critical hits",
-    "min": 0,
-    "max": 100,
-    "step": 1
-   },
-   "context": [
-    {
-     "id": "attack-bonus",
-     "label": "Attack bonus on your sheet",
-     "min": 0,
-     "max": 400
-    },
-    {
-     "id": "level",
-     "label": "Character level",
-     "min": 1,
-     "max": 36
-    }
-   ],
-   "for": [
-    "melee",
-    "rogue"
-   ],
-   "topic": "Melee",
-   "minutes": 5
+   "minutes": 3,
+   "check": "look"
   },
   {
    "id": "enervation-duration",
@@ -539,7 +253,8 @@
     "caster"
    ],
    "topic": "Spells",
-   "minutes": 2
+   "minutes": 2,
+   "check": "look"
   },
   {
    "id": "enervation-cooldown",
@@ -563,384 +278,8 @@
     "caster"
    ],
    "topic": "Spells",
-   "minutes": 1
-  },
-  {
-   "id": "inevitable-stack",
-   "version": 2,
-   "title": "Inevitable: a second proc",
-   "ask": "With the Inevitable mantle on, a second proc lands while the first still ticks. At each tick, how many damage lines do you see, and from which proc?",
-   "steps": [
-    "Fight a dummy for 20 seconds with the Draconic Incarnation mantle active.",
-    "Wait for a second proc while the first is still ticking.",
-    "At each tick, count the Inevitable damage lines in the log."
-   ],
-   "answer": {
-    "type": "choice",
-    "options": [
-     {
-      "id": "stack",
-      "label": "Two lines at each tick"
-     },
-     {
-      "id": "refresh",
-      "label": "One line, the first restarts"
-     },
-     {
-      "id": "ignored",
-      "label": "One line, the second is ignored"
-     },
-     {
-      "id": "unsure",
-      "label": "Not sure"
-     }
-    ]
-   },
-   "context": [],
-   "for": [
-    "caster"
-   ],
-   "topic": "Spells",
-   "minutes": 4
-  },
-  {
-   "id": "helpless-spell-bonus",
-   "version": 2,
-   "title": "Spells on a helpless target",
-   "ask": "Use a damage spell that allows no saving throw. Is the average hit higher against a held target than against a free one?",
-   "steps": [
-    "Pick a damage spell with no saving throw (Magic Missile or a ray).",
-    "Cast it 10 times at a free training dummy and note the average hit. Leave out critical hits.",
-    "Hold a target of the same kind and cast the same spell 10 times. Leave out critical hits.",
-    "Say whether the average is higher."
-   ],
-   "answer": {
-    "type": "choice",
-    "options": [
-     {
-      "id": "yes",
-      "label": "Yes, clearly higher"
-     },
-     {
-      "id": "no",
-      "label": "No, the same"
-     },
-     {
-      "id": "unsure",
-      "label": "Not sure"
-     }
-    ]
-   },
-   "context": [],
-   "for": [
-    "caster"
-   ],
-   "topic": "Spells",
-   "minutes": 5
-  },
-  {
-   "id": "monster-crit-rate-100",
-   "version": 1,
-   "title": "Monsters: how often they crit you",
-   "ask": "Out of 100 monster hits on you, how many are critical hits?",
-   "steps": [
-    "Fight on Reaper or Elite and watch the combat log for the monsters' hits on you.",
-    "Count 100 hits taken from one kind of monster. Put its name in the note.",
-    "Count how many were critical hits."
-   ],
-   "answer": {
-    "type": "number",
-    "unit": "crits",
-    "min": 0,
-    "max": 100,
-    "step": 1
-   },
-   "context": [
-    {
-     "id": "difficulty",
-     "label": "Reaper skulls (0 for Elite)",
-     "min": 0,
-     "max": 10
-    },
-    {
-     "id": "fortification",
-     "label": "Fortification on your sheet (%)",
-     "min": 0,
-     "max": 300
-    }
-   ],
-   "for": [
-    "tank",
-    "melee"
-   ],
-   "topic": "Survival",
-   "minutes": 5
-  },
-  {
-   "id": "call-lightning-interval",
-   "version": 1,
-   "title": "Call Lightning Storm: seconds between bolts",
-   "ask": "How many seconds pass between two bolts of Call Lightning Storm?",
-   "steps": [
-    "Cast Call Lightning Storm near a training dummy and start a phone stopwatch.",
-    "Count the bolt lines in the combat log over 30 seconds.",
-    "Divide 30 by the count and give the seconds."
-   ],
-   "answer": {
-    "type": "number",
-    "unit": "seconds",
-    "min": 0.1,
-    "max": 20,
-    "step": 0.1
-   },
-   "context": [
-    {
-     "id": "caster-level",
-     "label": "Caster level",
-     "min": 1,
-     "max": 36
-    }
-   ],
-   "for": [
-    "druid",
-    "caster"
-   ],
-   "topic": "Leveling",
-   "minutes": 2
-  },
-  {
-   "id": "wall-of-fire-tick",
-   "version": 1,
-   "title": "Wall of Fire: seconds between damage ticks",
-   "ask": "How many seconds pass between two damage ticks of Wall of Fire on a monster standing in it?",
-   "steps": [
-    "Cast Wall of Fire and let a monster or dummy stand in it. Start a phone stopwatch.",
-    "Count the damage lines on that one target over 20 seconds.",
-    "Divide 20 by the count and give the seconds."
-   ],
-   "answer": {
-    "type": "number",
-    "unit": "seconds",
-    "min": 0.1,
-    "max": 20,
-    "step": 0.1
-   },
-   "context": [
-    {
-     "id": "caster-level",
-     "label": "Caster level",
-     "min": 1,
-     "max": 36
-    }
-   ],
-   "for": [
-    "druid",
-    "caster"
-   ],
-   "topic": "Leveling",
-   "minutes": 2
-  },
-  {
-   "id": "longsword-damage-die",
-   "version": 1,
-   "title": "Longsword: damage dice",
-   "ask": "What damage dice does a plain Longsword roll?",
-   "steps": [
-    "Open the tooltip of a plain Longsword (no special version) in the Weapons list.",
-    "Read its damage dice."
-   ],
-   "answer": {
-    "type": "choice",
-    "options": [
-     {
-      "id": "1d6",
-      "label": "1d6"
-     },
-     {
-      "id": "1d8",
-      "label": "1d8"
-     },
-     {
-      "id": "1d10",
-      "label": "1d10"
-     },
-     {
-      "id": "2d4",
-      "label": "2d4"
-     },
-     {
-      "id": "unsure",
-      "label": "Not sure"
-     }
-    ]
-   },
-   "context": [],
-   "for": [
-    "melee"
-   ],
-   "topic": "Melee",
-   "minutes": 2
-  },
-  {
-   "id": "longbow-crit-multiplier",
-   "version": 1,
-   "title": "Longbow: critical multiplier",
-   "ask": "What critical multiplier does a Longbow have?",
-   "steps": [
-    "Open the tooltip of a Longbow.",
-    "Read its critical line."
-   ],
-   "answer": {
-    "type": "choice",
-    "options": [
-     {
-      "id": "x2",
-      "label": "x2"
-     },
-     {
-      "id": "x3",
-      "label": "x3"
-     },
-     {
-      "id": "x4",
-      "label": "x4"
-     },
-     {
-      "id": "unsure",
-      "label": "Not sure"
-     }
-    ]
-   },
-   "context": [],
-   "for": [
-    "bow"
-   ],
-   "topic": "Ranged",
-   "minutes": 1
-  },
-  {
-   "id": "kukri-threat-range",
-   "version": 1,
-   "title": "Kukri: critical threat range",
-   "ask": "What numbers on the d20 threaten a critical with a plain Kukri?",
-   "steps": [
-    "Open the tooltip of a Kukri.",
-    "Read its critical threat range."
-   ],
-   "answer": {
-    "type": "choice",
-    "options": [
-     {
-      "id": "20",
-      "label": "20 only"
-     },
-     {
-      "id": "19-20",
-      "label": "19-20"
-     },
-     {
-      "id": "18-20",
-      "label": "18-20"
-     },
-     {
-      "id": "17-20",
-      "label": "17-20"
-     },
-     {
-      "id": "unsure",
-      "label": "Not sure"
-     }
-    ]
-   },
-   "context": [],
-   "for": [
-    "melee",
-    "rogue"
-   ],
-   "topic": "Melee",
-   "minutes": 2
-  },
-  {
-   "id": "khopesh-crit-multiplier",
-   "version": 1,
-   "title": "Khopesh: critical multiplier",
-   "ask": "What is the critical multiplier of a plain Khopesh?",
-   "steps": [
-    "Open the tooltip of a Khopesh.",
-    "Read its critical multiplier."
-   ],
-   "answer": {
-    "type": "choice",
-    "options": [
-     {
-      "id": "x2",
-      "label": "x2"
-     },
-     {
-      "id": "x3",
-      "label": "x3"
-     },
-     {
-      "id": "x4",
-      "label": "x4"
-     },
-     {
-      "id": "19-20 x2",
-      "label": "19-20 x2"
-     },
-     {
-      "id": "unsure",
-      "label": "Not sure"
-     }
-    ]
-   },
-   "context": [],
-   "for": [
-    "melee"
-   ],
-   "topic": "Melee",
-   "minutes": 3
-  },
-  {
-   "id": "great-crossbow-damage-dice",
-   "version": 1,
-   "title": "Great Crossbow: damage dice",
-   "ask": "What damage dice does a Great Crossbow roll?",
-   "steps": [
-    "Open the tooltip of a Great Crossbow.",
-    "Read its damage dice."
-   ],
-   "answer": {
-    "type": "choice",
-    "options": [
-     {
-      "id": "1d10",
-      "label": "1d10"
-     },
-     {
-      "id": "1d12",
-      "label": "1d12"
-     },
-     {
-      "id": "2d6",
-      "label": "2d6"
-     },
-     {
-      "id": "2d8",
-      "label": "2d8"
-     },
-     {
-      "id": "unsure",
-      "label": "Not sure"
-     }
-    ]
-   },
-   "context": [],
-   "for": [
-    "repeater"
-   ],
-   "topic": "Ranged",
-   "minutes": 2
+   "minutes": 1,
+   "check": "look"
   },
   {
    "id": "natural-armor-two-items",
@@ -992,7 +331,8 @@
     "melee"
    ],
    "topic": "Survival",
-   "minutes": 2
+   "minutes": 2,
+   "check": "look"
   },
   {
    "id": "cast-stops-swings",
@@ -1031,7 +371,8 @@
     "caster"
    ],
    "topic": "Melee",
-   "minutes": 3
+   "minutes": 3,
+   "check": "look"
   },
   {
    "id": "metamagic-weapon-imbue",
@@ -1066,7 +407,642 @@
     "caster"
    ],
    "topic": "Melee",
-   "minutes": 3
+   "minutes": 3,
+   "check": "look"
+  },
+  {
+   "id": "hunts-end-doubleshot",
+   "version": 1,
+   "title": "Hunt's End and Doubleshot",
+   "ask": "You use Hunt's End (Shiradi Champion) several times on a training dummy. Do some of its hits show the Doubleshot icon (two swords), or a number about two or three times larger?",
+   "steps": [
+    "Shoot Hunt's End at a training dummy 10 times. Use no other special attack.",
+    "Look at the icon next to its damage number, or at the combat log.",
+    "Compare the largest numbers with the usual ones. A critical hit is larger too: look for the icon."
+   ],
+   "answer": {
+    "type": "choice",
+    "options": [
+     {
+      "id": "yes",
+      "label": "Yes, I saw the icon or a doubled number"
+     },
+     {
+      "id": "no",
+      "label": "No, never"
+     },
+     {
+      "id": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   "context": [
+    {
+     "id": "doubleshot",
+     "label": "Doubleshot on your sheet (%)",
+     "min": 0,
+     "max": 500
+    }
+   ],
+   "for": [
+    "bow",
+    "thrower",
+    "repeater"
+   ],
+   "topic": "Ranged",
+   "minutes": 3,
+   "check": "look"
+  },
+  {
+   "id": "magma-melee-power",
+   "version": 1,
+   "title": "Damage over time from a weapon: does it grow with Melee or Ranged Power?",
+   "ask": "Your weapon has Dripping with Magma, Rupturing Echo or another damage over time. When your Melee or Ranged Power goes up, does its damage number grow?",
+   "steps": [
+    "Hit a training dummy until the effect has 5 stacks and read one of its numbers.",
+    "Raise your Melee or Ranged Power a lot (a stance, a boost, Reaper gear) and change nothing else.",
+    "Build 5 stacks again and compare the numbers."
+   ],
+   "answer": {
+    "type": "choice",
+    "options": [
+     {
+      "id": "grows",
+      "label": "Yes, it grows"
+     },
+     {
+      "id": "same",
+      "label": "No, it stays about the same"
+     },
+     {
+      "id": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   "context": [],
+   "for": [
+    "melee",
+    "bow",
+    "repeater",
+    "thrower"
+   ],
+   "topic": "Combat",
+   "minutes": 3,
+   "check": "look"
+  },
+  {
+   "id": "repeater-bolts-30s",
+   "version": 2,
+   "title": "Repeating crossbow: bolts in 30 seconds",
+   "ask": "With every speed buff and speed item off and Rapid Shot off, how many shots does your repeating crossbow fire in 30 seconds of normal attacks?",
+   "steps": [
+    "Stand at a training dummy. Take off every speed buff, potion and speed item, and turn Rapid Shot off.",
+    "Shoot with normal attacks only for 30 seconds. Use a phone stopwatch.",
+    "Count the shots in the combat log. Do not count the extra shot of a Doubleshot.",
+    "Say in the note whether the crossbow is light or heavy."
+   ],
+   "answer": {
+    "type": "number",
+    "unit": "shots",
+    "min": 1,
+    "max": 120,
+    "step": 1
+   },
+   "context": [
+    {
+     "id": "doubleshot",
+     "label": "Doubleshot on your sheet (%)",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "id": "level",
+     "label": "Character level",
+     "min": 1,
+     "max": 36
+    }
+   ],
+   "for": [
+    "repeater"
+   ],
+   "topic": "Ranged",
+   "minutes": 2,
+   "check": "count"
+  },
+  {
+   "id": "thrower-throws-30s",
+   "version": 2,
+   "title": "Thrown weapons: throws in 30 seconds",
+   "ask": "With every speed buff and speed item off and Rapid Shot off, how many throws do you make in 30 seconds of normal attacks?",
+   "steps": [
+    "Stand at a training dummy. Take off every speed buff and speed item, and turn Rapid Shot off.",
+    "Throw with normal attacks only for 30 seconds. Use a phone stopwatch.",
+    "Count the throws in the combat log. Do not count the second throw of a Doubleshot."
+   ],
+   "answer": {
+    "type": "number",
+    "unit": "throws",
+    "min": 1,
+    "max": 100,
+    "step": 1
+   },
+   "context": [
+    {
+     "id": "bab",
+     "label": "Base Attack Bonus",
+     "min": 0,
+     "max": 40
+    },
+    {
+     "id": "rank",
+     "label": "Whirling Wrists rank (0 if none)",
+     "min": 0,
+     "max": 3
+    }
+   ],
+   "for": [
+    "thrower"
+   ],
+   "topic": "Ranged",
+   "minutes": 2,
+   "check": "count"
+  },
+  {
+   "id": "sneak-share-60s",
+   "version": 2,
+   "title": "Sneak attack: share of hits that sneak",
+   "ask": "You hit one monster 40 times while it is busy with your tank or party. How many of the 40 hits show Sneak Attack damage?",
+   "steps": [
+    "Pick one ordinary monster (not a training dummy, which may be immune to sneak) that is not a boss and is busy with someone else.",
+    "Hit it 40 times with normal attacks.",
+    "In the combat log, count the hits that include Sneak Attack damage.",
+    "Say in the note how you got the sneak (flank, hide or tank)."
+   ],
+   "answer": {
+    "type": "number",
+    "unit": "hits",
+    "min": 0,
+    "max": 40,
+    "step": 1
+   },
+   "context": [
+    {
+     "id": "sneak-dice",
+     "label": "Sneak Attack dice on your sheet",
+     "min": 0,
+     "max": 30
+    }
+   ],
+   "for": [
+    "rogue",
+    "bow"
+   ],
+   "topic": "Combat",
+   "minutes": 3,
+   "check": "count"
+  },
+  {
+   "id": "swf-swings-30s",
+   "version": 2,
+   "title": "Single Weapon Fighting: swings in 30 seconds",
+   "ask": "With Single Weapon Fighting and an empty off-hand, how many attack lines do you see in 30 seconds?",
+   "steps": [
+    "Hold one one-handed weapon with an empty off-hand and take off every speed buff.",
+    "Stand still and attack a training dummy with normal attacks for 30 seconds. Use a phone stopwatch.",
+    "Count the attack lines in the combat log. Do not count the second hit of a Doublestrike."
+   ],
+   "answer": {
+    "type": "number",
+    "unit": "attack lines",
+    "min": 1,
+    "max": 200,
+    "step": 1
+   },
+   "context": [
+    {
+     "id": "bab",
+     "label": "Base Attack Bonus",
+     "min": 0,
+     "max": 40
+    },
+    {
+     "id": "speed",
+     "label": "Melee speed bonus on your sheet (%)",
+     "min": 0,
+     "max": 200
+    }
+   ],
+   "for": [
+    "melee"
+   ],
+   "topic": "Melee",
+   "minutes": 2,
+   "check": "count"
+  },
+  {
+   "id": "bow-shots-30s",
+   "version": 2,
+   "title": "Bow: arrows in 30 seconds",
+   "ask": "With every speed buff and speed item off and Rapid Shot off, how many arrows does your bow fire in 30 seconds of normal attacks?",
+   "steps": [
+    "Stand at a training dummy. Take off every speed buff, potion and speed item, and turn Rapid Shot off.",
+    "Shoot with normal attacks only (no special shots) for 30 seconds. Use a phone stopwatch.",
+    "Count the arrows in the combat log. Do not count the second arrow of a Doubleshot."
+   ],
+   "answer": {
+    "type": "number",
+    "unit": "arrows",
+    "min": 1,
+    "max": 100,
+    "step": 1
+   },
+   "context": [
+    {
+     "id": "bab",
+     "label": "Base Attack Bonus",
+     "min": 0,
+     "max": 40
+    },
+    {
+     "id": "speed",
+     "label": "Ranged speed on your sheet while you test (%)",
+     "min": 0,
+     "max": 100
+    }
+   ],
+   "for": [
+    "bow"
+   ],
+   "topic": "Ranged",
+   "minutes": 2,
+   "check": "count"
+  },
+  {
+   "id": "boss-melee-misses-50",
+   "version": 2,
+   "title": "Melee: misses against a same-level boss",
+   "ask": "You fight one named end boss on Elite at your own level. In your first 50 normal swings, how many lines say Miss?",
+   "steps": [
+    "Pick an end boss of about your level and set Elite.",
+    "Open the combat log and swing with normal attacks until you have 50 results.",
+    "Count the lines that say Miss.",
+    "Put the name of the boss in the note."
+   ],
+   "answer": {
+    "type": "number",
+    "unit": "misses",
+    "min": 0,
+    "max": 50,
+    "step": 1
+   },
+   "context": [
+    {
+     "id": "attack-bonus",
+     "label": "Attack bonus on your sheet",
+     "min": 0,
+     "max": 400
+    },
+    {
+     "id": "level",
+     "label": "Character level",
+     "min": 1,
+     "max": 36
+    }
+   ],
+   "for": [
+    "melee",
+    "tank",
+    "bow"
+   ],
+   "topic": "Combat",
+   "minutes": 2,
+   "check": "count"
+  },
+  {
+   "id": "shield-bash-count-20",
+   "version": 2,
+   "title": "Shield bash: how often it fires",
+   "ask": "Out of 50 melee swings with a shield equipped, how many shield bashes happen?",
+   "steps": [
+    "Equip a one-handed weapon and a shield.",
+    "Swing 50 times at a training dummy.",
+    "Count the Shield Bash lines in the combat log."
+   ],
+   "answer": {
+    "type": "number",
+    "unit": "bashes",
+    "min": 0,
+    "max": 50,
+    "step": 1
+   },
+   "context": [
+    {
+     "id": "shield-bash",
+     "label": "Shield Bash % on your sheet",
+     "min": 0,
+     "max": 200
+    }
+   ],
+   "for": [
+    "tank",
+    "melee"
+   ],
+   "topic": "Melee",
+   "minutes": 2,
+   "check": "count"
+  },
+  {
+   "id": "inevitable-stack",
+   "version": 2,
+   "title": "Inevitable: a second proc",
+   "ask": "With the Inevitable mantle on, a second proc lands while the first still ticks. At each tick, how many damage lines do you see, and from which proc?",
+   "steps": [
+    "Fight a dummy for 20 seconds with the Draconic Incarnation mantle active.",
+    "Wait for a second proc while the first is still ticking.",
+    "At each tick, count the Inevitable damage lines in the log."
+   ],
+   "answer": {
+    "type": "choice",
+    "options": [
+     {
+      "id": "stack",
+      "label": "Two lines at each tick"
+     },
+     {
+      "id": "refresh",
+      "label": "One line, the first restarts"
+     },
+     {
+      "id": "ignored",
+      "label": "One line, the second is ignored"
+     },
+     {
+      "id": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   "context": [],
+   "for": [
+    "caster"
+   ],
+   "topic": "Spells",
+   "minutes": 4,
+   "check": "count"
+  },
+  {
+   "id": "helpless-spell-bonus",
+   "version": 2,
+   "title": "Spells on a helpless target",
+   "ask": "Use a damage spell that allows no saving throw. Is the average hit higher against a held target than against a free one?",
+   "steps": [
+    "Pick a damage spell with no saving throw (Magic Missile or a ray).",
+    "Cast it 10 times at a free training dummy and note the average hit. Leave out critical hits.",
+    "Hold a target of the same kind and cast the same spell 10 times. Leave out critical hits.",
+    "Say whether the average is higher."
+   ],
+   "answer": {
+    "type": "choice",
+    "options": [
+     {
+      "id": "yes",
+      "label": "Yes, clearly higher"
+     },
+     {
+      "id": "no",
+      "label": "No, the same"
+     },
+     {
+      "id": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   "context": [],
+   "for": [
+    "caster"
+   ],
+   "topic": "Spells",
+   "minutes": 5,
+   "check": "count"
+  },
+  {
+   "id": "monster-crit-rate-100",
+   "version": 1,
+   "title": "Monsters: how often they crit you",
+   "ask": "Out of 100 monster hits on you, how many are critical hits?",
+   "steps": [
+    "Fight on Reaper or Elite and watch the combat log for the monsters' hits on you.",
+    "Count 100 hits taken from one kind of monster. Put its name in the note.",
+    "Count how many were critical hits."
+   ],
+   "answer": {
+    "type": "number",
+    "unit": "crits",
+    "min": 0,
+    "max": 100,
+    "step": 1
+   },
+   "context": [
+    {
+     "id": "difficulty",
+     "label": "Reaper skulls (0 for Elite)",
+     "min": 0,
+     "max": 10
+    },
+    {
+     "id": "fortification",
+     "label": "Fortification on your sheet (%)",
+     "min": 0,
+     "max": 300
+    }
+   ],
+   "for": [
+    "tank",
+    "melee"
+   ],
+   "topic": "Survival",
+   "minutes": 5,
+   "check": "count"
+  },
+  {
+   "id": "call-lightning-interval",
+   "version": 1,
+   "title": "Call Lightning Storm: seconds between bolts",
+   "ask": "How many seconds pass between two bolts of Call Lightning Storm?",
+   "steps": [
+    "Cast Call Lightning Storm near a training dummy and start a phone stopwatch.",
+    "Count the bolt lines in the combat log over 30 seconds.",
+    "Divide 30 by the count and give the seconds."
+   ],
+   "answer": {
+    "type": "number",
+    "unit": "seconds",
+    "min": 0.1,
+    "max": 20,
+    "step": 0.1
+   },
+   "context": [
+    {
+     "id": "caster-level",
+     "label": "Caster level",
+     "min": 1,
+     "max": 36
+    }
+   ],
+   "for": [
+    "druid",
+    "caster"
+   ],
+   "topic": "Leveling",
+   "minutes": 2,
+   "check": "count"
+  },
+  {
+   "id": "wall-of-fire-tick",
+   "version": 1,
+   "title": "Wall of Fire: seconds between damage ticks",
+   "ask": "How many seconds pass between two damage ticks of Wall of Fire on a monster standing in it?",
+   "steps": [
+    "Cast Wall of Fire and let a monster or dummy stand in it. Start a phone stopwatch.",
+    "Count the damage lines on that one target over 20 seconds.",
+    "Divide 20 by the count and give the seconds."
+   ],
+   "answer": {
+    "type": "number",
+    "unit": "seconds",
+    "min": 0.1,
+    "max": 20,
+    "step": 0.1
+   },
+   "context": [
+    {
+     "id": "caster-level",
+     "label": "Caster level",
+     "min": 1,
+     "max": 36
+    }
+   ],
+   "for": [
+    "druid",
+    "caster"
+   ],
+   "topic": "Leveling",
+   "minutes": 2,
+   "check": "count"
+  },
+  {
+   "id": "acid-ring-ticks-20s",
+   "version": 1,
+   "title": "Acid ring: damage numbers in 20 seconds",
+   "ask": "You wear the Bound Elemental Ring of Acid, or another item with Alchemical Earth Attunement. How many acid damage numbers from it appear in 20 seconds of steady attacks?",
+   "steps": [
+    "Attack a training dummy for 5 seconds so that the acid builds up.",
+    "Keep attacking for 20 seconds. Use a phone stopwatch.",
+    "In the combat log, count the acid lines of that effect only."
+   ],
+   "answer": {
+    "type": "number",
+    "unit": "numbers",
+    "min": 1,
+    "max": 100,
+    "step": 1
+   },
+   "context": [],
+   "for": [
+    "bow",
+    "thrower",
+    "repeater",
+    "melee"
+   ],
+   "topic": "Combat",
+   "minutes": 2,
+   "check": "count"
+  },
+  {
+   "id": "reaper-prr-100-200",
+   "version": 1,
+   "title": "Reaper: is your PRR lowered?",
+   "ask": "At Reaper 4, the same monster hits you first with about 100 PRR, then with about 200. How much smaller are its hits the second time?",
+   "steps": [
+    "In a Reaper 4 quest, let one monster hit you about 10 times with your PRR near 100. Note the average hit.",
+    "Change gear or stance until your PRR is near 200. Let the same kind of monster hit you 10 times again.",
+    "Compare the two averages."
+   ],
+   "answer": {
+    "type": "choice",
+    "options": [
+     {
+      "id": "third",
+      "label": "About one third smaller"
+     },
+     {
+      "id": "half",
+      "label": "About half"
+     },
+     {
+      "id": "other",
+      "label": "Something else (say it in the note)"
+     },
+     {
+      "id": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   "context": [],
+   "for": [
+    "tank",
+    "melee"
+   ],
+   "topic": "Survival",
+   "minutes": 5,
+   "check": "count"
+  },
+  {
+   "id": "magma-ticks",
+   "version": 1,
+   "title": "Dripping with Magma: how often it ticks",
+   "ask": "You wear Dripping with Magma and the target has 5 stacks of it. How often does its fire damage number appear?",
+   "steps": [
+    "Attack a training dummy for 10 seconds without stopping, with several hits a second, so that the 5 stacks are there.",
+    "Keep attacking and watch only the fire numbers of Dripping with Magma for 10 more seconds. Filming the screen helps.",
+    "Say in the note one of the numbers you saw."
+   ],
+   "answer": {
+    "type": "choice",
+    "options": [
+     {
+      "id": "1s",
+      "label": "About once a second"
+     },
+     {
+      "id": "2s",
+      "label": "About every 2 seconds"
+     },
+     {
+      "id": "hit",
+      "label": "Several times a second, with my hits"
+     },
+     {
+      "id": "slower",
+      "label": "Less often"
+     },
+     {
+      "id": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   "context": [],
+   "for": [
+    "any"
+   ],
+   "topic": "Combat",
+   "minutes": 2,
+   "check": "count"
   }
  ]
 }

@@ -48,7 +48,7 @@ export function scanFiles() {
   for (const f of ['src/i18n/en.improve.json', 'config/questions.json', 'config/changes.json']) files.push(join(web, f));
   for (const f of readdirSync(web)) if (f.endsWith('.html')) files.push(join(web, f));
   files.push(...walk(join(web, 'kb'), (p) => p.endsWith('.json')));
-  files.push(...walk(join(root, 'policy/legal'), (p) => p.endsWith('.md')));
+  files.push(...walk(join(root, 'policy/legal'), (p) => p.endsWith('.md')), join(root, 'policy/updates.md'));
   return files.filter((f) => existsSync(f));
 }
 

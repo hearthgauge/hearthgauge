@@ -21,7 +21,7 @@
    "level": "E",
    "interp_level": "M",
    "source": "data/cache/feats.json :: Manyshot ('Fire three arrows ... +2 Critical Threat Range and Multiplier on each ... 8 second cooldown'); ref https://ddowiki.com/page/Manyshot (wiki not retrievable: HTTP 403)",
-   "note": "3 arrows each priced as one full ranged hit, without doubleshot (ability_doublestrike='cleave' [D]: only Cleave attacks doublestrike, and no source gives Manyshot arrows doubleshot); the shots are one animation."
+   "note": "3 arrows each priced as one full ranged hit, multiplied by doubleshot (ranged_special_doubleshot='all' [M]: Update 49 release notes, 'Each of these shots can Doubleshot'); the shots are one animation."
   },
   {
    "id": "Feat/Whirlwind Attack",
@@ -1652,4 +1652,4 @@
    "note": "Overrides the generated row of the same id: the 4d6 only applies to undead targets, so flat_damage prices it when the scenario target declares undead (enemy_types), or under the typed_target_applies interval. Engine loop 143."
   }
  ]
-}
+}

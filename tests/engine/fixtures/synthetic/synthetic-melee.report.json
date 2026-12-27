@@ -18,7 +18,7 @@
    "note": "one column across engines: model units, same scenario and target; dps_rel has one reference per engine and cannot be read across engines",
    "unit": "model unit (not absolute)",
    "unit_key": "unit.model",
-   "value": 1295.35
+   "value": 1294.95
   },
   "dps_rel_scope": "intra_engine_only",
   "gear_band": "own",
@@ -97,14 +97,14 @@
      "evidence": "D",
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model",
-     "value": 1482.38
+     "value": 1481.88
     },
     "low": {
      "absolute_reliable": false,
      "evidence": "D",
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model",
-     "value": 1295.35
+     "value": 1294.95
     }
    },
    "ledger_share": {
@@ -153,10 +153,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "M",
-      "hi": 0.695265,
-      "lo": 0.695265,
+      "hi": 0.697828,
+      "lo": 0.697828,
       "unit": "fraction of the figure",
-      "value": 0.695265
+      "value": 0.697828
      },
      "status": "priced",
      "unsourced": false
@@ -171,10 +171,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "M",
-      "hi": 0.041716,
-      "lo": 0.041716,
+      "hi": 0.04187,
+      "lo": 0.04187,
       "unit": "fraction of the figure",
-      "value": 0.041716
+      "value": 0.04187
      },
      "status": "priced",
      "unsourced": false
@@ -189,10 +189,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": 0.055408,
-      "lo": 0.055408,
+      "hi": 0.055613,
+      "lo": 0.055613,
       "unit": "fraction of the figure",
-      "value": 0.055408
+      "value": 0.055613
      },
      "status": "priced",
      "unsourced": false
@@ -207,10 +207,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "M",
-      "hi": 0.020717,
-      "lo": 0.020717,
+      "hi": 0.020793,
+      "lo": 0.020793,
       "unit": "fraction of the figure",
-      "value": 0.020717
+      "value": 0.020793
      },
      "status": "priced",
      "unsourced": false
@@ -225,10 +225,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": 0.0249,
-      "lo": 0.0249,
+      "hi": 0.024991,
+      "lo": 0.024991,
       "unit": "fraction of the figure",
-      "value": 0.0249
+      "value": 0.024991
      },
      "status": "priced",
      "unsourced": false
@@ -243,10 +243,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": 0.01245,
-      "lo": 0.01245,
+      "hi": 0.012496,
+      "lo": 0.012496,
       "unit": "fraction of the figure",
-      "value": 0.01245
+      "value": 0.012496
      },
      "status": "priced",
      "unsourced": false
@@ -261,10 +261,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": 0.0083,
-      "lo": 0.0083,
+      "hi": 0.00833,
+      "lo": 0.00833,
       "unit": "fraction of the figure",
-      "value": 0.0083
+      "value": 0.00833
      },
      "status": "priced",
      "unsourced": false
@@ -279,10 +279,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": 0.002621,
-      "lo": 0.002621,
+      "hi": 0.002631,
+      "lo": 0.002631,
       "unit": "fraction of the figure",
-      "value": 0.002621
+      "value": 0.002631
      },
      "status": "priced",
      "unsourced": false
@@ -297,10 +297,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": 0.000437,
-      "lo": 0.000437,
+      "hi": 0.000438,
+      "lo": 0.000438,
       "unit": "fraction of the figure",
-      "value": 0.000437
+      "value": 0.000438
      },
      "status": "priced",
      "unsourced": false
@@ -315,10 +315,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": 0.155425,
-      "lo": 0.155425,
+      "hi": 0.155998,
+      "lo": 0.155998,
       "unit": "fraction of the figure",
-      "value": 0.155425
+      "value": 0.155998
      },
      "status": "priced",
      "unsourced": false
@@ -333,10 +333,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": 0.13847,
-      "lo": 0.13847,
+      "hi": 0.135577,
+      "lo": 0.135577,
       "unit": "fraction of the figure",
-      "value": 0.13847
+      "value": 0.135577
      },
      "status": "priced",
      "unsourced": false
@@ -351,10 +351,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": 0.050866,
-      "lo": 0.050866,
+      "hi": 0.051054,
+      "lo": 0.051054,
       "unit": "fraction of the figure",
-      "value": 0.050866
+      "value": 0.051054
      },
      "status": "priced",
      "unsourced": false
@@ -369,10 +369,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": 0.039563,
-      "lo": 0.039563,
+      "hi": 0.039709,
+      "lo": 0.039709,
       "unit": "fraction of the figure",
-      "value": 0.039563
+      "value": 0.039709
      },
      "status": "priced",
      "unsourced": false
@@ -387,10 +387,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": 0.036737,
-      "lo": 0.036737,
+      "hi": 0.036872,
+      "lo": 0.036872,
       "unit": "fraction of the figure",
-      "value": 0.036737
+      "value": 0.036872
      },
      "status": "priced",
      "unsourced": false
@@ -405,10 +405,10 @@
       "absolute_reliable": false,
       "basis": "engine_term",
       "evidence": "D",
-      "hi": -0.282874,
-      "lo": -0.282874,
+      "hi": -0.2842,
+      "lo": -0.2842,
       "unit": "fraction of the figure",
-      "value": -0.282874
+      "value": -0.2842
      },
      "status": "priced",
      "unsourced": false
@@ -579,14 +579,14 @@
      "evidence": "D",
      "note": "rows at evidence D (D-parameter part of the figure)",
      "unit": "fraction of the figure",
-     "value": 0.242303
+     "value": 0.239509
     },
     "figure": {
      "absolute_reliable": false,
      "evidence": "D",
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model",
-     "value": 353.868
+     "value": 352.568
     },
     "priced_share": {
      "absolute_reliable": false,
@@ -647,7 +647,7 @@
      "evidence": "D",
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model",
-     "value": 49.0
+     "value": 47.8
     }
    },
    {
@@ -803,7 +803,7 @@
      "evidence": "D",
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model",
-     "value": -100.1
+     "value": -100.2
     }
    }
   ],
@@ -823,12 +823,12 @@
  "dps_played": {
   "absolute_reliable": false,
   "evidence": "D",
-  "hi": 1482.38,
-  "lo": 1295.35,
+  "hi": 1481.88,
+  "lo": 1294.95,
   "note": "as played (P_played): the point is the conservative reading, the upper end holds the readings no source settles",
   "unit": "model unit (not absolute)",
   "unit_key": "unit.model",
-  "value": 1295.35
+  "value": 1294.95
  },
  "engine": {
   "label": "engine suggested, to be confirmed",
@@ -840,7 +840,7 @@
   "status": "proposed",
   "value": "melee-thf"
  },
- "engine_version": "934fd3e7abbb251f",
+ "engine_version": "7e87afd10ca83525",
  "evidence_legend": {
   "C": "Fitted to a few player reports. Read it with the stated tolerance.",
   "D": "Default guess of the model, not checked against in-game sheets.",
@@ -858,7 +858,7 @@
   "evidence": "D",
   "note": "rows at evidence D (D-parameter part of the figure)",
   "unit": "fraction of the figure",
-  "value": 0.242303
+  "value": 0.239509
  },
  "freshness": {
   "data_update": "82.2",
@@ -1283,12 +1283,12 @@
    "dps_rel": {
     "absolute_reliable": false,
     "evidence": "D",
-    "hi": 0.323981,
-    "lo": 0.290843,
+    "hi": 0.323876,
+    "lo": 0.290746,
     "note": "as played: procs, actives, owned imbues and toggles priced; read inside one engine only",
     "unit": "index relative to the engine's baseline",
     "unit_key": "unit.relative_index",
-    "value": 0.315482
+    "value": 0.315385
    },
    "dps_rel_sheet_only": {
     "absolute_reliable": false,

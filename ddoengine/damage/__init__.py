@@ -47,7 +47,7 @@ from .params import (
 )
 from .core import (
     _f, rr_factor, eff_ds, eff_ds_model, _vals, _by_element, _clamp, _pct_or_frac, reaper_mult, local_reaper, _FALLBACK_RATES,
-    _RATES_CACHE, _STYLE_XML, attack_rates, base_apm, _DR_ALIAS, _norm_bypass, _weapon_dr_bypass, vuln_from_hits,
+    _RATES_CACHE, _STYLE_XML, attack_rates, base_apm, ranged_base_apm, _DR_ALIAS, _norm_bypass, _weapon_dr_bypass, vuln_from_hits,
     VULN_SOURCES, owned_vuln_sources, build_vuln_rate, _target, _dr_factor, _weapon, weapon_hit, hit_rolls, _ALAC_KIND,
     _alacrity, _numeric_delta, _apply_delta, _g, CREATURE_IMMUNITIES, UNHOLY_AVATAR, unholy_avatar, implied_immunities,
     PIERCING, PIERCING_FEATS, ELEMENT_ALIASES, norm_type, piercing_owned, bypass_source, bypass_relevant

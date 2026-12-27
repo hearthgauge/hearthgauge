@@ -15,7 +15,8 @@ Where a proc comes from (see src#maint-notes-procs for counts)
        "on vorpal", "N% chance", "small chance"... A tested regex reads trigger, dice, damage type, chance,
        damage-over-time ticks and stated scaling. Numbers read from the text are evidence M; a chance that the text
        does not give is a flagged default (evidence D, ``DEFAULT_CHANCE``); a damage amount that the text does not
-       give ("massive fire damage") makes the proc ``quantified=False`` and it contributes 0 DPS (never invented).
+       give ("massive fire damage") makes the proc ``quantified=False`` and it contributes 0 DPS (never invented),
+       unless ``itemdamage`` holds a figure from players, the wiki or the update notes for that name.
 
 Everything is a model of sustained single-target auto-attack; AoE procs are counted once (single target).
 Evidence levels: E exact (XML/Builder), M modelled (rule from a cited source), C calibrated, D default.
@@ -29,6 +30,8 @@ import re
 import sys
 from functools import lru_cache
 from pathlib import Path
+
+from . import itemdamage
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -716,6 +719,10 @@ def _with_text_procs(structured: list[dict], text_rows: list[dict]) -> list[dict
 def _buff_procs(buff: dict, variants, effects: list[dict], source: str, hand: str, kind: str = "item") -> list[dict]:
     text = (variants[0].get("display_text") if variants else None) or ""
     name = buff["name"]
+    described = _described_proc(name, source, kind, text)
+    if described:
+        described["hand"] = _described_hand(described, hand)
+        return [described]
     res = structured_procs(effects, name, source, kind, text, hand)
     if not variants or (res and not _is_procish(text)):
         return res
@@ -728,6 +735,43 @@ def _buff_procs(buff: dict, variants, effects: list[dict], source: str, hand: st
         p["conditions"] += [c for c in cond if c not in p["conditions"]]
         p["requires_stances"] += stances
     return res + out
+
+
+def _described_hand(p: dict, hand: str) -> str:
+    """The hand of a described effect: one on a clock is kept up by both weapons, a chance or a vorpal hit belongs to its own; a shield's needs a bash."""
+    return "any" if p["trigger"]["icd_s"] and not p["trigger"]["p"] and hand != "shield" else hand
+
+
+def _described_proc(name: str, source: str, kind: str, text: str) -> dict | None:
+    """The proc of an effect whose game text gives no usable figure (``itemdamage``: amounts, sources, levels), None for any other name. It scales with nothing. An
+    effect with its own clock is capped by it, so Doublestrike and Doubleshot do not raise it; one no source prices stays listed without an amount."""
+    key = itemdamage.NAMES.get(name)
+    if key is None:
+        return None
+    row = itemdamage.EFFECTS[key]
+    n, s, flat = row["dice"] or (0, 0, 0.0)
+    trig, chance, icd = row["trigger"]
+    p = _empty_proc(name, source, kind, text)
+    p.update(parse="curated", dice={"n": n, "s": s, "flat": flat}, trigger={"kind": trig, "p": chance, "icd_s": icd}, damage_type=row["element"], effect=key,
+             quantified=row["dice"] is not None, interval_d=bool(row.get("open")), mitigation=_mitigation(row["element"]),
+             levels={"amount": row["level"], "trigger": "D", "scaling": "D", "mitigation": "D"}, notes=[row["note"]])
+    if row.get("melee"):
+        p["weapon_kinds"] = ["melee"]
+    p["evidence"] = _worst(p["levels"]["amount"], p["levels"]["trigger"])
+    return p
+
+
+def _one_of_each_stack(procs: list) -> None:
+    """Two sources of one stacking effect are one effect: the second only builds the stacks faster (player statement on the acid, thread 1267 post 11522) [D]."""
+    first: dict = {}
+    for p in procs:
+        key = p.get("effect")
+        if key is None or not itemdamage.EFFECTS[key].get("one") or not p["active"]:
+            continue
+        if key in first:
+            p["active"], p["inactive_reason"] = False, f"one set of stacks at a time: {first[key]} already keeps it up"
+        else:
+            first[key] = p["source"]
 
 
 def _item_procs(gr, data, gearmod) -> list[dict]:
@@ -782,6 +826,11 @@ def _augment_procs(gr, data, gearmod, level) -> list[dict]:
             if own:
                 effs = [e for e in effs if not (e.get("item_specific") and _is_dice_effect(e))]
             got = structured_procs(effs, aname, src, "augment", text, hand)
+            described = _described_proc(aname, src, "augment", text)
+            if described:
+                described["hand"] = _described_hand(described, hand)
+                procs += [p for p in got if p["quantified"]] + [described]
+                continue
             if not own and _is_procish(text):
                 got = got + _with_text_procs(got, parse_text(aname, text, src, "augment"))
             for p in got:
@@ -942,6 +991,7 @@ def _curated_riders(build) -> list[dict]:
         p["dice_per_sneak_die"] = bool(r.get("dice_per_sneak_die"))
         p["uptime"] = float(r.get("uptime", 1.0))
         p["interval_d"] = bool(r.get("interval_d"))
+        p["weapon_kinds"] = list(r.get("weapon_kinds") or p["weapon_kinds"])
         p["levels"] = dict(r["levels"])
         p["evidence"] = _worst(*p["levels"].values())
         p["notes"] = list(r.get("notes") or [])
@@ -978,6 +1028,7 @@ def procs_for(build, sheet: dict | None = None, data=None, *, gear_result=None) 
         miss = [s for s in p["requires_stances"] if s not in stances]
         if miss:
             p["active"], p["inactive_reason"] = False, "stance not active: " + ", ".join(miss)
+    _one_of_each_stack(procs)
     return procs
 
 

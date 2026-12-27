@@ -633,7 +633,7 @@
   "status": "proposed",
   "value": "handwraps"
  },
- "engine_version": "934fd3e7abbb251f",
+ "engine_version": "7e87afd10ca83525",
  "evidence_legend": {
   "C": "Fitted to a few player reports. Read it with the stated tolerance.",
   "D": "Default guess of the model, not checked against in-game sheets.",

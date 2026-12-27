@@ -11,6 +11,7 @@ import math
 import threading
 
 from ..errors import ServiceError
+from ..ledger import readable
 from . import texts
 
 GROUP_LABELS = (("auto", "Weapon hits"), ("sneak", "Sneak Attack"), ("imbue", "Imbue"), ("procs", "On-hit effects"),
@@ -269,9 +270,9 @@ def _recorded(log: dict):
         return run
 
     def cast_procs(real):
-        def run(vals, casts_per_s, P, scenario):
+        def run(vals, casts_per_s, P, scenario, swinging=0.0):
             log["cast_procs"].append({"vals": vals, "params": P, "scenario": scenario})
-            return real(vals, casts_per_s, P, scenario)
+            return real(vals, casts_per_s, P, scenario, swinging)
         return run
 
     with _RECORDING:
@@ -787,6 +788,7 @@ def _blast_ability(row_: dict, cap: dict) -> list | None:
 
 def _item_cast(row_: dict, cap: dict) -> list | None:
     """An item effect that fires on spell casts, or a destiny mantle of Eldritch Blast."""
+    from ddoengine import itemdamage
     from ddoengine.spells import eldritch, formula
     model = cap["model"]
     name = str(row_["spell"])
@@ -799,16 +801,21 @@ def _item_cast(row_: dict, cap: dict) -> list | None:
             tg = formula._target(env["scenario"])
             f = _target_factors(env["scenario"], env["params"])
             immune = formula.immune_f(tg, pr["element"])
-            if not _close(pr["avg"] * (1 + sp / 100.0) * f["glob"] * f["debuff"] * immune, row_["damage_per_cast"]):
+            if not _close(pr["avg"] * pr.get("crit_f", 1.0) * pr.get("resist_f", 1.0) * (1 + sp / 100.0) * f["glob"] * f["debuff"] * immune, row_["damage_per_cast"]):
                 continue
             part = _Part(None)
             part.element = pr["element"]
-            part.step("Average of its dice", pr["avg"], _n4(pr["avg"]), "from the item's description", "E")
-            part.factors.append(factor("Average of its dice", pr["avg"], "from the item's description", "E"))
+            row = itemdamage.EFFECTS.get(pr.get("effect"))
+            origin, level = ("the game gives no figure; from players or the wiki", row["level"]) if row else ("from the item's description", "E")
+            part.step("Average of its dice", pr["avg"], _n4(pr["avg"]), origin, level)
+            part.factors.append(factor("Average of its dice", pr["avg"], origin, level))
             if pr["scales"]:
                 part.factors.append(factor("Spell Power", sp, f"{_n4(sp)} {pr['scales']} Spell Power", "E"))
                 part.step("With Spell Power", pr["avg"] * (1 + sp / 100.0), f"{_n4(pr['avg'])} x (1 + {_n4(sp)} / 100)",
                           f"{pr['scales']} Spell Power", "E", (f"spell_power.{pr['scales']}",))
+            if pr.get("crits"):
+                part.times("Average critical multiplier", pr["crit_f"])
+                part.times("The target's MRR", pr["resist_f"])
             part.times("The target is immune to this damage", immune)
             _add_target(part, env["scenario"], env["params"])
             return [part]
@@ -1185,6 +1192,8 @@ def proc_reason(p: dict) -> tuple:
         return "spell_trigger", "It fires on spells, which this build's figure does not cast."
     if why.endswith("attacks only"):
         return "other_attack", "It works with another kind of attack than yours."
+    if why.startswith("one set of stacks"):
+        return "already_counted", "Already counted: another item gives the same effect, and a second one adds no damage."
     if why.startswith(("needs ", "stance not active", "requires ", "only ")):
         return "condition_not_met", "Not active in this fight: its condition is not met."
     return "no_damage_figure", "Not counted: the model has no figure for its damage."
@@ -1222,7 +1231,7 @@ def not_counted_of(ev: dict, item_lines: list, rows: list = (), stances_on=()) -
             code, reason = (("one_imbue", "Not counted: one imbue is active at a time, and another one is counted.") if active else
                             ("imbue_off", "Not counted: it is not switched on.") if _has_imbue_figure(p.get("name")) else
                             ("no_damage_figure", "Not counted: the model has no figure for its damage."))
-        elif code not in ("condition_not_met", "spell_trigger", "other_attack"):
+        elif code not in ("condition_not_met", "spell_trigger", "other_attack", "already_counted"):
             code, reason = "no_damage_figure", "Not counted: the model has no figure for its damage."
         kind, where = texts.source_name(str(p.get("source") or ""))
         where = where.split(" [")[0]
@@ -1266,6 +1275,7 @@ def damage(ev: dict, trace: dict, item_lines: list, build=None, wider: tuple | N
     groups = [g for g, (k, _) in zip(groups, GROUP_LABELS) if any(r["_group"] == k for r in rows)]
     for r in rows:
         del r["_group"]
+        r["name"] = readable(r["name"])
     lo, hi = range_of(ev)
     drivers = drivers_of(ev)
     if wider:

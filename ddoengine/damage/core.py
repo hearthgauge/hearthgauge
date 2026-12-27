@@ -108,6 +108,19 @@ def base_apm(style: str, bab: float | None = 25) -> float:
     return float(table[max(below)] if below else table[min(table)])
 
 
+def ranged_base_apm(style: str, bab: float | None, P: dict) -> float:
+    """Shots per minute of a ranged style before attack speed bonuses. A bow follows the Base Attack Bonus (``bow_apm_bab1`` at 1, ``ranged_apm`` at 25, straight
+    line [D]) and gains the same number of shots at every bonus since Update 81.4 (``bow_81_4_factor``, stated at the cap); the other styles have one rate."""
+    if style == "repeater":
+        return float(P["repeater_apm"])
+    top = float(P["ranged_apm"][style])
+    if style != "bow":
+        return top
+    low = min(top, float(P["bow_apm_bab1"]))
+    share = _clamp(((25.0 if bab is None else float(bab)) - 1.0) / 24.0, 0.0, 1.0)
+    return low + (top - low) * share + (float(P["bow_81_4_factor"]) - 1.0) * top
+
+
 # --------------------------------------------------------------------------- cible
 _DR_ALIAS = {"slashing": "slash", "piercing": "pierce", "bludgeoning": "bludgeon", "adamantine": "adamantine"}
 

@@ -951,14 +951,17 @@ class _Ctx:
             hs.append(self.dmg.weapon_hit(w, self.power, pp, sk, pc, **kw)[0])
         return hs[1] / hs[0] if hs[0] > 0 else 1.0
 
+    def special_ratio(self, p: dict) -> float:
+        """``hit_ratio`` of the weapon hit of ability ``p``: its own [W], threat range and critical multiplier."""
+        return self.hit_ratio(0.0 if p.get("w_is_passive") else _f(p.get("w_bonus")), int(_f(p.get("crit_range"))), int(_f(p.get("crit_mult"))))
+
     def weapon_units(self, p: dict) -> float:
         """Main-hand-hit equivalents of one use on ONE target (doublestrike, off hand, crit extension, [W] included)."""
         if not self.weapon or self.unit <= 0:
             return 0.0
         hits = float(p.get("hits", 1))
         scalar = 1.0 + _f(p.get("pct_damage")) / 100.0
-        w_b = 0.0 if p.get("w_is_passive") else _f(p.get("w_bonus"))
-        rel = self.hit_ratio(w_b, int(_f(p.get("crit_range"))), int(_f(p.get("crit_mult"))))
+        rel = self.special_ratio(p)
         oh = self.oh_part if (self.P.get("ability_offhand") and p.get("style") != "shield" and self.melee) else 0.0
         mode = self.P.get("ability_doublestrike", "cleave")
         can_ds = mode == "all" or (mode == "cleave" and p.get("kind") == "cleave")
@@ -1532,7 +1535,10 @@ def _build_ability(entry: dict, ctx: _Ctx, level: int, n_targets: int) -> dict |
         gain, buff_use = ctx.timed_buffs(buffs, p.get("buff_durations_s"), dur, cd)
     max_t = p.get("max_targets")
     hit_multi = (min(n_targets, max_t) if max_t else n_targets) if ab["aoe"] else 1
-    per_target = units * ctx.unit * ctx.rider_factor + flat
+    # sneak attack and imbue ride on the hit but take neither its extra [W] nor its critical bonuses: "Additional damage is generally not rolled multiple times
+    # (such as elemental, alignment, bane, or sneak attack damage)" [M, wiki Critical hit]; that a +N % Damage attack raises them too is not sourced [D], 2026-12-27
+    rider_units = units / (ctx.special_ratio(p) or 1.0) if units > 0 else 0.0
+    per_target = (units + rider_units * (ctx.rider_factor - 1.0)) * ctx.unit + flat
     dur_eff = min(dur, cd) if (dur and cd) else (dur or 0.0)
     ab.update(cooldown_s=float(cd), group_cooldown_s=group_cd if row.get("shares_cooldown_with") else float(cd), cooldown_assumed=cd_assumed, buffs={k: v for k, v in (buffs or {}).items() if k != "alac_type"}, buff_gain=gain, units_single=units,
               flat_single=flat, max_targets=max_t, targets_hit_multi=hit_multi, dmg_single=per_target, dmg_multi=per_target * hit_multi,
@@ -1978,11 +1984,13 @@ def _rotation_assumptions(ctx, P: dict, policy: str, window: float, anim_src: st
         "src#maint-formules-degats 3.6); '+N[W]' adds N to the weapon [W] in damage.weapon_hit; extra crit range / multiplier go through the same function.",
         f"[D] animation {ctx.anim:.2f} s per use ({anim_src}; the replace-an-auto-swing rule is [M], src#wiki-Attack_speed L59, L96, but the slot length is [D]: "
         "no measured special-attack animation exists in the repository). The auto-attack time of that animation is lost and the ability's own hits replace it.",
-        f"[D] ability_doublestrike={P.get('ability_doublestrike')!r}: doublestrike ({ctx.ds:.0%} on this sheet) multiplies the weapon hits of "
-        "'cleave' abilities only (src#wiki-Doublestrike: 'many Cleave attacks can now doublestrike'); no source says Hamstring, Slicing Blow, "
-        "Sunder or Ravager do. Values 'none' / 'all' bound the effect (see src#maint-dps-gap section 6).",
+        f"[D] ability_doublestrike={P.get('ability_doublestrike')!r}: {'doublestrike' if ctx.melee else 'doubleshot'} ({ctx.ds:.0%} on this sheet) multiplies the weapon hits of "
+        + ("every ability with a weapon hit (Update 49 release notes: a Doubleshot multiplies the base damage of the attack, no exception given)."
+           if P.get("ability_doublestrike") == "all" else
+           "'cleave' abilities only (src#wiki-Doublestrike: 'many Cleave attacks can now doublestrike'); no source says Hamstring, Slicing Blow, "
+           "Sunder or Ravager do. Values 'none' / 'all' bound the effect (see src#maint-dps-gap section 6)."),
         "[D] melee abilities also swing the off hand like an auto swing (jg meleeCalc.ts:505-523)" if P.get("ability_offhand") else "[D] off hand not swung by abilities",
-        "[D] sneak and imbue ride on ability hits like on auto hits" if P.get("riders_on_actives") else "[D] sneak/imbue do not ride on ability hits",
+        "[D] sneak and imbue ride on ability hits like on auto hits, outside the ability's own critical bonuses and [W]" if P.get("riders_on_actives") else "[D] sneak/imbue do not ride on ability hits",
         f"[M/D] cooldown groups: Epic Strikes share one cooldown (E, text); Action Boosts share a {P['action_boost_cooldown_s']:.0f} s cooldown (E for the Kensei and Vanguard "
         f"texts); Epic Moments {P['epic_moment_cooldown_s']:.0f} s; Cleave / Great Cleave / Whirlwind share a group (D).",
         f"policy {policy}: " + ("steady state; abilities with a cooldown above the warm-up are amortised as window/cooldown uses" if policy != "burst"
@@ -2181,7 +2189,9 @@ def main(argv=None) -> int:
     sc = scenario_mod.get(a.scenario)
     sheet = score_mod.compute_sheet(build, sc)
     engine, _ = damage.detect_engine(build, sheet)
-    res = rotation_for(build, sheet, engine, policy=a.policy, n_targets=a.targets, window_s=a.window, scenario=sc)
+    ranged_all = damage.ENGINES[engine]["kind"] == "ranged" and damage.default_params()["ranged_special_doubleshot"] == "all"      # as damage.evaluate prices them
+    res = rotation_for(build, sheet, engine, policy=a.policy, n_targets=a.targets, window_s=a.window, scenario=sc,
+                       params={"ability_doublestrike": "all"} if ranged_all else None)
     print(json.dumps(res, indent=1, default=str) if a.json else render(res))
     return 0
 

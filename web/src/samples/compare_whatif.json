@@ -3,7 +3,7 @@
  "service_version": "1",
  "kind": "comparison",
  "absolute_reliable": false,
- "engine_version": "ffdd8265fe7a5241",
+ "engine_version": "7e87afd10ca83525",
  "data_version": {
   "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
   "game_update": "82.2",
@@ -118,17 +118,25 @@
    "name": "Spell: Death Aura",
    "direction": "a_higher",
    "delta_rank": 11,
-   "rank_a": 11,
-   "rank_b": 11,
+   "rank_a": 12,
+   "rank_b": 12,
    "evidence": "M"
   },
   {
    "name": "Actives",
    "direction": "equal",
    "delta_rank": 12,
-   "rank_a": 12,
-   "rank_b": 12,
+   "rank_a": 13,
+   "rank_b": 13,
    "evidence": "D"
+  },
+  {
+   "name": "Spell: Alchemical Air Attunement, on spell casts",
+   "direction": "equal",
+   "delta_rank": 12,
+   "rank_a": 11,
+   "rank_b": 11,
+   "evidence": "M"
   }
  ],
  "only_in_a": [],

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+from .. import itemdamage
 from .params import _defaults
 from .tables import rules, tables
 from .spellbook import _owned_names, _owned_names_ro, _owns, scope_memo
@@ -384,16 +385,27 @@ def spellcast_proc_specs(vals: dict) -> list:
     """'On Harmful Spellcast' item procs of a sheet (``sheet['spellcast_procs']``: names or {buff, item}; a build sheet gets them from ``stats._spellcast_procs`` = the buffs
     of the worn items, a declared sheet from the post's gear list). The numbers are read from the ItemBuffs.xml display text (E): "Do an additional A to B <Element> damage",
     "This effect scales with <Element> Spell Power", "Cooldown: N second(s)". A listed buff whose text has no such sentence is skipped, never guessed.
-    Returns [{buff, item, avg, element, scales, cooldown_s, text}]."""
+    A name of ``itemdamage`` (no figure in the game text) takes its row there instead: ``effect``, ``chance`` per cast and ``crits`` are set, and two sources of one
+    stacking effect are one. Returns [{buff, item, avg, element, scales, cooldown_s, text}]."""
     lst = vals.get("spellcast_procs") or []
     if not lst:
         return []
     from .. import cache
     ib = cache.load().itembuffs
     idx = {_norm_name(k): k for k in ib}
-    out = []
+    out, stacked = [], set()
     for e in lst:
         e = {"buff": e} if isinstance(e, str) else dict(e)
+        key = itemdamage.on_spell(e.get("buff", ""), e.get("item"), e.get("slot"))
+        if key:
+            row = itemdamage.EFFECTS[key]
+            if row.get("one") and key in stacked:
+                continue
+            stacked.add(key)
+            kind, chance, icd = row["trigger"]
+            out.append({"buff": e["buff"], "item": e.get("item"), "avg": itemdamage.average(row), "element": row["element"], "scales": None, "cooldown_s": icd or 0.0,
+                        "text": row["note"], "effect": key, "chance": chance or 1.0, "crits": True})
+            continue
         k = idx.get(_norm_name(e.get("buff", "")))
         if not k:
             continue
@@ -407,17 +419,28 @@ def spellcast_proc_specs(vals: dict) -> list:
     return out
 
 
-def spellcast_proc_rows(vals: dict, casts_per_s: float, P: dict, scenario: dict | None) -> list:
+def spellcast_proc_rows(vals: dict, casts_per_s: float, P: dict, scenario: dict | None, swinging: float = 0.0) -> list:
     """Priced on-spellcast procs: one proc per harmful cast (Eldritch Blast shots are casts, wiki Eldritch_Blast), at most 1 / cooldown per second. Damage = average dice x
     (1 + Spell Power of the stated element / 100) when the text says it scales, else the plain dice (no crit, no MRR: the text states none, level D); target vulnerability and
-    Reaper (``glob``) and the debuff multiplier apply. Returns [{buff, item, rate_per_s, damage, dps, ...}]."""
+    Reaper (``glob``) and the debuff multiplier apply. An ``itemdamage`` effect also takes the critical chance and damage of its element and the target's MRR, as its
+    weapon side does; its clock runs once for both sides, so ``swinging`` (the share of the window spent on weapon swings, which price it already) is taken off
+    its cap. Returns [{buff, item, rate_per_s, damage, dps, ...}]."""
     if not P["spellcast_procs"] or casts_per_s <= 0:
         return []
     tgt = _target(scenario)
     rows = []
     for sp in spellcast_proc_specs(vals):
-        rate = casts_per_s if sp["cooldown_s"] <= 0 else min(casts_per_s, 1.0 / sp["cooldown_s"])
+        share = 1.0 - min(1.0, max(0.0, swinging)) if sp.get("effect") else 1.0
+        rate = casts_per_s * sp.get("chance", 1.0)
+        if sp["cooldown_s"] > 0:
+            rate = min(rate, share / sp["cooldown_s"])
         dmg = sp["avg"]
+        if sp.get("crits"):
+            el = sp["element"]
+            sp["crit_f"] = crit_expect(_tab(vals.get("spell_crit"), el), _tab(vals.get("spell_crit_damage"), el), P["spell_crit_form"],
+                                       tgt["p_fort"] if P["crit_applies_to_fort"] else 1.0)
+            sp["resist_f"] = 1.0 if el == "Untyped" else tgt["mrr_f"]
+            dmg *= sp["crit_f"] * sp["resist_f"]
         if sp["scales"]:
             dmg *= 1.0 + _tab(vals.get("spell_power"), sp["scales"]) / 100.0
         dmg *= tgt["glob"] * P["debuff_mult"] * immune_f(tgt, sp["element"])      # an immune element prices 0 [M]

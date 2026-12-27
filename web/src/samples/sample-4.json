@@ -3,7 +3,7 @@
  "service_version": "1",
  "kind": "report",
  "absolute_reliable": false,
- "engine_version": "ffdd8265fe7a5241",
+ "engine_version": "7e87afd10ca83525",
  "data_version": {
   "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
   "game_update": "82.2",
@@ -102,7 +102,7 @@
   "group": {
    "value": 5.0,
    "lo": 3.0,
-   "hi": 6.0,
+   "hi": 7.0,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "Reaper skull",
@@ -415,9 +415,9 @@
  "scenarios": {
   "P_played": {
    "dps_rel": {
-    "value": 1.26238,
-    "lo": 1.0983,
-    "hi": 1.42646,
+    "value": 1.49227,
+    "lo": 1.28717,
+    "hi": 1.69418,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -426,7 +426,7 @@
    },
    "skull_solo_current": {
     "value": 2.0,
-    "lo": 0.0,
+    "lo": 1.0,
     "hi": 3.0,
     "evidence": "D",
     "absolute_reliable": false,
@@ -437,9 +437,9 @@
    },
    "headline": true,
    "dps_rel_sheet_only": {
-    "value": 1.12555,
-    "lo": 0.961472,
-    "hi": 1.28962,
+    "value": 1.23435,
+    "lo": 1.05149,
+    "hi": 1.41429,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -449,9 +449,9 @@
   },
   "P0": {
    "dps_rel": {
-    "value": 0.720163,
-    "lo": 0.625521,
-    "hi": 0.814806,
+    "value": 0.789781,
+    "lo": 0.672777,
+    "hi": 0.893572,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -471,9 +471,9 @@
   },
   "P_reaper": {
    "dps_rel": {
-    "value": 0.720163,
-    "lo": 0.625521,
-    "hi": 0.814806,
+    "value": 0.789781,
+    "lo": 0.672777,
+    "hi": 0.893572,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -493,9 +493,9 @@
   },
   "P_boss": {
    "dps_rel": {
-    "value": 0.672278,
-    "lo": 0.547749,
-    "hi": 0.796807,
+    "value": 0.737267,
+    "lo": 0.600699,
+    "hi": 0.873834,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -523,7 +523,7 @@
     "element": "Physical",
     "note": "",
     "value": {
-     "value": 213.353,
+     "value": 305.654,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -536,7 +536,7 @@
     "element": "Physical",
     "note": "effective 56 % after the U81.4 soft cap",
     "value": {
-     "value": 120.544,
+     "value": 172.695,
      "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -545,12 +545,12 @@
    },
    {
     "rank": 3,
-    "name": "Sneak attack",
-    "element": "Physical (precision)",
-    "note": "no crit; PRR and fortification apply",
+    "name": "Active: Arcane Archer: Dispelling Shot",
+    "element": "Physical",
+    "note": "20.0/min, cooldown 3 s, 1 target(s), priced as weapon hit(s)",
     "value": {
-     "value": 54.8064,
-     "evidence": "M",
+     "value": 138.2,
+     "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
@@ -558,11 +558,11 @@
    },
    {
     "rank": 4,
-    "name": "Imbues",
-    "element": "Elemental (imbue element not described)",
-    "note": "no crit unless damage param imbue_crits",
+    "name": "Active: Arcane Archer: Shattermantle Shot",
+    "element": "Physical",
+    "note": "20.0/min, cooldown 3 s, 1 target(s), priced as weapon hit(s)",
     "value": {
-     "value": 36.635,
+     "value": 138.2,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -571,11 +571,11 @@
    },
    {
     "rank": 5,
-    "name": "Proc: Beyond the Soul of Storm",
-    "element": "Electric",
-    "note": "on_hit, 1.983/s x 10; mitigation MRR; Item: Legendary Perfect Pinnacle [Beyond the Soul of Storm]",
+    "name": "Active: Arcane Archer: Elemental Inferno",
+    "element": "Physical",
+    "note": "20.0/min, cooldown 3 s, 1 target(s), priced as weapon hit(s)",
     "value": {
-     "value": 6.30861,
+     "value": 116.9,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -584,12 +584,12 @@
    },
    {
     "rank": 6,
-    "name": "Proc: Scorching Sun",
-    "element": "Light",
-    "note": "on_hit, 1.983/s x 7; mitigation MRR; Item: Sanctified Gages [Scorching Sun]",
+    "name": "Sneak attack",
+    "element": "Physical (precision)",
+    "note": "no crit; PRR and fortification apply",
     "value": {
-     "value": 4.20574,
-     "evidence": "D",
+     "value": 78.5168,
+     "evidence": "M",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
@@ -597,11 +597,11 @@
    },
    {
     "rank": 7,
-    "name": "Proc: SonicBlast6",
-    "element": "Sonic",
-    "note": "on_crit, 0.417/s x 21; mitigation MRR; Item: Legendary Shatterbow [SonicBlast6]",
+    "name": "Imbues",
+    "element": "Elemental (imbue element not described)",
+    "note": "no crit unless damage param imbue_crits",
     "value": {
-     "value": 2.65626,
+     "value": 52.4841,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -610,11 +610,11 @@
    },
    {
     "rank": 8,
-    "name": "Proc: Scorching Sun",
-    "element": "Light",
-    "note": "on_crit, 0.417/s x 7; mitigation MRR; Item: Sanctified Gages [Scorching Sun] | 1 proc(s) with no damage amount in the data are counted 0",
+    "name": "Proc: Beyond the Soul of Storm",
+    "element": "Electric",
+    "note": "on_hit, 1.354/s x 10; mitigation MRR; Item: Legendary Perfect Pinnacle [Beyond the Soul of Storm]",
     "value": {
-     "value": 0.885419,
+     "value": 4.30726,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -623,11 +623,50 @@
    },
    {
     "rank": 9,
+    "name": "Proc: Scorching Sun",
+    "element": "Light",
+    "note": "on_hit, 1.354/s x 7; mitigation MRR; Item: Sanctified Gages [Scorching Sun]",
+    "value": {
+     "value": 2.8715,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 10,
+    "name": "Proc: SonicBlast6",
+    "element": "Sonic",
+    "note": "on_crit, 0.285/s x 21; mitigation MRR; Item: Legendary Shatterbow [SonicBlast6]",
+    "value": {
+     "value": 1.81358,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 11,
+    "name": "Proc: Scorching Sun",
+    "element": "Light",
+    "note": "on_crit, 0.285/s x 7; mitigation MRR; Item: Sanctified Gages [Scorching Sun] | 1 proc(s) with no damage amount in the data are counted 0",
+    "value": {
+     "value": 0.604527,
+     "evidence": "D",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 12,
     "name": "Auto-attack time displaced",
     "element": "Physical",
-    "note": "0% of the swings are replaced by abilities of 0.75 s (animation length is level D)",
+    "note": "52% of the swings are replaced by abilities of 0.52 s (animation length is level D)",
     "value": {
-     "value": 0.0,
+     "value": -318.9,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -675,9 +714,9 @@
      "category": "weapon",
      "status": "priced",
      "share": {
-      "value": 0.485561,
-      "lo": 0.485561,
-      "hi": 0.485561,
+      "value": 0.440839,
+      "lo": 0.440839,
+      "hi": 0.440839,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -693,9 +732,9 @@
      "category": "other",
      "status": "priced",
      "share": {
-      "value": 0.274342,
-      "lo": 0.274342,
-      "hi": 0.274342,
+      "value": 0.249074,
+      "lo": 0.249074,
+      "hi": 0.249074,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -711,9 +750,9 @@
      "category": "imbue",
      "status": "priced",
      "share": {
-      "value": 0.083376,
-      "lo": 0.083376,
-      "hi": 0.083376,
+      "value": 0.075697,
+      "lo": 0.075697,
+      "hi": 0.075697,
       "evidence": "D",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -729,9 +768,9 @@
      "category": "sneak",
      "status": "priced",
      "share": {
-      "value": 0.124732,
-      "lo": 0.124732,
-      "hi": 0.124732,
+      "value": 0.113243,
+      "lo": 0.113243,
+      "hi": 0.113243,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -747,9 +786,9 @@
      "category": "proc",
      "status": "priced",
      "share": {
-      "value": 0.014357,
-      "lo": 0.014357,
-      "hi": 0.014357,
+      "value": 0.006212,
+      "lo": 0.006212,
+      "hi": 0.006212,
       "evidence": "D",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -765,9 +804,9 @@
      "category": "proc",
      "status": "priced",
      "share": {
-      "value": 0.009572,
-      "lo": 0.009572,
-      "hi": 0.009572,
+      "value": 0.004142,
+      "lo": 0.004142,
+      "hi": 0.004142,
       "evidence": "D",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -783,9 +822,9 @@
      "category": "proc",
      "status": "priced",
      "share": {
-      "value": 0.006045,
-      "lo": 0.006045,
-      "hi": 0.006045,
+      "value": 0.002616,
+      "lo": 0.002616,
+      "hi": 0.002616,
       "evidence": "D",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -801,9 +840,9 @@
      "category": "proc",
      "status": "priced",
      "share": {
-      "value": 0.002015,
-      "lo": 0.002015,
-      "hi": 0.002015,
+      "value": 0.000872,
+      "lo": 0.000872,
+      "hi": 0.000872,
       "evidence": "D",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -815,13 +854,13 @@
      "origin": "simparse source row 'Proc: Scorching Sun'"
     },
     {
-     "name": "Auto-attack time displaced",
-     "category": "other",
-     "status": "neutral",
+     "name": "Active: Arcane Archer: Dispelling Shot",
+     "category": "active",
+     "status": "priced",
      "share": {
-      "value": 0.0,
-      "lo": 0.0,
-      "hi": 0.0,
+      "value": 0.199323,
+      "lo": 0.199323,
+      "hi": 0.199323,
       "evidence": "D",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -829,7 +868,61 @@
      },
      "evidence": "D",
      "unsourced": false,
-     "reason": "the engine computed zero for this build",
+     "reason": null,
+     "origin": "simparse source row 'Active: Arcane Archer: Dispelling Shot'"
+    },
+    {
+     "name": "Active: Arcane Archer: Shattermantle Shot",
+     "category": "active",
+     "status": "priced",
+     "share": {
+      "value": 0.199323,
+      "lo": 0.199323,
+      "hi": 0.199323,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Active: Arcane Archer: Shattermantle Shot'"
+    },
+    {
+     "name": "Active: Arcane Archer: Elemental Inferno",
+     "category": "active",
+     "status": "priced",
+     "share": {
+      "value": 0.168603,
+      "lo": 0.168603,
+      "hi": 0.168603,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Active: Arcane Archer: Elemental Inferno'"
+    },
+    {
+     "name": "Auto-attack time displaced",
+     "category": "displacement",
+     "status": "priced",
+     "share": {
+      "value": -0.459943,
+      "lo": -0.459943,
+      "hi": -0.459943,
+      "evidence": "D",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "D",
+     "unsourced": false,
+     "reason": null,
      "origin": "simparse source row 'Auto-attack time displaced'"
     },
     {
@@ -867,7 +960,7 @@
      },
      "evidence": "D",
      "unsourced": true,
-     "reason": "no damage amount in the data; triggers 1.982705020833333/s (on_hit)",
+     "reason": "no damage amount in the data; triggers 1.3537091004137998/s (on_hit)",
      "origin": "Item: Legendary Snakeskin Belt [Swim Like a Fish]"
     },
     {
@@ -1143,7 +1236,7 @@
    ],
    "totals": {
     "figure": {
-     "value": 439.395,
+     "value": 693.347,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1169,7 +1262,7 @@
     },
     "unsourced_count": 16,
     "excluded_share": {
-     "value": 0.115365,
+     "value": 0.196845,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "fraction of the figure",
@@ -1226,13 +1319,13 @@
   "headline_confidence": {
    "level": "low",
    "reasons": [
-    "unsourced mechanics may add up to 63% of the figure (upper bound, D)",
+    "unsourced mechanics may add up to 39% of the figure (upper bound, D)",
     "the upper share comes from unsourced mechanics (D interval): one step down",
     "the upper bound is far above the headline (interval flag wide)",
     "the rate is unmeasured: the point must not order builds, read the interval"
    ],
    "upper_unsourced_share": {
-    "value": 0.628634,
+    "value": 0.39,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "fraction of the figure (upper bound)"
@@ -1243,24 +1336,24 @@
     "absolute_reliable": false,
     "unit": "fraction of the figure"
    },
-   "upper_source": "damage_interval",
+   "upper_source": "ledger",
    "interval": {
     "low": {
-     "value": 1504.05,
+     "value": 1815.2,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
     },
     "high": {
-     "value": 2793.32,
+     "value": 3204.75,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
     },
     "flag": "wide",
-    "basis": "low end = Archer's Focus at 0 stacks (a build that never stands still); high end = the damage model's upper reading (fortification_range, imbue_choice, imbue_on_crit, ranged_special_doubleshot, rate)"
+    "basis": "low end = Archer's Focus at 0 stacks (a build that never stands still); low end = the damage model's lower reading (rate, fortification, Doubleshot drivers: fortification_range, imbue_choice, imbue_on_crit, ranged_special_doubleshot, rate); high end = the damage model's upper reading (fortification_range, imbue_choice, imbue_on_crit, ranged_special_doubleshot, rate)"
    }
   }
  },
@@ -1283,7 +1376,7 @@
   "ledger_level": "low",
   "headline_level": "low",
   "upper_unsourced_share": {
-   "value": 0.628634,
+   "value": 0.39,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "fraction of the figure (upper bound)"
@@ -1305,7 +1398,7 @@
   "unit": "fraction of the figure"
  },
  "excluded_share": {
-  "value": 0.115365,
+  "value": 0.196845,
   "evidence": "D",
   "absolute_reliable": false,
   "unit": "fraction of the figure",
@@ -1331,7 +1424,7 @@
   "gear_band": "own",
   "kit_engine": null,
   "dps_model_units": {
-   "value": 1833.43,
+   "value": 2831.24,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "model unit (not absolute)",
@@ -1341,9 +1434,9 @@
   "play_note": "dps_rel is the ratio to the engine's own reference; compare builds of different engines on dps_model_units only when both have the same gear_band and a comparable ledger"
  },
  "dps_played": {
-  "value": 1833.43,
-  "lo": 1504.05,
-  "hi": 2793.32,
+  "value": 2831.24,
+  "lo": 1815.2,
+  "hi": 3204.75,
   "evidence": "D",
   "absolute_reliable": false,
   "unit": "model unit (not absolute)",

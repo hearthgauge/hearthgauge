@@ -49,7 +49,7 @@ PARAMS: dict[str, tuple] = {
                                               "weapon['damage_bonus_excludes_dice'] is set, so flat = damage_bonus - dice_bonus (no double count)"),
     "alacrity_floor": (-50.0, "D", "D2: floor of the FINAL alacrity sum in percent (negative alacrity such as Patience -10 is kept; -50 is a guard, not a measured value)"),
     "thrown_alacrity_ceiling": (75.0, "M", "D2 wiki Attack_speed (Ranged weapons anomaly): thrown speed above 75 % is excess (42 throws per 30 s); applied to the raw bonus BEFORE the 0.83 effect"),
-    "haste_in_alacrity": (True, "M", "D2 wiki Attack_speed: Haste is +15 % melee / +22 % ranged attack speed, added per family (sheet haste_pct); never applied to Eldritch Blast or spell alacrity"),
+    "haste_in_alacrity": (True, "M", "D2 wiki Attack_speed: Haste is +15 % melee and, since Update 49, +15 % ranged attack speed, added per family (sheet haste_pct); never applied to Eldritch Blast or spell alacrity"),
     "swf_alacrity": (False, "D", "S3/D2: Single Weapon Fighting feat alacrity +30 (sheet key alacrity_swf); AttackRates.xml SWF 138 / 140 vs TWF 98 / 100 already differs by 1.40, so applying it may double count; "
                                   "off by default, the swing-count test decides, +21 % is the reported upper bound"),
     "swf_alacrity_pct": (30.0, "M", "Feats.xml: Single Weapon Fighting +30 % alacrity (used only when swf_alacrity is on and the sheet has no alacrity_swf key)"),
@@ -96,11 +96,12 @@ PARAMS: dict[str, tuple] = {
                                   "'build' = computed when a build is passed (the reporting path), 'always', 'never'"),
     # --- cadence
     "alacrity_passive_cap": (None, "D", "synthese §2.2 #4: the MIT 15 % cap is off by default (alacrity types add up, wiki Attack_speed)"),
-    "ranged_alacrity_effect": ({"bow": 0.66, "thrower": 0.83, "repeater": 1.0, "crossbow": 1.0}, "M",
-                               "wiki Attack_speed (section flagged obsolete): bow 66 %, thrower 83 % of the displayed effect"),
+    "ranged_alacrity_effect": ({"bow": 1.0, "thrower": 0.83, "repeater": 1.0, "crossbow": 1.0}, "M",
+                               "thrower: wiki Attack_speed (section flagged obsolete), 83 % of the displayed effect. bow: 100 %, Update 49 release notes [E text]: a 25 % bonus takes the endgame baseline to the 0.69 s cap; two player "
+                               "counts at Base Attack Bonus 25 agree (82 per minute at 15 %, 85 at 20 %, official forum 2023-05-03). The 66 % read until 2026-12-27 is the wiki's figure for the bow animation that Update 49 replaced"),
     "apm_override": (None, "D", "forces the base attacks per minute (tests, measured parse)"),
-    "ranged_apm": ({"bow": 65.0, "crossbow": 50.0, "thrower": round(THROWER_WIKI_APM / (1.0 + THROWER_ALAC_EFFECT * THROWER_WIKI_SPEED), 2)}, "D",
-                   "bow: formules-degats §4.2 (MIT pre-81.4: 50 x 1.3 per a community player = 65); crossbow: jg rangedCalc.ts:195-199 (50); thrower: BASE rate at 0 % speed, derived from the wiki "
+    "ranged_apm": ({"bow": 69.6, "crossbow": 50.0, "thrower": round(THROWER_WIKI_APM / (1.0 + THROWER_ALAC_EFFECT * THROWER_WIKI_SPEED), 2)}, "D",
+                   "bow: BEFORE Update 81.4 at Base Attack Bonus 25, Update 49 release notes [E text]: capped at 'about 87 shots per minute', reached with a 25 % bonus from the endgame baseline, 87 / 1.25 = 69.6; bow_81_4_factor and bow_apm_bab1 then apply; crossbow: jg rangedCalc.ts:195-199 (50); thrower: BASE rate at 0 % speed, derived from the wiki "
                    "data point '60 % thrown speed = 40 throws per 30 s' (80/min) divided by (1 + 0.83 x 0.60), 83 % being the wiki thrown-speed effect (Attack_speed, Ranged weapons); "
                    "the old MIT 90 contradicted the wiki (90 at 0 % speed against 80 at 60 %). synthese §2.2 #6: no XML row. Repeaters: see repeater_apm"),
     "repeater_apm": (30.0, "D", "jg rangedCalc.ts:186,200 (MIT engine, 'in-game measured'): repeating crossbows 30 APM, '3-bolt burst smoothed to per-bolt cadence'; the older MIT "
@@ -120,13 +121,17 @@ PARAMS: dict[str, tuple] = {
     "thrower_81_4_factor": (1.0, "D", "81.4 release notes (ddo.com/update-notes/ddo-update-81-4-release-notes, read 2026-12-06) [E text]: 'The attack speed bonus from Base Attack Bonus on Thrown Weapons has been raised by 30% at all levels'. "
                                      "The wiki data point (80 per minute at 60 %) is a Whirling Wrists test, Whirling Wrists was reworked by that same update, so it is PRE-81.4. How '+30 % of the BAB bonus' converts into a "
                                      "multiplier on the base rate is not published: 1.0 is the low end of the interval, 1.3 (the full +30 % read as a multiplier) the upper reading [D 2026-12-06]; PARAM_RANGES sweeps both"),
-    "bow_81_4_factor": (1.0, "D", "81.4 release notes (same page) [E text]: 'The Base Attack Bonus speed scale for Bows has been rebuilt by adding a baseline bonus to speed equal across all levels' (no number is published; "
-                                  "forum 'Longbow/Shortbow nettement plus rapides' in the game-state knowledge sheet gives none either). The 65 APM point is MIT pre-81.4. 1.0 = the pre-81.4 point (low end); the upper reading "
-                                  "1.3 is the thrown figure used as an analogue, NOT a bow measurement [D 2026-12-06]. Applied to the point only when the user sets it; the rate interval always reads 1.0 to 1.3"),
-    "ranged_special_doubleshot": ("none", "D", "Do ranged special attacks (Hunt's End, Manyshot, Epic Strikes, Shoot First, Caustic Shot, Elemental Inferno, Death From Above) get Doubleshot? 'none' = the actives.py rule "
-                                               "(only Cleave-kind abilities; no source says a ranged special doubleshots) is kept; 'all' = every weapon-hit special multiplies by (1 + Doubleshot). Sources: wiki Doubleshot "
-                                               "('any time they make an attack', 'Manyshot ... no longer reduce your doubleshot chance'), Horizon Walker Scattershot XML ('Each of these shots can Doubleshot'); NO source for Hunt's End, "
-                                               "Shoot First, Epic Strikes or Caustic Shot. Level D 2026-12-06. extras['actives']['doubleshot_interval'] reports both readings (low = 'none', high = 'all'); the point follows this parameter"),
+    "bow_81_4_factor": (1.22, "D", "Bow attack rate at Base Attack Bonus 25 after Update 81.4 / before it. 81.4 release notes [E text]: 'The Base Attack Bonus speed scale for Bows has been rebuilt by adding a baseline bonus to "
+                                   "speed equal across all levels' (no figure). Size from a bow guide dated 2026-10-06 (player statement, method not given): 'At level 1, bows now attack as fast as they did at level cap previously. "
+                                   "At level cap, bows attack about 30% more often'. The first sentence and the official level 1 rate give a bonus of 69.6 - 54.1 = 15.5 shots, x1.22 at the cap, the point; the second gives 1.3, the "
+                                   "upper end; 1.0 (no gain) is the lower end. The bonus is the same number of shots at every Base Attack Bonus (core.ranged_base_apm) [D 2026-12-27]"),
+    "bow_apm_bab1": (54.1, "E", "Update 49 release notes (ddo.com, 2021): 'Level 1 Ranger with a Longbow using New Animations: Each shot takes about 1.11 seconds'. Before Update 81.4. Between Base Attack Bonus 1 and 25 the rate is "
+                                "read on a straight line: the notes say that each point adds speed and give no table [D for the shape]"),
+    "ranged_special_doubleshot": ("all", "M", "Do ranged special attacks (Hunt's End, Manyshot, Epic Strikes, Shoot First, Caustic Shot, Elemental Inferno, Death From Above) get Doubleshot? 'all' = every weapon-hit special "
+                                              "multiplies by (1 + Doubleshot), 'none' = only the Cleave-type ones do (the default until 2026-12-27). Update 49 release notes [E text]: 'when a player Doublestrikes or Doubleshots the game will instead multiply "
+                                              "the base amount of damage dealt', with no exception for special attacks, and Manyshot 'Each of these shots can Doubleshot'. Players: 'Sniper is around 72k per arrow and Slaying is 117k per "
+                                              "arrow', 'X3 Doubleshot each screenshot' (forum thread 342, 2023-11-02, two ranged special attacks); Hunt's End is not named in either source, so "
+                                              "extras['actives']['doubleshot_interval'] keeps both readings (low = 'none', high = 'all')"),
     "ranged_special_doubleshot_report": (True, "D", "with a build on a ranged engine: also price the 'all' reading of ranged_special_doubleshot and report the delta in extras['actives']['doubleshot_interval'] (one more actives.rotation_for call)"),
     "imbue_choice": ("auto", "D", "Imbue toggles are one exclusive stance group (Elf_ArcaneArcher.tree.xml: Force / Elemental / Terror / Banishing / Paralyzing / Smiting Arrows are all <Group>Imbue</Group> [E]). A build that owns a "
                                  "control imbue (control_imbues) cannot also run a damage imbue. 'auto' = control when the build declares it (stance, name or description names it), else the best damage imbue with a flag; "

@@ -113,6 +113,13 @@ def _share(value, lo, hi, evidence, basis):
     return {"value": round(float(value), 6), "lo": round(float(lo), 6), "hi": round(float(hi), 6), "evidence": evidence, "basis": basis}
 
 
+def readable(name: str) -> str:
+    """A damage row's name as a player reads it: an item effect is named as in the game, then "on spell casts" when a cast fires it."""
+    name = re.sub(r"\bAlchemical([A-Z][a-z]+)Attunement\b", r"Alchemical \1 Attunement", str(name))
+    head, mark, effect = name.partition("On-spellcast proc: ")
+    return f"{head}{effect}, on spell casts" if mark else name
+
+
 def _category(name: str) -> str:
     for prefix, cat in CATEGORY_OF_ROW:
         if name.startswith(prefix):
@@ -121,7 +128,7 @@ def _category(name: str) -> str:
 
 
 def _entry(name, category, status, share, evidence, reason, origin, unsourced=False) -> dict:
-    return {"name": name, "category": category, "status": status, "share": share, "evidence": evidence, "unsourced": bool(unsourced),
+    return {"name": readable(name), "category": category, "status": status, "share": share, "evidence": evidence, "unsourced": bool(unsourced),
             "reason": reason, "origin": origin}
 
 

@@ -37,7 +37,7 @@ PARAMS: dict = {
                                       "counts them is not established (AC residual -20 %, audit-stats-sheet 3)"),
     "dice_bonus_in_damage_bonus": (True, "M", "True keeps the old sheet: weapon damage_bonus includes the +b of [1dN+b]; False exports damage_bonus without it. "
                                               "damage_bonus_flat (without b) and dice_bonus are always exported so a consumer can apply b inside [W]"),
-    "haste_pct": ({"melee": 15.0, "ranged": 22.0}, "C", "wiki Attack_speed (forum statement quoted there): Haste is +15 % melee and +22 % ranged speed, "
+    "haste_pct": ({"melee": 15.0, "ranged": 15.0}, "E", "Haste is +15 % melee speed (wiki Attack_speed) and +15 % ranged speed (Update 49 release notes: 'we reduced the Ranged Attack Speed the Haste spell gave from 22% to 15%'), "
                                                       "an Enhancement bonus (only the highest Enhancement applies); Eldritch Blast gets none"),
     "uncanny_dodge_pct": (25.0, "E", "wiki Dodge_bonus / stance text: Uncanny Dodge activates a temporary +25 % dodge, uncapped"),
     "improved_uncanny_dodge_pct": (50.0, "E", "wiki Dodge_bonus: Improved Uncanny Dodge +50 % temporary dodge"),

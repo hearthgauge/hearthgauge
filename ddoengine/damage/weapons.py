@@ -7,7 +7,7 @@ import copy
 import math
 
 from .params import PARAMS, ROOT
-from .core import _by_element, _clamp, _dr_factor, _f, _weapon, base_apm, type_factor
+from .core import _by_element, _clamp, _dr_factor, _f, _weapon, base_apm, ranged_base_apm, type_factor
 
 
 # --------------------------------------------------------------------------- auto-attaque, sneak, imbue, procs, actives
@@ -22,7 +22,7 @@ def _style_rate(spec: dict, vals: dict, P: dict, A: list, L: dict) -> float:
         L["apm"] = "E"
         return base_apm(spec["style"], vals.get("bab"))
     L["apm"] = "D"
-    apm = float(P["repeater_apm"]) if spec["style"] == "repeater" else P["ranged_apm"][spec["style"]]
+    apm = ranged_base_apm(spec["style"], vals.get("bab"), P)
     wm = vals.get("weapon_main") or {}
     by_type = P["ranged_apm_by_type"] or {}
     for wtype in (str(wm.get("type") or ""), str(wm.get("group") or "")):      # real sheets carry either field
@@ -32,8 +32,6 @@ def _style_rate(spec: dict, vals: dict, P: dict, A: list, L: dict) -> float:
             break
     if spec["style"] == "thrower":
         return apm * P["thrower_81_4_factor"]
-    if spec["style"] == "bow":
-        return apm * P["bow_81_4_factor"]
     return apm
 
 

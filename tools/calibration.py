@@ -24,7 +24,7 @@ PUBLIC_CHANGES = ROOT / "web" / "config" / "changes.json"
 STATES = ("open", "settled", "paused")
 HOW = ("timed", "log", "tooltip", "sheet", "memory")
 #: Fields the public file may carry for one question (the question contract of docs/api.md). Anything else is private.
-PUBLIC_FIELDS = ("id", "version", "title", "ask", "steps", "answer", "context", "for", "topic", "minutes")
+PUBLIC_FIELDS = ("id", "version", "title", "ask", "steps", "answer", "context", "for", "topic", "minutes", "check")
 NICK_RE = re.compile(r"^[A-Za-z0-9 _.\-]{2,24}$")
 
 
@@ -63,10 +63,11 @@ def effect_rank(q: dict) -> float:
 
 
 def public_questions(reg: dict) -> dict:
-    """The public ``questions.json``: the open questions only (a settled or paused one is no longer asked; a control question looks like any other), largest effect first, register order on ties."""
+    """The public ``questions.json``: the open questions only (a settled or paused one is no longer asked; a control question looks like any other), those the game shows on screen first, then those to time or count; in each group the largest effect
+    first, register order on ties."""
     order = {q["id"]: i for i, q in enumerate(reg["questions"])}
     items = [q for q in reg["questions"] if q.get("state", "open") == "open"]
-    items.sort(key=lambda q: (-effect_rank(q), order[q["id"]]))
+    items.sort(key=lambda q: (q.get("check") == "count", -effect_rank(q), order[q["id"]]))
     return {"schema": 1, "updated": reg["updated"], "questions": [public_question(q) for q in items]}
 
 
@@ -196,6 +197,8 @@ def validate_public_question(q: dict) -> list[str]:
     c = q.get("context")
     if not isinstance(c, list) or len(c) > 2 or any(set(x) != {"id", "label", "min", "max"} or not x["min"] < x["max"] for x in c):
         bad.append(f"{q.get('id')}: context is 0 to 2 items of id, label, min, max")
+    if q.get("check") not in ("look", "count"):
+        bad.append(f"{q.get('id')}: check must be look (the game shows it) or count (to time or count)")
     if not isinstance(q.get("for"), list) or not q["for"] or not isinstance(q.get("topic"), str) or not isinstance(q.get("minutes"), int) or not 1 <= q["minutes"] <= 10:
         bad.append(f"{q.get('id')}: for, topic and minutes (1 to 10) are required")
     return bad

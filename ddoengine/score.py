@@ -242,7 +242,7 @@ def compute_sheet(build, sc: dict) -> dict:
 #: report (English messages with ``*_key`` fields, ``rules`` block, ``freshness`` stamp; API-14, API-15, API-16). 2026-11-21: "1.3.1" = the same
 #: schema with catalogued confidence reasons (``reasons_key``), ``freshness.message_key``, engine and role names, parameterised ``rule.meta.*``.
 REPORT_REVISION = "1.4.1"
-ENGINE_FILES = ("buildmodel", "cache", "corrections", "damage", "ddobuild_import", "effects", "gear", "reaper", "scenario", "score",
+ENGINE_FILES = ("buildmodel", "cache", "corrections", "damage", "ddobuild_import", "effects", "gear", "itemdamage", "reaper", "scenario", "score",
                 "simparse", "stats", "survival")
 #: Tracked data files outside data/cache that an ENGINE_FILES module reads at run time to produce a figure (video round 2026-11-20: the local
 #: corrections of upstream data; engine loop 88, 2026-12-16: the gear alias and extra-item tables, the reference kits, the survival anchors, the
@@ -264,7 +264,7 @@ ENGINE_DATA_FILES = (
 #: does not invalidate the caches and the published stamps. Bump it by hand, in the same commit, when a score, a sheet or a parse changes on
 #: purpose. ``tests/engine/test_engine_version_coupling.py`` fails when ENGINE_FILES change without ``tools/engine_pin.py update`` and when
 #: the golden of ``tools/engine_digest.py`` was computed under another revision.
-ENGINE_REVISION = "2026-12-27.66"
+ENGINE_REVISION = "2026-12-27.67"
 
 #: Stamps published before the decoupling, kept while nothing they depend on has moved: ``{(ENGINE_REVISION, data fingerprint): stamp}``.
 #: ``2e3c731e5904ee43`` is the byte-hash stamp of the ``feature-freeze-1`` engine on the data of 2026-11-18 (fingerprint ``b9f52a6f92aeabfa``).

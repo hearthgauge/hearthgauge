@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from .. import effects as fx
+from .. import effects as fx, itemdamage
 from .consts import SP_CASTING_STATS, SPELL_ELEMENTS, SPELL_POWER_SKILL, SPELL_SCHOOLS
 from .helpers import _item_in, _item_in_or_empty, _item_only, _items_match, _row
 
@@ -112,15 +112,20 @@ class SpellValuesMixin:
         return value
 
     def _spellcast_procs(self) -> list:
-        """'On Harmful Spellcast' buffs (Burning Glory, Radiant Glory, Sounding ...) of the worn items [{buff, item}] [E: ItemBuffs.xml display text]; ``spells.spellcast_proc_rows``
-        prices them per cast. The weapon-implement buff 'SpellcastingImplement' is a passive, not a proc, and has no such sentence."""
+        """What the worn items do on a harmful cast [{buff, item, slot}]: the 'On Harmful Spellcast' buffs (Burning Glory, Radiant Glory, Sounding ...) [E: ItemBuffs.xml display
+        text] and the effects of ``itemdamage`` that spells trigger too, from the items and their augments; ``spells.spellcast_proc_rows`` prices them per cast.
+        The weapon-implement buff 'SpellcastingImplement' is a passive, not a proc, and has no such sentence."""
         ib = getattr(self.data, "itembuffs", None) or {}
         out = []
         for slot, ent in (self.gear.slots or {}).items():
             for b in ((ent.get("data") or {}).get("buffs") or []):
                 rows = ib.get(b.get("name")) or []
-                if any("On Harmful Spellcast" in (r.get("display_text") or "") for r in rows):
+                if any("On Harmful Spellcast" in (r.get("display_text") or "") for r in rows) or itemdamage.on_spell(b.get("name"), ent.get("item"), slot):
                     out.append({"buff": b["name"], "item": ent.get("item"), "slot": slot})
+        for det in getattr(self.gear, "details", None) or []:
+            for _txt, name, _how, _aslot in det.get("augments", []):
+                if itemdamage.on_spell(name, det.get("item"), det.get("slot")):
+                    out.append({"buff": name, "item": det.get("item"), "slot": det.get("slot")})
         return out
 
     def _eb_dice_gear(self) -> dict:

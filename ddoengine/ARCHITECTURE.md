@@ -43,7 +43,7 @@ Rules for the packages:
 ### Damage
 - `damage/` (`evaluate`, `relative`, `detect_engine`; pure: reads a sheet and a scenario): `params` (`MODEL_VERSION`, `PARAMS`), `core` (helpers, target model, `weapon_hit`), `engines` (`ENGINES`, `declared_sheet`), `spell_models`, `weapons`, `physical`, `evaluation` (pieces of `evaluate`), `detect` (`classify_engine`). The stance memo, `evaluate` and `relative` live in `__init__` on purpose (names rebound from outside).
 - `spells/` (caster model, `spell_rotation`): `params`, `tables`, `spellbook`, `formula`, `eldritch`, `options`, `solver` (greedy and fluid LP), `rotation`, `sheet` (sheet-only price used by generator tier 1), `study`.
-- `procs.py` (on-hit sources), `actives.py` (cooldown rotation), `simparse.py` (simulated parse report), `timeline.py` (event-driven time axis).
+- `procs.py` (on-hit sources), `itemdamage.py` (item effects whose damage the game text does not give: one sourced table for `procs` and `spells`), `actives.py` (cooldown rotation), `simparse.py` (simulated parse report), `timeline.py` (event-driven time axis).
 
 ### Scoring
 - `score.py`: normed build score (`score`, `score_scenario`, `ehp_summary`, `timeline_summary`, `engine_version`; `ENGINE_FILES`, `ENGINE_REVISION`, `LEGACY_STAMPS`). `scoring.py`: final score = leveling average plus endgame. `parity.py`: parity with the ddo-builds TypeScript engine.

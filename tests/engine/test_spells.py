@@ -466,7 +466,7 @@ class TestWarlockBuild(unittest.TestCase):
         # Evard's is a zone ("Conjures a zone ..."); since engine loop 7 the zone regex matches it, so the free rotation prices it only with include_zones
         free = S.spell_rotation(self.wl, self.sheet, 60, scenario=self.sc, params={"include_zones": True})
         doc = S.spell_rotation(self.wl, self.sheet, 60, scenario=self.sc, rotation="e8167fa8")
-        self.assertTrue({p["spell"] for p in doc["per_spell"]} <= {"Eldritch Blast", "Consume", "Stricken", "Dread Mist", "Arcane Tempest"})
+        self.assertTrue({p["spell"] for p in doc["per_spell"] if p["via"] != "proc"} <= {"Eldritch Blast", "Consume", "Stricken", "Dread Mist", "Arcane Tempest"})
         self.assertIn("Evard's Black Tentacles", {p["spell"] for p in free["per_spell"]})
         default = S.spell_rotation(self.wl, self.sheet, 60, scenario=self.sc)
         self.assertNotIn("Evard's Black Tentacles", {p["spell"] for p in default["per_spell"]})

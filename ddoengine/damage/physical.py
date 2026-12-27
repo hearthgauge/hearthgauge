@@ -4,7 +4,7 @@ multi_target_factor and _build_derived. Depends on core, engines, weapons and th
 from __future__ import annotations
 
 from .params import PARAM_RANGES
-from .core import _STYLE_XML, _alacrity, _clamp, _dr_factor, _f, _g, _weapon, eff_ds, eff_ds_model, hit_rolls, weapon_hit, type_factor
+from .core import _STYLE_XML, _alacrity, _clamp, _dr_factor, _f, _g, _weapon, eff_ds, eff_ds_model, hit_rolls, ranged_base_apm, weapon_hit, type_factor
 from .engines import ENGINES
 from .weapons import (
     _actives_dps, _ds_offhand, _dual_shooter_shots, _imbue_crit_hit, _imbue_hit, _imbue_spec, _imbues, _missing_weapon,
@@ -266,9 +266,9 @@ def _rate_source(spec: dict, P: dict, apm_base: float, vals: dict, L: dict) -> d
         src = "ranged_apm thrower D (wiki 40 throws per 30 s at 60 %; 81.4 +30 % unknown, factor range 1.0-1.3)"
     elif style == "bow":
         rng = PARAM_RANGES["bow_81_4_factor"]
-        lo, hi = apm_base / P["bow_81_4_factor"] * min(rng), apm_base / P["bow_81_4_factor"] * max(rng)
-        src = ("ranged_apm bow D (MIT pre-81.4 65; the 81.4 notes say the bow speed scale got a baseline bonus, with no figure: low = pre-81.4, "
-               "high = the thrown +30 % as an analogue, NOT a measurement) [D 2026-12-06]")
+        lo, hi = (ranged_base_apm(style, vals.get("bab"), dict(P, bow_81_4_factor=f)) for f in (min(rng), max(rng)))
+        src = (f"bow D (Base Attack Bonus {vals.get('bab')}; Update 49 notes give the rate before 81.4, the 81.4 notes a baseline bonus with no figure: low = no gain, "
+               "high = +30 % at the cap, a player's guide of 2026-10-06, NOT a count) [D 2026-12-27]")
     else:
         src = f"ranged_apm {style} D (jg rangedCalc.ts / MIT pre-81.4; no alternative figure on file, no combat log)"
     out = {"level": "D", "source": src, "apm": apm_base, "apm_lo": lo, "apm_hi": hi}
@@ -358,8 +358,8 @@ def _extras_run(build, data, sheet: dict, engine: str, spec: dict, sc: dict, rot
         ds_pair = None
         price_memo: dict = {}      # engine loop 21: the nested damage.evaluate runs of the buff / debuff pricing, shared by the rotation_for calls below (same sheet, scenario and baseline)
         if spec["kind"] == "ranged" and "ability_doublestrike" not in a_params:
-            # ranged special attacks: no source says Hunt's End / Shoot First / Epic Strikes / Caustic Shot doubleshot (actives.py keeps the melee
-            # 'Cleave only' rule), the wiki Doubleshot and the Scattershot XML make 'all' plausible: parameter + both readings reported [D 2026-12-06]
+            # ranged special attacks: Update 49 gives Doubleshot to every attack and players show it on two of them, none names Hunt's End (actives.py keeps
+            # the melee 'Cleave only' rule): parameter + both readings reported [M 2026-12-27]
             mode = P["ranged_special_doubleshot"]
             a_params["ability_doublestrike"] = "all" if mode == "all" else None
             if a_params["ability_doublestrike"] is None:
@@ -511,8 +511,8 @@ def _unsourced_drivers(extras: dict, d: dict) -> dict:
     if iv and (iv["high"] - iv["point"] > 1e-9 or iv["point"] - iv["low"] > 1e-9):
         out["actives_unsourced"] = {"lo": iv["low"] - iv["point"], "hi": iv["high"] - iv["point"], "flags": sorted(iv.get("flags") or {})}
     ds = act.get("doubleshot_interval") or {}
-    if ds.get("delta_hi") is not None and ds["delta_hi"] > 1e-9:
-        out["ranged_special_doubleshot"] = {"lo": 0.0, "hi": ds["delta_hi"]}
+    if ds.get("delta_hi") is not None and (ds["delta_hi"] > 1e-9 or ds["delta_lo"] < -1e-9):
+        out["ranged_special_doubleshot"] = {"lo": ds["delta_lo"], "hi": ds["delta_hi"]}
     pr = (extras.get("procs") or {}).get("proc_dps_interval")
     if isinstance(pr, dict) and pr.get("lo") is not None and pr.get("hi") is not None and pr["hi"] - pr["lo"] > 1e-9:
         out["procs_unsourced"] = {"lo": pr["lo"] - pr["hi"], "hi": 0.0, "in_point": pr["hi"] - pr["lo"]}   # the point already holds the unsourced share

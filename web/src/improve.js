@@ -34,9 +34,10 @@ export function writeState(s) {
   return p.toString() ? '?' + p : '';
 }
 
-// The questions of one kind of character, in the order of the file (largest effect first). A question open to everybody comes in third place,
-// then every fifth: it is a quick one.
-export function queue(questions, who = '') {
+// The questions of one kind of character, in the order of the file (what the game shows on screen, then what must be timed or counted; largest
+// effect first in each). A question open to everybody comes in third place, then every fifth; the two groups never mix.
+export const queue = (questions, who = '') => [...mixed(questions.filter((q) => q.check !== 'count'), who), ...mixed(questions.filter((q) => q.check === 'count'), who)];
+function mixed(questions, who) {
   const mine = questions.filter((q) => !q.for.includes('any') && (!who || q.for.includes(who) || (who === 'monk' && q.for.includes('ki'))));
   const open = questions.filter((q) => q.for.includes('any'));
   const out = [];
@@ -116,6 +117,7 @@ export function questionView(q, { closed = false, nick = '', wide = true, prior 
   return h('form', { class: 'ask', id: 'ask', novalidate: true, 'data-question': q.id, 'aria-labelledby': 'ask-title' },
     h('p', { class: 'cap' }, `${q.topic}, ${t('improve.minutes', { n: q.minutes })}`),
     h('h2', { id: 'ask-title', tabindex: '-1' }, q.ask),
+    q.check === 'count' ? h('p', { class: 'note' }, t('improve.count.tip')) : null,
     h('details', { class: 'steps', open: wide }, h('summary', { class: 'cap' }, t('improve.steps')), h('ol', null, q.steps.map((s) => h('li', null, s)))),
     a.type === 'number'
       ? field('ask', 'value', t('improve.answer'), { type: 'text', inputmode: Number.isInteger(a.step || 1) ? 'numeric' : 'decimal', maxlength: 8, class: 'big' }, h('span', { class: 'unit' }, a.unit))
@@ -143,8 +145,10 @@ export function filterView(who, onChange) {
     [''].concat(FOR).map((k) => h('option', { value: k, selected: k === who }, t('improve.for.' + (k || 'all'))))));
 }
 export function listView(list, current, done, onPick) {
-  return h('ul', { class: 'qs', tabindex: '0', 'aria-label': t('improve.list') }, list.map((q) => h('li', null, h('a', { href: '/improve' + writeState({ q: q.id }), 'aria-current': q.id === current ? 'true' : null, 'data-q': q.id,
-    onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onPick(q.id); } }, h('span', null, q.title), h('span', { class: 'qs-n' }, done.has(q.id) ? t('improve.list.done') : `${q.minutes} min`)))));
+  const group = (key, qs) => (qs.length ? [h('h3', { class: 'cap qs-h', id: 'qs-' + key }, t('improve.list.' + key)), h('ul', { 'aria-labelledby': 'qs-' + key }, qs.map(item))] : []);
+  const item = (q) => h('li', null, h('a', { href: '/improve' + writeState({ q: q.id }), 'aria-current': q.id === current ? 'true' : null, 'data-q': q.id,
+    onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onPick(q.id); } }, h('span', null, q.title), h('span', { class: 'qs-n' }, done.has(q.id) ? t('improve.list.done') : `${q.minutes} min`)));
+  return h('div', { class: 'qs', tabindex: '0', role: 'group', 'aria-label': t('improve.list') }, group('look', list.filter((q) => q.check !== 'count')), group('count', list.filter((q) => q.check === 'count')));
 }
 export function reportView({ figure = '', build = {}, closed = false, nick = '' } = {}) {
   return h('form', { class: 'wrong', id: 'wrong', novalidate: true, 'aria-labelledby': 'report-title' },

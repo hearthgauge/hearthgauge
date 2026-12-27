@@ -3,7 +3,7 @@
  "service_version": "1",
  "kind": "report",
  "absolute_reliable": false,
- "engine_version": "ffdd8265fe7a5241",
+ "engine_version": "7e87afd10ca83525",
  "data_version": {
   "ddobuilder_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6",
   "game_update": "82.2",
@@ -957,9 +957,9 @@
  "scenarios": {
   "P_played": {
    "dps_rel": {
-    "value": 1.25223,
-    "lo": 1.05451,
-    "hi": 1.54121,
+    "value": 1.25913,
+    "lo": 1.06032,
+    "hi": 1.5497,
     "evidence": "D",
     "absolute_reliable": false,
     "unit": "index relative to the engine's baseline",
@@ -1191,6 +1191,19 @@
    },
    {
     "rank": 11,
+    "name": "Spell: Alchemical Air Attunement, on spell casts",
+    "element": "Force",
+    "note": "0 casts in 60 s, 0 SP",
+    "value": {
+     "value": 20.0295,
+     "evidence": "M",
+     "absolute_reliable": false,
+     "unit": "model unit (not absolute)",
+     "unit_key": "unit.model"
+    }
+   },
+   {
+    "rank": 12,
     "name": "Spell: Death Aura",
     "element": "Negative",
     "note": "1 casts in 60 s, 28 SP, cooldown 84 s, metamagics Quicken",
@@ -1203,7 +1216,7 @@
     }
    },
    {
-    "rank": 12,
+    "rank": 13,
     "name": "Actives",
     "element": "Physical",
     "note": "casters price their actives inside spells/ (the Spell rows above already include them: cooldown-limited spells, SLAs, Wellspring); this row is only the weapon-style actives term of damage param caster_actives (0 = none added)",
@@ -1258,9 +1271,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.14677,
-      "lo": 0.14677,
-      "hi": 0.14677,
+      "value": 0.145882,
+      "lo": 0.145882,
+      "hi": 0.145882,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1276,9 +1289,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.13408,
-      "lo": 0.13408,
-      "hi": 0.13408,
+      "value": 0.133269,
+      "lo": 0.133269,
+      "hi": 0.133269,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1294,9 +1307,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.124245,
-      "lo": 0.124245,
-      "hi": 0.124245,
+      "value": 0.123493,
+      "lo": 0.123493,
+      "hi": 0.123493,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1312,9 +1325,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.11577,
-      "lo": 0.11577,
-      "hi": 0.11577,
+      "value": 0.115069,
+      "lo": 0.115069,
+      "hi": 0.115069,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1330,9 +1343,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.098427,
-      "lo": 0.098427,
-      "hi": 0.098427,
+      "value": 0.097832,
+      "lo": 0.097832,
+      "hi": 0.097832,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1348,9 +1361,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.097394,
-      "lo": 0.097394,
-      "hi": 0.097394,
+      "value": 0.096804,
+      "lo": 0.096804,
+      "hi": 0.096804,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1366,9 +1379,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.094736,
-      "lo": 0.094736,
-      "hi": 0.094736,
+      "value": 0.094163,
+      "lo": 0.094163,
+      "hi": 0.094163,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1384,9 +1397,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.085623,
-      "lo": 0.085623,
-      "hi": 0.085623,
+      "value": 0.085105,
+      "lo": 0.085105,
+      "hi": 0.085105,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1402,9 +1415,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.060478,
-      "lo": 0.060478,
-      "hi": 0.060478,
+      "value": 0.060112,
+      "lo": 0.060112,
+      "hi": 0.060112,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1420,9 +1433,9 @@
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.036445,
-      "lo": 0.036445,
-      "hi": 0.036445,
+      "value": 0.036224,
+      "lo": 0.036224,
+      "hi": 0.036224,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1434,13 +1447,31 @@
      "origin": "simparse source row 'Spell: Niac's Biting Cold'"
     },
     {
+     "name": "Spell: Alchemical Air Attunement, on spell casts",
+     "category": "spell",
+     "status": "priced",
+     "share": {
+      "value": 0.006051,
+      "lo": 0.006051,
+      "hi": 0.006051,
+      "evidence": "M",
+      "basis": "engine_term",
+      "absolute_reliable": false,
+      "unit": "fraction of the figure"
+     },
+     "evidence": "M",
+     "unsourced": false,
+     "reason": null,
+     "origin": "simparse source row 'Spell: On-spellcast proc: AlchemicalAirAttunement'"
+    },
+    {
      "name": "Spell: Death Aura",
      "category": "spell",
      "status": "priced",
      "share": {
-      "value": 0.006032,
-      "lo": 0.006032,
-      "hi": 0.006032,
+      "value": 0.005995,
+      "lo": 0.005995,
+      "hi": 0.005995,
       "evidence": "M",
       "basis": "engine_term",
       "absolute_reliable": false,
@@ -1510,14 +1541,14 @@
    ],
    "totals": {
     "figure": {
-     "value": 3289.87,
+     "value": 3309.9,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
     },
     "priced_share": {
-     "value": 1.0,
+     "value": 0.999999,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "fraction of the figure"
@@ -1610,14 +1641,14 @@
    "upper_source": "ledger",
    "interval": {
     "low": {
-     "value": 7720.54,
+     "value": 7750.59,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
      "unit_key": "unit.model"
     },
     "high": {
-     "value": 14198.0,
+     "value": 14264.1,
      "evidence": "D",
      "absolute_reliable": false,
      "unit": "model unit (not absolute)",
@@ -1695,7 +1726,7 @@
   "gear_band": "own",
   "kit_engine": null,
   "dps_model_units": {
-   "value": 11991.4,
+   "value": 12057.5,
    "evidence": "D",
    "absolute_reliable": false,
    "unit": "model unit (not absolute)",
@@ -1705,9 +1736,9 @@
   "play_note": "dps_rel is the ratio to the engine's own reference; compare builds of different engines on dps_model_units only when both have the same gear_band and a comparable ledger"
  },
  "dps_played": {
-  "value": 11991.4,
-  "lo": 7720.54,
-  "hi": 14198.0,
+  "value": 12057.5,
+  "lo": 7750.59,
+  "hi": 14264.1,
   "evidence": "D",
   "absolute_reliable": false,
   "unit": "model unit (not absolute)",

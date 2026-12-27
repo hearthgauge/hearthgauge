@@ -3,6 +3,7 @@ one-at-a-time sensitivity, plus the Magical Ambush spec. Depends on params, tabl
 """
 from __future__ import annotations
 
+from .. import itemdamage
 from .params import MODEL_VERSION, PARAM_RANGES, _defaults
 from .tables import rules, spell_slots, tables, tree_mech
 from .spellbook import names_scope, _owned_names, _owns, apply_rotation, archetypes, build_rotation, canonical_spell, known_spells, known_spells_coverage, owned_spells, resolve_rotation
@@ -319,10 +320,16 @@ def _option_rows(sol: dict, opts: list, T: float) -> list:
     return per
 
 
+def _swing_share(per: list, T: float) -> float:
+    """Share of the window spent on the plain swings of a hybrid build, the only weapon option that carries on-hit item effects (``damage.hybrid.weapon_side``)."""
+    return sum(r["casts"] * float(r.get("cast_s") or 0.0) for r in per if r["via"] == "weapon" and r["spell"] == "Weapon swings") / T if T else 0.0
+
+
 def _window_procs(names: set, sheet: dict, amb: dict | None, vals: dict, sol: dict, opts: list, per: list, T: float, P: dict, scen: dict | None) -> tuple:
     """The on-spellcast, tree and Mage Hand proc rows of the window ``T`` solved as ``sol`` (``per`` = its option rows): returns (spellcast rows, tree rows)."""
     casts_total = sum(n for i, n in sol["casts"].items() if opts[i]["via"] not in ("cantrip", "weapon"))
-    procs = spellcast_proc_rows(vals, casts_total / T if T else 0.0, P, scen)
+    swinging = _swing_share(per, T)
+    procs = spellcast_proc_rows(vals, casts_total / T if T else 0.0, P, scen, swinging)
     tprocs = tree_proc_rows(names, per, {k: v for k, v in tables()[0].items()}, sheet, T, P, scen, P["_char_level"])
     tprocs += mage_hand_rows(names, sheet, amb, T, P, scen, P["_char_level"])
     return procs, tprocs
@@ -882,6 +889,17 @@ def _axis_inevitable(ax: dict, L: dict) -> None:
                                     "what": "an Inevitable proc refreshes the running DoT instead of stacking (ticks per proc = 1 + spacing / tick)"}
 
 
+def _axis_item_effects(ax: dict, base: dict, L: dict) -> None:
+    """Axis ``item_effects_off``: the stacking item effects whose tick is not measured (``itemdamage`` ``open``) deal nothing, the low end
+    their weapon side takes too; the swings of a hybrid build lose theirs as well (``open_dps`` of the option)."""
+    dps = sum(pr["dps"] for pr in base.get("spellcast_procs") or [] if (itemdamage.EFFECTS.get(pr.get("effect")) or {}).get("open"))
+    swings = next((o for o in L["P"].get("weapon_options") or () if o.get("open_dps")), None)
+    if swings and base.get("duration"):
+        dps += swings["open_dps"] * _swing_share(base["per_spell"], base["duration"])
+    if dps > 0:
+        ax["item_effects_off"] = {"dps": base["dps"] - dps, "evidence": "D", "method": "re-priced", "what": "item effects that deal damage over time counted as nothing (how often they tick is not measured)"}
+
+
 def _axis_master_x(ax: dict, L: dict) -> None:
     """Axis ``master_x_per_target``: Master of X riders land on every target of an area cast instead of once per cast (headline = once per cast)."""
     if L["n_targets"] > 1 and not L["P"].get("master_x_per_target", False) and any(
@@ -1040,6 +1058,7 @@ def _interval(base: dict, full: bool, L: dict) -> dict:
     _axis_no_weapon(ax, L)
     _axis_cast_s(ax, L)
     _axis_inevitable(ax, L)
+    _axis_item_effects(ax, base, L)
     _axis_master_x(ax, L)
     _axis_windows(ax, base, L)
     _axis_regen_and_known(ax, base, full, L)

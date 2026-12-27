@@ -1,6 +1,7 @@
 """Build the static pages of the site and its security headers (LEGAL-3, FRONTEND-14, FRONTEND-16).
 
   policy/legal/*.md                  -> web/about.html, privacy.html
+  policy/updates.md                  -> web/updates.html (the patch notes)
   validation/public/validation.json
                                      -> web/model.html (the short answer on how far the figures were checked)
   web/config/site.json               -> web/_headers (CSP connect-src names the API origin), web/robots.txt, web/sitemap.xml
@@ -240,14 +241,14 @@ def place_html(en: dict, key: str) -> str:
 
 
 def nav_html(en: dict, path: str = "") -> str:
-    items = [("/about", "nav.about"), ("/privacy", "nav.privacy")]
+    items = [("/updates", "nav.updates"), ("/about", "nav.about"), ("/privacy", "nav.privacy")]
     cur = ' aria-current="page"'
     li = "".join(f'<li><a href="{h}"{cur if h == path else ""} data-i18n="{k}">{html.escape(en[k])}</a></li>' for h, k in items)
     return f'<nav aria-label="Site" data-i18n-aria="nav.label"><ul class="foot-nav">{li}</ul></nav>'
 
 
 def footer_html(ctx: dict, path: str = "") -> str:
-    """One quiet line and two links, the same on every page: what the site is, whose data it uses, who to write to. The rest is on /about."""
+    """One quiet line and three links, the same on every page: what the site is, whose data it uses, who to write to. The rest is on /about."""
     site = ctx["site"]
     line = html.escape(fill_identity(ctx["strings"]["footer_line"], ctx["values"]), quote=False)
     name = html.escape(site["creditName"])
@@ -334,6 +335,12 @@ def legal_pages(ctx: dict) -> dict:
         text = fill_identity(mod.render(src, pol, strs), ctx["values"])
         out[f"{stem}.html"] = page(title, first_paragraph(text) or title, markdown(text), ctx, f"/{stem}")
     return out
+
+
+def updates_page(ctx: dict) -> dict:
+    """The patch notes for players (``policy/updates.md``), newest first."""
+    text = (ROOT / "policy/updates.md").read_text(encoding="utf-8")
+    return {"updates.html": page("What changed", first_paragraph(text), markdown(text), ctx, "/updates")}
 
 
 # ---------------------------------------------------------------- method page
@@ -905,6 +912,7 @@ def render_all(overlay: dict | None = None) -> dict:
     files = {}
     files.update(shell_pages(ctx))
     files.update(legal_pages(ctx))
+    files.update(updates_page(ctx))
     files["model.html"] = fill_model(files["model.html"], ctx)
     files.update(not_found_page(ctx))
     files = {rel: fill_address(text, ctx["site"], rel, page_path(rel)) for rel, text in files.items()}

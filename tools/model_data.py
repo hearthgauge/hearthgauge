@@ -46,7 +46,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from ddoengine import actives, buildmodel, cache, consumables, corrections, damage, gear, gearsets, itemsources, leveling_par, leveling_score  # noqa: E402
-from ddoengine import monsters, procs, reaper, scoring, survival, sustain, timeline  # noqa: E402
+from ddoengine import itemdamage, monsters, procs, reaper, scoring, survival, sustain, timeline  # noqa: E402
 from ddoengine.damage.params import PARAM_RANGES as DAMAGE_RANGES  # noqa: E402
 from ddoengine.spells import params as spell_params  # noqa: E402
 from ddoengine.spells.tables import tables as spell_tables  # noqa: E402
@@ -90,10 +90,13 @@ STAT_WORDS = {
     "crit_damage_bonus": "Critical damage bonus", "spell_penetration": "Spell Penetration", "healing_amp": "Healing Amplification",
     "repair_amp": "Repair Amplification", "save_fort": "Fortitude save", "save_ref": "Reflex save", "save_will": "Will save",
     "alacrity": "Attack speed", "alacrity_main": "Main-hand attack speed", "alacrity_swf": "Single-weapon attack speed",
-    "alacrity_by_class.all": "Attack speed from class bonuses", "threat.melee": "Melee threat", "threat.ranged": "Ranged threat",
-    "weapon_main.w": "Weapon damage multiplier [W]", "weapon_main.damage_bonus": "Weapon damage bonus",
+    "alacrity_by_class.all": "Attack speed from class bonuses", "alacrity_by_class.ranged": "Ranged attack speed", "alacrity_by_class.melee": "Melee attack speed",
+    "threat.melee": "Melee threat", "threat.ranged": "Ranged threat",
+    "weapon_main.w": "Weapon damage multiplier [W]", "weapon_off.w": "Off-hand weapon damage multiplier [W]", "weapon_main.damage_bonus": "Weapon damage bonus",
     "weapon_main.damage_bonus_flat": "Flat weapon damage bonus", "weapon_main.damage_mod": "Ability bonus to weapon damage",
     "weapon_main.enchantment": "Weapon enhancement bonus", "weapon_main.crit_mult_1920": "Critical multiplier on 19 and 20",
+    "weapon_off.attack_bonus": "Off-hand attack bonus", "weapon_off.damage_bonus": "Off-hand damage bonus",
+    "weapon_off.enchantment": "Off-hand enhancement bonus", "weapon_off.crit_mult_1920": "Off-hand critical multiplier on 19 and 20",
 }
 
 #: stat keys with a target ("spell_power.Fire"): the words around the target's name
@@ -643,6 +646,12 @@ NOT_COUNTED_NOTE = ("Activated abilities of enhancement trees and destinies are 
 _PROC_WORDS = re.compile(r"(?i)\bon (a )?(hit|vorpal|critical|attack|being|damage)|\bwhen (you )?(hit|attack|struck)")
 
 
+def _priced_by_table(name: str) -> bool:
+    """True for an effect the table of undescribed damages prices."""
+    key = itemdamage.NAMES.get(name)
+    return key is not None and itemdamage.EFFECTS[key]["dice"] is not None
+
+
 def _priced_proc(rows: list) -> bool:
     return any(r.get("kind") == "damage" and r.get("quantified") is not False for r in rows)
 
@@ -705,7 +714,7 @@ def build_notcounted(data) -> dict[str, bytes]:
     for name, adef in data.augments.items():
         if adef.get("effects") or adef.get("set_bonuses") or adef.get("add_augment") or adef.get("grant_augment"):
             continue
-        if not _priced_proc(procs.parse_text(name, adef.get("description") or "", "augment", "augment")):
+        if not _priced_by_table(name) and not _priced_proc(procs.parse_text(name, adef.get("description") or "", "augment", "augment")):
             code = "on_hit" if _PROC_WORDS.search(adef.get("description") or "") else "words_only"
             add("augment", name, code, name)
     for name, fdef in data.filigrees.items():

@@ -431,11 +431,12 @@ def _fill_scored(rep: dict, results: dict, sim: dict, names: list, scenario: str
             else:
                 entry["basis"] = "sheet"
         rep["scenarios"][n] = entry
+    from .ledger import readable
     main = results[scenario]
     rows = sorted(sim["sources"], key=lambda s: (-s["dps"], s["name"]))
     rep["detail"] = {
         "scenario": scenario,
-        "sources": [{"rank": i, "name": s["name"], "element": s["element"], "note": _source_note(s, spell_priced),
+        "sources": [{"rank": i, "name": readable(s["name"]), "element": s["element"], "note": _source_note(s, spell_priced),
                      "value": num(s["dps"], _source_evidence(s, spell_priced), M("unit.model"))} for i, s in enumerate(rows, 1)],
         "unmodelled": [str(u) for u in sim["assumptions"]["unmodelled"]],
         "ehp": {k: num(main["ehp"][k], main["ehp"]["level"], M("unit.ehp", skull=main["skull_setting"]))

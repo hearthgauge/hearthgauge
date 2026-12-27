@@ -21,9 +21,15 @@ test('the published questions hold only what the page shows', () => {
   assert.ok(questions.length >= 20);
   assert.equal(new Set(questions.map((q) => q.id)).size, questions.length);
   for (const q of questions) {
-    assert.deepEqual(Object.keys(q).sort(), ['answer', 'ask', 'context', 'for', 'id', 'minutes', 'steps', 'title', 'topic', 'version'], q.id);
+    assert.deepEqual(Object.keys(q).sort(), ['answer', 'ask', 'check', 'context', 'for', 'id', 'minutes', 'steps', 'title', 'topic', 'version'], q.id);
     assert.ok(q.steps.length >= 1 && q.steps.length <= 4, q.id);
     assert.ok(q.for.every((k) => FOR.includes(k) || k === 'any' || k === 'ki'), q.id + ' ' + q.for);
+  }
+});
+test('what the game shows comes before what must be counted', () => {
+  for (const who of ['', ...FOR]) {
+    const kinds = queue(questions, who).map((q) => q.check);
+    assert.deepEqual(kinds, [...kinds].sort().reverse(), who);
   }
 });
 test('every kind of character in the filter has a question of its own', () => {
@@ -111,7 +117,7 @@ test('on a narrow screen the steps are folded, so the answer box comes up the pa
   assert.match(toHTML(questionView(Q, { wide: false })), /<details class="steps">/);
 });
 test('the list of questions is a labelled, focusable scroll box', () => {
-  assert.match(toHTML(listView([Q], '', new Set(), null)), /<ul class="qs" tabindex="0" aria-label="Open questions">/);
+  assert.match(toHTML(listView([Q], '', new Set(), null)), /<div class="qs" tabindex="0" role="group" aria-label="Open questions"><h3 class="cap qs-h" id="qs-look">Read it on your screen<\/h3><ul aria-labelledby="qs-look">/);
 });
 test('the state of the answers service: open, closed, or unreachable is not closed', async () => {
   const boot = { ok: true, site: { apiBase: 'https://api.test' } };
