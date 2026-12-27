@@ -102,6 +102,8 @@ class Session:
             # the scenario of the scoring path (leveling_criteria.scenario_leveling) with the engine pinned: without it ``sustain.heal_output``
             # finds no cure line (healer sets scored heal 0, K5 without the heals: CAST-3) and the engine of the sheet is the detected one
             sc = self._sc[level] = dict(leveling_criteria.scenario_leveling(level, self.ctx.engine), reaper_points={}, missing_weapon="plain")
+            # a set is published for a style: that of a caster is chosen for the spells, not for the swings of its reference build (damage.hybrid) [D, 2026-12-27]
+            sc["damage_params"] = dict(sc.get("damage_params") or {}, weapon_mix=False)
         return sc
 
     @staticmethod

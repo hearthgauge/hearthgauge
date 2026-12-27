@@ -12,7 +12,7 @@ import { dayText, monthText } from './dates.js';
 import { getKbIndex, getKbMeta, getKbStyles, getKbThreads, getKbDocuments } from './api.js';
 import { createIndex, search, facets } from './library_search.js';
 import { bandText, coarse } from './bands.js';
-import { miniNode, canOpen, benchHref, whyNot, loadFacts, dataDate } from './library_row.js';
+import { miniNode, canOpen, benchHref, whyNot, loadFacts, dataDate, styleText } from './library_row.js';
 
 export const TABS = ['builds', 'threads', 'documents'];
 export const PAGE = 40;
@@ -81,7 +81,7 @@ export function buildRow(row, styles, facts = {}) {
       h('span', { class: 'sub' }, row.race),
       row.summary ? h('span', { class: 'sub sum' }, row.summary) : null),
     cell('c-by', 'author', row.author),
-    cell('c-style', 'style', row.style_label || '-'),
+    cell('c-style', 'style', styleText(row) || '-'),
     // nearly every build is level 36: a level is written only where the file stops earlier
     cell('c-cls', 'classes', row.split, known.level && known.level !== 36 ? h('span', { class: 'sub' }, t('start.level', { n: known.level })) : null),
     cell('c-hit', 'hit', miniNode(row, styles)),

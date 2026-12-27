@@ -147,7 +147,7 @@ def cast_time_audit(result: dict, params: dict | None = None) -> list:
     out = []
     for r in result.get("per_spell") or []:
         key = r["spell"]
-        if r.get("via") in ("eb", "proc", "cantrip", "mantle") or key.startswith(("Tree proc", "EB mantle")):
+        if r.get("via") in ("eb", "proc", "cantrip", "mantle", "weapon") or key.startswith(("Tree proc", "EB mantle")):
             continue
         name = key.removesuffix(" (SLA)")
         e = spells.get(name) or {}

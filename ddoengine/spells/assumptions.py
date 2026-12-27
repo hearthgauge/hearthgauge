@@ -251,6 +251,11 @@ def _assume_eb(add, C: dict) -> None:
 def _assume_procs(add, C: dict) -> None:
     """On-spellcast procs and the spells-known line."""
     procs, kn = C["procs"], C["kn"]
+    weapon = [r for r in C["per"] if r["via"] == "weapon"]
+    if C["P"].get("weapon_options"):
+        time_s = sum(r["casts"] * r["cast_s"] for r in weapon)
+        add(f"hybrid build: weapon swings and special attacks compete with the spells for the same time ({time_s / C['T']:.0%} of the window on the weapon); a cast stops the "
+            "swings while it lasts, weapon buffs with a click of their own are not counted", "D", "damage.hybrid; no capture of swings during a cast")
     if procs:
         add("on-spellcast procs priced: " + ", ".join(f"{pr['buff']} ({pr['item'] or 'listed'}) {pr['rate_per_s']:.2f}/s x {pr['damage']:,.0f}" for pr in procs)
             + "; one proc per harmful cast, Eldritch Blast shots included", "E/D", "ItemBuffs.xml display text; wiki Eldritch_Blast 'On-Spellcast Procs'")

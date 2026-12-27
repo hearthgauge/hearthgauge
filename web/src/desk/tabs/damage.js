@@ -83,6 +83,16 @@ function drivers(d) {
 // Each number of a step by name, under its working.
 const numbers = (list) => (list.length ? h('dl', { class: 'sg-n' }, list.map((x) => h('div', null, h('dt', null, x.n), h('dd', null, x.name, x.cond ? [' ', h('button', { type: 'button', class: 'link', 'data-act': 'to-cond', 'data-k': 'x:cond' }, t('desk.tm.target'))] : null)))) : null);
 
+// A build that casts and swings: what each side makes here, and in a three-minute fight, where spell points run short.
+function mixLine(d) {
+  if (!d.mix) return null;
+  const pct = (v) => Math.round(v * 100);
+  const long = d.mix.long_weapon_share;
+  return h('p', { class: 'hint dmg-mix' }, h('b', null, t('desk.damage.mix')), ' ',
+    pct(d.mix.weapon_share) === 0 ? t('desk.damage.mix.spells') : t('desk.damage.mix.here', { spells: 100 - pct(d.mix.weapon_share), weapon: pct(d.mix.weapon_share), only: fmt.dps(d.mix.spells_only) }),
+    long === null ? null : ' ' + t('desk.damage.mix.long', { weapon: pct(long) }));
+}
+
 const SECOND = ['abilities', 'spells', 'area'];
 
 export function damageView(doc, pinned, target) {
@@ -103,6 +113,7 @@ export function damageView(doc, pinned, target) {
     h('h2', { class: 'vh' }, t('desk.tab.damage')),
     parts.map((x) => h('div', { class: 'dmg-rows' }, h('table', { class: 'rows' }, h('caption', { class: 'vh' }, t('desk.damage.caption')), cols, x))),
     h('p', { class: 'dmg-total' }, link('dps', t('desk.dps')), h('b', null, fmt.dps(d.total.value))),
+    mixLine(d),
     fortification(doc) === null ? null : h('p', { class: 'hint dmg-fort' }, t('desk.damage.fort', { target: (doc.conditions.targets.find((x) => x.key === doc.conditions.value.target) || {}).label, n: fortification(doc) })),
     h('div', { class: 'dmg-side' },
       h('h3', null, t('desk.damage.chain')),

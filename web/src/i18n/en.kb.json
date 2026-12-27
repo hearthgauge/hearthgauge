@@ -23,6 +23,7 @@
   "lib.col.update": "Written",
   "lib.col.author": "Author",
   "lib.below": "below R1",
+  "lib.mixed": "Melee and spells",
   "lib.unplaced": "not compared",
   "lib.key": "Damage in its style: further right hits harder among the builds of the same style, and the green band is how unsure the model is. A level is written only when a build file stops below 36.",
   "lib.few": "too few to compare",

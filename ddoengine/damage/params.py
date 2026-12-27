@@ -39,6 +39,7 @@ PARAMS: dict[str, tuple] = {
     "procs_displaced_by_actives": (True, "D", "weapon procs roll per auto swing, so the swings that special attacks replace do not roll (same fraction as actives.py auto_time_lost_frac)"),
     "include_actives": (True, "D", "add the actives.py rotation (net of the auto-attack time it displaces) when a build is passed"),
     "caster_actives": (False, "D", "price actives.py rows for caster engines too; off because the spell rotation already fills the cast time"),
+    "weapon_mix": (True, "D", "a caster build that also fights with a weapon (damage.hybrid.weapon_engine) may spend the time of its rotation on weapon swings and special attacks; False = spells only"),
     "procs_params": ({}, "D", "overrides of procs.PARAMS (e.g. {'scaling': 'hypothesis'})"),
     "actives_params": ({}, "D", "overrides of data/actives/params.json (e.g. {'anim_s': 0.8})"),
     # --- round 7 (design 2.2 D1-D13): every constant carries its evidence letter and source (rule 1.3)

@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "questions": [
   {
    "id": "repeater-bolts-30s",
@@ -993,6 +993,80 @@
    ],
    "topic": "Survival",
    "minutes": 2
+  },
+  {
+   "id": "cast-stops-swings",
+   "version": 1,
+   "title": "Casting while you swing your weapon",
+   "ask": "You attack a target with your weapon and cast a spell without letting go of the attack. What do your swings do during the cast?",
+   "steps": [
+    "Use a build with a melee weapon and an attack spell, and attack a training dummy with auto-attack on.",
+    "Keep attacking and cast the same spell each time it is ready, for about 20 seconds.",
+    "Watch the weapon hits in the combat log while each cast plays."
+   ],
+   "answer": {
+    "type": "choice",
+    "options": [
+     {
+      "id": "stop",
+      "label": "They stop until the cast is over"
+     },
+     {
+      "id": "go_on",
+      "label": "They go on as if nothing happened"
+     },
+     {
+      "id": "partly",
+      "label": "Something in between (say it in the note)"
+     },
+     {
+      "id": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   "context": [],
+   "for": [
+    "melee",
+    "caster"
+   ],
+   "topic": "Melee",
+   "minutes": 3
+  },
+  {
+   "id": "metamagic-weapon-imbue",
+   "version": 1,
+   "title": "Metamagics and weapon imbues",
+   "ask": "Your weapon has an imbue that grows with Spell Power (Spellsword, for example). Does turning on Maximize or Intensify raise the imbue damage of your weapon hits?",
+   "steps": [
+    "Turn on an imbue that uses Spell Power, with every metamagic off, and hit a training dummy about 20 times.",
+    "Turn on Maximize or Intensify, change nothing else, and hit it about 20 times again.",
+    "Compare the imbue damage in the combat log."
+   ],
+   "answer": {
+    "type": "choice",
+    "options": [
+     {
+      "id": "no",
+      "label": "No, the same"
+     },
+     {
+      "id": "yes",
+      "label": "Yes, clearly higher"
+     },
+     {
+      "id": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   "context": [],
+   "for": [
+    "melee",
+    "caster"
+   ],
+   "topic": "Melee",
+   "minutes": 3
   }
  ]
 }

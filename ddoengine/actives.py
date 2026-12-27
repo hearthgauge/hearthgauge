@@ -2009,6 +2009,17 @@ def _damage_rotation(single: dict, abilities: list, ctx, window: float) -> list:
     return dr
 
 
+def weapon_attacks(build, sheet: dict, engine: str, data=None, *, scenario: dict, baseline: dict, n_targets: int = 1, params: dict | None = None) -> tuple:
+    """``(animation s, abilities)``: the owned special attacks that hit with the weapon, priced for 1 and ``n_targets`` targets, not scheduled. The spell
+    rotation of a hybrid build weighs each of them against a spell (``damage.hybrid``); buffs, debuffs and spell-like actives are left out."""
+    P = load_params()
+    P.update(params or {})
+    ctx = _Ctx(sheet, engine, scenario, baseline, P)
+    level = int(getattr(build, "level", None) or 36)
+    abilities, _, _ = _price_owned(owned_actives(build, data), ctx, level, int(n_targets), _boost_state(scenario))
+    return ctx.anim, [a for a in abilities if a["units_single"] > 0 and a["dmg_single"] > 0 and not a.get("passive")]
+
+
 def rotation_for(build, sheet: dict, engine: str, data=None, policy: str | None = None, *,
                  n_targets: int | None = None, window_s: float | None = None, scenario: dict | None = None,
                  baseline: dict | None = None, params: dict | None = None, price_memo: dict | None = None) -> dict:

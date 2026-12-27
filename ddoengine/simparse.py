@@ -271,6 +271,9 @@ def _spell_module_rows(model: dict, vals: dict, ev: dict) -> tuple:
     cr = model.get("crit") or {}
     form, p_fort = cr.get("form", "v2"), cr.get("p_fort", 1.0)       # the parameters spells.py really used
     for i, p in enumerate(model["per_spell"]):
+        if p["via"] == "weapon":                  # the weapon side of a hybrid build (damage.hybrid)
+            rows.append(_row(p["spell"], p["dps"], "D", "Physical", 0.0, p["casts"] / dur, f"{p['casts']:g} in {dur:g} s between the casts, {p['damage_per_cast']:,.0f} each"))
+            continue
         e = table.get("Magic Missile" if p["spell"] == "Arcane Initiate" else p["spell"]) or {}
         part = (e.get("parts") or [{}])[0]
         el = "Force" if p["via"] == "eb" else (part.get("power") or part.get("damage") or "Force")

@@ -267,7 +267,21 @@ def _best_total(sl: dict, triggered) -> dict:
 def _make_solve_at(opts_all: list, pool_eff: float, use_cantrips: bool, econ: dict, P: dict, triggered):
     """The window solver of one rotation: ``solve_at(Tw, rg)`` over the priced options ``opts_all`` with the SP pool ``pool_eff``; ``triggered(plan, Tw)`` prices what the
     casts of a plan set off (:func:`_best_total`)."""
+    n_cast = next((i for i, o in enumerate(opts_all) if o["via"] == "weapon"), len(opts_all))      # the weapon options of a hybrid build come last
+
     def solve_at(Tw: float, rg: float) -> dict:
+        """The better plan of the window with and without the weapon options (``damage.hybrid``): the solver is a heuristic, so more options can solve lower. The
+        plan of a hybrid build carries ``spells_only_dps``."""
+        if n_cast == len(opts_all):                     # no weapon side; the list can be empty (a build without a damage spell)
+            return solve_options(opts_all, Tw, rg)
+        spells = solve_options(opts_all[:n_cast], Tw, rg) if n_cast else None
+        mixed = solve_options(opts_all, Tw, rg)
+        if spells and spells["total_dps"] > mixed["total_dps"] * (1 + 1e-9):
+            mixed = spells
+        return dict(mixed, spells_only_dps=spells["total_dps"] if spells else 0.0,
+                    weapon_dps=sum(n * opts_all[i]["damage"] for i, n in mixed["casts"].items() if i >= n_cast) / Tw)
+
+    def solve_options(opts_all: list, Tw: float, rg: float) -> dict:
         """Solve window ``Tw`` with regeneration ``rg``; with cantrips and Sparks of Magic the SP the cantrip casts return is added in two fixed-point passes.
         A plan's ``sp_drain_per_s`` (self-buffs, heals) is taken off the regeneration first (:func:`_drained`)."""
         pe = _pool_at(pool_eff, Tw, econ, P)
@@ -307,7 +321,7 @@ def _option_rows(sol: dict, opts: list, T: float) -> list:
 
 def _window_procs(names: set, sheet: dict, amb: dict | None, vals: dict, sol: dict, opts: list, per: list, T: float, P: dict, scen: dict | None) -> tuple:
     """The on-spellcast, tree and Mage Hand proc rows of the window ``T`` solved as ``sol`` (``per`` = its option rows): returns (spellcast rows, tree rows)."""
-    casts_total = sum(n for i, n in sol["casts"].items() if opts[i]["via"] != "cantrip")
+    casts_total = sum(n for i, n in sol["casts"].items() if opts[i]["via"] not in ("cantrip", "weapon"))
     procs = spellcast_proc_rows(vals, casts_total / T if T else 0.0, P, scen)
     tprocs = tree_proc_rows(names, per, {k: v for k, v in tables()[0].items()}, sheet, T, P, scen, P["_char_level"])
     tprocs += mage_hand_rows(names, sheet, amb, T, P, scen, P["_char_level"])
@@ -355,7 +369,8 @@ def _window_summaries(runs: dict, T: float, P: dict, wsolve: dict, _fast: bool) 
     windows_out = {}
     for nm, Tw in (("burst", burst_T), ("sustained", sustained_T)):
         r_, h = runs[Tw], wsolve[Tw]
-        windows_out[nm] = {"window_s": Tw, "dps": r_["damage"] / Tw + h.get("proc_dps", 0.0), "sp_regen": h["stated"], "sp_used": r_["sp_used"], "sp_budget": h["budget"], "limited": sp_binding(r_, h["budget"])}
+        windows_out[nm] = {"window_s": Tw, "dps": r_["damage"] / Tw + h.get("proc_dps", 0.0), "sp_regen": h["stated"], "sp_used": r_["sp_used"], "sp_budget": h["budget"], "limited": sp_binding(r_, h["budget"]),
+                           **({"weapon_dps": r_["weapon_dps"]} if "weapon_dps" in r_ else {})}
     wname = "burst" if abs(T - burst_T) < 1e-9 else ("sustained" if abs(T - sustained_T) < 1e-9 else "custom")
     lo_r, hi_r = PARAM_RANGES["sp_regen_sustained_per_s"]
     sus = windows_out["sustained"]
@@ -390,6 +405,7 @@ def _rotation_result(C: dict) -> dict:
            "ambush": ({"dice": amb["dice"], "scale": amb["scale"]} if amb else None), "archetypes": archetypes(build) if build is not None else [],
            "owned": {k: v["via"] for k, v in own_all.items()}, "rotation": rot_report, "essence": (ess_info or {}).get("essence"), "mantles": mantles, "spellcast_procs": procs,
            "assumptions": A,
+           "spells_only_dps": sol.get("spells_only_dps"),      # a hybrid build (weapon options): the same window without the weapon; None otherwise
            "unmodelled": ["DoT stacking beyond the cooldown, the riders' Melee Power scaling on ki spells (priced in ki.py only; spells here price Master of X once per cast at Spell Power, see axis master_x_per_target), the Ki pool of ki spells beyond a flat budget (their casts cost 0 SP here and are capped by ki_pool + ki_per_s x window, level D; Orchid Blossom Ki gain and the Ki axis of the interval are not modelled), Primal Thorn / Sky Mantle procs, imbue dice on spells (interval axis only), "
                           "summons, cantrip damage (placeholder, Spells.xml has none), SP regeneration sources beyond the stated rate, spell slots, Time Stop, "
                           "Epic Moment, Accelerate travel time (needs captures)"],
@@ -565,6 +581,7 @@ def _spell_rotation(build, sheet: dict, duration: float | None = None, n_targets
     if has_eb and eb is not None:
         opts.append(_eb_option(eb, P))
         opts.extend(_eb_sla_options(build, sheet, P, R, scen, n_targets, eb, names))
+    opts.extend(o for o in P.get("weapon_options") or () if o["spell"] not in own)      # the weapon side of a hybrid build, last (damage.hybrid)
     pool_eff = pool + P["burst_sp"] if pool > 0 else 1e12
     blasting = sum(m["dps_when_blasting"] for m in _mantles(build, sheet, P, vals, scen, eb)) if has_eb and eb is not None else 0.0
 
@@ -614,7 +631,7 @@ def _spell_rotation(build, sheet: dict, duration: float | None = None, n_targets
     per.sort(key=lambda r: -r["dps"])
     dps = sum(r["dps"] for r in per)
     eb_dps = sum(r["dps"] for r in per if r["via"] == "eb")
-    spell_dps = dps - eb_dps
+    spell_dps = dps - eb_dps - sum(r["dps"] for r in per if r["via"] == "weapon")
     for r in per:
         r["share"] = r["dps"] / dps if dps else 0.0
     if _probe and _fast and not interval and (P.get("_variant_inner") or not _stack_variants(names, own, P, T0, scenario_in)):
@@ -735,6 +752,8 @@ def _reprice(L: dict, Pv: dict, scen_v: dict | None = None) -> float:
                 tot += aura[i] * ov[i]["aura"][0] / opts[i]["aura"][0]      # the credited seconds of the rotation, at the re-priced damage per aura second (engine loop 20)
                 continue
             tot += ov[i]["damage"] * n
+        elif opts[i]["via"] == "weapon":
+            tot += opts[i]["damage"] * n
         elif L["eb"] is not None and opts[i]["via"] == "eb":
             tot += opts[i]["damage"] * n * Pv.get("_eb_ratio", 1.0)
     mant = sum(m["dps"] for m in L["mantles"]) * Pv.get("_eb_ratio", 1.0) * T
@@ -837,6 +856,13 @@ def _axis_cast_uptime(ax: dict, L: dict) -> None:
     if P["cast_uptime"] > lo_u + 1e-9:
         ax["cast_uptime_lo"] = {"dps": _solve_variant(L, {"cast_uptime": lo_u}), "evidence": "D", "what": f"casting uptime {lo_u:g} instead of {P['cast_uptime']:g}: movement, retargeting and buff refresh "
                                 f"(every cast time divided by it; physical engines already pay displaced swings)", "method": "re-solved"}
+
+
+def _axis_no_weapon(ax: dict, L: dict) -> None:
+    """Axis ``no_weapon`` of a hybrid build: the fight is spent on spells only (the headline weaves weapon swings where they pay)."""
+    only = L["sol"].get("spells_only_dps")
+    if only:
+        ax["no_weapon"] = {"dps": only, "evidence": "D", "what": "spells only: no weapon swing and no special weapon attack between the casts", "method": "solved without the weapon options"}
 
 
 def _axis_cast_s(ax: dict, L: dict) -> None:
@@ -1011,6 +1037,7 @@ def _interval(base: dict, full: bool, L: dict) -> dict:
     _axis_crit_forms(ax, L)
     _axis_debuff(ax, L)
     _axis_cast_uptime(ax, L)
+    _axis_no_weapon(ax, L)
     _axis_cast_s(ax, L)
     _axis_inevitable(ax, L)
     _axis_master_x(ax, L)

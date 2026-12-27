@@ -21,6 +21,7 @@ PACKAGE MAP (split of the former damage.py, no behaviour change). Every old name
   weapons.py       style rate, plain weapon, off-hand, imbues, proc and actives DPS, build_offhand_chance
   physical.py      _physical, _extras, multi_target_factor, _build_derived
   evaluation.py    pieces of evaluate(): _auto_toggles, _apply_wellspring, _physical_interval, _spell_interval, _ki_annotate
+  hybrid.py        weapon side of a build that swings and casts (weapon_engine, weapon_side): options for the spell rotation
   detect.py        classify_engine, detect_engine, EngineUndetected, role arbitration
   __init__.py      this file: the stance memo (state + helpers), evaluate(), relative(), and the re-exports
 
@@ -284,7 +285,7 @@ from .engines import _profile_sheet, _E, _DEFAULT_ROTATIONS, ENGINES, sheet_from
 from .spell_models import (
     spell_base, _KI_SPELLS, _spells_pkg, spell_crit_expect, _caster_level, _sp_eff, _HEAL_ONLY_SP, _best_element, _spell_term,
     _declared_stub, _scenario_window, _spells_module_term, _SHEET_REF_CLASS, _SHEET_REF_SPELL, _SHEET_MEMO,
-    _SHEET_MEMO_MAX, _sheet_expand, _hashable, _sheet_spell_term, _sp_duty, _eb_term, _ki_term, rotation_memo, _ROTATION_MEMO
+    _SHEET_MEMO_MAX, NO_INTERVAL_KEY, _sheet_expand, _hashable, _sheet_spell_term, _sp_duty, _eb_term, _ki_term, rotation_memo, _ROTATION_MEMO
 )
 from .weapons import (
     _style_rate, _PLAIN_CACHE, _plain_weapon_local, _plain_plus, _missing_weapon, _offhand, _ds_offhand, _off_damage_bonus,
@@ -298,6 +299,7 @@ from .evaluation import (
     _phys_total, _auto_toggles, _apply_wellspring, _physical_interval, _ki_annotate, _spell_interval, _wants_auto_toggles,
     _link_build_vulnerability, _caster_term, _closing_notes, _dps_interval
 )
+from . import hybrid
 from .detect import (
     TREE_FAMILY, NAME_HINTS, TITLE_HINT_WEIGHT, DETECT_PARAMS, _CASTING_CLASSES, _SKIRMISH_CLASSES, _STYLE_CHAIN,
     MELEE_STYLE, _WEAPON_FAMILY, _STYLE_WORDS, _weapon_family, _melee_style, _item_ap, _add_title_hints, CASTER_FAMILIES,
@@ -398,8 +400,12 @@ def evaluate(sheet: dict, engine: str, scenario: dict | None = None, rotation: d
                      "only the Unholy Avatar Negative bypass, so an immune spell part still prices 0 (engine session) [D]")
     terms = dict.fromkeys(TERMS, 0.0)
     if spec["kind"] == "caster":
-        sheet, vals, r = _caster_term(sheet, vals, rot, spec, engine, tgt, P, A, L, build, sc, rotation)
-        terms["spell"] = r["dps"]
+        side = None
+        if P["weapon_mix"] and build is not None and rotation is None and P["spells_module"] is not False:
+            side = hybrid.weapon_side(evaluate, sheet, vals, sc, params, build, data, int(P["n_targets"]))
+        Pc = dict(P, spells_params=dict(P["spells_params"] or {}, weapon_options=side["options"])) if side else P
+        sheet, vals, r = _caster_term(sheet, vals, rot, spec, engine, tgt, Pc, A, L, build, sc, rotation)
+        terms["spell"] = r["dps"]          # of a hybrid build: the whole solved fight, its weapon rows included (split in details.weapon_mix)
         # The caster term rests on an ASSUMED rotation (spell list, cast time, Quicken, SP use) on every path: the spells.py rotation, the
         # legacy default rotation, the EB shots per minute and the ki budget are all level D, so the term carries D (worst level of what
         # contributes, CONTRACT.md). It used to default to M, which made decompose() read a 0.00 D share for every caster gain
@@ -413,6 +419,8 @@ def evaluate(sheet: dict, engine: str, scenario: dict | None = None, rotation: d
         # parsing the assumption text.
         extra = {"sp_duty": r["duty"], "spells": r.get("spells"), "cycle_s": r.get("cycle_s"), "spell_model": r.get("spell_model"),
                  "spell_model_used": r.get("spell_model") is not None, "spell_sheet_model": r.get("sheet_model") is not None}
+        if side and r.get("spell_model"):
+            extra["weapon_mix"] = hybrid.summary(side, r["spell_model"])
         if (r.get("sheet_model") or {}).get("rotation"):       # only when a rotation was given: the default details keep their keys
             extra["sheet_rotation"] = r["sheet_model"]["rotation"]
     else:
@@ -437,6 +445,8 @@ def evaluate(sheet: dict, engine: str, scenario: dict | None = None, rotation: d
         extras = _extras(build, data, esheet, engine, spec, _nested_scenario(sc, rot, params), rot, P, vals, tgt, terms, r if spec["kind"] != "caster" else {"details": {}},
                          base, A)
     actives_done = _closing_notes(A, rot, extras, tgt, sc)
+    if "weapon_mix" in extra:
+        A[:] = hybrid.notes(A)
     total = sum(terms.values())
     flags: list = []
     evidence = None
@@ -455,7 +465,9 @@ def evaluate(sheet: dict, engine: str, scenario: dict | None = None, rotation: d
     if engine in KI_ENGINES:
         out = _ki_annotate(out, r if spec["kind"] == "caster" else None, total)
     if trace is not None:
-        trace.update(vals=vals, sheet=sheet, scenario=sc, target=tgt, params=P, engine=engine, spec=spec, rotation=rot)
+        if spec["kind"] == "caster" and side:
+            trace["weapon_side"] = side
+        trace.update(vals=vals, sheet=sheet, scenario=sc, target=tgt, params=Pc if spec["kind"] == "caster" else P, engine=engine, spec=spec, rotation=rot)
     return out
 
 
@@ -571,9 +583,12 @@ def _relative(sheet: dict, engine: str, scenario: dict | None, rotation: dict | 
         scope_key = _canon((engine, scenario, rotation, ref_sheet)) if _REF_MEMO_STATE["depth"] else None
     except TypeError:
         scope_key = None
+    # a hybrid build solves its rotation again for every alternative (the swings change): only the total is read, so no interval and no best-legal pass
+    quick = {"interval_enabled": "never", "spells_params": dict((params or {}).get("spells_params") or {}, **{NO_INTERVAL_KEY: True})} if md.get("weapon_mix") else {}
+
     def ratio(extra):
         merged = dict(params or {}, **extra)
-        a = evaluate(sheet, engine, scenario, rotation, merged, **kw)["dps_total"]
+        a = evaluate(sheet, engine, scenario, rotation, dict(merged, **quick), **kw)["dps_total"]
         b = _ref_total(ref_sheet, engine, scenario, rotation, dict(merged, **ref_extra), scope_key)
         return a / b if b > 0 else None
     rel = mine["dps_total"] / ref["dps_total"] if ref["dps_total"] > 0 else None

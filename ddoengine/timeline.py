@@ -360,6 +360,8 @@ def _spell_opts(per, eb, vals, table, q_factor, epic, cast_base, form, p_fort, t
             parts = ent.get("parts") or []
             el = (parts[0].get("power") or parts[0].get("damage") or "Force") if parts else "Force"
         c = max(0.0, min(1.0, _f(tab(vals.get("spell_crit") or {}, el)) / 100.0)) * p_fort
+        if r.get("via") == "weapon":               # the swings of a hybrid build land at their average: no spell crit applies to them [D]
+            c = 0.0
         scd = _f(tab(vals.get("spell_crit_damage") or {}, el))
         m = 2.0 if form == "wiki" else (1.0 + scd / 100.0 if form == "a" else (3.0 + scd / 100.0 if form == "mit" else 2.0 + scd / 100.0))
         e = 1.0 + c * (m - 1.0)

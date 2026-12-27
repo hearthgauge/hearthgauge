@@ -10,6 +10,9 @@ export function dataDate(el, meta) {
   if (el && meta && meta.data_update && meta.data_refreshed_on) el.textContent = t('lib.data', { update: meta.data_update, on: dayText(meta.data_refreshed_on) });
 }
 
+// How the build fights, in words. A caster that also lives by its weapon says so; it is still compared with the casters.
+export const styleText = (row) => (row.mixed ? t('lib.mixed') : row.style_label || '');
+
 // Where the build's damage stands: the same function, words and positions as its build page (placement.js).
 export function miniNode(row, styles) {
   const d = row.figures && row.figures.damage;

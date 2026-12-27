@@ -476,7 +476,7 @@ def tree_proc_rows(names: set, per: list, opts_by_spell: dict, sheet: dict, T: f
         groups: dict = {}
         trig: dict = {}                                        # element group -> the spell rows whose casts trigger it (the timeline fires the proc only after one of them)
         for r in per:
-            if r.get("via") in ("eb", "proc", "cantrip", "mantle"):
+            if r.get("via") in ("eb", "proc", "cantrip", "mantle", "weapon"):
                 continue
             nm = r["spell"].removesuffix(" (SLA)")
             e = opts_by_spell.get(r["spell"]) or spells_t.get(nm)

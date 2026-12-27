@@ -135,7 +135,7 @@ function rowList(rows, { styles, facts, lib }) {
     const level = facts[row.id] && facts[row.id].level !== 36 && facts[row.id].level;
     return h('li', null, h('a', { href: open ? lib.benchHref(row) : '/build/' + encodeURIComponent(row.id) },
       h('span', { class: 'found-name' }, row.name),
-      h('span', { class: 'found-sub' }, [row.style_label, level ? t('start.level', { n: level }) : '', row.split, open ? (row.figures ? '' : t('lib.unplaced')) : lib.whyNot(row)].filter(Boolean).join(' · ')),
+      h('span', { class: 'found-sub' }, [lib.styleText(row), level ? t('start.level', { n: level }) : '', row.split, open ? (row.figures ? '' : t('lib.unplaced')) : lib.whyNot(row)].filter(Boolean).join(' · ')),
       lib.miniNode(row, styles)));
   }));
 }

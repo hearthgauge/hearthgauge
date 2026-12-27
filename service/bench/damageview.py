@@ -851,6 +851,8 @@ def cast_parts(row_: dict, cap: dict | None) -> list | None:
     if cap is None:
         return None
     via, name = str(row_.get("via")), str(row_["spell"])
+    if via == "weapon":
+        return None                                   # priced by the weapon model, not by a spell formula
     if via == "eb" and name == "Eldritch Blast":
         parts = _blast_cast(row_, cap)
     elif via == "proc" and name.startswith("Tree proc: "):
@@ -864,6 +866,26 @@ def cast_parts(row_: dict, cap: dict | None) -> list | None:
     return parts
 
 
+#: name of the plain swings in the rotation of a build that also fights with its weapon (``damage.hybrid``)
+SWINGS = "Weapon swings"
+
+
+#: below this share of the damage, here and in the long fight, the weapon is not worth a line
+MIN_MIX = 0.005
+#: from this length on, the fight asked for is itself the long one: its own share is enough
+LONG_FIGHT_S = 180.0
+
+
+def mix_of(ev: dict) -> dict | None:
+    """How a build that casts and swings shares its damage, None for any other: ``{weapon_share, long_weapon_share, spells_only}``."""
+    m = (ev.get("details") or {}).get("weapon_mix")
+    fight_s = float((((ev.get("details") or {}).get("spell_model")) or {}).get("duration") or 0.0)
+    if not m or max(m["weapon_share"], m["long_share"] or 0.0) < MIN_MIX:
+        return None
+    return {"weapon_share": _f(m["weapon_share"]), "long_weapon_share": None if m["long_share"] is None or fight_s >= LONG_FIGHT_S else _f(m["long_share"]),
+            "spells_only": _f(m["spells_only_dps"] or 0)}
+
+
 def _per_minute(s: dict, duration: float) -> float:
     """Casts per minute, or triggers per minute for an effect that is not cast."""
     if s.get("casts"):
@@ -872,11 +894,51 @@ def _per_minute(s: dict, duration: float) -> float:
     return s["dps"] * 60.0 / per if per else 0.0
 
 
+def _swing_rows(s: dict, trace: dict) -> list:
+    """The swings of a build that also casts: the rows of its weapon alone (hits, sneak attack, imbue, on-hit effects), for the time it swings."""
+    side = trace["weapon_side"]
+    share = s["dps"] / side["ev"]["dps_total"]
+    out = rows_of(side["ev"], side["trace"])
+    for r in out:
+        r["value"] = _f(r["value"] * share)
+        if r.get("per_min"):
+            r["per_min"] = _f(r["per_min"] * share)
+    return out
+
+
+#: Rows a swing adds to its main hand (start of their id), in the words of the hand calculation.
+_BROUGHT = (("off_hand", "off-hand hits"), ("shield_bash", "shield bash"), ("sneak", "sneak attack"), ("imbue", "imbue"), ("proc", "on-hit effects"),
+            ("area", "hits on the targets around"))
+
+
+def _swing_chain(s: dict, trace: dict, duration: float) -> list:
+    """The hand calculation of those swings: the main hand as for a melee build, what else a swing brings, then the time spent swinging."""
+    side = trace["weapon_side"]
+    steps, full = _weapon_chain(side["ev"], side["trace"]), side["ev"]["dps_total"]
+    if len(steps) < 2:
+        return []
+    main, slots = steps[-1]["value"], duration / side["swing_s"]
+    steps[-1] = dict(steps[-1], label="Main hand damage per second, swinging all the time")
+    ids = [r["id"] for r in rows_of(side["ev"], side["trace"])]
+    names = ", ".join(words for start, words in _BROUGHT if any(i.startswith(start) for i in ids)) or "its smaller sources"
+    steps.append(_step("With what else a swing brings", full, f"{_n(main, 3)} + {_n(full - main, 3)}; {names}", "D"))
+    steps.append(_step("Weapon swings: damage per second", s["dps"], f"{_n(full, 3)} x {_n4(s['casts'])} / {_n4(slots)}; {_n4(s['casts'])} attacks between the "
+                       f"casts, out of {_n4(slots)} in {_n4(duration)} s of swinging only", "D"))
+    return steps
+
+
 def _spell_rows(ev: dict, trace: dict, cap: dict | None = None) -> list:
     model = (ev.get("details") or {}).get("spell_model") or {}
     out = []
     duration = float(model.get("duration") or 60.0)
     for i, s in enumerate(sorted(model.get("per_spell") or [], key=lambda s: -s["dps"])):
+        if str(s.get("via")) == "weapon":             # a build that swings between its casts
+            if s["spell"] == SWINGS:
+                out += _swing_rows(s, trace)
+                continue
+            out.append(row(f"spell{i}", s["spell"], "ability", "abilities", s["dps"], per_min=_f(_per_minute(s, duration)), per_use=_f(s["damage_per_cast"]), cooldown_s=_f(s.get("cooldown_s") or 0), evidence="D",
+                           note=texts.say("between_casts", "Used between the casts, when it is worth more than a spell for the same time.")))
+            continue
         parts = cast_parts(s, cap)
         chance, mult = None, None
         notes = [", ".join(s["metas"])] if s.get("metas") else []
@@ -1022,14 +1084,16 @@ def _spell_chain(ev: dict, trace: dict, cap: dict | None = None) -> list:
     if not spells:
         return []
     s = spells[0]
+    if s["spell"] == SWINGS:
+        return _swing_chain(s, trace, float(model.get("duration") or 60.0))
     name = str(s["spell"]).replace("Tree proc: ", "")
     duration = float(model.get("duration") or 60.0)
-    unit = "trigger" if str(s.get("via")) == "proc" else "cast"
-    times = (f"{_n4(s['casts'])} casts" if s.get("casts") else
+    unit = {"proc": "trigger", "weapon": "use"}.get(str(s.get("via")), "cast")
+    times = (f"{_n4(s['casts'])} {unit}s" if s.get("casts") else
              f"{_n4(_per_minute(s, duration) * duration / 60.0)} triggers")
     parts = cast_parts(s, cap)
     if parts is None:
-        return [_step(f"{name}: damage per {unit}", s["damage_per_cast"], f"{_n4(s['damage_per_cast'])}; as the spell model counts it, "
+        return [_step(f"{name}: damage per {unit}", s["damage_per_cast"], f"{_n4(s['damage_per_cast'])}; as the {'weapon' if s.get('via') == 'weapon' else 'spell'} model counts it, "
                       "without the detail of its factors", "D"),
                 _step(f"{name}: damage per second", s["dps"], f"{_n4(s['damage_per_cast'])} x {_per_second(s, duration)}; {times} in "
                       f"{_n4(duration)} s", "D")]
@@ -1058,7 +1122,7 @@ _AXES = {
     "fort_off": "Whether spell crits pay Fortification", "crit_form_v2": "How spell critical damage stacks (usual reading)",
     "sp_regen_lo": "Spell point regeneration", "sp_regen_hi": "Spell point regeneration", "known_spells": "Which spells are counted",
     "attune_chance_lo": "How often Attune the Arcane fires", "unsourced_cooldown_hi": "Spell cooldowns that no source gives",
-    "inevitable_refresh": "Whether Inevitable stacks with itself",
+    "inevitable_refresh": "Whether Inevitable stacks with itself", "no_weapon": "Casting only, without weapon hits between the spells",
 }
 
 
@@ -1209,6 +1273,7 @@ def damage(ev: dict, trace: dict, item_lines: list, build=None, wider: tuple | N
         extra = [{"label": label, "lo": _f(a), "hi": _f(b), "note": ""} for label, a, b in wider[2] if b - a > max(total * 0.001, 0.5)]
         drivers = sorted(drivers[:8 - len(extra)] + extra, key=lambda r: r["lo"] - r["hi"])
     spell = (ev.get("details") or {}).get("spell_model")
-    return {"total": {"value": r6(total), "lo": lo, "hi": hi, "evidence": "D"}, "groups": groups, "rows": rows,
+    mix = mix_of(ev)
+    return {**({"mix": mix} if mix else {}), "total": {"value": r6(total), "lo": lo, "hi": hi, "evidence": "D"}, "groups": groups, "rows": rows,
             "chain": _spell_chain(ev, trace, cap) if spell else _weapon_chain(ev, trace), "drivers": drivers,
             "not_counted": not_counted_of(ev, item_lines, rows, stances_on)}

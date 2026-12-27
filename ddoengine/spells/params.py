@@ -55,6 +55,7 @@ PARAMS = {
     "rotation_include_burst": (False, "D", "True also casts the rotation's 'burst' spells (Arcane Initiate in Time Stop) in the sustained rotation"),
     "eb_dice_override": (None, "E", "declared Eldritch Blast dice {'d8': n, 'd6': n[, 'essence': 'Utterdark'|'Vampiric'|None, 'imbue': n]} or (d8, d6); skips eb_dice(). Also read from sheet['eb_dice_override']"),
     "eb_shots_per_s_override": (None, "E", "declared Eldritch Blast shots per second; wins over eb_shots_per_s and rules.json. Also read from sheet['eb_shots_per_s_override']"),
+    "weapon_options": ((), "D", "weapon swings and special attacks of a hybrid build as rotation options (``damage.hybrid.weapon_side``); a cast takes the time of the swings it replaces"),
     "eb_essence": ("auto", "D", "'auto' = best owned essence per shot (essences are mutually exclusive, wiki Eldritch_Blast); or 'Utterdark' / 'Vampiric' / None"),
     "eb_soul_eater": (None, "M", "None = Consume / Stricken / Strickened Form when the build owns them (or sheet['eb_soul_eater_steps'] is set); False forces off"),
     "strickened_stacks": (None, "D", "Strickened Form vulnerability stacks held in steady state; None = 20 (shared timer: each stack refreshes the pile) when a stack lands at least once per 3 s, else shots/s x 3 s (D)"),

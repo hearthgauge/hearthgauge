@@ -744,6 +744,29 @@
     "not_counted"
    ],
    "properties": {
+    "mix": {
+     "type": "object",
+     "required": [
+      "weapon_share",
+      "long_weapon_share",
+      "spells_only"
+     ],
+     "properties": {
+      "weapon_share": {
+       "type": "number"
+      },
+      "long_weapon_share": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "spells_only": {
+       "type": "number"
+      }
+     },
+     "additionalProperties": false
+    },
     "total": {
      "type": "object",
      "required": [

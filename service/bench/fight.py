@@ -187,6 +187,10 @@ def _spell_abilities(model: dict, total: float) -> list:
     out, cast = [], set()
     for s, per_min in _cast_rows(model, total, False):
         cast.add(str(s["spell"]))
+        if str(s.get("via")) == "weapon":
+            out.append(_ability(str(s["spell"]), per_min, s.get("cooldown_s"), s.get("damage_per_cast"), s["dps"] / total if total else 0, "D",
+                                [texts.say("between_casts", "Used between the casts, when it is worth more than a spell for the same time.")]))
+            continue
         out.append(_ability(str(s["spell"]), per_min, s.get("cooldown_s"), s.get("damage_per_cast"), s["dps"] / total if total else 0,
                             "D", [texts.say("metamagics", f"With {texts.joined(s['metas'])}.")] if s.get("metas") else []))
     rotation = model.get("rotation") or {}

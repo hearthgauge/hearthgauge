@@ -12,7 +12,7 @@ import { hitSection } from './answers.js';
 import { reachSection } from './verdict.js';
 import { similarBuilds } from './similar.js';
 import { dayText } from './dates.js';
-import { canOpen, benchHref, whyNot, loadFacts, dataDate } from './library_row.js';
+import { canOpen, benchHref, whyNot, loadFacts, dataDate, styleText } from './library_row.js';
 
 const ID = /^\/build\/([0-9a-f]{8})\/?$/;
 
@@ -91,7 +91,7 @@ export function renderBuild(view, ctx = { tolerance: 3, claims: null }) {
   return h('article', { class: 'verdict build' }, h('div', { class: 'sheet' }, h('div', { class: 'sheet-in' },
     h('header', { class: 'sheet-hd' }, h('div', { class: 'hd-main' },
       h('h1', { class: 'build-name', id: 'build-name', tabindex: '-1', 'data-plain': true }, row.name),
-      h('p', { class: 'meta', 'data-plain': true }, [row.race, classesText(row), row.style_label, known && known.level ? t('build.level', { n: known.level }) : ''].filter(Boolean).join(', '), '. ', t('provenance.by', { author: row.author }), '. ',
+      h('p', { class: 'meta', 'data-plain': true }, [row.race, classesText(row), styleText(row), known && known.level ? t('build.level', { n: known.level }) : ''].filter(Boolean).join(', '), '. ', t('provenance.by', { author: row.author }), '. ',
         row.written_for_update ? t('verdict.written', { update: row.written_for_update }) : dateOf(row) ? t('build.dated', { date: dateOf(row) }) : ''),
       open ? null : h('p', { class: 'note' }, t('build.nobench', { why: whyNot(row) }))),
     h('div', { class: 'hd-actions' }, open ? h('a', { class: 'btn btn-primary', href: benchHref(row) }, t('lib.open')) : null, original)),

@@ -32,6 +32,17 @@ def _actives_module():
     return actives
 
 
+#: Stance group of the metamagics: "you gain 125 Spell Power while casting spells affected by Intensify Spell". A weapon hit casts no spell, so its imbue
+#: does not read that Spell Power [E Feats.xml, Epic.class.xml]
+SPELL_ONLY_GROUP = "Metamagics"
+WELLSPRING_STANCE = "Wellspring of Power"
+
+
+def _scaled(delta: dict, factor: float) -> dict:
+    """A stance delta (numbers, nested dicts of numbers) held for a share ``factor`` of the fight."""
+    return {k: _scaled(v, factor) if isinstance(v, dict) else v * factor for k, v in delta.items()}
+
+
 def _auto_toggles(vals: dict, engine: str, spec: dict, tgt: dict, P: dict, rot: dict, sc: dict, build, A: list, sheet_on=(), data=None) -> tuple:
     """Scenario ``toggles: 'auto'`` (design D3): evaluate every mutually exclusive offensive stance group once and keep the best stance of each.
 
@@ -40,7 +51,8 @@ def _auto_toggles(vals: dict, engine: str, spec: dict, tgt: dict, P: dict, rot: 
     context stances) is skipped, so is every other member of its group (the ``User`` group holds independent switches), and so is a timed boost that
     the actives rotation prices per use (``actives.timed_click_labels``: Multitude of Missiles, Whirling Blades); the trials keep the sheet's stances on.
     A candidate's effect is the numeric difference of two stats-engine runs (with and without it) when a build is available, else the row's optional ``delta`` dict (dotted keys allowed). It is kept only when it raises the physical DPS. Returns
-    ``(vals, [{"name", "group", "gain"}])``; the list is the result's ``toggles_on``."""
+    ``(vals, [{"name", "group", "gain"}])``; the list is the result's ``toggles_on``. A metamagic is never a candidate (it empowers spells only), and
+    Wellspring of Power (30 s every 3 minutes) counts for its share of the window."""
     rows = [r for r in (vals.get("stances_available") or []) if isinstance(r, dict) and r.get("offensive")]
     if not rows:
         A.append("toggles 'auto': the sheet carries no offensive stances_available (stats.py S1 / S2 pending): no stance switched on [D]")
@@ -57,6 +69,8 @@ def _auto_toggles(vals: dict, engine: str, spec: dict, tgt: dict, P: dict, rot: 
     groups: dict = {}
     for r in rows:
         if r.get("name") == "Blocking":          # [E] a character that blocks does not attack
+            continue
+        if r.get("group") == SPELL_ONLY_GROUP:
             continue
         if r.get("name") in have or r.get("group") in taken or (clicks and clicks & actives_mod.stance_labels(r.get("name"))):
             continue
@@ -81,6 +95,8 @@ def _auto_toggles(vals: dict, engine: str, spec: dict, tgt: dict, P: dict, rot: 
                 delta = r["delta"]
             if not delta:
                 continue
+            if r["name"] == WELLSPRING_STANCE:
+                delta = _scaled(delta, _actives_module().wellspring_effect(_f(sc.get("window_s"), _f(sc.get("fight_s"), 30.0)))["uptime"])
             score = _phys_total(_apply_stance_delta(cur, delta), engine, spec, tgt, P, rot)
             if score > base_score * (1 + 1e-9) and (best is None or score > best[0]):
                 best = (score, r, delta)
