@@ -31,9 +31,9 @@ LIMIT_DEFAULTS = {
     "small_body_s": 3, "concurrent_per_caller": 12, "report_bodies_total": 4, "report_bodies_per_caller": 2, "refused_uploads_per_hour": 60,
     "max_body_answers": 4096, "answers_rows": 100000, "answers_db_bytes": 268435456,
     # the workbench, POST /v1/bench (docs/bench.md): states per visitor and hour and day, state jobs of one visitor at once, ranks, slot scans and downloads per visitor and hour (one budget),
-    # ranks queued or running on the server before the next is refused, the CPU seconds one visitor's workbench jobs may use per hour and day (0 = no cap),
+    # ranks queued or running on the server before the next is refused, and apart from them scans (the views the page asks for by itself), the CPU seconds one visitor's workbench jobs may use per hour and day (0 = no cap),
     # and the workbench's own daily CPU share (on top of daily_cpu_s)
-    "bench_per_hour": 600, "bench_per_day": 2000, "bench_inflight_per_ip": 1, "rank_per_hour": 90, "character_per_hour": 3000, "download_per_hour": 60, "rank_waiting": 4, "bench_cpu_s_per_hour": 600, "bench_cpu_s_per_day": 3000, "bench_bodies_total": 4, "bench_waiting": 8, "daily_cpu_bench_s": 30000,
+    "bench_per_hour": 600, "bench_per_day": 2000, "bench_inflight_per_ip": 1, "rank_per_hour": 90, "character_per_hour": 3000, "download_per_hour": 60, "rank_waiting": 24, "scan_waiting": 16, "bench_cpu_s_per_hour": 600, "bench_cpu_s_per_day": 3000, "bench_bodies_total": 4, "bench_waiting": 8, "daily_cpu_bench_s": 30000,
 }
 
 

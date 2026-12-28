@@ -14,7 +14,7 @@ SPEC = REPO / "research" / "release" / "v1-plan" / "03-api.md"
 GATEWAY = REPO / "gateway"
 STDLIB = set(sys.stdlib_module_names)
 ANSWERS_ROUTES = {"POST /v1/answers", "DELETE /v1/answers/<id>"}
-BENCH_ROUTES = {"POST /v1/bench"}      # the workbench, docs/bench.md; tests/api/test_bench_route.py covers it
+BENCH_ROUTES = {"DELETE /v1/jobs/<job>", "POST /v1/bench"}      # the workbench, docs/bench.md; tests/api/test_bench_route.py covers it
 LINK_ROUTES = {"POST /v1/links", "GET /v1/links/<link_id>", "DELETE /v1/links/<link_id>"}      # short links, tests/api/test_links_route.py
 
 
@@ -83,7 +83,7 @@ class Behaviour(unittest.TestCase):
         status, h, _ = self.gw.json("POST", "/v1/meta", body=b"{}", headers={"Content-Type": "application/json"})
         self.assertEqual(status, 405)
         self.assertIn("GET", h["Allow"])
-        status, h, _ = self.gw.json("DELETE", "/v1/jobs/j_aaaaaaaaaaaaaaaaaaaaaaaaaa")
+        status, h, _ = self.gw.json("POST", "/v1/jobs/j_aaaaaaaaaaaaaaaaaaaaaaaaaa", body=b"{}", headers={"Content-Type": "application/json"})
         self.assertEqual(status, 405)
 
     def test_unknown_http_method_is_405_json(self):

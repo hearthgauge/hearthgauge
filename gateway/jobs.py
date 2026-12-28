@@ -29,7 +29,7 @@ class Busy(Exception):
 
 
 class Job:
-    __slots__ = ("id", "kind", "state", "event", "result", "created", "started", "finished", "key", "tag", "primary", "followers", "handle", "joined", "release_id", "refund", "lane", "ttl")
+    __slots__ = ("id", "kind", "state", "event", "result", "created", "started", "finished", "key", "tag", "primary", "followers", "handle", "joined", "release_id", "refund", "lane", "low", "charged", "ttl")
 
     def __init__(self, job_id: str, kind: str, key: Optional[str] = None, tag: Optional[str] = None):
         self.id, self.kind, self.key, self.tag = job_id, kind, key, tag
@@ -39,6 +39,8 @@ class Job:
         self.joined = False
         self.release_id: Optional[str] = None
         self.lane = "fast"                         # spool lane: "leveling" for a report with that option, "bench" or "rank" for the workbench
+        self.charged = ()                          # workbench: the hourly counts it took from, given back when it leaves the line
+        self.low = False                           # rank lane: a job the page asked for by itself, served after what visitors asked for
         self.ttl = KEEP_BENCH_S if kind == "bench" else KEEP_DONE_S     # seconds a finished job stays in memory
         self.refund = None                         # callable(): gives back the free follow-up of this caller when the service itself failed the job
         self.state = "queued"
@@ -69,12 +71,12 @@ class JobTable:
 
     # ------------------------------------------------------------------ submit / lookup
     def retry_after(self) -> int:
-        depth = self.spool.queue_depth()
+        depth = self.spool.queue_depth(ranks=False)
         alive = max(1, self.spool.workers_alive() or self.workers)
         return max(2, min(60, -(-int(depth * self.ewma_job_s * 1000) // (alive * 1000))))
 
     def submit(self, kind: str, body: bytes, *, release_id: str, options: Optional[dict] = None, key: Optional[str] = None,
-               tag: Optional[str] = None, gate=None, refund=None, lane: Optional[str] = None) -> Job:
+               tag: Optional[str] = None, gate=None, refund=None, lane: Optional[str] = None, low: bool = False) -> Job:
         """Enqueue a job, or with a ``key`` join the job already running for that key (single-flight: one worker run, one job id per caller).
 
         ``gate`` is called (under the submit lock, only when a NEW job would be enqueued) before the queue check; it may raise ``ApiError``
@@ -96,18 +98,18 @@ class JobTable:
                         return job
             if gate is not None:
                 gate()
-            if self.spool.queue_depth() >= self.queue_limit:
+            if lane != "rank" and self.spool.queue_depth(ranks=False) >= self.queue_limit:      # ranks: bounded by their caller's gate (rank_waiting)
                 raise Busy(self.retry_after())
             job = Job(spool_mod.new_job_id(), kind, key, tag)
             job.release_id = release_id
             job.refund = refund
-            job.lane = lane
+            job.lane, job.low = lane, low
             with self._lock:
                 self._jobs[job.id] = job
                 if key is not None:
                     self._inflight[key] = job
             try:
-                self.spool.enqueue(job.id, kind, body, release_id=release_id, options=options, lane=lane)
+                self.spool.enqueue(job.id, kind, body, release_id=release_id, options=options, lane=lane, low=low)
             except BaseException:
                 with self._lock:
                     self._jobs.pop(job.id, None)
@@ -126,6 +128,16 @@ class JobTable:
         with self._lock:
             return [j for j in self._jobs.values() if j.kind == kind and j.lane == lane and (tag is None or j.tag == tag) and j.state in ("queued", "running")]
 
+    def cancel(self, job: Job) -> bool:
+        """Forget a workbench job that has not started. False when it runs or has ended: it goes its way."""
+        if job.kind != "bench" or job.state != "queued" or not self.spool.cancel(job.id):
+            return False
+        job.result = {"ok": False, "job": job.id, "kind": job.kind, "error": {"code": "not_found"}}
+        job.state, job.finished = "error", time.monotonic()
+        self.discard(job)
+        job.event.set()                                    # the visitor's next request may be waiting for this one
+        return True
+
     def discard(self, job: Job) -> None:
         """Forget a finished job whose answer was sent."""
         with self._lock:
@@ -141,8 +153,11 @@ class JobTable:
             return self._jobs.get(job_id)
 
     def position(self, job: Job) -> int:
-        """Jobs ahead of it: queued ones before it plus running ones (5.7); 0 for a job that is itself running."""
+        """Jobs ahead of it: queued ones before it plus running ones (5.7); 0 for a job that is itself running. For a rank: the ranks ahead,
+        since they have a line of their own and short jobs do not hold it up."""
         job = job.primary or job
+        if job.lane == "rank":
+            return self.spool.ranks_ahead(job.id)
         queued = self.spool.queued_jobs()
         if job.id not in queued:
             return 0                                       # running (or finished): nothing is ahead of it

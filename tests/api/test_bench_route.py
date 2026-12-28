@@ -149,7 +149,7 @@ class Parse(unittest.TestCase):
             self.assertEqual(cm.exception.code, "payload_too_large", kw)
 
     def test_limit_defaults_and_the_share_follows_a_lowered_total(self):
-        want = dict(bench_per_hour=600, bench_per_day=2000, bench_inflight_per_ip=1, rank_per_hour=90, character_per_hour=3000, download_per_hour=60, rank_waiting=4, daily_cpu_bench_s=30000,
+        want = dict(bench_per_hour=600, bench_per_day=2000, bench_inflight_per_ip=1, rank_per_hour=90, character_per_hour=3000, download_per_hour=60, rank_waiting=24, scan_waiting=16, daily_cpu_bench_s=30000,
                     bench_bodies_total=4, bench_waiting=8)
         self.assertEqual({k: LIMIT_DEFAULTS[k] for k in want}, want)
         env = {"HEARTHGAUGE_ACCESS_MODE": "public", "HEARTHGAUGE_ALLOWED_ORIGIN": "https://pages.example", "HEARTHGAUGE_LIMIT_DAILY_CPU_S": "1000"}
@@ -354,6 +354,79 @@ class Waiting(Base):
         self.assertTrue(sorted(os.listdir(self.gw.app.spool.queue))[-1].endswith(".bch.job"))
 
 
+class Line(Base):
+    """The line of the slow views: a place told at once, first come first served, left by DELETE, apart from the reports' queue."""
+    WORKER = False
+    LIMITS = {"wait_s": 3, "rank_waiting": 4, "scan_waiting": 2, "queue_depth": 2}
+
+    def rank(self, n):
+        return self.post(request("rank"), ip=f"198.51.100.{n}")
+
+    def test_the_place_is_told_at_once_and_moves(self):
+        ids = []
+        threading.Thread(target=lambda: ids.append(self.rank(1)[2]["job"]), daemon=True).start()     # nobody ahead: held for wait_s
+        self.until(lambda: self.gw.app.spool.queue_depth() == 1, "not queued")
+        t0 = time.monotonic()
+        places = [self.rank(n)[2] for n in (2, 3)]
+        self.assertLess(time.monotonic() - t0, 2.0)
+        self.assertEqual([p["position"] for p in places], [1, 2])
+        self.assertEqual(self.gw.app.jobs.position(self.gw.app.jobs.get(places[1]["job"])), 2)
+        self.assertEqual(self.gw.request("DELETE", "/v1/jobs/" + places[0]["job"])[0], 204)
+        self.assertEqual(self.gw.json("GET", "/v1/jobs/" + places[1]["job"])[2]["position"], 1)
+        self.assertEqual(self.gw.json("GET", "/v1/jobs/" + places[0]["job"])[0], 404)
+        self.assertEqual(self.gw.app.spool.queue_depth(), 2)                       # its file left the disk too
+        app, tag = self.gw.app, self.gw.app.limiter.tag("198.51.100.2")
+        self.assertEqual(app.limiter.used("rank", tag), 0)                         # it never ran: not counted
+        self.assertEqual(self.rank(2)[0], 202)                                     # the visitor can ask again at once
+        app.cfg.limits["bench_per_hour"] = 1                                       # leaving is not free for ever
+        job = next(j for j in app.jobs.active("bench", "rank") if j.tag == tag)
+        self.assertEqual((self.gw.request("DELETE", "/v1/jobs/" + job.id)[0], app.limiter.used("rank", tag)), (204, 1))
+        self.until(lambda: ids, "no answer")
+
+    def test_what_a_visitor_asked_for_goes_before_the_scans_and_never_lacks_a_place(self):
+        def ask(view, n):
+            s, _h, b = self.post(request(view), ip=f"198.51.100.{n}")
+            return s, b
+        threading.Thread(target=ask, args=("slots", 1), daemon=True).start()       # nobody ahead: held for wait_s
+        self.until(lambda: self.gw.app.spool.queue_depth() == 1, "not queued")
+        s, scan = ask("slots", 2)
+        self.assertEqual((s, scan["position"]), (202, 1))
+        s, b = ask("slots", 3)
+        self.assertEqual((s, b["error"]["reason"]), (503, "queue"))                 # the places of the scans are taken
+        threading.Thread(target=ask, args=("rank", 4), daemon=True).start()
+        self.until(lambda: self.gw.app.spool.queue_depth() == 3, "not queued")
+        s, rank = ask("rank", 5)
+        self.assertEqual((s, rank["position"]), (202, 1))                           # behind the other ranking only
+        self.assertEqual(self.gw.json("GET", "/v1/jobs/" + scan["job"])[2]["position"], 3)
+        self.assertEqual(self.gw.app.spool.queue_depth(ranks=False), 0)
+
+    def test_a_running_job_goes_its_way(self):
+        gate = threading.Event()
+        self.start_worker(gate=gate)
+        job = self.gw.app.jobs.submit("bench", body(request("rank")), release_id=self.gw.app.current_release().release_id, tag="t", lane="rank")
+        self.until(lambda: job.state == "running", "not started")
+        self.assertEqual(self.gw.request("DELETE", "/v1/jobs/" + job.id)[0], 204)
+        self.assertIs(self.gw.app.jobs.get(job.id), job)
+        gate.set()
+        self.assertTrue(job.event.wait(10))
+        self.assertEqual(job.state, "done")
+
+    def test_only_workbench_jobs_can_be_dropped(self):
+        job = self.gw.app.jobs.submit("report", b"x", release_id="r", tag="t")
+        self.assertEqual(self.gw.json("DELETE", "/v1/jobs/" + job.id)[0], 404)
+        self.assertEqual(self.gw.json("DELETE", "/v1/jobs/j_aaaaaaaaaaaaaaaaaaaaaaaaaa")[0], 404)
+        self.assertEqual(self.gw.app.spool.queue_depth(), 1)
+
+    def test_a_long_line_of_ranks_leaves_the_queue_of_reports_free(self):
+        for i in range(4):
+            self.gw.app.jobs.submit("bench", b"x", release_id="r", tag=str(i), lane="rank")
+        for _ in range(2):
+            self.gw.app.jobs.submit("report", b"x", release_id="r", tag="t")
+        with self.assertRaises(jobs_mod.Busy):
+            self.gw.app.jobs.submit("report", b"x", release_id="r", tag="t")
+        self.assertEqual((self.gw.app.spool.queue_depth(), self.gw.app.spool.queue_depth(ranks=False)), (6, 2))
+
+
 class Views(Base):
     LIMITS = {"bench_per_hour": 10, "rank_per_hour": 2, "download_per_hour": 1, "character_per_hour": 2}
 
@@ -479,10 +552,83 @@ class Lanes(unittest.TestCase):
         for w in ("1", "2"):
             self.s.heartbeat(w)
 
-    def put(self, lane="fast"):
+    def put(self, lane="fast", low=False):
         j = sp.new_job_id()
-        self.s.enqueue(j, "bench" if lane in ("bench", "rank") else "report", b"x", release_id="r", lane=lane)
+        self.s.enqueue(j, "bench" if lane in ("bench", "rank") else "report", b"x", release_id="r", lane=lane, low=low)
         return j
+
+    def age(self, job, seconds):
+        name = next(n for n in os.listdir(self.s.queue) if job in n)
+        os.rename(os.path.join(self.s.queue, name), os.path.join(self.s.queue, "%019d" % (time.time_ns() - seconds * 10 ** 9) + name[19:]))
+
+    def test_scans_go_last_until_they_have_waited_long_enough(self):
+        s1, s2, k, b, r, lv = self.put("rank", True), self.put("rank", True), self.put("rank"), self.put("bench"), self.put(), self.put("leveling")
+        self.assertEqual(self.s.queued_jobs(), [b, k, r, lv, s1, s2])
+        self.assertEqual([self.s.ranks_ahead(j) for j in (k, s1, s2, b)], [0, 1, 2, 0])
+        self.age(s2, 91)
+        self.assertEqual(self.s.queued_jobs(), [s2, b, k, r, lv, s1])
+        self.assertEqual(self.s.ranks_ahead(k), 1)
+        first = self.s.claim("1")
+        self.assertEqual((first.job, first.header["lane"]), (s2, "rank"))           # the wall limit of the lane is read from the header
+        self.assertEqual([self.s.ranks_ahead(j) for j in (s2, k, s1)], [0, 1, 2])   # the running one is ahead
+        self.assertEqual({self.s.claim("2").job for _ in range(2)}, {b, r})         # short jobs still go through
+        with self.assertRaises(sp.SpoolError):
+            self.put("leveling", True)
+
+    def test_a_long_line_of_ranks_does_not_hold_up_a_leveling_job(self):
+        ranks = [self.put("rank") for _ in range(6)]
+        for j in ranks:
+            self.age(j, 10)
+        first = self.s.claim("1")
+        lv, later = self.put("leveling"), self.put("leveling")
+        got = self.s.claim("2")
+        self.assertEqual(got.job, lv)                                              # the other worker takes it at once
+        self.s.finish(first)
+        self.assertIsNone(self.s.claim("1"))                                       # and the ranks are not passed by the next one
+        self.s.finish(got)
+        self.assertEqual(self.s.claim("2").job, ranks[1])
+        self.assertEqual(self.s.claim("1").job, later)
+
+    def test_a_long_line_of_ranks_does_not_hold_up_the_states(self):
+        ranks = [self.put("rank") for _ in range(4)]
+        for j in ranks:
+            self.age(j, 60)
+        b1 = self.put("bench")
+        first = self.s.claim("1")
+        self.assertEqual(first.job, ranks[0])                                      # none has run for a while: its turn
+        self.s.finish(first)
+        b2 = self.put("bench")
+        self.assertEqual([self.s.claim("1").job, self.s.claim("1").job], [b1, b2])       # one just ran: the states first
+        second = self.s.claim("1")
+        self.assertEqual(second.job, ranks[1])                                     # no state waits: no pause between ranks
+        self.s.finish(second)
+        self.put("bench")
+        old = time.time() - sp.RANK_TURN_S - 1
+        os.utime(os.path.join(self.s.root, sp.RANK_FILE), (old, old))
+        self.assertEqual(self.s.claim("1").job, ranks[2])                          # states never stop: ranks still have their turn
+
+    def test_a_rank_that_starts_while_its_place_is_read_is_not_ahead_of_itself(self):
+        j = self.put("rank")
+        order = self.s._claim_order
+
+        def then_it_starts(names):
+            out = order(names)
+            self.s._claim_order = order
+            self.assertEqual(self.s.claim("1").job, j)
+            return out
+
+        self.s._claim_order = then_it_starts
+        self.assertEqual(self.s.ranks_ahead(j), 0)
+
+    def test_a_scan_is_never_started_beside_a_rank(self):
+        k, s = self.put("rank"), self.put("rank", True)
+        first = self.s.claim("1")
+        self.assertEqual(first.job, k)
+        self.assertIsNone(self.s.claim("2"))
+        self.s.finish(first)
+        self.assertEqual(self.s.claim("2").job, s)
+        self.put("rank")
+        self.assertIsNone(self.s.claim("1"))                                       # nor a rank beside a scan
 
     def test_states_go_before_reports_until_a_report_has_waited_too_long(self):
         r1, b1, r2, b2 = self.put(), self.put("bench"), self.put(), self.put("bench")

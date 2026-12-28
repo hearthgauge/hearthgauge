@@ -239,7 +239,7 @@ screening everything again, at a quarter of the CPU; 27 to 90 s of CPU for a who
 A state costs 0.1 to 1.5 s of CPU, one answer of a rank or of a scan of the slots 2 to 20 s; a whole ranking of a large caster takes two to five
 answers. A view "character" costs a few hundredths of a second (a draft a little more).
 States (and fight, survival, export): 600 an hour and 2000 a day per visitor, one at a time (the page drops superseded requests); view "character" 3000 an
-hour. Ranks and scans of the slots: one budget of 90 an hour; downloads of a build file: 60 an hour. These three: one at a time per visitor and one on the server. The CPU of the workbench counts in a daily share of its own, so that a session cannot starve first analyses.
+hour. Ranks and scans of the slots: one budget of 90 an hour; downloads of a build file: 60 an hour. These three: one at a time per visitor and one on the server, in a line where the automatic scans of the slots go last (`docs/api.md`). The page never makes a gear change wait for them. The CPU of the workbench counts in a daily share of its own, so that a session cannot starve first analyses.
 
 ## Answer, view "slots"
 

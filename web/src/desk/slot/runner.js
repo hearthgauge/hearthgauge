@@ -6,10 +6,14 @@ import { allowedItems, isFiltering, onlyMine, owns } from './gear.js';
 import { namesOf } from './model.js';
 import { search } from './search.js';
 import { leading } from './rank.js';
+import { waited } from './rank.js';
 import { rank } from './run.js';
 export { leading, progress, rankView, scanView } from './rank.js';
 
 const errorText = (e) => (e && e.code === 'rate_limited' && e.reason !== 'inflight' ? t('desk.sl.err.budget') : (e && e.message && e.code === 'bad_request') ? e.message : t('desk.sl.err'));
+
+// how many are before it in the server's line, shown by the clock of the wait
+const inLine = (at) => (ahead) => { at.ahead = ahead; };
 
 let timer = 0;
 function tick(k, at) {
@@ -18,7 +22,7 @@ function tick(k, at) {
     if (at.status !== 'run') return clearInterval(timer);
     at.seconds = Math.round((Date.now() - at.from) / 1000);
     const n = k.root.querySelector('.elapsed');
-    if (n) n.textContent = t('desk.sl.elapsed', { n: at.seconds });
+    if (n) n.textContent = waited(at);
   }, 1000);
 }
 
@@ -45,7 +49,7 @@ const nothing = () => ({ rows: [], notes: [], screened: 0, priced: 0, partial: f
 const tooLong = (spec) => JSON.stringify(spec).length > 56000;          // the request line holds 64 KB
 
 // One ranking of items: the catalogue rows of the slot give the names to keep.
-async function itemRank(k, spec, type, filters, signal) {
+async function itemRank(k, spec, type, filters, signal, onWait) {
   const { S } = k;
   const worn = k.worn(spec.slot).item;
   let n = null;
@@ -58,7 +62,7 @@ async function itemRank(k, spec, type, filters, signal) {
   if (n && !n.left) return { result: nothing(), left: 0, out: n.out };
   const full = { ...spec, ...(n ? n.spec : {}) };
   if (tooLong(full)) throw Object.assign(new Error(t('desk.sl.err.long')), { code: 'bad_request' });
-  return { result: await rank(k.store, full, signal), sent: full, left: n ? n.left : null, out: n ? n.out : 0 };
+  return { result: await rank(k.store, full, signal, null, { onWait }), sent: full, left: n ? n.left : null, out: n ? n.out : 0 };
 }
 
 export async function runTry(k) {
@@ -73,8 +77,8 @@ export async function runTry(k) {
   if (spec.what !== 'item' && onlyMine(S.own)) spec.only = ((spec.what === 'augment' ? S.cat.augRows : S.cat.filRows) || []).filter((r) => S.own.has(r.n)).map((r) => r.n);
   const run = S.run = { status: 'run', ctl: new AbortController(), label: k.tryWhat(), seconds: 0, from: Date.now(), key: k.workKey() };
   tick(k, run); k.paint();
-  const asked = spec.what === 'item' ? itemRank(k, spec, S.f.type, { f: S.f }, run.ctl.signal)
-    : rank(k.store, spec, run.ctl.signal).then((got) => ({ ...mine(S.own, got), sent: spec }));
+  const asked = spec.what === 'item' ? itemRank(k, spec, S.f.type, { f: S.f }, run.ctl.signal, inLine(run))
+    : rank(k.store, spec, run.ctl.signal, null, { onWait: inLine(run) }).then((got) => ({ ...mine(S.own, got), sent: spec }));
   asked.then((got) => {
     if (S.run !== run) return;
     Object.assign(run, got, { status: 'done', spec });
@@ -135,13 +139,13 @@ async function steps(k, scan, slots) {
   const { S } = k;
   const put = (entry) => { const i = scan.results.findIndex((r) => r.slot === entry.slot); if (i < 0) scan.results.push(entry); else scan.results[i] = entry; };
   for (const slot of slots) {
-    scan.current = slot;
+    scan.current = slot; scan.ahead = 0;
     k.paint();
     const spec = { slot, what: 'item', min_level: Number(S.f.min) || 0, no_raid: S.own.raid, limit: 8 };
     const key = k.workKey();
     try {
       const type = (k.worn(slot).weapon || {}).type;
-      const got = await itemRank(k, spec, type, { f: S.f, words: false }, scan.ctl.signal);
+      const got = await itemRank(k, spec, type, { f: S.f, words: false }, scan.ctl.signal, inLine(scan));
       if (scan.status !== 'run') return;
       put({ slot, key, rows: got.result.rows, out: got.left === 0 ? got.out : 0, part: got.result.cursor ? [got.result.computed, got.result.of] : null });
     } catch (e) {

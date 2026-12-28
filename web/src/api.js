@@ -23,7 +23,7 @@ export class ApiError extends Error {
 let stagingToken = '';
 export function setStagingToken(v) { stagingToken = String(v || ''); }
 
-async function call(path, { apiBase = '', method = 'POST', headers = {}, body, signal, fetchImpl = globalThis.fetch } = {}) {
+export async function call(path, { apiBase = '', method = 'POST', headers = {}, body, signal, fetchImpl = globalThis.fetch } = {}) {
   if (!apiBase) throw new ApiError('stub', null, null);
   let res;
   try {

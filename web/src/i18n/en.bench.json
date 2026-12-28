@@ -372,6 +372,8 @@
   "desk.ch.drafting": "Writing your new character.",
   "desk.ch.bare": "This new character wears nothing yet: pick its gear in the gear strips.",
   "desk.loses.held": "What each item brings is worked out when you leave the Character tab.",
+  "desk.queue.one": "1 request ahead of yours.",
+  "desk.queue.n": "{n} requests ahead of yours.",
   "desk.ch.line.name": "Name: {from} to {to}",
   "desk.ch.line.race": "Race: {from} to {to}",
   "desk.ch.line.alignment": "Alignment: {from} to {to}",

@@ -5,7 +5,7 @@ import { applyStatic, extendDictionary, t } from '../i18n.js';
 import { setStagingToken } from '../api.js';
 import { createPasses, resolveSiteKey } from '../pass.js';
 import { toDOM } from '../vdom.js';
-import { h, helpers, slotLabel } from './ui.js';
+import { h, helpers, slotLabel, aheadText } from './ui.js';
 import { bareAddress, sourceFromSearch } from './address.js';
 import { createShelf, keyOf } from './session.js';
 import { createClient } from './client.js';
@@ -205,7 +205,7 @@ function steps() {
       render($('loses-head'), slots.status === 'unavailable'
         ? [h('span', null, t(slots.why === 'run' ? 'desk.im.loses.run' : slots.why === 'held' ? 'desk.loses.held' : slots.why === 'limit' ? (slots.retryAfter > 0 ? 'desk.loses.limit.wait' : 'desk.loses.limit') : 'desk.loses.off', { n: Math.ceil(slots.retryAfter / 60) }) + ' '),
           slots.why === 'held' || slots.why === 'run' ? null : h('button', { type: 'button', class: 'key', 'data-act': 'slots-again', 'data-k': 'slots-again' }, t('desk.retry'))]
-        : h('span', null, t(slots.status === 'wait' ? 'desk.loses.busy' : 'desk.loses.head')));
+        : h('span', null, slots.status === 'wait' ? aheadText(slots.ahead, t('desk.loses.busy')) : t('desk.loses.head')));
     }),
     () => document.body.classList.remove('nodoc'),     // the head and the gear show; the working area follows
     !(phone.matches && on('gear', 'how')) && paintTabs,

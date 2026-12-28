@@ -1025,7 +1025,8 @@ def _hub_path(ref) -> Path:
     p = Path(str(ref))
     if p.is_file():
         return p
-    m = re.search(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){0,3}(?:-[0-9a-f]{12})?", str(ref).lower())
+    ident = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){0,3}(?:-[0-9a-f]{12})?")
+    m = ident.search(p.name.lower()) or ident.search(str(ref).lower())      # the last part first: a parent folder may be named after a uuid
     if not m:
         raise FileNotFoundError(f"build introuvable : {ref}")
     files = sorted(BUILDS_DIR.glob(f"{m.group(0)}*.json"))

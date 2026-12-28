@@ -2,6 +2,11 @@
 
 The changes that move a figure or add something to the site, newest first. A shared report keeps the figures it was made with; a build opened on the workbench uses the current model.
 
+## December 28, 2026: less waiting on the workbench
+
+- **A gear change no longer waits** for the scan of what each item brings.
+- **"Try each" waits in a real line.** When others are before you, the page shows how many, and Stop takes you out.
+
 ## December 27, 2026: ranged builds and item effects
 
 The first player who wrote to us asked about a ranged build. Most of this comes from there.

@@ -79,7 +79,8 @@ Give each control a unique `data-k` so that focus survives a repaint. For other 
 `versions`, `pin`, `label`, `docOf(label)`, `canUndo`, `canRedo`, `changed`.
 Changes (each one undoable, `setAims` and `setOther` apart: they change no figure of the build and every step of the history carries the present ones): `setGear(gear)`, `setSlot(slot, {item, augments} | null)`, `without(slot)`,
 `setConditions(patch)` (also `buffs`, `debuffs`, `guild_level`, `foe`, `bonus`), `setToggle(name, on)`, `setEngine(value)`, `setCharacter(patch)`, `setPick(pick)`, `setAims(patch)`, `setOther(source, over)`, `undo`, `redo`, `reset`, `keep`, `drop(label)`,
-`show(label)`, `setPin(label)`, `retry`.
+`show(label)`, `setPin(label)`, `retry`. `slots.status` is `wait` (with `ahead`, the place of the scan in the server's line), `ok` or
+`unavailable`; a change, and a slow view the reader asks for while the scan is still in line, take the scan out. Quick views never wait for the slow ones (`SLOW` in `client.js`; a job is followed in `line.js`).
 `open(source, restore)` keeps the build on screen, with its changes, until the new one has answered; a refused one
 leaves it there with `error` set.
 `query(view, extra, {signal})` asks another view (`rank`, `fight`, `survival`, `export`) for the working version and
@@ -112,7 +113,7 @@ The page `/builds` is `web/builds.html` (written by `scripts/build_pages.py`: he
 
 `improve/`: `run.js` (the two runs, pure), `view.js` (pure), `index.js` (state and events). Filling is applied as one
 `setGear` when its last answer is in (also after a stop or a limit; not when the build changed meanwhile). Both runs call
-`holdSlots(true, 'run')` while they run (each holder releases only its own hold); the round and prices a candidate with view "state" only when there is a figure to keep. In the Slot tab,
+`holdSlots(true, 'run')` while they run (each holder releases only its own hold); the round prices a candidate with view "state" only when there is a figure to keep. In the Slot tab,
 `slot/own.js` (owned filter, shopping list keys) and `slot/mark.js` (the "owned" mark) are loaded with a pane, not with the tab.
 
 For any part: `owned/has.js` (`await ownership()`, `await owns(name)`) and `shopping/want.js` (`await want(names, from)`).

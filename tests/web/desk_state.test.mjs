@@ -209,17 +209,22 @@ test('opening another build drops what was in flight', async () => {
   assert.equal(store.work.gear, null);
 });
 
-test('a view of another tab goes with the working version, one at a time', async () => {
+test('slow views go one at a time, and a quick view does not wait for them', async () => {
   const { client, store } = await opened();
   const a = store.query('rank', { rank: { slot: 'Goggles', what: 'item' } });
-  const b = store.query('survival');
+  const b = store.query('fill', { fill: {} });
+  const c = store.query('survival');
   await flush();
-  assert.deepEqual(client.sent.slice(1).map((x) => x.request.view), ['rank']);
-  await client.sent[1].ok({ kind: 'bench-rank' });
+  assert.deepEqual(client.sent.slice(1).map((x) => x.request.view).sort(), ['rank', 'survival']);
+  const of = (view) => client.sent.find((x) => x.request.view === view);
+  await of('survival').ok({ kind: 'bench-survival' });
+  assert.equal((await c).kind, 'bench-survival');
+  assert.equal(of('fill'), undefined);
+  await of('rank').ok({ kind: 'bench-rank' });
   assert.equal((await a).kind, 'bench-rank');
-  assert.equal(client.sent[2].request.view, 'survival');
-  await client.sent[2].ok({ kind: 'bench-survival' });
-  assert.equal((await b).kind, 'bench-survival');
+  await flush();
+  await of('fill').ok({ kind: 'bench-fill' });
+  assert.equal((await b).kind, 'bench-fill');
 });
 
 test('a refused build leaves the one on screen, its changes and its versions', async () => {
@@ -239,29 +244,130 @@ test('a refused build leaves the one on screen, its changes and its versions', a
   assert.equal(store.canUndo, true);
 });
 
-test('one request of a visitor at a time: a change waits for the view in flight instead of being refused', async () => {
-  const client = manualClient(), clock = fakeClock();
-  const store = createStore({ client, clock });
-  const opened = store.open({ kind: 'example', id: 'sample-1' });
-  await flush();
-  await client.sent[0].ok();
-  await opened;
-  await clock.tick(600);                                   // the slot scan goes out
-  assert.equal(client.sent.at(-1).request.view, 'slots');
-  const n = client.sent.length;
+const scans = (client) => client.sent.filter((x) => x.request.view === 'slots');
+
+test('a change does not wait for the scan in flight, and takes it out of the line; the new gear has its own scan', async () => {
+  const { client, clock, store } = await opened();
+  await clock.tick(600);
+  const scan = scans(client)[0];
+  scan.opts.onWait(3);
+  assert.deepEqual(store.slots, { status: 'wait', data: null, ahead: 3 });
   store.without('Goggles');
   await flush();
-  assert.equal(client.sent.length, n);                     // held until the scan is answered
-  await client.sent.at(-1).fail('rate_limited', { reason: 'bench' });
-  assert.equal(client.sent.at(-1).request.view, 'state');
+  assert.equal(client.sent.at(-1).request.view, 'state', 'sent while the scan is out');
+  assert.ok(scan.opts.signal.aborted);
+  await scan.fail('aborted');
   await client.sent.at(-1).ok();
   await clock.tick(600);
-  await client.sent.at(-1).fail('rate_limited', { reason: 'bench' });
+  assert.equal(scans(client).length, 2);
+  await scans(client)[1].fail('rate_limited', { reason: 'inflight' });
+  assert.equal(store.slots.status, 'wait', 'the older scan is still ending on the server');
+  await clock.tick(1300);
+  assert.equal(scans(client).length, 3);
+  await scans(client)[2].fail('rate_limited', { reason: 'bench' });
   assert.deepEqual(store.slots, { status: 'unavailable', data: null, why: 'limit' });
-  const before = client.sent.length;
   store.retrySlots();
   await clock.tick(600);
-  assert.equal(client.sent.length, before + 1);
+  assert.equal(scans(client).length, 4);
+});
+
+test('a ranking the reader asks for goes before a scan still in line, which is asked again afterwards; a scan that runs ends first', async () => {
+  const { client, clock, store } = await opened();
+  await clock.tick(600);
+  scans(client)[0].opts.onWait(4);
+  const asked = store.query('rank', { rank: {} });
+  assert.ok(scans(client)[0].opts.signal.aborted);
+  await scans(client)[0].fail('aborted');
+  assert.equal(client.sent.at(-1).request.view, 'rank');
+  await client.sent.at(-1).ok({ kind: 'bench-rank' });
+  await asked;
+  await clock.tick(600);
+  assert.equal(scans(client).length, 2);
+  scans(client)[1].opts.onWait(0);
+  const next = store.query('rank', { rank: {} });
+  await flush();
+  assert.ok(!scans(client)[1].opts.signal.aborted);
+  await scans(client)[1].ok({ kind: 'bench-slots', rows: [] });
+  assert.deepEqual([store.slots.status, client.sent.at(-1).request.view], ['ok', 'rank']);
+  await client.sent.at(-1).ok({ kind: 'bench-rank' });
+  await next;
+});
+
+test('a refused change or a refused build does not leave the scan waiting for ever: it is asked again', async () => {
+  const { client, clock, store } = await opened();
+  await clock.tick(600);
+  store.without('Goggles');
+  await scans(client)[0].fail('aborted');
+  await client.states().at(-1).fail('rate_limited', { reason: 'hour' });
+  await clock.tick(600);
+  assert.equal(scans(client).length, 2);
+  assert.equal(scans(client)[1].request.gear, null);
+  const other = store.open({ kind: 'example', id: 'sample-2' });
+  await scans(client)[1].fail('aborted');
+  await client.states().at(-1).fail('bad_request');
+  await other;
+  await clock.tick(600);
+  assert.equal(scans(client).length, 3);
+  await scans(client)[2].ok({ kind: 'bench-slots', rows: [] });
+  assert.equal(store.slots.status, 'ok');
+});
+
+test('a scan taken out between two answers goes on from there', async () => {
+  const part = (slot, more = {}) => ({ kind: 'bench-slots', rows: [{ slot }], not_emptied: [], filigrees: { weapon: null, artifact: null }, notes: [], ...more });
+  const { client, clock, store } = await opened();
+  await clock.tick(600);
+  await scans(client)[0].ok(part('Goggles', { cursor: 'c1' }));
+  assert.equal(scans(client)[1].request.cursor, 'c1');
+  scans(client)[1].opts.onWait(2);
+  const asked = store.query('rank', { rank: {} });
+  assert.ok(scans(client)[1].opts.signal.aborted);
+  await scans(client)[1].fail('aborted');
+  assert.equal(store.slots.data.rows.length, 1);
+  await clock.tick(5000);
+  assert.equal(scans(client).length, 2, 'not while the ranking is out');
+  await client.sent.at(-1).ok({ kind: 'bench-rank' });
+  await asked;
+  await clock.tick(600);
+  assert.equal(scans(client)[2].request.cursor, 'c1');
+  await scans(client)[2].ok(part('Necklace'));
+  assert.equal(store.slots.data.rows.length, 2);
+  await clock.tick(5000);
+  assert.equal(scans(client).length, 3);
+});
+
+test('a ranking asked before the scan knows its place does not wait behind it', async () => {
+  for (const how of ['line', 'refused', 'half']) {
+    const { client, clock, store } = await opened();
+    await clock.tick(600);
+    const asked = store.query('rank', { rank: {} });                 // the scan was sent, its place is not known yet
+    await flush();
+    assert.equal(client.sent.at(-1).request.view, 'slots');
+    if (how === 'line') { scans(client)[0].opts.onWait(5); assert.ok(scans(client)[0].opts.signal.aborted); await scans(client)[0].fail('aborted'); }
+    else if (how === 'refused') await scans(client)[0].fail('rate_limited', { reason: 'inflight' });
+    else await scans(client)[0].ok({ kind: 'bench-slots', rows: [], cursor: 'c1' });
+    assert.equal(client.sent.at(-1).request.view, 'rank', how);
+    await client.sent.at(-1).fail('rate_limited', { reason: 'inflight' });
+    await assert.rejects(asked);
+    await clock.tick(1300);
+    assert.equal(scans(client).length, 1, 'the ranking is sent again first');
+    await clock.tick(1300);
+    assert.equal(scans(client).length, 2);
+  }
+});
+
+test('a ranking asked during the pause of a refused scan goes before it', async () => {
+  const { client, clock, store } = await opened();
+  await clock.tick(600);
+  await scans(client)[0].fail('rate_limited', { reason: 'inflight' });
+  const asked = store.query('rank', { rank: {} });
+  await flush();
+  await clock.tick(1300);
+  assert.equal(scans(client).length, 1);
+  assert.equal(client.sent.at(-1).request.view, 'rank');
+  await client.sent.at(-1).ok({ kind: 'bench-rank' });
+  await asked;
+  await clock.tick(600);
+  assert.equal(scans(client).length, 2, 'the scan is asked again afterwards');
 });
 
 test('while the character is edited no slot scan is asked; leaving the editor asks one', async () => {

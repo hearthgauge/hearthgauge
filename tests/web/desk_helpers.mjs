@@ -55,10 +55,10 @@ export function manualClient() {
   const sent = [];
   return {
     sent,
-    send(request) {
+    send(request, bytes, opts = {}) {
       return new Promise((resolve, reject) => {
         sent.push({
-          request,
+          request, opts,
           ok: async (doc) => { resolve(doc || docFor(request)); await flush(); },
           fail: async (code, extra = {}) => { reject(Object.assign(new Error(code), { code, ...extra })); await flush(); },
         });

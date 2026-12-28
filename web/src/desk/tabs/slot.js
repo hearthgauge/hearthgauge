@@ -234,7 +234,7 @@ function ranked() {
   if (!m) return;
   const run = S.run, node = parts.r.res;
   if (!run) return put(node, isFil() && !S.tryFor ? null : h('p', { class: 'hint' }, t('desk.sl.try.note')));
-  if (run.status === 'run') return put(node, m.progress({ label: run.label, seconds: run.seconds }));
+  if (run.status === 'run') return put(node, m.progress({ label: run.label, seconds: run.seconds, ahead: run.ahead }));
   if (run.status === 'error') return put(node, h('p', { class: 'down', role: 'alert' }, run.error));
   put(node, m.rankView(run.result, { stale: run.key !== workKey(), hidden: run.hidden, left: run.left, out: run.out, caption: run.label, doc: doc(), busy: run.busy, moreError: run.moreError, has: S.have }));
 }

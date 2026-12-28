@@ -10,6 +10,9 @@ export const SLOT_ORDER = ['Weapon1', 'Weapon2', 'Quiver', 'Armor', 'Helmet', 'G
 export const slotLabel = (slot) => { const k = 'desk.slot.' + slot; const s = t(k); return s === k ? slot : s; };
 export const stateWord = (state) => t('desk.state.' + state);
 
+// The place in the server's line, or the other words when nobody is before.
+export const aheadText = (ahead, other = '') => (ahead ? t(ahead === 1 ? 'desk.queue.one' : 'desk.queue.n', { n: ahead }) : other);
+
 // The evidence word of a figure, dotted: how far to trust it.
 export const ev = (letter) => (letter ? h('span', { class: 'ev ev-' + letter, title: t('desk.ev.title', { word: fmt.evidence(letter) }) }, fmt.evidence(letter)) : null);
 

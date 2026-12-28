@@ -4,7 +4,7 @@
 // library's published figures (a library build). The views are pure; `data` is what was fetched.
 import { extendDictionary, t } from '../../i18n.js';
 import { registerTab } from '../registry.js';
-import { h } from '../ui.js';
+import { h, aheadText } from '../ui.js';
 import * as fmt from '../format.js';
 import { stripList } from '../strips.js';
 import { keyOf } from '../session.js';
@@ -441,7 +441,7 @@ export function gainSection(doc, slots) {
   const g = gains(doc, slots);
   const head = h('h3', { id: 'ov-gain' }, t('desk.ov.gain'));
   if (!doc.gear.slots.some((s) => s.item)) return h('section', { class: 'ov-gain', 'aria-labelledby': 'ov-gain' }, head, h('p', { class: 'ov-sub' }, t('desk.ov.bare'), ' ', openSlot('Weapon1', 'ov:empty')));
-  const least = g.least === null ? h('p', { class: 'ov-sub' + (slots.status === 'wait' ? ' wait' : '') }, t(slots.status === 'wait' ? 'desk.ov.least.wait' : 'desk.loses.off'))
+  const least = g.least === null ? h('p', { class: 'ov-sub' + (slots.status === 'wait' ? ' wait' : '') }, slots.status === 'wait' ? aheadText(slots.ahead, t('desk.ov.least.wait')) : t('desk.loses.off'))
     : !g.least.length ? h('p', { class: 'ov-sub' }, t('desk.ov.least.empty'))
     : h('ul', { class: 'ov-least' }, g.least.map((r) => h('li', null,
       h('p', null, openSlot(r.slot, 'ov:least'), ' ', h('span', { class: 'ov-item' }, r.item)),

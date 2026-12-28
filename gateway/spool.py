@@ -3,7 +3,7 @@
 Layout under the spool root: ``tmp/ queue/ work/<worker id>/ out/``.
 
 * Job file ``queue/<19-digit ns timestamp>-<job id>.job`` (``.lvl.job`` for the leveling lane, ``.bch.job`` for a workbench state, ``.rnk.job``
-  for a workbench rank: the lane is readable from the name, so a worker decides without opening the file): one JSON header line, ``\\n``, then the raw body bytes.
+  for a workbench rank, ``.scn.job`` for one nobody clicked for: the lane is readable from the name, so a worker decides without opening the file): one JSON header line, ``\\n``, then the raw body bytes.
   Written in ``tmp/`` with ``O_CREAT|O_EXCL`` mode 0660, then ``rename`` into ``queue/`` (atomic on one filesystem).
 * A worker claims a job with ``os.rename(queue/X, work/<id>/X)``, reads it, and EMPTIES the file at once (the build bytes leave the disk;
   the empty file stays as the "running" marker the gateway looks for until the result exists).
@@ -25,16 +25,21 @@ SUBDIRS = ("tmp", "queue", "work", "out")
 HEADER_MAX = 4096
 KINDS = ("report", "compare", "health", "bench")
 JOB_RE = re.compile(r"^j_[a-z2-7]{26}$")
-NAME_RE = re.compile(r"^(\d{19})-(j_[a-z2-7]{26})(\.lvl|\.bch|\.rnk)?\.job$")      # group 3 = the lane, see ``Spool.claim``
+NAME_RE = re.compile(r"^(\d{19})-(j_[a-z2-7]{26})(\.lvl|\.bch|\.rnk|\.scn)?\.job$")      # group 3 = the lane, see ``Spool.claim``
 LANE_SUFFIX = {"fast": "", "leveling": ".lvl", "bench": ".bch", "rank": ".rnk"}
 LANES = tuple(LANE_SUFFIX)
-SLOW_SUFFIXES = (".lvl", ".rnk")    # long jobs (4 to 30 s)
-BENCH_SUFFIXES = (".bch", ".rnk")   # workbench jobs
+SCAN_SUFFIX = ".scn"                 # a job of the rank lane the page asks for by itself (``low``)
+RANK_SUFFIXES = (".rnk", SCAN_SUFFIX)
+SLOW_SUFFIXES = (".lvl", *RANK_SUFFIXES)    # long jobs (4 to 30 s)
+BENCH_SUFFIXES = (".bch", *RANK_SUFFIXES)   # workbench jobs
 PLAIN_PATIENCE_S = 5.0     # workbench states go first, except before a job that has already waited this long
 RANK_PATIENCE_S = 5.0      # a rank that has waited this long keeps the free worker from starting a younger leveling job
+RANK_TURN_S = 10.0         # a rank goes before waiting workbench states only when none has run for this long: a long line of ranks must not hold up every change of gear
+SCAN_PATIENCE_S = 90.0     # a scan goes after everything a visitor asked for, until it has waited this long (the page gives up after 120 s in one place)
 #: a rank stops itself on a CPU budget (17 s), so on a loaded machine its wall time is longer than a report's: the worker's alarm and
 #: the gateway's wall limit of the rank lane are this many times the usual ones
 RANK_WALL_FACTOR = 2.0
+RANK_FILE = ".rank"        # at the spool root, touched when a rank starts and ends
 LOCK_FILE = ".claim.lock"  # at the spool root: two workers cannot both decide to start a long job
 ALIVE_MAX_S = 10.0         # a work directory whose heartbeat is older than this is a dead worker: its marker does not count as a running job
 STALE_S = 120
@@ -107,7 +112,8 @@ class Spool:
 
     # ------------------------------------------------------------------ gateway side
     def enqueue(self, job: str, kind: str, body: bytes, *, release_id: str, options: Optional[dict] = None,
-                lane: str = "fast", enq_ts: Optional[float] = None) -> str:
+                lane: str = "fast", low: bool = False, enq_ts: Optional[float] = None) -> str:
+        """Write a job file. ``low``: a job of the rank lane that goes after what visitors asked for (``_claim_order``)."""
         if kind not in KINDS:
             raise SpoolError(f"unknown job kind {kind!r}")
         if not JOB_RE.match(job):
@@ -119,7 +125,9 @@ class Spool:
             raise SpoolError("job header larger than 4 KB")
         if lane not in LANES:
             raise SpoolError(f"unknown lane {lane!r}")
-        name = f"{time.time_ns():019d}-{job}{LANE_SUFFIX[lane]}.job"
+        if low and lane != "rank":
+            raise SpoolError("only a job of the rank lane can be low")
+        name = f"{time.time_ns():019d}-{job}{SCAN_SUFFIX if low else LANE_SUFFIX[lane]}.job"
         tmp_path = os.path.join(self.tmp, name)
         fd = os.open(tmp_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o660)
         try:
@@ -135,11 +143,24 @@ class Spool:
         os.rename(tmp_path, final)
         return final
 
-    def queue_depth(self) -> int:
+    def queue_depth(self, ranks: bool = True) -> int:
+        """Queued jobs; without ``ranks``, those of the rank lane are left out (they have a line and a bound of their own)."""
         try:
-            return sum(1 for e in os.scandir(self.queue) if e.name.endswith(".job"))
+            return sum(1 for e in os.scandir(self.queue) if e.name.endswith(".job") and (ranks or not e.name.endswith(tuple(x + ".job" for x in RANK_SUFFIXES))))
         except FileNotFoundError:
             return 0
+
+    def cancel(self, job: str) -> bool:
+        """Take a job out of the queue. False when a worker already has it (its rename and this unlink cannot both succeed)."""
+        try:
+            for name in os.listdir(self.queue):
+                m = NAME_RE.match(name)
+                if m and m.group(2) == job:
+                    os.unlink(os.path.join(self.queue, name))
+                    return True
+        except FileNotFoundError:
+            pass
+        return False
 
     def queued_jobs(self) -> list:
         """Job ids in the queue, in the order they are taken (position = index)."""
@@ -149,16 +170,40 @@ class Spool:
             return []
         return [m.group(2) for m in map(NAME_RE.match, names) if m]
 
-    @staticmethod
-    def _claim_order(names) -> list:
-        """Oldest first, with the workbench states ahead of every job that has waited less than ``PLAIN_PATIENCE_S``."""
-        names = sorted(n for n in names if NAME_RE.match(n))
-        states = [n for n in names if NAME_RE.match(n).group(3) == ".bch"]
+    def _rank_ran_lately(self) -> bool:
+        try:
+            return time.time() - os.stat(os.path.join(self.root, RANK_FILE)).st_mtime < RANK_TURN_S
+        except OSError:
+            return False
+
+    def _note_rank(self) -> None:
+        p = os.path.join(self.root, RANK_FILE)
+        with contextlib.suppress(OSError):
+            os.close(os.open(p, os.O_CREAT | os.O_WRONLY, 0o660))
+            os.utime(p, None)
+
+    def _claim_order(self, names) -> list:
+        """Oldest first, with the workbench states ahead of every job that has waited less than ``PLAIN_PATIENCE_S`` and of every rank for
+        ``RANK_TURN_S`` after one ran, and the scans behind everything until they have waited ``SCAN_PATIENCE_S``."""
+        lane = {n: m.group(3) for n in sorted(names) if (m := NAME_RE.match(n))}
+        now = time.time_ns()
+        limit, scan_limit = now - int(PLAIN_PATIENCE_S * 1e9), now - int(SCAN_PATIENCE_S * 1e9)
+        states = [n for n in lane if lane[n] == ".bch"]
+        scans = [n for n in lane if lane[n] == SCAN_SUFFIX and int(n[:19]) >= scan_limit]
+        rest = [n for n in lane if lane[n] != ".bch" and not (lane[n] == SCAN_SUFFIX and int(n[:19]) >= scan_limit)]
         if not states:
-            return names
-        limit = time.time_ns() - int(PLAIN_PATIENCE_S * 1e9)
-        rest = [n for n in names if NAME_RE.match(n).group(3) != ".bch"]
-        return [n for n in rest if int(n[:19]) < limit] + states + [n for n in rest if int(n[:19]) >= limit]
+            return rest + scans
+        lately = any(lane[n] in RANK_SUFFIXES for n in rest) and self._rank_ran_lately()
+        first = [n for n in rest if int(n[:19]) < limit and not (lately and lane[n] in RANK_SUFFIXES)]
+        return first + states + [n for n in rest if n not in first] + scans
+
+    def ranks_ahead(self, job: str) -> int:
+        """Jobs of the rank lane served before this one: those before it in the queue and the running one. 0 when it is not queued."""
+        try:
+            line = [m.group(2) for m in map(NAME_RE.match, self._claim_order(e.name for e in os.scandir(self.queue))) if m.group(3) in RANK_SUFFIXES]
+        except FileNotFoundError:
+            return 0
+        return line.index(job) + int(self._running_elsewhere("", RANK_SUFFIXES, but=job)) if job in line else 0      # it may start right now: never ahead of itself
 
     def running_jobs(self) -> set:
         """Jobs whose file left ``queue/`` and sits in a worker's ``work/<id>/`` and has no result yet."""
@@ -274,8 +319,8 @@ class Spool:
         """True when another LIVE worker holds a long job, leveling or rank (its work marker keeps the lane in its name until the result is written)."""
         return self._running_elsewhere(worker_id, SLOW_SUFFIXES)
 
-    def _running_elsewhere(self, worker_id: str, suffixes: tuple) -> bool:
-        """True when another live worker holds a job of one of these lanes."""
+    def _running_elsewhere(self, worker_id: str, suffixes: tuple, but: str = "") -> bool:
+        """True when another live worker holds a job of one of these lanes, ``but`` apart."""
         now = time.time()
         try:
             for w in list(os.scandir(self.work)):
@@ -284,7 +329,7 @@ class Spool:
                 try:
                     if now - os.stat(os.path.join(w.path, ALIVE_FILE)).st_mtime > ALIVE_MAX_S:
                         continue
-                    if any((m := NAME_RE.match(n)) and m.group(3) in suffixes for n in os.listdir(w.path)):
+                    if any((m := NAME_RE.match(n)) and m.group(3) in suffixes and m.group(2) != but for n in os.listdir(w.path)):
                         return True
                 except OSError:
                     continue
@@ -321,8 +366,9 @@ class Spool:
         long as an upload is waiting: a visitor's heavy gear cannot hold every worker. Long jobs: a leveling job is skipped only when (a) another live worker is
         running a long job and (b) a short job is waiting, so it is never starved. A rank is skipped whenever another live worker is
         running a long job: one rank at a time on the server, and the other worker stays free for short jobs. Once a skipped rank has
-        waited ``RANK_PATIENCE_S``, younger leveling jobs are skipped too, so the next long slot goes to the rank. The check and the rename
-        of a long job are done under one lock."""
+        waited ``RANK_PATIENCE_S`` (a scan: ``SCAN_PATIENCE_S``), younger leveling jobs are skipped too while a leveling job runs, so the next long slot
+        goes to the rank; while a rank runs they are not, or a leveling job would wait for the whole line of ranks. The check and the
+        rename of a long job are done under one lock."""
         wdir = self.worker_dir(worker_id)
         try:
             names = self._claim_order(e.name for e in os.scandir(self.queue))
@@ -340,10 +386,10 @@ class Spool:
                 if suffix == ".lvl":
                     if skip_leveling is None:
                         skip_leveling = self._leveling_running_elsewhere(worker_id) and self._plain_waiting()
-                    if skip_leveling or (rank_due and self._leveling_running_elsewhere(worker_id)):
+                    if skip_leveling or (rank_due and self._running_elsewhere(worker_id, (".lvl",))):
                         continue
-                elif suffix == ".rnk" and self._leveling_running_elsewhere(worker_id):
-                    rank_due = rank_due or int(name[:19]) < time.time_ns() - int(RANK_PATIENCE_S * 1e9)
+                elif suffix in RANK_SUFFIXES and self._leveling_running_elsewhere(worker_id):
+                    rank_due = rank_due or int(name[:19]) < time.time_ns() - int((RANK_PATIENCE_S if suffix == ".rnk" else SCAN_PATIENCE_S) * 1e9)
                     continue
                 try:
                     os.rename(os.path.join(self.queue, name), dst)
@@ -356,6 +402,8 @@ class Spool:
                         continue
                     except OSError:
                         pass                                              # cannot give it back: run it
+                if suffix in RANK_SUFFIXES:
+                    self._note_rank()
             raw = b""
             try:
                 with open(dst, "rb") as fh:
@@ -395,6 +443,8 @@ class Spool:
         return final
 
     def finish(self, claimed: Claimed) -> None:
+        if (m := NAME_RE.match(claimed.name)) and m.group(3) in RANK_SUFFIXES:
+            self._note_rank()
         with contextlib.suppress(OSError):
             os.unlink(claimed.path)
 

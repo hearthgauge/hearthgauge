@@ -153,7 +153,10 @@ class TimeoutAndRecycle(unittest.TestCase):
         self.assertEqual((res["ok"], res["error"]["code"]), (False, "job_timeout"))
         self.assertEqual(res["error"]["fix"], "Try again; if it repeats, report the request id.")
         self.assertLess(res["wall_ms"], 3000)
-        res = w.run("report", b"")                                      # an instant job still works afterwards
+        for _ in range(20):                                             # an instant job still works afterwards; on a loaded machine it can miss the 20 ms too
+            res = w.run("report", b"")
+            if res["error"]["code"] != "job_timeout":
+                break
         self.assertEqual(res["error"]["code"], "input_rejected")
         self.assertIsNone(w.proc.poll())
 

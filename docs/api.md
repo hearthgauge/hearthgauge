@@ -263,6 +263,9 @@ not stored (at most 4 finished files are held).
 
 **Answer.** `200` with the document itself (`kind` `bench` or `bench-<view>`, schema `service/bench.schema.json` or `service/bench-<view>.schema.json`), not wrapped and without an id, when it is ready within `wait_s`;
 otherwise `202 {job, state, position, poll_after_ms}` as for a report, and `GET /v1/jobs/<job>` gives the document with `state: "done"` added.
+The slow views wait in a line of their own: first `rank`, `fill` and `ddobuild`, in order of arrival, then `slots`, which the page asks for by itself; a `slots` that has waited 90 seconds takes its place by age.
+Their `position` counts the slow views ahead (that of `slots` can grow), and with somebody ahead the `202` comes at once.
+`DELETE /v1/jobs/<job>` (workbench jobs only) answers `204` and takes the job out of the line when it has not started; a running one goes its way. A job that never started is given back to its hourly count, `bench_per_hour` times an hour at most.
 Nothing is cached, stored or shareable. A result leaves the gateway's memory when it is sent in the first answer, 10 seconds after a poll fetched
 it, or after 60 seconds if nobody does (at most 32 are held); a later poll answers `404 not_found`, and the page sends the request again.
 
@@ -277,7 +280,7 @@ it, or after 60 seconds if nobody does (at most 32 are held); a later poll answe
 | `bench_inflight_per_ip` | 1 | state jobs, and apart from them rank jobs, queued or running. There is no queue: the request waits up to 1 second for the earlier one, then `429 rate_limited`, reason `inflight`, `Retry-After: 1`. A visitor has at most one request waiting per kind of job |
 | `bench_bodies_total` | 4 | workbench bodies being read and checked at once, everybody together: `503 busy`, reason `queue`. `report_bodies_per_caller` (2) caps one visitor: `429 rate_limited`, reason `inflight` |
 | `bench_waiting` | 8 | requests waiting for the visitor's earlier one, everybody together: the next answers `429 rate_limited`, reason `inflight`, without waiting |
-| `rank_waiting` | 4 | slow views (`rank`, `slots`, `fill`, `ddobuild`) queued or running on the server, everybody together: `503 busy`, reason `queue` |
+| `rank_waiting`, `scan_waiting` | 24, 16 | `rank`, `fill` and `ddobuild`, and apart from them `slots`, in line or running on the server, everybody together: `503 busy`, reason `queue`. They do not count in `queue_depth` |
 | `bench_cpu_s_per_hour`, `bench_cpu_s_per_day` | 600, 3000 | CPU seconds the visitor's workbench jobs used, counted when they finish (0 = no cap): `429 rate_limited`, reason `hour` or `day`, with `Retry-After`. Memory only |
 | `daily_cpu_bench_s` | 30000 | CPU seconds of the workbench per UTC day, on top of `daily_cpu_s`: `503 busy`, reason `daily_cap`. Neither share can use the other. If only `daily_cpu_s` is set, this one is half of it |
 

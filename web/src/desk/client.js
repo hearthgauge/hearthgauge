@@ -1,7 +1,11 @@
 // POST /v1/bench: one JSON line, then the file bytes (none for a library build or an example). The visitor check's
-// pass goes with it; a long answer comes back as a job to poll.
-import { ApiError, getJob, postBench } from '../api.js';
+// pass goes with it; a long answer comes back as a job to poll. A slow view waits in the server's line: `onWait(ahead)`
+// says how many are before it, and an abort takes it out of the line.
+import { ApiError, postBench } from '../api.js';
 import { withPass } from '../pass.js';
+
+// the views the server does one at a time, for everybody (SLOW_VIEWS of gateway/server.py)
+export const SLOW = new Set(['rank', 'slots', 'fill', 'ddobuild']);
 
 export function benchBody(request, bytes) {
   const line = new TextEncoder().encode(JSON.stringify({ v: 1, ...request }) + '\n');
@@ -14,18 +18,14 @@ export function benchBody(request, bytes) {
 
 export function createClient({ apiBase, passes, fetchImpl, sleepImpl, giveUpMs = 120000, now = Date.now } = {}) {
   return {
-    async send(request, bytes, { signal } = {}) {
-      let body = await withPass(passes, (pass) => postBench(benchBody(request, bytes), { apiBase, pass, fetchImpl, signal }));
-      const job = body && body.job;
-      if (job) {
-        const { jobError, pollDelay, sleep } = await import('../transport.js');       // only a long answer needs it
-        const started = now();
-        for (let n = 0; body && !body.kind; n++) {
-          if (body.state === 'error') throw jobError(body.error);
-          if (now() - started >= giveUpMs) throw new ApiError('job_timeout', null, null);
-          await (sleepImpl || sleep)(pollDelay(n, body.poll_after_ms), signal);
-          body = await getJob(job, { apiBase, fetchImpl, signal });
-        }
+    async send(request, bytes, { signal, onWait } = {}) {
+      const post = (stop) => withPass(passes, (pass) => postBench(benchBody(request, bytes), { apiBase, pass, fetchImpl, signal: stop }));
+      const how = { apiBase, fetchImpl, sleepImpl, giveUpMs, now, signal, onWait };
+      let body;
+      if (SLOW.has(request.view) && signal) body = await (await import('./line.js')).inLine(post, how);
+      else {
+        body = await post(signal);
+        if (body && body.job) body = await (await import('./line.js')).followJob(body, how);       // only a long answer needs it
       }
       if (!body || !body.kind) throw new ApiError('internal_error', null, null);
       delete body.state;

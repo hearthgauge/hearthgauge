@@ -9,6 +9,7 @@
 //   - an error puts the working version, undo and redo back where the last good answer left them;
 //   - a comparison is made under the same conditions: the pinned and kept versions are priced again when those change.
 import { EMPTY_WORK, canonGear, copy, fullConditions, leanConditions, sameGear, stable } from './address.js';
+import { SLOW } from './client.js';
 import { keyOf } from './session.js';
 
 // groups whose switches can be on together; the combat modes exclude each other without a group of their own (service/bench/state.py)
@@ -19,6 +20,9 @@ const EXCLUDES = (a, b) => (a.group === b.group && !FREE_GROUPS.has(a.group || '
 export const KEPT_LABELS = ['B', 'C', 'D', 'E'];
 const CACHE_MAX = 24;
 const RETRY_MS = 700;
+const SCAN_TRIES = 40, SCAN_RETRY_MS = 1200;      // a scan that runs is stopped by the server well before
+// the server still holds the visitor's previous request, or its line is full
+const isHeld = (e) => !!e && ((e.code === 'rate_limited' && e.reason === 'inflight') || (e.code === 'busy' && e.reason === 'queue'));
 const PICKABLE = new Set(['file', 'example']);          // the builds whose file holds lives, builds and gear sets
 // the keys of an object that say something, or null
 const said = (o) => {
@@ -51,8 +55,12 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
   let opening = false;             // a build is being opened: the one on screen waits
   let slowTimer = null;
   let slotsTimer = null;
+  let scan = null;                 // the slot scan not answered yet: {k, ctl, ahead, sent}
   const holds = new Set();         // who holds the slot scans: the character tab being edited, a run of Improve
   let held = false;
+  let slowWire = null;
+  let asked = 0;                   // slow views the reader asked for, not answered yet: no scan starts or stays in line meanwhile
+  const partial = new Set();       // the scans in slotsCache that were taken out before their last answer
   let stateOut = null, charOut = null;
   let slowLane = Promise.resolve();
   s = fresh();
@@ -78,28 +86,31 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
   // The gear normalised against the build as opened: back to the same gear is back to "no change".
   const normal = (gear) => (!gear || (s.baseGear && sameGear(gear, s.baseGear)) ? null : canonGear(gear));
 
-  // The server takes one request of a visitor at a time: each waits for the one before, instead of being refused.
+  // The server takes one quick and one slow request (SLOW) of a visitor at a time: each waits for the one before of its
+  // kind, instead of being refused. A change never waits for a ranking or a scan.
   // `still`: a state that nobody wants any more is not sent.
   let wire = null;
   // A new character ("new" build) has no file: its own character and fighting style go with every request.
-  const send = (view, work, extra, signal, source = s.source, still = null) => {
+  const send = (view, work, extra, signal, source = s.source, still = null, onWait = undefined) => {
     const go = () => {
       if ((signal && signal.aborted) || (still && !still())) { const e = new Error('aborted'); e.name = 'AbortError'; throw e; }
       const engine = work.engine || source.engine, character = work.character || source.character;
       return client.send({
         view, build: { kind: source.kind, id: source.id || '', ...(work.pick && PICKABLE.has(source.kind) ? { pick: work.pick } : {}) }, gear: work.gear || source.gear || null, conditions: fullConditions(work.conditions),
         ...(engine ? { engine } : {}), ...(character ? { character } : {}), ...extra,
-      }, source.bytes || null, { signal });
+      }, source.bytes || null, { signal, onWait });
     };
-    // A state and the character wait for each other, not for slow views.
-    const before = view === 'character' ? stateOut : view === 'state' && charOut ? Promise.all([wire, charOut]) : wire;
+    const slow = SLOW.has(view);
+    // The character waits for a state only, a state for whatever quick view is out.
+    const before = slow ? slowWire : view === 'character' ? stateOut : view === 'state' && charOut ? Promise.all([wire, charOut]) : wire;
     const out = before ? before.then(go) : new Promise((ok) => ok(go()));
     const done = out.then(() => {}, () => {}).then(() => {
       if (wire === done) wire = null;
+      if (slowWire === done) slowWire = null;
       if (stateOut === done) stateOut = null;
       if (charOut === done) charOut = null;
     });
-    if (view === 'character') charOut = done; else wire = done;
+    if (slow) slowWire = done; else if (view === 'character') charOut = done; else wire = done;
     if (view === 'state') stateOut = done;
     return out;
   };
@@ -108,8 +119,7 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
   async function askState(work, source, signal, wantedStill) {
     for (let tries = 0; ; tries++) {
       try { return { doc: await send('state', work, {}, signal, source, wantedStill) }; } catch (e) {
-        const again = e && ((e.code === 'rate_limited' && e.reason === 'inflight') || (e.code === 'busy' && e.reason === 'queue'));
-        if (!again || tries >= 4 || !wantedStill()) return { error: e };
+        if (!isHeld(e) || tries >= 4 || !wantedStill()) return { error: e };
         await new Promise((ok) => clock.setTimeout(ok, RETRY_MS));
         if (!wantedStill()) return { error: e };
       }
@@ -138,6 +148,7 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
   }
 
   function show(k, work) {
+    if (scan && scan.k !== k) dropScan();
     s.doc = cache.get(k);
     s.docWork = work;
     const pick = pickOf(work);
@@ -151,34 +162,75 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
     emit();
   }
 
-  function askSlots(k, work) {
+  // What each item brings, for the version on screen: asked by itself after each state. It waits in the server's line; a
+  // change of the gear takes it out.
+  const scanned = (k) => slotsCache.has(k) && !partial.has(k);
+  function askSlots(k, work, delay = slotsDelayMs) {
     if (slotsTimer !== null) { clock.clearTimeout(slotsTimer); slotsTimer = null; }
-    if (held || !slotsSupported || slotsCache.has(k)) return;
-    const mine = session;
+    if (held || !slotsSupported || scanned(k) || (scan && scan.k === k)) return;
+    dropScan();
+    const session0 = session;
     slotsTimer = clock.setTimeout(() => {
       slotsTimer = null;
-      lane(async () => {
-        if (held || mine !== session || key(s.work) !== k || slotsCache.has(k) || !slotsSupported) return;
+      if (held || asked || session0 !== session || key(s.work) !== k || scanned(k) || !slotsSupported) return;
+      const mine = scan = { k, ctl: new AbortController(), ahead: 0, sent: false };
+      lane(() => (scan === mine ? runScan(mine, work) : null));
+    }, delay);
+  }
+  async function runScan(mine, work) {
+    const { k } = mine, live = () => scan === mine;
+    const once = async (extra) => {
+      for (let tries = 0; ; tries++) {
+        mine.sent = true;
         try {
-          let d = await send('slots', work, {}, controller.signal);
-          if (mine !== session) return;
-          slotsCache.set(k, d);
-          // a large build is stopped at the server's budget: what is left is asked twice at most
-          for (let n = 0; n < 2 && d.cursor && key(s.work) === k && !held; n++) {
+          return await send('slots', work, extra, mine.ctl.signal, s.source, live, (n) => {
+            if (!live() || n === mine.ahead) return;
+            mine.ahead = n;
+            if (n && asked) dropScan();                       // the reader's own request is waiting behind it
             emit();
-            const more = await send('slots', work, { cursor: d.cursor }, controller.signal).catch(() => null);
-            if (!more || mine !== session) break;
-            d = joinSlots(d, more);
-            slotsCache.set(k, d);
-          }
+          });
         } catch (e) {
-          if (mine !== session || (e && e.name === 'AbortError')) return;
-          if (e && e.code === 'bad_request') slotsSupported = false;     // a server without this view: the strips stay quiet
-          slotsCache.set(k, e && e.code === 'rate_limited' && e.reason !== 'inflight' ? { limit: e.retryAfter || 0 } : null);
+          // the scan of the gear before is still ending on the server; a full line is not insisted on
+          if (!e || e.code !== 'rate_limited' || e.reason !== 'inflight' || tries >= SCAN_TRIES || !live()) throw e;
+          if (!asked) await new Promise((ok) => clock.setTimeout(ok, SCAN_RETRY_MS));
+          if (asked) dropScan();                              // asked before or during the pause: the reader's request goes first
+          if (!live()) throw e;
         }
+      }
+    };
+    try {
+      let d = partial.has(k) && slotsCache.get(k);              // a scan taken out half way goes on from there
+      if (!d) {
+        d = await once({});
+        if (!live()) return;
+        slotsCache.set(k, d);
+      }
+      // a large build is stopped at the server's budget: what is left is asked twice at most
+      for (let n = 0; n < 2 && d.cursor && !held; n++) {
+        partial.add(k);
+        if (asked) { dropScan(); return; }                    // the reader's own request first
         emit();
-      });
-    }, slotsDelayMs);
+        const more = await once({ cursor: d.cursor }).catch(() => null);
+        if (!live()) return;
+        if (!more) break;
+        d = joinSlots(d, more);
+        slotsCache.set(k, d);
+      }
+    } catch (e) {
+      if (!live()) return;
+      if (e && e.code === 'bad_request') slotsSupported = false;     // a server without this view: the strips stay quiet
+      slotsCache.set(k, e && e.code === 'rate_limited' && e.reason !== 'inflight' ? { limit: e.retryAfter || 0 } : null);
+    }
+    if (!live()) return;
+    partial.delete(k);
+    scan = null;
+    emit();
+  }
+  function dropScan() {
+    if (!scan) return;
+    const old = scan;
+    scan = null;
+    old.ctl.abort();
   }
 
   // Ranks, slots and the other slow views: one at a time.
@@ -208,6 +260,7 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
       s.error = error;
       setSlow(false);
       if (s.good) { s.work = s.good.work; s.past = s.good.past; s.future = s.good.future; save(); }
+      if (s.docWork) askSlots(key(s.docWork), s.docWork);          // the change took its scan out
       emit();
       if (!s.doc || !cache.has(key(s.work))) return;
     }
@@ -226,6 +279,7 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
     s.error = null;
     save();
     const k = key(s.work);
+    if (scan && scan.k !== k) dropScan();
     if (cache.has(k)) show(k, s.work);                       // an undo or a redo: already priced
     else {
       if (s.status === 'idle') s.status = 'computing';
@@ -275,13 +329,14 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
     // The document of a version under the present conditions; null while it is being computed.
     docOf(label) { const w = versionWork(label); return (w && cache.get(key(w))) || null; },
     get pinned() { return this.docOf(s.pin); },
-    // {status: 'wait' | 'ok' | 'unavailable', data, why}
+    // {status: 'wait' | 'ok' | 'unavailable', data, ahead, why}; ahead: how many are before the scan in the server's line
     get slots() {
       const k = s.docWork ? key(s.docWork) : '';
       const d = slotsCache.get(k);
       if (d && !('limit' in d)) return { status: 'ok', data: d };
       if (held && slotsSupported && !slotsCache.has(k)) return { status: 'unavailable', data: null, why: holds.has('run') ? 'run' : 'held' };
-      return { status: !slotsSupported || slotsCache.has(k) ? 'unavailable' : 'wait', data: null, ...(d ? { why: 'limit', ...(d.limit > 0 ? { retryAfter: d.limit } : {}) } : {}) };
+      const wait = slotsSupported && !slotsCache.has(k);
+      return { status: wait ? 'wait' : 'unavailable', data: null, ...(wait && scan && scan.k === k && scan.ahead ? { ahead: scan.ahead } : {}), ...(d ? { why: 'limit', ...(d.limit > 0 ? { retryAfter: d.limit } : {}) } : {}) };
     },
     // A scan is charged like a ranking: editing would use up the hour.
     // Each holder lets go of its own hold only (the page's paint would otherwise end the hold of a run).
@@ -290,7 +345,8 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
       if (held === holds.size > 0) return;
       held = holds.size > 0;
       if (slotsTimer !== null) { clock.clearTimeout(slotsTimer); slotsTimer = null; }
-      if (!held && s.docWork) askSlots(key(s.docWork), s.docWork);
+      if (held) dropScan();
+      else if (s.docWork) askSlots(key(s.docWork), s.docWork);
     },
 
     // source: {kind: 'file'|'library'|'example'|'new', id, name, bytes}. restore(baseGear) -> {work, versions, pin, other} or
@@ -300,11 +356,13 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
       const mine = ++session;
       if (controller) controller.abort();
       controller = new AbortController();
-      wire = null;
+      if (slotsTimer !== null) { clock.clearTimeout(slotsTimer); slotsTimer = null; }
+      dropScan();
+      wire = slowWire = null;
+      asked = 0;
       stateOut = charOut = null;
       running = false;
       opening = true;
-      if (slotsTimer !== null) { clock.clearTimeout(slotsTimer); slotsTimer = null; }
       setSlow(false);
       if (!s.doc) { s = fresh(); s.source = source; }
       s.status = 'computing'; s.error = null;
@@ -319,11 +377,12 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
         s.status = 'idle';
         s.error = error;
         emit();
+        if (s.docWork) askSlots(key(s.docWork), s.docWork);
         if (s.doc) pump();                              // a change that was waiting goes on
         return false;
       }
       s = fresh();
-      cache = new Map(); slotsCache = new Map(); failed = new Set();
+      cache = new Map(); slotsCache = new Map(); partial.clear(); failed = new Set();
       s.source = source;
       // the build as opened is version A, and what a link or a saved tab changes is applied on it
       s.work = first;
@@ -465,17 +524,25 @@ export function createStore({ client, persist = () => {}, clock = globalThis, sl
     // The state of another build with its own work: a link checks its copy against the build on screen.
     priceAs(source, work) { return send('state', work, {}, controller.signal, source); },
     // Another view of the working version ('rank', 'fight', 'survival', 'export', 'character'). extra: e.g. {rank: {...}}.
-    query(view, extra = {}, { signal } = {}) {
+    query(view, extra = {}, { signal, onWait } = {}) {
       if (!s.source) return Promise.reject(new Error('no build'));
       const work = s.work, mine = session;
       const go = () => {
         if (mine !== session || (signal && signal.aborted)) { const e = new Error('aborted'); e.name = 'AbortError'; return Promise.reject(e); }
-        return send(view, work, extra, signal || controller.signal);
+        return send(view, work, extra, signal || controller.signal, s.source, null, onWait);
       };
-      return view === 'character' ? go() : lane(go);                  // the character is quick: not behind the slow views
+      if (!SLOW.has(view)) return go();                               // a quick view is not behind the slow ones
+      // what the reader asks for does not wait behind the scan's place in line: the scan is asked again afterwards
+      if (scan && (!scan.sent || scan.ahead)) dropScan();
+      asked++;
+      const out = lane(go);
+      // a refused request is sent again by its caller (slot/run.js): the scan leaves it the time
+      const after = (delay) => { if (mine !== session) return; asked--; if (!asked && s.docWork) askSlots(key(s.docWork), s.docWork, delay); };
+      out.then(() => after(), (e) => after(isHeld(e) ? 2 * SCAN_RETRY_MS : undefined));
+      return out;
     },
     // the scan of what each item brings, asked again after it was refused
-    retrySlots() { if (!s.docWork) return; const k = key(s.docWork); slotsCache.delete(k); askSlots(k, s.docWork); emit(); },
+    retrySlots() { if (!s.docWork) return; const k = key(s.docWork); slotsCache.delete(k); partial.delete(k); askSlots(k, s.docWork); emit(); },
     retry() { if (s.source) { s.error = null; pump(); } },
   };
   return api;

@@ -38,6 +38,7 @@ import contextlib
 ROUTES = {
     "POST /v1/report": ("report", "raw"),
     "GET /v1/jobs/<job>": ("job_get", "none"),
+    "DELETE /v1/jobs/<job>": ("job_delete", "none"),
     "POST /v1/pass": ("pass_", "json"),
     "POST /v1/share": ("share", "json"),
     "GET /v1/results/<share_id>": ("results_get", "none"),
@@ -72,6 +73,7 @@ BENCH_INFLIGHT = ("Your previous change is still being calculated.", "Try again 
 RANK_CLOSED = ("Rankings of a slot are not available yet.", "Pick an item from the list and compare the figures.")
 #: views that take seconds: one at a time per visitor and on the server, and one budget per visitor for all of them
 SLOW_VIEWS = ("rank", "slots", "fill", "ddobuild")
+SCAN_VIEWS = ("slots",)            # asked by the page itself after each change: served after the other slow views, with places of their own
 #: the name of a downloaded build as the worker gives it; anything else is replaced
 FILE_NAME_RE = re.compile(r"[A-Za-z0-9-]{1,60}\.DDOBuild")
 FILE_NAME = "build-workbench.DDOBuild"
@@ -169,7 +171,7 @@ class App:
         self._ip_warned = 0.0
         self.handlers: dict = {name: self._not_available for name, _ in ROUTES.values()}
         self.bench_wait_s = BENCH_INFLIGHT_WAIT_S
-        self.handlers.update({"report": self.h_report, "bench": self.h_bench, "job_get": self.h_job_get, "meta": self.h_meta, "servers": self.h_servers, "healthz": self.h_healthz,
+        self.handlers.update({"report": self.h_report, "bench": self.h_bench, "job_get": self.h_job_get, "job_delete": self.h_job_delete, "meta": self.h_meta, "servers": self.h_servers, "healthz": self.h_healthz,
                               "hit": self.h_hit})
         from . import handlers as store_handlers      # share, results, compare, pass (needs Reply/Ctx of this module)
         self.handlers.update(store_handlers.install(self))
@@ -490,10 +492,10 @@ class App:
         ctx.release_body()
         return self.wait_reply(job, ctx)
 
-    def wait_reply(self, job: Job, ctx: Ctx) -> Reply:
+    def wait_reply(self, job: Job, ctx: Ctx, hold: bool = True) -> Reply:
         """Shared by report and compare: wait up to ``wait_s`` for the job, then 200, the job's error, or 202 with a job id."""
         extra = {"cache": "joined" if job.joined else "miss"}
-        job.event.wait(self.cfg.limits["wait_s"])
+        job.event.wait(self.cfg.limits["wait_s"] if hold else 0)
         if job.state == "done":
             body = self._done_payload(job)
             headers = self._file_headers(job)
@@ -523,7 +525,7 @@ class App:
         view = request["view"]
         if view in ("rank", "slots", "fill") and not self.rank_offered:       # not charged, no job
             raise val.ApiError("bad_request", *RANK_CLOSED)
-        lane = "rank" if view in SLOW_VIEWS else "bench"
+        lane, low = "rank" if view in SLOW_VIEWS else "bench", view in SCAN_VIEWS
         allowed = lim["bench_inflight_per_ip"]             # states and ranks are counted apart: a running rank does not block a gear change
 
         def refuse_inflight():
@@ -573,7 +575,7 @@ class App:
         def admit() -> None:                               # under the submit lock: simultaneous requests cannot pass together
             if len(self.jobs.active("bench", lane, tag)) >= allowed:
                 refuse_inflight()
-            if lane == "rank" and len(self.jobs.active("bench", "rank")) >= max(1, lim["rank_waiting"]):
+            if lane == "rank" and sum(j.low == low for j in self.jobs.active("bench", "rank")) >= max(1, lim["scan_waiting" if low else "rank_waiting"]):
                 self.count("busy")
                 raise val.ApiError("busy", reason="queue", retry_after=max(10, self.jobs.retry_after()))
             self.cpu_gate("bench")
@@ -583,7 +585,7 @@ class App:
         self.count("rank_total" if lane == "rank" else "bench_total")
         try:
             self.cache_only_gate()                         # nothing of the workbench is cached: in spike mode it is all refused
-            job = self.jobs.submit("bench", line + b"\n" + raw, release_id=rel.release_id, tag=tag, lane=lane, gate=admit)
+            job = self.jobs.submit("bench", line + b"\n" + raw, release_id=rel.release_id, tag=tag, lane=lane, low=low, gate=admit)
         except Busy as exc:
             self.limiter.refund(tag, [c[0] for c in charges])
             self.count("busy")
@@ -591,8 +593,10 @@ class App:
         except val.ApiError:
             self.limiter.refund(tag, [c[0] for c in charges])
             raise
+        job.charged = tuple(c[0] for c in charges)
         raw = line = b""                                   # the spool file is now the only copy
-        reply = self.wait_reply(job, ctx)
+        # a rank with others ahead is told its place at once, without holding the connection
+        reply = self.wait_reply(job, ctx, hold=lane != "rank" or self.jobs.position(job) == 0)
         reply.extra["view"] = view
         return reply
 
@@ -615,6 +619,17 @@ class App:
         _status, body, _h = err.envelope(e.get("code", "internal_error"), ctx.request_id, message=e.get("message"), fix=e.get("fix"),
                                          retry_after=retry)
         return Reply(200, {"state": "error", "error": body["error"]})
+
+    def h_job_delete(self, ctx: Ctx) -> Reply:
+        """A visitor who stops waiting leaves the line: a workbench job that has not started is dropped, a running one goes its way."""
+        job_id = ctx.params[0]
+        job = self.jobs.get(job_id) if JOB_ID_RE.fullmatch(job_id) else None
+        if job is None or job.kind != "bench":
+            raise val.ApiError("not_found")
+        # what never ran is not counted, up to a number of times an hour: asking and leaving is not free for ever
+        if self.jobs.cancel(job) and self.limiter.hit_all(job.tag, [("bench_left", self.cfg.limits["bench_per_hour"], limits_mod.HOUR_S)]) is None:
+            self.limiter.refund(job.tag, job.charged)
+        return Reply(204)
 
     def h_healthz(self, ctx: Ctx) -> Reply:
         """Runs a ``health`` job through a worker (the worker reads its own synthetic fixture); memoised 30 s (failures 5 s)."""

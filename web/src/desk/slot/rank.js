@@ -1,6 +1,6 @@
 // "Try each" and "Scan every slot": the tables of what each change gives. Pure views.
 import { t } from '../../i18n.js';
-import { h, ev, link, slotLabel, table } from '../ui.js';
+import { h, ev, link, slotLabel, table, aheadText } from '../ui.js';
 import * as fmt from '../format.js';
 import { btn, minLevel, setName, some, sourceText } from './item.js';
 import { haveMark, wantBtn } from './mark.js';
@@ -37,11 +37,13 @@ export function legend(doc) {
     link('defence:phys', t('desk.ehp.phys', { skull: doc.defence.skull })), ' ', ev(d.evidence));
 }
 
+export const waited = (at) => (at.ahead ? aheadText(at.ahead) + ' ' : '') + t('desk.sl.elapsed', { n: at.seconds });
+
 export function progress(status) {
   return h('div', { class: 'sl-wait' },
     h('progress', { 'aria-label': status.label }),
     h('p', { role: 'status' }, status.label),
-    h('p', { class: 'hint elapsed' }, t('desk.sl.elapsed', { n: status.seconds })),
+    h('p', { class: 'hint elapsed' }, waited(status)),
     btn('stop', 'stop', t('desk.sl.stop')));
 }
 
@@ -96,7 +98,7 @@ export function scanView(scan, lead, doc) {
   return [
     h('p', null, running ? null : btn('scan', 'scan', scan.results.length ? t('desk.sl.scan.again') : t('desk.sl.scan'), {})),
     h('p', { class: 'hint' }, t('desk.sl.scan.note', { n: scan.total })),
-    running ? progress({ label: t('desk.sl.scan.at', { n: scan.done + 1, total: scan.total, slot: slotLabel(scan.current) }) + (scan.done ? ' ' + t('desk.sl.scan.left', { n: Math.ceil((scan.seconds / scan.done) * (scan.total - scan.done)) }) : ''), seconds: scan.seconds }) : null,
+    running ? progress({ label: t('desk.sl.scan.at', { n: scan.done + 1, total: scan.total, slot: slotLabel(scan.current) }) + (scan.done ? ' ' + t('desk.sl.scan.left', { n: Math.ceil((scan.seconds / scan.done) * (scan.total - scan.done)) }) : ''), seconds: scan.seconds, ahead: scan.ahead }) : null,
     scan.error ? h('p', { class: 'down' }, scan.error) : null,
     scan.results.length ? legend(doc) : null,
     scan.results.some((r) => r.stale) ? h('p', { class: 'stale' }, t('desk.sl.stale.scan')) : null,
