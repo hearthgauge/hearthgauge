@@ -165,7 +165,7 @@ def _unfit_weapons(build, data, original: dict, gear: dict) -> list:
 
 
 def bench(raw: bytes | None, request: dict) -> dict:
-    """The document of ``request['view']`` ("state", "rank", "slots", "fight", "survival", "export" or "character") for ``request`` and the file bytes (None for a library build, an example or a new build).
+    """The document of ``request['view']`` ("state", "rank", "slots", "fill", "sets", "fight", "survival", "export" or "character") for ``request`` and the file bytes (None for a library build, an example or a new build).
 
     Raises :class:`service.errors.ServiceError` for a bad request or an unreadable file."""
     if not isinstance(request, dict):
@@ -178,6 +178,9 @@ def bench(raw: bytes | None, request: dict) -> dict:
     if request.get("view") == "fill":
         from .fill import fill
         return fill(raw, request)
+    if request.get("view") == "sets":
+        from .setplan import sets
+        return sets(raw, request)
     if request.get("view") == "fight":
         from .fight import fight
         return fight(raw, request)

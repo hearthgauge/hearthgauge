@@ -5,10 +5,12 @@ import { ask, rank } from '../slot/run.js';
 import { canonGear, copy, stable } from '../address.js';
 import { allowedItems, itemThing, owns } from '../slot/gear.js';
 import { namesOf, NOTHING_HIDDEN } from '../slot/model.js';
+import { by, findSets, setNames, withSet } from '../slot/setrun.js';
 
 export const MIN_GAIN = 0.3;          // per cent on the goal: under it, two figures are "about the same"
 export const MAX_REQUESTS = 30;
 export const MAX_FILL_REQUESTS = 30;
+const MAX_SEARCHES = 3, SEARCH_REQUESTS = 6;   // searches for sets of one round, and what each may ask
 const MAX_TRIED = 3;                  // rows of one ranking priced against the figures to keep
 const LINE_MAX = 56000;               // the request line holds 64 KB
 
@@ -133,9 +135,17 @@ export const settled = (store) => new Promise((ok) => {
   const off = store.subscribe(() => { if (store.status === 'idle') { off(); ok(); } });
 });
 
-// itemsOf(slot, type) -> catalogue rows of the slot. onEvent({type: 'ask', slot} | {type: 'put', step} |
-// {type: 'refused', slot, name, stat} | {type: 'skip', slot, error}). Resolves {status, steps, requests, error}: status
-// 'done' (a whole pass changed nothing) | 'stopped' | 'budget' | 'changed' | 'error'. Each step is one change of the store.
+// What a set found at the end of a pass is worth: it changes several items at once, so one that takes more from the other
+// figure than it brings on the goal is left to the player.
+export const costly = (row, goal) => -(goal === 'ehp' ? row.dps_pct : row.ehp_pct) > row[by(goal)];
+
+// itemsOf(slot, type) -> catalogue rows of the slot. When a whole pass changed nothing, the sets that several items
+// complete together are asked for, and the slots are walked again after one is put on. They are asked for too when the
+// rankings are used up, as the last step.
+// onEvent({type: 'ask', slot} ('' for the sets) | {type: 'put', step} | {type: 'refused', slot, name, stat} |
+// {type: 'costly', row} | {type: 'skip', slot, error}). A step of a set has {set, count, parts: [{slot, from, to, source}]}.
+// Resolves {status, steps, requests (rankings, not searches), error}: status
+// 'done' (a whole pass changed nothing, sets included) | 'stopped' | 'budget' | 'changed' | 'error'. Each step is one change of the store.
 export async function roundRun({ store, itemsOf, filter, have, signal, onEvent = () => {} }) {
   const aims = store.aims, goal = aims.goal === 'ehp' ? 'ehp' : 'dps';
   const steps = [], asked = new Map();
@@ -143,16 +153,71 @@ export async function roundRun({ store, itemsOf, filter, have, signal, onEvent =
   const keep = aims.keep || [];
   const end = (status, error = null) => ({ status, steps, requests, error });
   const changed = () => workMark(store) !== mark;
+  // the change is in the store: its figures are waited for. false when the server refused it (the store put the version back)
+  const put = async (step) => {
+    mark = workMark(store);
+    await settled(store);
+    if (store.error) return false;
+    doc = store.doc;
+    steps.push(step);
+    onEvent({ type: 'put', step });
+    return true;
+  };
+  // the first figure to keep that a gear would take below its minimum
+  const under = async (gear) => (keep.length ? broken(keep, store.doc, await ask(store, 'state', { gear }, signal)) : null);
+  let setsAt = -1, searches = 0;
+  // true once a set is on, null when the server refused the change
+  const trySets = async () => {
+    setsAt = steps.length;
+    searches += 1;
+    onEvent({ type: 'ask', slot: '' });
+    const min = Math.max(0, (doc.build.level || 36) - 8);
+    const n = await setNames(doc, { min, locks: aims.locks, itemsOf, keep: allowed(filter, aims, have), only: !!aims.own });
+    if (!n.left) return false;
+    const spec = { goal, min_level: min, no_raid: !!(aims.no_raid || (filter && filter.raid)), locks: aims.locks || [], ...(n.out ? n.spec : {}) };
+    if (!fits(spec)) { onEvent({ type: 'skip', slot: '', error: tooLong() }); return false; }
+    let got;
+    try { got = await findSets({ store, spec, signal, go: () => !changed(), most: SEARCH_REQUESTS }); } catch (e) {
+      if (!e || e.code !== 'bad_request') throw e;
+      onEvent({ type: 'skip', slot: '', error: e });
+      return false;
+    }
+    if (signal.aborted || changed() || !got.result) return false;
+    let tried = 0, left = 0;
+    for (const row of got.result.rows.filter((r) => r[by(goal)] >= MIN_GAIN)) {
+      if (costly(row, goal)) { if (left++ < MAX_TRIED) onEvent({ type: 'costly', row }); continue; }
+      if (tried++ >= MAX_TRIED) break;
+      const gear = withSet(store.gear, row);
+      const low = await under(gear);
+      if (signal.aborted || changed()) return false;
+      if (low) { onEvent({ type: 'refused', slot: '', name: row.set, stat: low.stat }); continue; }
+      const step = { slot: '', set: row.set, count: row.count, dps_pct: row.dps_pct, ehp_pct: row.ehp_pct, parts: row.parts.map((p) => ({ slot: p.slot, from: p.from, to: p.name, source: p.source })) };
+      store.setGear(gear);
+      return await put(step) || null;
+    }
+    return false;
+  };
   try {
     for (let at = 0; ; at++) {
       // a slot asked since the last change would answer the same: none left to ask means a whole pass changed nothing
       const slots = roundSlots(doc, aims.locks);
-      if (slots.every((x) => asked.get(x) === steps.length)) return end('done');
+      const passed = slots.every((x) => asked.get(x) === steps.length), spent = requests >= MAX_REQUESTS;
+      if (passed || spent) {
+        if (setsAt === steps.length) return end(passed ? 'done' : 'budget');
+        if (searches >= MAX_SEARCHES) return end('budget');
+        if (signal.aborted) return end('stopped');
+        if (changed()) return end('changed');
+        const on = await trySets();
+        if (on === null) return end('error', store.error);
+        if (signal.aborted) return end('stopped');
+        if (changed()) return end('changed');
+        if (on && !spent) continue;
+        return end(passed && !on ? 'done' : 'budget');
+      }
       while (asked.get(slots[at % slots.length]) === steps.length) at++;
       const slot = slots[at % slots.length];
       if (signal.aborted) return end('stopped');
       if (changed()) return end('changed');
-      if (requests >= MAX_REQUESTS) return end('budget');
       asked.set(slot, steps.length);
       onEvent({ type: 'ask', slot });
 
@@ -189,22 +254,15 @@ export async function roundRun({ store, itemsOf, filter, have, signal, onEvent =
         if (keep.length) {
           const gear = copy(store.gear);
           gear.slots[slot] = entry;
-          const after = await ask(store, 'state', { gear }, signal);
+          const low = await under(gear);
           if (signal.aborted) return end('stopped');
           if (changed()) return end('changed');
-          const under = broken(keep, store.doc, after);
-          if (under) { onEvent({ type: 'refused', slot, name: row.name, stat: under.stat }); continue; }
+          if (low) { onEvent({ type: 'refused', slot, name: row.name, stat: low.stat }); continue; }
         }
         const step = { slot, from: worn.item || '', to: row.name, dps_pct: row.dps_pct, ehp_pct: row.ehp_pct, source: row.source || null };
         store.setSlot(slot, entry);
-        mark = workMark(store);
-        await settled(store);
-        // refused by the server: the store has put the version back
-        if (store.error) return end('error', store.error);
-        doc = store.doc;
-        steps.push(step);
+        if (!await put(step)) return end('error', store.error);
         asked.set(slot, steps.length);        // just chosen: not asked again until something else changes
-        onEvent({ type: 'put', step });
         break;
       }
     }
@@ -213,3 +271,6 @@ export async function roundRun({ store, itemsOf, filter, have, signal, onEvent =
     return end('error', e);
   }
 }
+
+// The changes of the steps, one per slot: a set is several, which share its gain.
+export const slotChanges = (steps) => steps.flatMap((s) => (s.set ? s.parts.map((p) => ({ ...p, set: s.set, dps_pct: s.dps_pct, ehp_pct: s.ehp_pct })) : [s]));

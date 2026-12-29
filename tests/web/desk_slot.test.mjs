@@ -146,7 +146,7 @@ test('words and weight: what opening the tab loads stays under 14 KB gzip, each 
   const gz = (list) => list.reduce((n, p) => n + gzipSync(read('src/desk/' + p), { level: 9 }).length, 0);
   const first = gz(['tabs/slot.js', 'slot/item.js', 'slot/model.js', 'slot/data.js']);
   assert.ok(first < 14 * 1024, `first load ${first}`);
-  for (const pane of [['slot/find.js', 'slot/search.js'], ['slot/runner.js', 'slot/rank.js', 'slot/run.js', 'slot/gear.js'], ['slot/change.js', 'slot/gear.js'], ['slot/sets.js'], ['slot/fil.js']]) assert.ok(gz(pane) < 14 * 1024, pane[0]);
+  for (const pane of [['slot/find.js', 'slot/search.js'], ['slot/runner.js', 'slot/rank.js', 'slot/run.js', 'slot/gear.js'], ['slot/change.js', 'slot/gear.js'], ['slot/sets.js'], ['slot/fil.js'], ['slot/setplan.js', 'slot/setrun.js', 'slot/runner.js', 'slot/rank.js', 'slot/run.js', 'slot/gear.js']]) assert.ok(gz(pane) < 14 * 1024, pane[0]);
   console.log(`slot tab: ${first} B gzip first, ${gz(all)} B with every pane`);
 });
 

@@ -82,6 +82,7 @@
      "ehp_pct",
      "sets_gained",
      "sets_lost",
+     "sets_next",
      "rules_ok",
      "note",
      "source",
@@ -110,6 +111,12 @@
       }
      },
      "sets_lost": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "sets_next": {
       "type": "array",
       "items": {
        "type": "string"

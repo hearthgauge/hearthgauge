@@ -9,11 +9,11 @@ import { canonGear } from '../address.js';
 import { carrier as carrierText } from '../slot/rank.js';
 import { load as readStore, save as writeStore } from '../../storage.js';
 import { byName, itemsFor, load, rowsOf } from '../slot/data.js';
-import { FIL_KEY, NOTHING_HIDDEN, groupSets, mergeLost, namesOf, ownChoices } from '../slot/model.js';
+import { FIL_KEY, NOTHING_HIDDEN, groupSets, mergeLost, ownChoices } from '../slot/model.js';
 import { btn, minLevel, chooserList, chooserResults, itemView, offered, setName, some } from '../slot/item.js';
 
 const PAGE = 30, PICKS = 40;
-const LAZY = { find: () => import('../slot/find.js'), runner: () => import('../slot/runner.js'), sets: () => import('../slot/sets.js'), fil: () => import('../slot/fil.js'), change: () => import('../slot/change.js'), own: () => import('../slot/own.js') };
+const LAZY = { find: () => import('../slot/find.js'), runner: () => import('../slot/runner.js'), sets: () => import('../slot/sets.js'), fil: () => import('../slot/fil.js'), change: () => import('../slot/change.js'), own: () => import('../slot/own.js'), plan: () => import('../slot/setplan.js') };
 const mods = {}, asked = {};
 function mod(name) {
   if (!mods[name] && !asked[name]) asked[name] = LAZY[name]().then((m) => { mods[name] = m; paint(); }, () => { asked[name] = null; });
@@ -165,7 +165,7 @@ function headView() {
   ];
 }
 
-const PANES = () => [['item', isFil() ? 'desk.sl.pane.places' : 'desk.sl.pane.item'], ['try', 'desk.sl.pane.try'], isFil() ? null : ['find', 'desk.sl.pane.find'], ['scan', 'desk.sl.pane.scan'], ['sets', 'desk.sl.pane.sets']].filter(Boolean);
+const PANES = () => [['item', isFil() ? 'desk.sl.pane.places' : 'desk.sl.pane.item'], ['try', 'desk.sl.pane.try'], isFil() ? null : ['find', 'desk.sl.pane.find'], ['scan', 'desk.sl.pane.scan'], ['plan', 'desk.sl.pane.plan'], ['sets', 'desk.sl.pane.sets']].filter(Boolean);
 const paneBar = () => h('div', { class: 'sl-panes', role: 'group', 'aria-label': t('desk.sl.panes') }, PANES().map(([k, label]) => btn('pane', 'p:' + k, t(label), { 'data-p': k, 'aria-pressed': S.pane === k ? 'true' : 'false' })));
 
 const msgView = () => S.msg && (S.msg.view || [h('p', null, S.msg.text), S.msg.more ? h('p', { class: 'hint' }, S.msg.more) : null,
@@ -188,7 +188,7 @@ function body() {
   if (box._pane !== S.pane + (isFil() ? 'f' : '')) {
     box._pane = S.pane + (isFil() ? 'f' : '');
     box.replaceChildren();
-    const regions = { item: ['main'], find: ['cmp', 'top', 'own', 'res'], try: ['intro', 'top', 'own', 'go', 'res'], scan: ['own', 'res'], sets: ['own', 'res'] }[S.pane];
+    const regions = { item: ['main'], find: ['cmp', 'top', 'own', 'res'], try: ['intro', 'top', 'own', 'go', 'res'], scan: ['own', 'res'], plan: ['own', 'res'], sets: ['own', 'res'] }[S.pane];
     parts.r = {};
     for (const name of regions) { const n = document.createElement('div'); n.className = 'sl-' + name; box.append(n); parts.r[name] = n; }
   }
@@ -216,7 +216,8 @@ function body() {
     const m = mod('runner');
     const results = scanResults();
     put(r.res, m ? m.scanView({ ...S.scan, results, total: S.scan.status === 'run' ? S.scan.total : scanSlots().length, has: S.have }, m.leading(results), d) : loading());
-  } else stored();
+  } else if (S.pane === 'plan') put(r.res, mod('plan')?.view(tools()) || loading());
+  else put(r.res, mod('sets')?.stored(tools(), mods.own) || loading());
 }
 const itemTry = () => !isFil() && !(S.tryFor && S.tryFor.what === 'augment');
 const scanResults = () => S.scan.results.map((r) => ({ ...r, stale: r.key !== workKey() }));
@@ -256,25 +257,6 @@ function chooser() {
     const list = chooserList(c.augRows, { type: s.type }, S.augQ, S.level, s.augment, own).filter((a) => mine.has(a.n) || S.held(a.n));
     put(node, chooserResults(list, S.picks, S.augQ, S.mark));
   }
-}
-
-function stored() {
-  const node = parts.r.res, views = mod('sets');
-  if (!views) return put(node, loading());
-  const fighting = doc().build.engine.value;
-  if (!S.stored || S.stored.fighting !== fighting) {
-    const at = S.stored = { fighting, rows: null, failed: false };
-    load('gearsets-index.json').then((i) => {
-      const found = i.styles.find((x) => x.key === fighting);
-      return found ? rowsOf(found.file) : [];
-    }).then((rows) => { at.rows = rows; paint(); }, () => { at.failed = true; paint(); });
-  }
-  const at = S.stored;
-  if (at.failed) return put(node, h('p', { class: 'hint' }, t('desk.sl.nodata')));
-  if (!at.rows) return put(node, loading());
-  if (!at.rows.length) return put(node, h('p', { class: 'hint' }, t('desk.sl.sets.none')));
-  const names = namesOf(S.own.list);
-  put(node, views.setsView(at.rows, S.level, S.own, S.open, (r) => mods.own?.lacking(r, names, S.have), S.looks && S.looks.key === workKey() ? S.looks.of : {}, S.have));
 }
 
 function paint() {

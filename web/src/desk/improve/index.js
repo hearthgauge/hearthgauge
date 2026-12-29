@@ -9,7 +9,7 @@ import { onChange as onOwned } from '../../owned/store.js';
 import { want } from '../../shopping/want.js';
 import { load as readStore } from '../../storage.js';
 import { NOTHING_HIDDEN } from '../slot/model.js';
-import { bannable, fillRun, roundRun, workMark } from './run.js';
+import { bannable, fillRun, roundRun, slotChanges, workMark } from './run.js';
 import { panelView, errorText } from './view.js';
 
 const tab = (() => { try { return globalThis.sessionStorage; } catch (e) { return undefined; } })();
@@ -96,7 +96,7 @@ async function runRound() {
         if (e.type === 'ask') { r.slot = e.slot; r.asked += 1; } else if (e.type === 'put') r.steps.push(e.step);
         if (e.type !== 'ask') r.log.push(e);
         paint();
-        if (e.type === 'put') ctx.say(t('desk.im.round.said.step', { slot: ctx.helpers.slotLabel(e.step.slot), name: e.step.to }));
+        if (e.type === 'put') ctx.say(e.step.set ? t('desk.im.round.said.set', { name: e.step.set, n: e.step.parts.length }) : t('desk.im.round.said.step', { slot: ctx.helpers.slotLabel(e.step.slot), name: e.step.to }));
       },
     });
   } catch (e) { out = { status: 'error', error: e, steps: r.steps, requests: 0 }; }
@@ -154,7 +154,7 @@ const ACT = {
   // of what the round put on, what is still worn
   want() {
     const worn = new Set(Object.values(ctx.store.gear.slots).map((x) => x.item));
-    toList([...new Set(S.round.steps.map((x) => x.to))].filter((n) => worn.has(n)));
+    toList([...new Set(slotChanges(S.round.steps).map((x) => x.to))].filter((n) => worn.has(n)));
   },
 };
 

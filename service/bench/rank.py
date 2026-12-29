@@ -184,7 +184,9 @@ class _Ranking:
                 return _type_of(item) in wear.RUNE_ARM_TYPES and "Crossbow" in str(main.get("type") or "")
         return True
 
-    def items(self) -> list:
+    def items(self, among: dict | None = None) -> list:
+        """The items this build can wear in the slot; ``among``: the only ones to look at (name -> record), all of the data without it. A second
+        minor artifact is then left in: view "sets" may change the first one too, and checks its whole plans."""
         from ddoengine import gear, wear
         from ddoengine.legal import gear_check
         slot, present = self.spec["slot"], self.present["slots"]
@@ -207,10 +209,10 @@ class _Ranking:
         if excused:
             self.notes.append(texts.say("type_not_granted", f"The rules do not grant what is worn here to this build ({excused}); "
                                                             "items of that type are listed anyway."))
-        other_artifact = any(self._worn_item(s).get("minor_artifact") for s in present if s != slot)
+        other_artifact = among is None and any(self._worn_item(s).get("minor_artifact") for s in present if s != slot)
         index = gear._index_for(self.data).with_guess(None)
         out = []
-        for name, item in self.data.items.items():
+        for name, item in (self.data.items if among is None else among).items():
             if (old and name == old["item"]) or slot not in gear._physical(item) or not self._wanted(name, item):
                 continue
             if types and _type_of(item) not in types:
@@ -388,6 +390,12 @@ def _set_tiers(run: state.Run, data) -> set:
     return {(name, t["count"]) for name, n in counts.items() for t in (data.sets.get(name) or {}).get("tiers", []) if t["count"] <= n}
 
 
+def _next_tiers(counts: dict, before: dict, data) -> set:
+    """The bonuses one more piece would reach, of the sets that ``counts`` has more pieces of than ``before``."""
+    return {(name, n + 1) for name, n in counts.items() if n > before.get(name, 0)
+            and any(t["count"] == n + 1 for t in (data.sets.get(name) or {}).get("tiers", []))}
+
+
 def _tier_texts(tiers: set) -> list:
     return [f"{name} ({count} pieces)" for name, count in sorted(tiers)]
 
@@ -440,7 +448,7 @@ def _price(ranking: _Ranking, gear: dict) -> dict:
     defence = state.survival_block(run.build, ranking.cond, run.engine, run.on)
     rules = state.rules_view(run.build, {s: r["item"] for s, r in checked["slots"].items()}, checked)
     return {"dps": damageview.r6(run.ev["dps_total"]), "ehp": defence["rows"][0]["ehp"], "rules": rules,
-            "tiers": _set_tiers(run, ranking.data), "run": run}
+            "tiers": _set_tiers(run, ranking.data), "counts": dict(getattr(run.stats.gear, "set_counts", None) or {}), "run": run}
 
 
 def _pct(new: float, old: float) -> float:
@@ -577,7 +585,8 @@ def rank(raw: bytes | None, request: dict, budget_s: float = BUDGET_S) -> dict:
                 said.append(texts.say("worn_already_breaks_a_rule", "The gear worn now already breaks a rule."))
             rows.append(dict(extra, name=name, min_level=int((record or {}).get("min_level") or 0), dps=got["dps"], dps_pct=dps_pct,
                              ehp_pct=_pct(got["ehp"], base["ehp"]), sets_gained=_tier_texts(got["tiers"] - base["tiers"]),
-                             sets_lost=_tier_texts(base["tiers"] - got["tiers"]), rules_ok=got["rules"]["ok"], note=" ".join(said),
+                             sets_lost=_tier_texts(base["tiers"] - got["tiers"]),
+                             sets_next=_tier_texts(_next_tiers(got["counts"], base["counts"], ranking.data)), rules_ok=got["rules"]["ok"], note=" ".join(said),
                              note_codes=texts.codes(said), source=_source(spec["what"], name, record, ranking.data)))
     rows.sort(key=lambda r: -r["dps"])
     partial = not complete or pending

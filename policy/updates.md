@@ -2,10 +2,16 @@
 
 The changes that move a figure or add something to the site, newest first. A shared report keeps the figures it was made with; a build opened on the workbench uses the current model.
 
+## December 29, 2026: sets of several items
+
+- **The workbench looks for whole sets.** In the Slot tab, "Complete a set" searches every slot for items that reach a set bonus together, and computes your build with all of them on.
+- **"Improve slot by slot" does it too,** once no single item helps any more. A set that costs more than it brings is named and left to you.
+- **"Compare by DPS" tells you when one more piece completes a set.**
+
 ## December 28, 2026: less waiting on the workbench
 
 - **A gear change no longer waits** for the scan of what each item brings.
-- **"Try each" waits in a real line.** When others are before you, the page shows how many, and Stop takes you out.
+- **Comparisons wait in a real line.** After "Compare by DPS" or "Try each", when others are before you, the page shows how many, and Stop takes you out.
 
 ## December 27, 2026: ranged builds and item effects
 

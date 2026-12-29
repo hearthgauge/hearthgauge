@@ -51,6 +51,7 @@ async function toList(k, names) {
 export function act(k, what, d) {
   const { S } = k;
   if (what === 'want') return toList(k, d.name);
+  if (what === 'want-names') return toList(k, d.names);
   if (what === 'want-slot') return toList(k, namesIn(S.gear.slots[S.slot], S.cat.augs));
   if (what === 'want-gear') return toList(k, gearNames(S.gear, S.cat.augs));
   if (what === 'set-want') return toList(k, S.stored.rows.find((r) => r.id === d.id).slots.map((s) => s.item));

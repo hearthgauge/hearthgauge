@@ -1,0 +1,256 @@
+{
+ "title": "Workbench view \"sets\" (docs/bench.md)",
+ "type": "object",
+ "required": [
+  "kind",
+  "schema",
+  "engine_version",
+  "goal",
+  "base",
+  "items",
+  "sets",
+  "computed",
+  "of",
+  "partial",
+  "cursor",
+  "rows",
+  "notes",
+  "note_codes"
+ ],
+ "properties": {
+  "kind": {
+   "const": "bench-sets"
+  },
+  "schema": {
+   "const": 1
+  },
+  "engine_version": {
+   "type": "string"
+  },
+  "goal": {
+   "enum": [
+    "dps",
+    "ehp"
+   ]
+  },
+  "base": {
+   "type": "object",
+   "required": [
+    "dps",
+    "ehp"
+   ],
+   "properties": {
+    "dps": {
+     "type": "number"
+    },
+    "ehp": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "items": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "sets": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "computed": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "of": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "partial": {
+   "type": "boolean"
+  },
+  "cursor": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "rows": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "set",
+     "count",
+     "have",
+     "bonus",
+     "parts",
+     "dps",
+     "dps_pct",
+     "ehp_pct",
+     "sets_gained",
+     "sets_lost",
+     "note",
+     "note_codes"
+    ],
+    "properties": {
+     "set": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer",
+      "minimum": 2
+     },
+     "have": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "bonus": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "parts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+       "type": "object",
+       "required": [
+        "slot",
+        "from",
+        "name",
+        "min_level",
+        "augments",
+        "dropped",
+        "source"
+       ],
+       "properties": {
+        "slot": {
+         "type": "string"
+        },
+        "from": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "min_level": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "augments": {
+         "type": "array",
+         "items": {
+          "anyOf": [
+           {
+            "type": "null"
+           },
+           {
+            "type": "object",
+            "required": [
+             "name",
+             "level",
+             "socket"
+            ],
+            "properties": {
+             "name": {
+              "type": "string"
+             },
+             "level": {
+              "type": [
+               "integer",
+               "null"
+              ]
+             },
+             "socket": {
+              "type": [
+               "string",
+               "null"
+              ]
+             }
+            },
+            "additionalProperties": false
+           }
+          ]
+         }
+        },
+        "dropped": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "source": {
+         "type": "object",
+         "required": [
+          "where",
+          "pack",
+          "raid"
+         ],
+         "properties": {
+          "where": {
+           "type": "string"
+          },
+          "pack": {
+           "type": "string"
+          },
+          "raid": {
+           "type": "boolean"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "dps": {
+      "type": "number"
+     },
+     "dps_pct": {
+      "type": "number"
+     },
+     "ehp_pct": {
+      "type": "number"
+     },
+     "sets_gained": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "sets_lost": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "note": {
+      "type": "string"
+     },
+     "note_codes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "note_codes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "additionalProperties": false
+}

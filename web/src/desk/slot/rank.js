@@ -10,7 +10,7 @@ import { groupSets } from './model.js';
 const figure = (p, base) => (Math.abs(p) < fmt.SAME_PCT ? h('span', { class: 'same' }, t('desk.same'))
   : h('b', { class: p > 0 ? 'up' : 'down' }, base ? fmt.change(base * (1 + p / 100), base, { kind: 'dps' }).text : fmt.signed(p, 1) + ' %'));
 // a figure computed for another version of the gear is struck: it does not hold now
-const pct = (p, stale, base) => (stale ? h('s', { class: 'struck' }, h('span', { class: 'vh' }, t('desk.sl.was') + ' '), figure(p, base)) : figure(p, base));
+export const pct = (p, stale, base) => (stale ? h('s', { class: 'struck' }, h('span', { class: 'vh' }, t('desk.sl.was') + ' '), figure(p, 0)) : figure(p, base));
 // The minor artifact carries the artifact filigrees: another item in its slot loses them, which the rows do not say.
 export const carrier = (doc, slot) => {
   const s = doc.gear.slots.find((x) => x.slot === slot);
@@ -24,7 +24,7 @@ export function noted(rows) {
   const all = rows.length > 1 && notes[0] && notes.every((n) => n === notes[0]) ? notes[0] : '';
   return { all, rows: rows.map((r, i) => ({ ...r, note: all ? '' : notes[i] })) };
 }
-const setsOf = (r, key) => [['gained', 'up', r.sets_gained], ['lost', 'down', r.sets_lost]].map(([word, cls, list]) => {
+export const setsOf = (r, key) => [['gained', 'up', r.sets_gained], ['lost', 'down', r.sets_lost], ['oneaway', 'next', r.sets_next]].map(([word, cls, list]) => {
   const names = groupSets(list).map(setName);
   return names.length ? h('div', { class: 'sets-ch ' + cls }, t('desk.sl.' + word, { name: '' }), some(names, 4, word + key)) : null;
 });

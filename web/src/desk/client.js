@@ -5,7 +5,7 @@ import { ApiError, postBench } from '../api.js';
 import { withPass } from '../pass.js';
 
 // the views the server does one at a time, for everybody (SLOW_VIEWS of gateway/server.py)
-export const SLOW = new Set(['rank', 'slots', 'fill', 'ddobuild']);
+export const SLOW = new Set(['rank', 'slots', 'fill', 'sets', 'ddobuild']);
 
 export function benchBody(request, bytes) {
   const line = new TextEncoder().encode(JSON.stringify({ v: 1, ...request }) + '\n');

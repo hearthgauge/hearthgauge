@@ -37,7 +37,8 @@ Unique-equipped and once-per-set rules are respected through `legal.check_gear`.
 
 "Improve slot by slot": the page walks the slots the visitor left unlocked, asks view `rank` for each (with `only` = owned items when "only what I own" is on, `skip` = banned items, no-raid and pack filters),
 puts on the first row when it gains at least 0.3 % on the goal, and goes on until a whole pass changes nothing, the visitor stops it, or 30 requests are used. Each step is one undo. Progress says the slot, what changed and the
-figure. Targets ("keep at least": HP, a save, a stat, a dodge) refuse a step that would go below. Locks, bans and targets are kept per build in the tab, and with a saved build.
+figure. When a whole pass changes nothing, or when the 30 rankings are used, view `sets` is asked (2026-12-29, at most 3 times, counted apart): the first set that gains at least 0.3 % is put on as one change and one undo, and the walk starts again. A set that takes more
+from the other figure (survival for a DPS goal, and the reverse) than it brings is named and left to the player. Targets ("keep at least": HP, a save, a stat, a dodge) refuse a step that would go below. Locks, bans and targets are kept per build in the tab, and with a saved build.
 
 ## E. My builds
 

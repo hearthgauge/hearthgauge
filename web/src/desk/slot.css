@@ -123,7 +123,7 @@
 .st-items li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;border-bottom:1px solid var(--soft);padding:3px 0}
 
 .sets-ch{font-size:12.5px;font-weight:600}
-.sets-ch.up{color:var(--up)}.sets-ch.down{color:var(--down)}
+.sets-ch.next{color:var(--mut)}.sets-ch.up{color:var(--up)}.sets-ch.down{color:var(--down)}
 .and-more{display:inline}
 .and-more summary{display:inline;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .and-more[open]>span{display:inline}.and-more[open]>span::before{content:", "}
@@ -185,3 +185,9 @@ em.have{font-style:normal;font-size:12px;font-weight:700;color:var(--mut);border
 .sl-pick label{flex:1 1 9rem;min-width:9rem}
 .sl-pick label select{width:100%}
 @media (max-width:480px){.sl-pick [data-k=s-improve]{flex:1 0 100%}}
+/* complete a set */
+.gs-ask{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-end;margin:8px 0}
+.gs-ask fieldset{border:0;min-width:0;gap:0 14px}.gs-ask legend{font-size:12.5px;font-weight:650}
+.gs-ask .fl{flex:none}
+.gs-fig{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:15px}
+.gs-set .st-items small{display:block}

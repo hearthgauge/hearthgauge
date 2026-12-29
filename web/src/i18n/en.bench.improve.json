@@ -62,12 +62,12 @@
  "desk.im.round.ehp": "The rankings pick which items to compute on damage, so for survival only those computed are compared.",
  "desk.im.round.end.budget": "The round's rankings are used up. Changes made and kept: {n}.",
  "desk.im.round.end.changed": "The build was changed by hand, so the round stopped. Changes it had made: {n}.",
- "desk.im.round.end.done": "A whole pass changed nothing more. Changes made: {n}.",
+ "desk.im.round.end.done": "Nothing more was found. Changes made: {n}.",
  "desk.im.round.end.error": "The round stopped. Changes made and kept: {n}.",
  "desk.im.round.end.stopped": "Stopped. Changes made and kept: {n}.",
  "desk.im.round.go": "Start",
  "desk.im.round.kept": "Changes made and kept: {n}.",
- "desk.im.round.note": "Each unlocked slot is ranked in turn. The first item that gains at least 0.3 % on the goal is put on. It ends when a whole pass changes nothing, or after {n} rankings. Each step is one Undo.",
+ "desk.im.round.note": "Each unlocked slot is ranked in turn. The first item that gains at least 0.3 % on the goal is put on. When a whole pass changes nothing, it looks for a set that several items complete together, then goes round again if one is put on. It ends when nothing more is found, or when {n} rankings are used; the sets are looked for then too. Each step is one Undo.",
  "desk.im.round.refused": "{slot}: {name} left off, {stat} would go below your minimum.",
  "desk.im.round.said.step": "{slot}: {name} put on.",
  "desk.im.round.step": "{to} replaced {from}",
@@ -84,5 +84,11 @@
  "desk.im.round.since.none": "The build has changed since this round.",
  "desk.im.round.lastgain": "Its last change:",
  "desk.im.loses.run": "DPS lost per item: computed when the run ends.",
- "desk.im.list.owned": "Left out as already owned: {n}."
+ "desk.im.list.owned": "Left out as already owned: {n}.",
+ "desk.im.round.sets": "Sets",
+ "desk.im.round.at.sets": "Looking for sets that several items complete together. Changes: {changes}.",
+ "desk.im.round.set": "({n} pieces) put on, in one change",
+ "desk.im.round.withset": "Put on for the set {name}, which gives:",
+ "desk.im.round.costly": "{name} ({n} pieces) left off: it takes more from the other figure than it brings. You can put it on from Slot, then Complete a set.",
+ "desk.im.round.said.set": "{name} put on: {n} items."
 }

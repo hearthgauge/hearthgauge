@@ -145,7 +145,7 @@ def analysis_id(body: bytes, options: dict) -> str:
 
 
 # ------------------------------------------------------------------------------------------- POST /v1/bench (docs/bench.md)
-BENCH_VIEWS = ("state", "rank", "slots", "fill", "fight", "survival", "export", "ddobuild", "character")     # "ddobuild" answers with a file, not a document
+BENCH_VIEWS = ("state", "rank", "slots", "fill", "sets", "fight", "survival", "export", "ddobuild", "character")     # "ddobuild" answers with a file, not a document
 BENCH_KINDS = ("file", "library", "example", "new")
 BENCH_WHAT = ("item", "augment", "filigree")
 BENCH_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
@@ -341,6 +341,23 @@ def _bench_fill(fill) -> None:
         _number(fill["min_level"], "fill.min_level", 0, BENCH_LEVELS_MAX, whole=True)
 
 
+def _bench_sets(sets) -> None:
+    _obj(sets, "sets", ("goal", "only", "skip", "no_raid", "min_level", "locks"))
+    if sets.get("goal") is not None and sets["goal"] not in ("dps", "ehp"):
+        raise _refuse("sets.goal must be dps or ehp")
+    for key in ("only", "skip"):
+        if sets.get(key) is not None:
+            for name in _list(sets[key], f"sets.{key}", BENCH_NAMES_MAX):
+                _text(name, "a name")
+    if sets.get("no_raid") is not None:
+        _bool(sets["no_raid"], "sets.no_raid")
+    if sets.get("min_level") is not None:
+        _number(sets["min_level"], "sets.min_level", 0, BENCH_LEVELS_MAX, whole=True)
+    if sets.get("locks") is not None:
+        for slot in _list(sets["locks"], "sets.locks", BENCH_SLOTS_MAX):
+            _text(slot, "a slot", BENCH_SHORT_MAX)
+
+
 def _mapping(value, what: str, limit: int) -> dict:
     if not isinstance(value, dict) or len(value) > limit:
         raise _refuse(f"{what} must be an object of at most {limit} entries")
@@ -461,7 +478,7 @@ def parse_bench(body: bytes, line_max: int, file_max: int):
         data = json.loads(body[:cut].decode("utf-8"), object_pairs_hook=_no_twice)
     except (UnicodeDecodeError, ValueError, RecursionError):
         raise _refuse("it is not UTF-8 JSON") from None
-    _obj(data, "the request", ("v", "view", "build", "gear", "conditions", "rank", "engine", "cursor", "character", "ask", "fill"), ("v", "view", "build"))
+    _obj(data, "the request", ("v", "view", "build", "gear", "conditions", "rank", "engine", "cursor", "character", "ask", "fill", "sets"), ("v", "view", "build"))
     if data.get("cursor") is not None:                       # where a rank or a scan that stopped goes on from
         _text(data["cursor"], "cursor", BENCH_CURSOR_MAX)
     if data.get("engine") is not None:                       # the fighting style picked from build.engine.choices
@@ -512,6 +529,10 @@ def parse_bench(body: bytes, line_max: int, file_max: int):
         _bench_fill(data["fill"])
     elif data["view"] == "fill":
         raise _refuse("fill is missing")
+    if data.get("sets") is not None:
+        _bench_sets(data["sets"])
+    elif data["view"] == "sets":
+        raise _refuse("sets is missing")
     return data, raw
 
 

@@ -10,7 +10,7 @@ import { waited } from './rank.js';
 import { rank } from './run.js';
 export { leading, progress, rankView, scanView } from './rank.js';
 
-const errorText = (e) => (e && e.code === 'rate_limited' && e.reason !== 'inflight' ? t('desk.sl.err.budget') : (e && e.message && e.code === 'bad_request') ? e.message : t('desk.sl.err'));
+export const errorText = (e) => (e && e.code === 'rate_limited' && e.reason !== 'inflight' ? t('desk.sl.err.budget') : (e && e.message && e.code === 'bad_request') ? e.message : t('desk.sl.err'));
 
 // how many are before it in the server's line, shown by the clock of the wait
 const inLine = (at) => (ahead) => { at.ahead = ahead; };

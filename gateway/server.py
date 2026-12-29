@@ -72,12 +72,12 @@ BENCH_CPU = {"hour": ("The workbench has used your share of calculation for this
 BENCH_INFLIGHT = ("Your previous change is still being calculated.", "Try again in a second.")
 RANK_CLOSED = ("Rankings of a slot are not available yet.", "Pick an item from the list and compare the figures.")
 #: views that take seconds: one at a time per visitor and on the server, and one budget per visitor for all of them
-SLOW_VIEWS = ("rank", "slots", "fill", "ddobuild")
+SLOW_VIEWS = ("rank", "slots", "fill", "sets", "ddobuild")
 SCAN_VIEWS = ("slots",)            # asked by the page itself after each change: served after the other slow views, with places of their own
 #: the name of a downloaded build as the worker gives it; anything else is replaced
 FILE_NAME_RE = re.compile(r"[A-Za-z0-9-]{1,60}\.DDOBuild")
 FILE_NAME = "build-workbench.DDOBuild"
-#: the engine side of views "rank", "slots" and "fill"; a release without this file refuses them
+#: the engine side of views "rank", "slots", "fill" and "sets"; a release without this file refuses them
 RANK_MODULE = ("service", "bench", "rank.py")
 
 
@@ -523,7 +523,7 @@ class App:
         ctx.body = b""
         ctx.release_body()                                 # read and checked: the slot is not held while waiting
         view = request["view"]
-        if view in ("rank", "slots", "fill") and not self.rank_offered:       # not charged, no job
+        if view in ("rank", "slots", "fill", "sets") and not self.rank_offered:       # not charged, no job
             raise val.ApiError("bad_request", *RANK_CLOSED)
         lane, low = "rank" if view in SLOW_VIEWS else "bench", view in SCAN_VIEWS
         allowed = lim["bench_inflight_per_ip"]             # states and ranks are counted apart: a running rank does not block a gear change

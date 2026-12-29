@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { h, toHTML, textOf } from '../../web/src/vdom.js';
 import { extendDictionary } from '../../web/src/i18n.js';
 import { createStore } from '../../web/src/desk/state.js';
-import { allowed, bannable, broken, fillRun, fillSteps, leftByReason, MAX_REQUESTS, roundRun, roundSlots, winners } from '../../web/src/desk/improve/run.js';
+import { allowed, bannable, broken, costly, fillRun, fillSteps, leftByReason, MAX_REQUESTS, roundRun, roundSlots, slotChanges, winners } from '../../web/src/desk/improve/run.js';
 import { errorText, panelView } from '../../web/src/desk/improve/view.js';
 import { isFiltering, owns } from '../../web/src/desk/slot/gear.js';
 import { NOTHING_HIDDEN } from '../../web/src/desk/slot/model.js';
@@ -32,6 +32,7 @@ async function open(rank, more = {}) {
       sent.push(req);
       if (req.view === 'state') return answer(docFor(req));
       if (req.view === 'rank') return { kind: 'bench-rank', base: { dps: 1, ehp: 1 }, partial: false, cursor: null, rows: rank(req.rank, req.gear) };
+      if (req.view === 'sets') return more.sets(req, sent.filter((x) => x.view === 'sets').length);
       if (req.view === 'fill') return more.fill(req, sent.filter((x) => x.view === 'fill').length);
       throw new Error(req.view);
     },
@@ -207,4 +208,77 @@ test('the panel still draws where the browser blocks storage (the getters themse
   } finally {
     for (const [n, d] of was) { if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n]; }
   }
+});
+
+// a row of view "sets": items for several slots
+const plan = (set, dps_pct, ehp_pct, parts) => ({ set, count: parts.length, have: 0, bonus: ['+5 to something'], dps: 1, dps_pct, ehp_pct, sets_gained: [set + ' (2 pieces)'], sets_lost: [], note: '', note_codes: [],
+  parts: parts.map(([slot, name]) => ({ slot, from: 'Old ' + slot, name, min_level: 30, augments: [], dropped: [], source: { where: 'A quest', pack: '', raid: false } })) });
+const setItems = async (slot) => ({ Goggles: ['G1', 'G2'], Necklace: ['N1'] }[slot] || []).map((n) => ({ n, l: 30, o: {}, t: ['A Set'] }));
+const setsAnswer = (rows, more = {}) => ({ kind: 'bench-sets', goal: 'dps', rows, items: 3, sets: 1, computed: 1, of: 1, partial: false, cursor: null, notes: [], ...more });
+
+test('the round: once no single change helps, a set of several items is put on in one change, then the slots are walked again', async () => {
+  const { store, sent, ranks } = await open(() => [], { sets: (req, n) => setsAnswer(n === 1 ? [plan('A Set', 5, -1, [['Goggles', 'G1'], ['Necklace', 'N1']])] : []) });
+  store.setAims({ locks: ['Weapon1'], bans: ['G2'] });
+  const events = [];
+  const out = await roundRun({ store, itemsOf: setItems, filter: {}, have: null, signal: signal(), onEvent: (e) => events.push(e) });
+  assert.equal(out.status, 'done');
+  assert.deepEqual(out.steps.map((s) => [s.set, s.count, s.parts.map((p) => p.to)]), [['A Set', 2, ['G1', 'N1']]]);
+  assert.deepEqual([store.work.gear.slots.Goggles.item, store.work.gear.slots.Necklace.item], ['G1', 'N1']);
+  const asked = sent.filter((x) => x.view === 'sets');
+  assert.equal(asked.length, 2, 'again once the set is on');
+  assert.deepEqual([asked[0].sets.goal, asked[0].sets.locks, asked[0].sets.skip], ['dps', ['Weapon1'], ['G2']]);
+  assert.equal(ranks().length, 3, 'the free slots before, and after it those with something left to try');
+  assert.deepEqual(slotChanges(out.steps).map((s) => [s.slot, s.from, s.to, s.set]), [['Goggles', 'Old Goggles', 'G1', 'A Set'], ['Necklace', 'Old Necklace', 'N1', 'A Set']]);
+  store.undo();
+  assert.equal(store.work.gear, null, 'one undo');
+});
+
+test('the round: a set that takes more from the other figure than it brings, or goes under a figure to keep, is left off', async () => {
+  assert.ok(costly({ dps_pct: 7, ehp_pct: -33 }, 'dps') && !costly({ dps_pct: 7, ehp_pct: -3 }, 'dps') && costly({ dps_pct: -9, ehp_pct: 4 }, 'ehp'));
+  const rows = [plan('Glass', 7, -33, [['Goggles', 'G2'], ['Necklace', 'N1']]), plan('Low', 6, 0, [['Goggles', 'G1'], ['Necklace', 'N1']]), plan('Fine', 5, 0, [['Goggles', 'G2'], ['Necklace', 'N1']])];
+  const { store } = await open(() => [], { sets: (req, n) => setsAnswer(n === 1 ? rows : []) });
+  store.setAims({ keep: [{ stat: 'hp', min: 800 }] });
+  const events = [];
+  const out = await roundRun({ store, itemsOf: setItems, filter: {}, have: null, signal: signal(), onEvent: (e) => events.push(e) });
+  assert.deepEqual(events.filter((e) => e.type === 'costly').map((e) => e.row.set), ['Glass']);
+  assert.deepEqual(events.filter((e) => e.type === 'refused').map((e) => [e.name, e.stat]), [['Low', 'hp']]);
+  assert.deepEqual(out.steps.map((s) => s.set), ['Fine']);
+});
+
+test('the round: the search for sets follows its cursor, and its refusal ends the round as done', async () => {
+  const two = await open(() => [], { sets: (req, n) => (n === 1 ? setsAnswer([], { partial: true, cursor: 'more' }) : setsAnswer(n === 2 ? [plan('A Set', 5, 0, [['Goggles', 'G1']])] : [])) });
+  const out = await roundRun({ store: two.store, itemsOf: setItems, filter: {}, have: null, signal: signal() });
+  assert.equal(two.sent.filter((x) => x.view === 'sets')[1].cursor, 'more');
+  assert.equal(out.steps.length, 1);
+  const no = await open(() => [], { sets: () => { throw Object.assign(new Error('no'), { code: 'bad_request' }); } });
+  const events = [];
+  const end = await roundRun({ store: no.store, itemsOf: setItems, filter: {}, have: null, signal: signal(), onEvent: (e) => events.push(e) });
+  assert.deepEqual([end.status, events.filter((e) => e.type === 'skip').length], ['done', 1]);
+});
+
+test('the round: rankings used up, a set is still put on, and the round says it had more to do', async () => {
+  let n = 0;
+  const { store, ranks } = await open((spec) => (spec.slot === 'Weapon1' ? [] : [row('X' + ++n, 1)]), { sets: () => setsAnswer([plan('A Set', 5, -1, [['Goggles', 'G1'], ['Necklace', 'N1']])]) });
+  const out = await roundRun({ store, itemsOf: setItems, filter: {}, have: null, signal: signal() });
+  assert.deepEqual([out.status, ranks().length, out.steps.at(-1).set, out.steps.filter((s) => s.set).length], ['budget', MAX_REQUESTS, 'A Set', 1]);
+});
+
+test('the round: a change refused before it started is not its failure', async () => {
+  const { store } = await open(() => [], { sets: () => setsAnswer([]) });
+  const after = Object.create(store, { error: { value: { code: 'bad_request' } } });
+  assert.equal((await roundRun({ store: after, itemsOf: setItems, filter: {}, have: null, signal: signal() })).status, 'done');
+});
+
+test('the panel: a set put on is one line with its items, then each slot in the summary', () => {
+  const doc = docFor({ gear: null, conditions: {} });
+  const step = { slot: '', set: 'A Set', count: 2, dps_pct: 5, ehp_pct: -1, parts: [{ slot: 'Goggles', from: 'Old Goggles', to: 'G1', source: null }, { slot: 'Necklace', from: '', to: 'N1', source: null }] };
+  const base = { what: {}, open: {}, target: { stat: 'hp', min: '' }, ban: '', filter: NOTHING_HIDDEN, aims: {}, doc, gear: doc.gear.value, mark: 'm' };
+  const during = textOf(h('div', null, panelView({ ...base, running: 'round', round: { status: 'run', slot: '', asked: 3, steps: [step], log: [{ type: 'put', step }, { type: 'costly', row: plan('Glass', 7, -33, [['Goggles', 'G2']]) }] } })));
+  assert.match(during, /Looking for sets that several items complete together/);
+  assert.match(during, /A Set \(2 pieces\) put on, in one change/);
+  assert.match(during, /Glass \(1 pieces\) left off/);
+  const after = textOf(h('div', null, panelView({ ...base, running: '', round: { status: 'done', mark: 'm', before: doc, after: null, steps: [step], log: [] } })));
+  assert.match(after, /G1 replaced Old Goggles/);
+  assert.match(after, /N1 put on/);
+  assert.match(after, /Put on for the set A Set, which gives:/);
 });

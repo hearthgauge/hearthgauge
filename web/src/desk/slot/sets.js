@@ -1,9 +1,11 @@
-// The stored gear sets of the build's fighting style (web/data/gearsets-*.json). Pure view.
+// The stored gear sets of the build's fighting style (web/data/gearsets-*.json).
 import { t } from '../../i18n.js';
 import { h, slotLabel } from '../ui.js';
 import * as fmt from '../format.js';
 import { btn, minLevel } from './item.js';
 import { haveMark } from './mark.js';
+import { load, rowsOf } from './data.js';
+import { namesOf } from './model.js';
 import { craftedNote, flagWords, setTitle } from './words.js';
 
 // Those of the build's level first (a band that holds it, else the endgame ones), then the others.
@@ -48,4 +50,22 @@ export function setsView(rows, level, own, open, missing, looks = {}, has = null
         open === r.id && r.filigrees ? h('p', { class: 'hint' }, t('desk.sl.sets.fil') + ' ' + [...r.filigrees, ...(r.artifact_filigrees || [])].map((f) => f.n).join(', ')) : null);
     })),
   ];
+}
+
+// The pane: the sets of the style the build fights in, fetched when it changes. own: slot/own.js, once it is there; null while the rows are awaited.
+export function stored(k, own) {
+  const { S } = k, fighting = k.doc().build.engine.value;
+  if (!S.stored || S.stored.fighting !== fighting) {
+    const at = S.stored = { fighting, rows: null, failed: false };
+    load('gearsets-index.json').then((i) => {
+      const found = i.styles.find((x) => x.key === fighting);
+      return found ? rowsOf(found.file) : [];
+    }).then((rows) => { at.rows = rows; k.paint(); }, () => { at.failed = true; k.paint(); });
+  }
+  const { rows, failed } = S.stored;
+  if (failed) return h('p', { class: 'hint' }, t('desk.sl.nodata'));
+  if (!rows) return null;
+  if (!rows.length) return h('p', { class: 'hint' }, t('desk.sl.sets.none'));
+  const names = namesOf(S.own.list);
+  return setsView(rows, S.level, S.own, S.open, (r) => own?.lacking(r, names, S.have), S.looks && S.looks.key === k.workKey() ? S.looks.of : {}, S.have);
 }

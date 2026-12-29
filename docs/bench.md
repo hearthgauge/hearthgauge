@@ -19,10 +19,10 @@ DPS**, and what the model does not count may be listed.
 `POST /v1/bench`, body `<one JSON line>\n<file bytes>`. The file part is empty when the build is a library build or an example.
 The build file is never stored: the browser sends it with each request.
 
-`cursor` is for views "rank", "slots" and "fill": the `cursor` of an answer that stopped at its budget, sent with the same request, goes on from there.
+`cursor` is for views "rank", "slots", "fill" and "sets": the `cursor` of an answer that stopped at its budget, sent with the same request, goes on from there.
 
 ```json
-{"v": 1, "view": "state" | "rank" | "slots" | "fight" | "survival" | "export" | "ddobuild" | "character",
+{"v": 1, "view": "state" | "rank" | "slots" | "fill" | "sets" | "fight" | "survival" | "export" | "ddobuild" | "character",
  "build": {"kind": "file" | "library" | "example" | "new", "id": "1a4666eb"},
  "character": null | Character,
  "ask": null,
@@ -175,13 +175,13 @@ worn as written.
 ```json
 {"kind": "bench-rank", "schema": 1, "slot": "Goggles", "what": "item", "base": {"dps": 0, "ehp": 0},
  "candidates": 182, "screened": 182, "priced": 25, "computed": 25, "of": 25, "partial": false, "cursor": null,
- "rows": [{"name": "", "min_level": 29, "dps": 0, "dps_pct": 0.0, "ehp_pct": 0.0, "sets_gained": [], "sets_lost": [], "rules_ok": true,
+ "rows": [{"name": "", "min_level": 29, "dps": 0, "dps_pct": 0.0, "ehp_pct": 0.0, "sets_gained": [], "sets_lost": [], "sets_next": [], "rules_ok": true,
            "note": "", "note_codes": [], "augments": [], "dropped": [], "source": {}}],
  "notes": [], "note_codes": []}
 ```
 
 Every candidate of the slot is screened with the fast sheet-only figure, the first ones are computed like the Estimated DPS. An item is tried with the
-augments that still fit (see above). Differences under 0.3 % are said to be "about the same". Past the first 8 rows, a candidate the screening does not
+augments that still fit (see above). `sets_next` names the bonuses one more piece would reach, of the sets the row adds a piece to. Differences under 0.3 % are said to be "about the same". Past the first 8 rows, a candidate the screening does not
 put above the present gear is not computed (`partial` stays false).
 
 **Stopping and going on.** One answer costs at most about 17 s of CPU. When that stops the work, `partial` is true, `cursor` is set, and `computed` of
@@ -229,6 +229,29 @@ several sockets are not planned ahead. With `keep: false` a filled place may get
 earlier place is screened again only while its earlier gain could be the largest (seen 2026-12-25 on two samples stripped bare: within 0.3 % of
 screening everything again, at a quarter of the CPU; 27 to 90 s of CPU for a whole gear, two to six answers).
 
+## Sets of several items, view "sets"
+
+A ranking changes one slot, so it never shows a set whose first piece brings little by itself. This view looks for the set bonuses that 1 to 5 items
+changed together reach. Slow lane, budget, line and `cursor` as view "rank". `sets: {"goal": "dps" | "ehp", "only": null, "skip": null, "no_raid": false,
+"min_level": 0, "locks": []}` (every key may be left out; `locks`: slots not to touch). Answer (`service/bench-sets.schema.json`):
+
+```json
+{"kind": "bench-sets", "schema": 1, "goal": "dps", "base": {"dps": 0, "ehp": 0}, "items": 331, "sets": 58, "computed": 503, "of": 503, "partial": false,
+ "cursor": null, "rows": [{"set": "", "count": 3, "have": 1, "bonus": [""], "parts": [{"slot": "Belt", "from": "", "name": "", "min_level": 29,
+ "augments": [], "dropped": [], "source": {}}], "dps": 0, "dps_pct": 0.0, "ehp_pct": 0.0, "sets_gained": [], "sets_lost": [], "note": "", "note_codes": []}],
+ "notes": [], "note_codes": []}
+```
+
+How it searches (`service/bench/setplan.py`): every item of a set in reach is screened alone in its slot; each bonus gets the highest pieces that can be
+worn together (one per slot, no item twice, one minor artifact) and is screened as a whole; the first 10 are tried again with one piece changed for
+another; at most 12, two per set, are computed exactly, the first 6 whatever the screening says. A row that would newly break a rule is not returned. Rows are
+those of this answer only, as for a ranking: the page adds them. Weapons keep the type held. Augments that form a set and two sets at once are not
+planned. The walk over small budgets ends with the same rows as one computation. Seen on 2026-12-29 on the four examples (level 30, items from
+level 22): 260 to 330 items, 52 to 58 sets, 19 to 47 s of CPU, two or three answers.
+
+A set is not always worth its pieces: on gear with weak slots, as many single changes bring more (the four examples: +33 to +51 % for a set of
+three against +45 to +80 % for three single changes, the caster apart). It pays once no single change helps, which is where "Improve slot by slot" asks for it.
+
 ## Static data
 
 `web/data/` holds what the page searches without the server, written by `tools/bench_catalogue.py` from the same loader as the engine:
@@ -239,7 +262,7 @@ screening everything again, at a quarter of the CPU; 27 to 90 s of CPU for a who
 A state costs 0.1 to 1.5 s of CPU, one answer of a rank or of a scan of the slots 2 to 20 s; a whole ranking of a large caster takes two to five
 answers. A view "character" costs a few hundredths of a second (a draft a little more).
 States (and fight, survival, export): 600 an hour and 2000 a day per visitor, one at a time (the page drops superseded requests); view "character" 3000 an
-hour. Ranks and scans of the slots: one budget of 90 an hour; downloads of a build file: 60 an hour. These three: one at a time per visitor and one on the server, in a line where the automatic scans of the slots go last (`docs/api.md`). The page never makes a gear change wait for them. The CPU of the workbench counts in a daily share of its own, so that a session cannot starve first analyses.
+hour. Ranks, fills, searches for sets and scans of the slots: one budget of 90 an hour; downloads of a build file: 60 an hour. These three: one at a time per visitor and one on the server, in a line where the automatic scans of the slots go last (`docs/api.md`). The page never makes a gear change wait for them. The CPU of the workbench counts in a daily share of its own, so that a session cannot starve first analyses.
 
 ## Answer, view "slots"
 

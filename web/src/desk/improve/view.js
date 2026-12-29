@@ -3,7 +3,7 @@ import { t } from '../../i18n.js';
 import { h, slotLabel, SLOT_ORDER } from '../ui.js';
 import * as fmt from '../format.js';
 import { sourceText } from '../slot/item.js';
-import { fillSteps, leftByReason, roundSlots, MAX_REQUESTS } from './run.js';
+import { fillSteps, leftByReason, roundSlots, slotChanges, MAX_REQUESTS } from './run.js';
 
 // The server's words when they say something; a sentence of our own for its limits.
 export function errorText(e) {
@@ -101,9 +101,13 @@ const changed = (s) => (s.from ? t('desk.im.round.step', { to: s.to, from: s.fro
 const neverBtn = (s, off) => btn('ban-step', 'bs:' + s.slot + s.to, t('desk.im.ban.never'), { 'data-name': s.to, disabled: off, 'aria-label': t('desk.im.ban.never.name', { name: s.to }) });
 
 function stepLine(e, doc, off) {
-  if (e.type === 'refused') return h('li', { class: 'im-no' }, t('desk.im.round.refused', { slot: slotLabel(e.slot), name: e.name, stat: statLabel(doc, e.stat) }));
-  if (e.type === 'skip') return h('li', { class: 'im-no' }, slotLabel(e.slot) + ': ' + errorText(e.error));
+  const place = e.slot ? slotLabel(e.slot) : t('desk.im.round.sets');
+  if (e.type === 'costly') return h('li', { class: 'im-no' }, t('desk.im.round.costly', { name: e.row.set, n: e.row.count }), ' ', h('small', null, gains(e.row)));
+  if (e.type === 'refused') return h('li', { class: 'im-no' }, t('desk.im.round.refused', { slot: place, name: e.name, stat: statLabel(doc, e.stat) }));
+  if (e.type === 'skip') return h('li', { class: 'im-no' }, place + ': ' + errorText(e.error));
   const s = e.step;
+  if (s.set) return h('li', null, h('span', { class: 'im-put' }, h('b', null, s.set), ' ' + t('desk.im.round.set', { n: s.count })), h('small', null, gains(s)),
+    s.parts.map((p) => h('span', { class: 'im-put' }, h('b', null, slotLabel(p.slot)), ' ' + changed(p), ' ', neverBtn(p, off))));
   return h('li', null, h('span', { class: 'im-put' }, h('b', null, slotLabel(s.slot)), ' ' + changed(s)), h('small', null, gains(s)), neverBtn(s, off));
 }
 
@@ -116,7 +120,7 @@ export function summaryView(r, off, { stale = false, gear = null, doc = null } =
   const worn = new Set(gear ? Object.values(gear.slots).map((x) => x.item) : []);
   // one row per slot: what it wore before the run and what the run left there
   const last = new Map();
-  for (const s of r.steps) last.set(s.slot, { ...s, n: (last.get(s.slot)?.n || 0) + 1, from: last.has(s.slot) ? last.get(s.slot).from : s.from });
+  for (const s of slotChanges(r.steps)) last.set(s.slot, { ...s, n: (last.get(s.slot)?.n || 0) + 1, from: last.has(s.slot) ? last.get(s.slot).from : s.from });
   const all = inOrder([...last.keys()]).map((slot) => last.get(slot));
   const list = stale ? all.filter((s) => worn.has(s.to)) : all;
   const out = [];
@@ -129,7 +133,7 @@ export function summaryView(r, off, { stale = false, gear = null, doc = null } =
     out.push(h('h4', null, t('desk.im.round.changes')));
     out.push(h('ul', { class: 'im-changes' }, list.map((s) => h('li', null,
       h('span', { class: 'im-put' }, h('b', null, slotLabel(s.slot)), ' ' + changed(s)),
-      stale ? null : h('small', null, s.n > 1 ? t('desk.im.round.lastgain') + ' ' : null, gains(s)),
+      stale ? null : h('small', null, s.set ? t('desk.im.round.withset', { name: s.set }) + ' ' : s.n > 1 ? t('desk.im.round.lastgain') + ' ' : null, gains(s)),
       s.source ? h('small', null, sourceText(s.source)) : null,
       neverBtn(s, off)))));
   }
@@ -163,7 +167,7 @@ function roundView(S) {
         btn('untarget', 'untarget:' + k.stat, t('desk.im.ban.off'), { 'data-stat': k.stat, disabled: off, 'aria-label': t('desk.im.ban.off.name', { name: statLabel(doc, k.stat) }) })))) : null),
     h('p', { class: 'im-row' }, run ? btn('stop', 'stop', t('desk.im.stop')) : btn('round', 'round', t('desk.im.round.go'), { disabled: off })),
     run ? h('div', { class: 'im-wait' }, h('progress', { 'aria-label': t('desk.im.round.title') }),
-      h('p', { role: 'status' }, r.slot ? t('desk.im.round.at', { slot: slotLabel(r.slot), n: r.asked, changes: r.steps.length }) : t('desk.im.fill.wait'))) : null,
+      h('p', { role: 'status' }, r.asked && !r.slot ? t('desk.im.round.at.sets', { changes: r.steps.length }) : r.slot ? t('desk.im.round.at', { slot: slotLabel(r.slot), n: r.asked, changes: r.steps.length }) : t('desk.im.fill.wait'))) : null,
     run && r.log.length ? h('ol', { class: 'im-steps' }, r.log.map((e) => stepLine(e, doc, off))) : null,
     r && !run ? h('div', { class: 'im-summary' }, summaryView(r, off, { stale: r.mark !== S.mark, gear: S.gear, doc })) : null);
 }
